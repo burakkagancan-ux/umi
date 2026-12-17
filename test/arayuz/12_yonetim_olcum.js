@@ -32,9 +32,11 @@ module.exports=async({br,opt,ok})=>{
   await p.goto(H+'/yonetim');
   await p.fill('#anahtar',K);await p.click('#gir');
   await p.click('button[data-gor="olcum"]');
-  const gor=await p.waitForFunction(()=>/Ülkeye Göre Barkod/.test(document.body.innerText)&&/Okutmadan Sonuca Süre/.test(document.body.innerText),null,{timeout:10000}).then(()=>true,()=>false);
+  // Locator beklemesi: waitForFunction yoklamada sayfada metinden işlev kurar, yönetim sayfasının CSP'si (script-src 'self') bunu reddeder
+  // (CI'da yavaş açılışta görüldü; yerelde ilk denemede geçtiği için görünmedi)
+  const gor=await Promise.all(['Ülkeye Göre Barkod','Okutmadan Sonuca Süre'].map(x=>p.getByText(x).first().waitFor({timeout:10000}))).then(()=>true,()=>false);
   ok(gor,'Y-ölçüm ön koşul: Ölçüm sekmesi ülke ve süre tablolarıyla çizildi');
-  const tx=await p.evaluate(()=>document.body.innerText);
+  const tx=await p.locator('body').innerText();
   ok(!/NaN|undefined|\[object/.test(tx),'Y-ölçüm: sayfada NaN/undefined yok: '+((tx.match(/.{0,60}(NaN|undefined|\[object).{0,30}/)||[''])[0]));
   ok(/barkod-önce eşiği 50 %/.test(tx)&&/en az 30 okumayla/.test(tx)&&/“-”: ülke seçilmemiş/.test(tx),'Y-ölçüm: eşik, en az okuma ve "-" açıklaması görünür');
   ok(/TR\s+20\s+10\s+66,7 %\s+eşiği geçti/.test(tx),'Y-ölçüm: TR satırı 20/10, %66,7, eşiği geçti');
