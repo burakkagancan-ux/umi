@@ -72,8 +72,9 @@ async function uygula(p,d,ad,ok){
   const dugme=p.getByRole('button',{name:d.dugme});
   ok(!kart||await gorunur(dugme,2000),ad+': kartta "'+d.dugme+'" düğmesi yok');
   let cikacak='';
-  if(d.cikacak&&await gorunur(p.getByText(d.cikacak),1000))cikacak=await p.getByText(d.cikacak).first().innerText();
-  if(!kart||!await gorunur(dugme,500))return {kart:false,cikacak,basildi:false};
+  if(d.cikacak&&await gorunur(p.getByText(d.cikacak),5000))   // kart görünür; satır yükte 1 sn'de gelmeyebiliyordu (CI run 50047…, 17.12.2026)
+    cikacak=await p.getByText(d.cikacak).first().innerText();
+  if(!kart||!await gorunur(dugme,2000))return {kart:false,cikacak,basildi:false};
   await dugme.click();
   await p.waitForTimeout(1200);
   return {kart,cikacak,basildi:true};
