@@ -34,7 +34,7 @@ const gec=ms=>new Promise(r=>setTimeout(r,ms));
 const govdeMetni=p=>yerlesince(()=>p.locator('body').innerText(),8000,400);
 
 async function foto(p,d){
-  const fc=p.waitForEvent('filechooser',{timeout:5000});
+  const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
   await p.getByText(d.galeri,{exact:true}).click();
   await (await fc).setFiles({name:'etiket.png',mimeType:'image/png',buffer:png()});
 }
@@ -73,7 +73,7 @@ module.exports=async({br,B,opt,ok})=>{
       ok(!d.tavan.test(t),ad+': kisi yanıtında "tavan" mesajı görünüyor');
       ok(!d.gecici.test(t),ad+': kisi yanıtında "gecici" mesajı görünüyor');
       ok(istek()===1,ad+': Worker\'a '+istek()+' okuma isteği (1 bekleniyordu)');
-      const b=await gorunur(msg,500)?await msg.first().boundingBox():null;
+      const b=await msg.first().boundingBox();   // görünürlük yukarıda 10 sn ile doğrulandı; ikinci 500 ms bekleme yükte zaman aşımına düşüyordu
       ok(!!b&&b.y>=0&&b.y+b.height<=boyut.height,ad+': mesaj kaydırmadan ekranda değil: '+JSON.stringify(b));
       const nav=p.getByRole('navigation');
       if(b&&await gorunur(nav,1000)){

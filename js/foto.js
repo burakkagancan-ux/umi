@@ -7,7 +7,7 @@
    GÜVENLİK (bozma turu 21.10.2026: bölge bulma dönük fotoğrafta, iki sütuna bölünmüş listede, kesik kutularda listenin bir kısmını atıyordu):
    bölge ne kadar iyi bulunursa bulunsun, atılan metin ancak gürültü olduğu kanıtlanırsa atılır (kirpPlan + kirpGuvenli): üretici/adres bölümü
    her zaman atılabilir; öteki satırlar (başka dilin listesi dahil) yalnızca içlerindeki her madde ve alerjen tutulan metinde zaten varsa.
-   Değilse öneri hiç gösterilmez. */
+   Değilse öneri hiç gösterilmez. Metinde olup kutusu olmayan parçalar (cihaz okumasının ek satırları) atılacaklar arasında sayılır. */
 export var FOTO_AYAR={enAzSozcuk:4,enFazlaOran:0.8,dolgu:0.6,yakinlik:1.8,ortusme:0.5};
 /* İçerik listesi başlıkları ve dili (küçük harf, sondaki noktalama atılmış) */
 export var ICERIK_BASLIK={"içindekiler":"tr","i̇çindekiler":"tr","bileşenler":"tr","ingredients":"en","ingredient":"en","zutaten":"de","ingrédients":"fr","ingrediënten":"nl","ingredienten":"nl","ingredienti":"it","ingredientes":"es","składniki":"pl","összetevők":"hu","ingrediente":"ro","sastojci":"hr","съставки":"bg","состав":"ru","مكونات":"ar","المكونات":"ar"};
@@ -65,7 +65,10 @@ export function icerikBolge(V,dil){
   var parca=bolge.map(function(b){return satirMetin(b,tx)}).filter(Boolean),metin=parca.join("\n");
   var sozcuk=bolge.reduce(function(n,b){return n+b.w.length},0);
   if(sozcuk<FOTO_AYAR.enAzSozcuk||!metin)return null;
-  if(metin.replace(/\s+/g,"").length>tx.replace(/\s+/g,"").length*FOTO_AYAR.enFazlaOran)return null;   // fotoğraf zaten çoğunlukla liste: öneri gereksiz
+  // Fotoğraf zaten çoğunlukla liste: öneri gereksiz. Oran kutulu sözcüklere göre: cihaz okumasının kutusuz ek satırları (parça okuması,
+  // uygulama/ios-kaynak/YerelOkuma.swift) metni şişirip yalnız liste olan fotoğrafta öneri çıkarmasın (bozma turu 17.12.2026 B1)
+  var kutulu=S.reduce(function(n,s){return n+s.w.reduce(function(m,w){return m+w.s.replace(/\s+/g,"").length},0)},0);
+  if(metin.replace(/\s+/g,"").length>kutulu*FOTO_AYAR.enFazlaOran)return null;
   var p=h*FOTO_AYAR.dolgu,x0=Math.max(0,R.x0-p),y0=Math.max(0,R.y0-p),x1=Math.min(B[0],R.x1+p),y1=Math.min(B[1],R.y1+p);
   return {x:x0/B[0],y:y0/B[1],w:(x1-x0)/B[0],h:(y1-y0)/B[1],metin:metin,dil:a.dil,sozcuk:sozcuk,satir:idx};
 }
@@ -114,7 +117,17 @@ export function kirpPlan(V,dil,gida,tablo){
     else if(s.blok!==blok||bolumSonu(s))tur=null;
     o[tur||"diger"].push(satirMetin(s,tx));
   });
+  // Metinde olup hiçbir kutuya düşmeyen parçalar (cihaz okumasının parça satırları: text'te var, kutu'da yok) "diger"e girer: öneri
+  // uygulanınca atılacakları için güvenlik denetimi onları da görmeli (bozma turu 17.12.2026 B1: "İçerir: Yumurta, Süt" bulunamadı'ya dönüyordu)
+  o.diger=o.diger.concat(kutusuzParcalar(S,tx));
   return o;
+}
+/* Metnin kutulu sözcüklerin kapsamadığı, harf içeren parçaları (satır satır). Google yanıtında boş: her sözcük kutudadır. */
+export function kutusuzParcalar(S,tx){
+  var kap=new Uint8Array(tx.length);
+  S.forEach(function(s){s.w.forEach(function(w){if(w.bas>=0)for(var i=w.bas;i<w.bit;i++)kap[i]=1})});
+  var kalan="";for(var i=0;i<tx.length;i++)kalan+=kap[i]?" ":tx[i];
+  return kalan.split("\n").map(function(x){return x.replace(/\s+/g," ").trim()}).filter(function(x){return /[^\s\d.,;:()\-–%*\/]/.test(x)});
 }
 /* Ürün modelinden (js/degerlendirme.js degerlendir) karşılaştırılabilir bulgular: dikkat/uyarı/bilgi seviyeli madde ("m:"+anahtar),
    seviyesiz madde ("m0:"+anahtar) ve gıdada alerjen

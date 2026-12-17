@@ -26,7 +26,14 @@ function secBox(box,title,n){var d=el("details","sec");d.appendChild(el("summary
 var STMSG={gida:"",koz:"",tem:""};
 /* Durum satırı. bilgi=true: yalnızca bilgi ("listeler yüklendi"), ekranda gösterilmez; başka bir mesaj yazılınca satır yine görünür */
 var ST_BILGI={};
-function setSt(mode,msg,bilgi){STMSG[mode]=msg;if(bilgi)ST_BILGI[msg]=1;if((typeof MODE==="undefined"||!MODE?"gida":MODE)===mode)ST.textContent=msg}
+/* Bilgi yazısı ("listeler yüklendi") yalnız durum satırında yükleniyor yazısı, başka bir bilgi ya da hiçbir şey varken yazılır: liste yavaş
+   telefonda okumadan sonra gelirse okuma mesajını ("doğrulanamadı; kontrol edin", tavan, hata) silmesin (17.12.2026; test/arayuz/11 Y8). */
+function setSt(mode,msg,bilgi){
+  STMSG[mode]=msg;if(bilgi)ST_BILGI[msg]=1;
+  if((typeof MODE==="undefined"||!MODE?"gida":MODE)!==mode)return;
+  var su=ST.textContent;
+  if(!bilgi||!su||ST_BILGI[su]||su===t(mode+".yukleniyor")||su===t("kars.yukleniyor_"+mode))ST.textContent=msg;   // karşılaştırmanın bekleme yazısı da
+}
 new MutationObserver(function(){ST.classList.toggle("bilgi",!!ST_BILGI[ST.textContent])}).observe(ST,{childList:true,characterData:true,subtree:true});
 window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l});};
 

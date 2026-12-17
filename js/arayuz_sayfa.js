@@ -77,7 +77,7 @@ $("denemeb").onclick=function(){openSheet(t("sayfa.deneme"),null,el("p",null,t("
 function fotoSec(){
   var f=this.files[0];if(!f)return;var im=$("pre");im.src=URL.createObjectURL(f);
   $("cropwrap").style.display="block";$("cropbar").style.display="flex";resetCrop();
-  OKU.n++;OKU.okundu=false;kirpKaldir();besinFotoSecildi();if(typeof barkodFotoSecim==="function")barkodFotoSecim();im.onload=function(){im.onload=null;okuIste(0)};   // ayrı düğme yok: fotoğraf gelince okunur
+  OKU.n++;OKU.okundu=false;OKU.dogrulanmadi=false;kirpKaldir();besinFotoSecildi();if(typeof barkodFotoSecim==="function")barkodFotoSecim();im.onload=function(){im.onload=null;okuIste(0)};   // ayrı düğme yok: fotoğraf gelince okunur
   this.value="";   // aynı dosya yeniden seçilebilsin
 }
 $("foto").onchange=fotoSec;$("dosya").onchange=fotoSec;
@@ -87,7 +87,7 @@ $("foto").oncancel=$("dosya").oncancel=function(){if(typeof barkodKartIptal==="f
 function fotoTemizle(){
   var im=$("pre");if(im.src&&im.src.indexOf("blob:")===0)URL.revokeObjectURL(im.src);im.removeAttribute("src");
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();
-  OKU.n++;OKU.bekle=false;OKU.okundu=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();
+  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.dogrulanmadi=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();
 }
 function prep(img,on){
   // Yalnızca seçilen alan okunur; kırpılan alan küçükse daha yüksek çözünürlükte gönderilir
@@ -109,15 +109,19 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır ve yeniden okunur.
    Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false};   // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanamayan okuması (katkıya gitmez)
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 function fotoOku(){
   var im=$("pre");if(!im.getAttribute("src")||!im.naturalWidth)return;
   if(OKU.mesgul){OKU.bekle=true;return}
   var n=OKU.n,t0=Date.now();OKU.mesgul=true;ST.textContent=t("ocr.hazirlaniyor");
   function gecerli(){return n===OKU.n&&!OKU.bekle}
-  function yaz(tx,msj,V){
+  // Yeni fotoğrafın okuması başlarken önceki ürünün metni ve sonucu kalkar: okuma (Google ya da doğrulama) sürerken eski alerjen sonucu yeni
+  // ürünün sanılmasın (okuma.md §4; bozma turu 17.12.2026 B7). Besin tablosu eki ve barkod kartı aynı ürüne aittir, kalır (hata() ile aynı koşul).
+  if(!OKU.okundu&&!(BESIN_EKLE&&BESIN_EKLE.n===n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
+  function yaz(tx,msj,V,dogrulanmadi){
     if(!gecerli())return;
+    OKU.dogrulanmadi=!!dogrulanmadi;
     // Besin tablosu karışık sırayla okunduysa sözcük kutularının konumundan kurulur (A-02 / O-27, js/besin.js besinKonumSec; yalnızca gıda)
     if(V&&MODE==="gida"&&BESIN_SOZ)tx=besinKonumSec(tx,V,BESIN_SOZ);
     // Besin tablosunun fotoğrafı: okunan metin içerik metninin sonuna eklenir, aynı tarama güncellenir (js/arayuz_besin.js)
@@ -140,12 +144,42 @@ function fotoOku(){
   function bitti(){OKU.mesgul=false;if(OKU.bekle){OKU.bekle=false;fotoOku()}}
   // Gri ton + kontrast germe yalnızca yedek OCR'da (Tesseract) yarar; Google Vision kendi ön işlemesini yapar
   var cv=prep(im,!OCR_URL);
+  function sn(){return dilSayi((Date.now()-t0)/1000,1,true)}
+  // Google Cloud Vision (Worker): {text, kutu…}; hata nesnesinde srv (sunucu yanıtı) ve kod ("tavan": aylık tavan dolu, C-19)
+  function google(b64){
+    return fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:b64,kutu:true})})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})});
+  }
+  function googleHata(e){return e.kod==="tavan"?t("ocr.tavan"):e.kod==="kisi"?t("ocr.kisi"):e.kod==="gecici"?t("ocr.gecici"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message})}   // C-19: aylık tavan ve ağ başına günlük sınır; Tesseract'a düşülmez (okuma.md §2)
+  /* Mağaza uygulaması (C-04, C-18; js/yerel_oku.js, okuma.md §1 ve §4): önce telefonda okunur, güven eşikteyse Google'a gidilmez.
+     Güven düşükse Google'a gidilir; o sürerken sonuç yazılmaz, "doğrulanıyor" yazar (hızlı gösterilen eksik sonuç sonra uyarıya dönmesin).
+     Google yanıt veremezse (tavan, internet) ya da boş dönerse cihaz metni "doğrulanamadı, kontrol edin" notuyla kullanılır. */
+  var K=yerelKopru();
+  if(K&&OCR_URL){
+    var b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];
+    ST.textContent=t("ocr.okunuyor_cihaz");
+    // Köprü YEREL_AYAR.sure içinde dönmezse Google yolu (B4). Vazgeçilen fotoğraf (yeni fotoğraf, çerçeve değişti) Google'a gönderilmez (B6).
+    // Sonuç yazılırken istisna olursa da bitti() çalışır, okuyucu kilitlenmez (B5). Doğrulanamayan cihaz metni katkıya gitmez (B2).
+    yerelSureli(Promise.resolve().then(function(){return K.metinOku({image:b64,diller:yerelDiller(DIL.kod)})}),YEREL_AYAR.sure).then(function(j){
+      if(!gecerli())return;
+      if(yerelGuvenli(j)){yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j);return}
+      var y=yerelMetin(j);
+      ST.textContent=t("ocr.dogrulaniyor");
+      return google(b64).then(function(g){
+        if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g);else yaz(y,t("ocr.dogrulanamadi"),j,true);
+      },function(e){if(y)yaz(y,t("ocr.dogrulanamadi"),j,true);else hata(googleHata(e))});
+    },function(){
+      if(!gecerli())return;
+      ST.textContent=t("ocr.okunuyor");
+      return google(b64).then(function(g){yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g)},function(e){hata(googleHata(e))});
+    }).catch(function(e){if(typeof console!=="undefined")console.error(e);hata(t("ocr.hata",{m:e&&e.message||String(e)}))}).then(bitti);   // yazım hatası ağ sorunu gibi gösterilmez (2. tur Y4)
+    return;
+  }
   if(OCR_URL){
     ST.textContent=t("ocr.okunuyor");
-    fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",0.85).split(",")[1],kutu:true})})
-    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})})
-    .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:dilSayi((Date.now()-t0)/1000,1,true)}),j)})
-    .catch(function(e){hata(e.kod==="tavan"?t("ocr.tavan"):e.kod==="kisi"?t("ocr.kisi"):e.kod==="gecici"?t("ocr.gecici"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);   // C-19: aylık Google tavanı ve ağ başına günlük sınır; Tesseract'a düşülmez (okuma.md §2)
+    google(cv.toDataURL("image/jpeg",0.85).split(",")[1])
+    .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:sn()}),j)})
+    .catch(function(e){hata(googleHata(e))}).then(bitti);
     return;
   }
   tesseractYukle().then(function(){

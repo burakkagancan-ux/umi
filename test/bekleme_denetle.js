@@ -23,6 +23,17 @@ function say(metin){
   return n;
 }
 
+// Olay beklemesi (waitForEvent) tıklamadan önce başlatılıp değişkende tutulursa, tıklama yükte uzayınca bekleme reddedilir ve ret henüz
+// beklenmediği için Node süreci çöker: o testle birlikte bütün takım durur (17.12.2026, yerel_okuma ve besin_tum_satirlar). Kural: aynı
+// satırda değişkene .catch(()=>{}) bağlanır (ret sonra "await fc"de test hatası olur) ya da Promise.all([bekleme, tıklama]) kullanılır.
+function yakalanmamis(metin){
+  let n=0;
+  metin.split('\n').forEach(s=>{
+    const m=s.match(/(?:const|let|var)\s+(\w+)\s*=\s*[\w.]*waitForEvent\(/);
+    if(m&&!s.includes(m[1]+'.catch(')&&!/waitForEvent\(.*\)\.catch\(/.test(s))n++;   // doğrudan .catch zinciri de güvenli
+  });
+  return n;
+}
 let hata=0;
 const ok=(k,m)=>{if(!k){hata++;console.log('HATA: '+m)}};
 // Ölçerin kendisi: bilinen girdilerle
@@ -32,9 +43,16 @@ ok(say("for(let k=0;k<9;k++){if(await p.isVisible('a'))break;await p.waitForTime
 ok(say("await p.waitForTimeout(300); // bekleme-bilerek: animasyon süresi\nconst t=await p.textContent('#x');")===0,'ölçer: bekleme-bilerek işaretini görmüyor');
 ok(say("await p.waitForTimeout(300);\nawait p.click('#x');")===0,'ölçer: okuma olmayan satırı sayıyor');
 
+ok(yakalanmamis("const fc=p.waitForEvent('filechooser',{timeout:5000});\nawait b.click();")===1,'ölçer: yakalanmamış olay beklemesini görmüyor');
+ok(yakalanmamis("const fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});")===0,'ölçer: yakalanmış beklemeyi sayıyor');
+ok(yakalanmamis("const yeni=ctx.waitForEvent('page',{timeout:3000}).catch(()=>null);")===0,'ölçer: doğrudan .catch zincirini sayıyor');
+ok(yakalanmamis("const [fc]=await Promise.all([p.waitForEvent('filechooser'),b.click()]);")===0,'ölçer: Promise.all kalıbını sayıyor');
+
 let toplam=0;
 for(const d of ['test/arayuz','test/kabul'])for(const f of fs.readdirSync(path.join(K,d)).filter(f=>f.endsWith('.js'))){
   const ad=d+'/'+f,n=say(fs.readFileSync(path.join(K,ad),'utf8')),t=TABAN[ad]||0;toplam+=n;
+  const y=yakalanmamis(fs.readFileSync(path.join(K,ad),'utf8'));
+  ok(y===0,`${ad}: ${y} yakalanmamış waitForEvent (tıklama yükte uzarsa Node çöker); aynı satıra "fc.catch(()=>{})" ekle ya da Promise.all([bekleme,tıklama]) kullan`);
   ok(n<=t,`${ad}: ${n} yeni "bekle, sonra oku" (taban ${t}). waitForTimeout yerine yerlesince(okuyucu) ya da sayfanın sözünü bekle; bilerekse satıra "// bekleme-bilerek: <neden>"`);
   if(n<t)console.log(`not: ${ad} tabanın altında (${n} < ${t}); TABAN'ı ${n} yap`);
 }

@@ -17,8 +17,12 @@ var BARKOD_FOTO_SURE=10*60000;   // barkoddan sonra en çok bu süre içinde oku
 var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("Barkodu okut ve eşleştir" yalnızca ona sunulur)
 var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan barkod {kod, ad, tur, t}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
+/* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
+   cihaz okumasıyken gönderilmez (OKU.dogrulanmadi; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
+   katkısı korunmuş, besin tablosu yolu atlanmıştı (2. tur Y1). Okuma (GET) etkilenmez. */
 function barkodWorker(yol,opt){
   if(!OCR_URL)return Promise.resolve(null);
+  if(opt&&opt.method==="POST"&&typeof OKU!=="undefined"&&OKU.dogrulanmadi)return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){clearTimeout(tm);return j});
@@ -305,6 +309,9 @@ function barkodAySira(kod){
 function barkodKatki(){
   var B=BARKOD,tx=B.icerik;
   if(B.katki){if(B.soru&&!B.soru.isConnected)sonucUst(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucUst(B.uygunDegil);return}
+  // Telefonda okunup Google'la doğrulanamayan metin veritabanına gitmez, sorulmaz da (bozma turu 17.12.2026 B2; okuma.md §6). Kullanıcı metni
+  // elle düzeltirse barkodla ilişki biter (yukarıda); aynı ürün doğrulanmış bir okumayla yeniden okunursa katkı o zaman sorulur.
+  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return;
   B.katki=true;B.uygunDegil=null;
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;
@@ -341,6 +348,7 @@ function barkodBesinAl(){
 }
 /* Tabloyu barkoda gönderir. Döner: 0 tablo yok, 1 aynısı zaten gitti, 2 şimdi gönderildi */
 function barkodBesinGonder(B){
+  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
   var k=JSON.stringify(p);if(B.besinGitti===k)return 1;
   B.besinGitti=k;
@@ -398,6 +406,7 @@ function barkodZxYukle(){
 }
 /* Çözücü: (kaynak: video, resim ya da tuval; tum: bütün yönler bir seferde, fotoğraf için) → barkod metni ya da null */
 function barkodCozucu(){
+  var K=yerelKopru();if(K)return Promise.resolve(barkodYerelCozucu(K));
   if("BarcodeDetector" in window){
     return Promise.resolve(BarcodeDetector.getSupportedFormats?BarcodeDetector.getSupportedFormats():["ean_13"]).then(function(f){
       var bi=["ean_13","ean_8","upc_a","upc_e"].filter(function(x){return f.indexOf(x)>-1});
@@ -407,6 +416,18 @@ function barkodCozucu(){
     }).catch(barkodZxCozucu);
   }
   return barkodZxCozucu();
+}
+/* Mağaza uygulamasında barkod telefonda okunur (Apple Vision, C-04; js/yerel_oku.js): 17.12.2026 ölçümünde ZXing'den çok okudu (288 karede
+   252'ye 236) ve kare başına ~10 kat hızlı (okuma.md §5); her yönü kendisi dener, döndürme gerekmez. Köprü hata verirse kare okunmamış sayılır. */
+function barkodYerelCozucu(K){
+  var cv=document.createElement("canvas"),x=cv.getContext("2d");
+  return function(src){
+    var w=src.videoWidth||src.naturalWidth||src.width,hh=src.videoHeight||src.naturalHeight||src.height;if(!w||!hh)return Promise.resolve(null);
+    var sc=Math.min(1,1280/Math.max(w,hh));cv.width=Math.round(w*sc);cv.height=Math.round(hh*sc);x.drawImage(src,0,0,cv.width,cv.height);
+    var b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
+    // Köprü YEREL_AYAR.sure içinde dönmezse "okunamadı" (null): barkod okuma sonsuz beklemesin (2. tur Y2)
+    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure).then(yerelBarkod,function(){return null});
+  };
 }
 /* ZXing çizgi barkodu yalnızca yataya yakınken (±30°) okur: kare döndürülerek denenir. Canlı kamerada her karede bir yön (yatay ve dik
    daha sık), fotoğrafta hepsi. ZXing'in kendi 90° denemesi kapalı (kare başına tek geçiş). decodeWithState: decode(bm) ipuçlarını siler,

@@ -111,6 +111,19 @@ ok(kirpGuvenli(null,()=>new Set()).ok===false,'plan yoksa güvenli değil (öner
   ok(pl&&!kirpGuvenli(pl,bulP).ok,'adres sonrası bloktaki süt/yumurta öneriyi engeller');
   const Vt=sahne([['İçindekiler: Buğday unu, şeker, kakao.',10,10,0],['Besin Değerleri (100 g)',10,80,1],['Enerji 2100 kJ',10,104,1],['Saklama: serin yerde',10,200,2]]);
   const pt=kirpPlan(Vt,'tr',true);ok(pt&&pt.diger.join('|')==='Saklama: serin yerde'&&/Enerji/.test(pt.metin),'besin tablosu atılmaz, sonraki bölüm diğer sayılır: '+JSON.stringify(pt&&pt.diger));}
+// K11 (iOS bozma turu 17.12.2026, B1): cihaz okumasının kutusuz ek satırları (parça okuması text'e ekler, kutu'ya eklemez). Kutusuz satırdaki
+// alerjen ya kırpma önerisini engeller ya da uygulanan metinde kalır; yalnız liste olan fotoğrafta kutusuz kırıntılar öneri çıkarmaz.
+{ const liste=[['İçindekiler: Buğday unu, şeker, kakao yağı,',10,10,0],['süt tozu, emülgatör (soya lesitini).',10,40,0],['Serin yerde saklayınız.',10,200,1],ADR];
+  const Vk=sahne(liste);Vk.text+='\nYumurta tozu, peynir altı suyu.';   // parça okumasının bulduğu, tam okumada olmayan satır
+  ok(kutusuzParcalar(fotoSatirlar(Vk),Vk.text).join('|')==='Yumurta tozu, peynir altı suyu.','K11: kutusuz parça bulunur');
+  const pl=kirpPlan(Vk,'tr',true);ok(pl&&pl.diger.includes('Yumurta tozu, peynir altı suyu.'),'K11: kutusuz satır atılacaklar arasında (diger)');
+  const G=kirpGuvenli(pl,bulP);ok(!G.ok&&G.eksik.includes('a:allergen_egg'),'K11: kutusuz alerjen satırı öneriyi engeller: '+JSON.stringify(G));
+  guvenli(Vk,'K11',['Üretici']);
+  const Vg=sahne(liste.concat([['Yumurta tozu, süt tozu.',10,250,2]]));   // Google biçimi: aynı satır kutulu
+  ok(kutusuzParcalar(fotoSatirlar(Vg),Vg.text).length===0,'K11: Google biçiminde kutusuz parça yok');
+  const Vs=sahne([['İçindekiler: Su, şeker, buğday unu, süt tozu, fındık,',10,10,0],['soya lesitini, tuz.',10,40,0]]);
+  Vs.text+='\nİçindekiler: Su, şeker, b\neker, bugday unu,\nsüt tozu, fındık, soya lesitir\nlesitini.';
+  ok(icerikBolge(Vs,'tr')===null,'K11: yalnız liste olan fotoğrafta kutusuz kırıntılar öneri çıkarmaz (oran kutulu sözcüklere göre)'); }
 // Ana kural setin tamamında da
 for(const e of SET)guvenli(e.vision,e.ad,['Üretici','Sütlüce','Tüketici','0850'],true);   // başka dilin listesinde seviyesiz bileşen farkı (Water/Su) uyarı kaybı değil
 console.log(n+' test, '+fail+' hata');process.exit(fail?1:0);

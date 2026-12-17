@@ -21,4 +21,5 @@ import * as olcum from "./olcum.js";
 import * as ulkeK from "./ulke.js";
 import * as aylik from "./aylik.js";
 import * as foto from "./foto.js";
-kopru(ceviri, ortak, gida, kozmetik, eslesme, degerlendirme, temizlik, karsilastir_ayar, karsilastir, paylas_ayar, paylas, kayit, besin, barkod, topluluk, rozet, profil_kart, olcum, ulkeK, foto, aylik);
+import * as yerel_oku from "./yerel_oku.js";
+kopru(ceviri, ortak, gida, kozmetik, eslesme, degerlendirme, temizlik, karsilastir_ayar, karsilastir, paylas_ayar, paylas, kayit, besin, barkod, topluluk, rozet, profil_kart, olcum, ulkeK, foto, aylik, yerel_oku);

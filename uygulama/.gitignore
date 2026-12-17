@@ -1,0 +1,12 @@
+# Üretilen ya da indirilen: depoya girmez (hazirla.mjs, cap sync, npm, xcodebuild üretir). Yollar bu klasöre göredir.
+node_modules/
+www/
+build/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/CapApp-SPM/.build/
+ios/DerivedData/
+ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/

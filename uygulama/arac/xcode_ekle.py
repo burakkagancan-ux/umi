@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Capacitor'ın ürettiği iOS projesine Umi'nin yerel parçalarını bağlar (C-03, C-04). Tekrar koşulabilir: var olanı yeniden eklemez.
+`npm run sync` sonunda çalışır; `npx cap add ios` ile ios/ baştan üretilirse de aynı kurulum çıkar. Elle Xcode'da eklenmez.
+  1. uygulama/ios-kaynak/*.swift → App hedefinin derleme listesine (dosyalar kopyalanmaz, ../../ios-kaynak yolundan okunur)
+  2. İlk ekran UmiViewController (cihaz içi okuma eklentisini kaydeder): SceneDelegate.swift ve Main.storyboard
+  3. Info.plist: kamera izni açıklaması (web görünümündeki fotoğraf çek ve canlı barkod okutma)
+Denetim: --denetim ile hiçbir şey yazmaz, eksik varsa 1 döner (test/hazirla_test.mjs kullanır)."""
+import hashlib
+import os
+import plistlib
+import re
+import sys
+
+KOK = os.environ.get("UMI_UYGULAMA_KOK") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # test geçici kopyada koşar
+PROJE = os.path.join(KOK, "ios", "App", "App.xcodeproj", "project.pbxproj")
+SAHNE = os.path.join(KOK, "ios", "App", "App", "Base.lproj", "Main.storyboard")
+PLIST = os.path.join(KOK, "ios", "App", "App", "Info.plist")
+SAHNE_TEMSILCI = os.path.join(KOK, "ios", "App", "App", "SceneDelegate.swift")
+KAYNAK = os.path.join(KOK, "ios-kaynak")
+# Bozma turu 17.12.2026 B8: "metin telefonda okunur" yanlış vaatti; okunamayan fotoğraf yazı tanıma sunucusuna gider (okuma.md §6).
+# Yalnız İngilizce: InfoPlist.strings çevirisi mağaza öncesi işi (C-03).
+KAMERA = ("Umi reads the ingredient list and the barcode from the photo you take. Most photos are read on your phone; "
+          "if a reading is unclear, the photo is sent to our server for text recognition and is not stored.")
+denetim = "--denetim" in sys.argv
+eksik = []
+
+
+def kimlik(ad, tur):  # pbxproj nesne kimliği: 24 onaltılık, ada göre sabit (her koşuda aynı)
+    return hashlib.sha1(f"umi:{tur}:{ad}".encode()).hexdigest()[:24].upper()
+
+
+def yaz(yol, eski, yeni, ne):
+    if eski == yeni:
+        return
+    eksik.append(ne)
+    if not denetim:
+        with open(yol, "w", encoding="utf-8") as f:
+            f.write(yeni)
+
+
+# 1) Swift kaynakları. Derleme aşaması App hedefinin kendi Sources aşamasıdır (PBXNativeTarget "App" › buildPhases); dosyadaki ilk
+#    Sources aşaması değil (bozma turu 17.12.2026 B9: şablona ikinci hedef eklenirse kaynaklar ona bağlanıyor, denetim "tam" diyordu).
+def app_kaynak(q):
+    m = re.search(r"/\* Begin PBXNativeTarget section \*/(.*?)/\* End PBXNativeTarget section \*/", q, re.S)
+    hedef = [b for b in re.findall(r"\n\t\t[0-9A-F]{24} /\* [^*]+ \*/ = \{\s*isa = PBXNativeTarget;(.*?)\n\t\t\};", m.group(1) if m else "", re.S)
+             if re.search(r"\n\t\t\tname = App;", b)]
+    if len(hedef) != 1:
+        sys.exit("xcode_ekle: App hedefi (PBXNativeTarget) tek değil: %d (Capacitor şablonu değişmiş olabilir)" % len(hedef))
+    asama = re.search(r"buildPhases = \((.*?)\);", hedef[0], re.S)
+    for a in re.findall(r"([0-9A-F]{24}) /\*", asama.group(1) if asama else ""):
+        k = re.search(r"\n\t\t" + a + r" /\* [^*]+ \*/ = \{\s*isa = PBXSourcesBuildPhase;\s*buildActionMask = \d+;\s*files = \(", q)
+        if k:
+            son = q.index(");", k.end())
+            return k.end(), son
+    sys.exit("xcode_ekle: App hedefinin Sources aşaması bulunamadı (Capacitor şablonu değişmiş olabilir)")
+
+
+p = open(PROJE, encoding="utf-8").read()
+q = p
+for ad in sorted(f for f in os.listdir(KAYNAK) if f.endswith(".swift")):
+    ref, bf = kimlik(ad, "ref"), kimlik(ad, "bf")
+    if ref not in q:
+        q = q.replace("/* End PBXBuildFile section */",
+                      f"\t\t{bf} /* {ad} in Sources */ = {{isa = PBXBuildFile; fileRef = {ref} /* {ad} */; }};\n/* End PBXBuildFile section */", 1)
+        q = q.replace("/* End PBXFileReference section */",
+                      f"\t\t{ref} /* {ad} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/{ad}; sourceTree = SOURCE_ROOT; }};\n/* End PBXFileReference section */", 1)
+        q, n1 = re.subn(r"(/\* App \*/ = \{\s*isa = PBXGroup;\s*children = \()", lambda m: m.group(1) + f"\n\t\t\t\t{ref} /* {ad} */,", q, count=1)
+        if not n1:
+            sys.exit("xcode_ekle: App grubu bulunamadı (Capacitor şablonu değişmiş olabilir)")
+    bas, son = app_kaynak(q)
+    if bf not in q[bas:son]:
+        q = q[:bas] + f"\n\t\t\t\t{bf} /* {ad} in Sources */," + q[bas:]
+yaz(PROJE, p, q, "Swift kaynakları")
+
+# 2) İlk ekran. Capacitor 8 şablonu kök ekranı SceneDelegate.swift'te kurar (storyboard ancak sahne temsilcisi yoksa okunur):
+#    ikisi de UmiViewController'a çevrilir. 17.12.2026: yalnız storyboard çevrilince eklenti kaydedilmedi; simülatör testi yakaladı.
+d = open(SAHNE_TEMSILCI, encoding="utf-8").read()
+e = d.replace("window?.rootViewController = CAPBridgeViewController()", "window?.rootViewController = UmiViewController()")
+if "UmiViewController()" not in e:
+    sys.exit("xcode_ekle: SceneDelegate.swift'te kök ekran satırı bulunamadı (Capacitor şablonu değişmiş olabilir)")
+yaz(SAHNE_TEMSILCI, d, e, "kök ekran (SceneDelegate)")
+s = open(SAHNE, encoding="utf-8").read()
+t = s.replace('customClass="CAPBridgeViewController" customModule="Capacitor" sceneMemberID',
+              'customClass="UmiViewController" customModule="App" customModuleProvider="target" sceneMemberID')
+if 'customClass="UmiViewController"' not in t:
+    sys.exit("xcode_ekle: Main.storyboard'da Capacitor ekranı bulunamadı")
+yaz(SAHNE, s, t, "ilk ekran")
+
+# 3) Info.plist
+with open(PLIST, "rb") as f:
+    pl = plistlib.load(f)
+if pl.get("NSCameraUsageDescription") != KAMERA:
+    pl["NSCameraUsageDescription"] = KAMERA
+    eksik.append("kamera izni")
+    if not denetim:
+        with open(PLIST, "wb") as f:
+            plistlib.dump(pl, f)
+
+if denetim:
+    print("xcode_ekle denetim: " + ("eksik: " + ", ".join(eksik) if eksik else "tam"))
+    sys.exit(1 if eksik else 0)
+print("xcode_ekle: " + ("eklendi: " + ", ".join(eksik) if eksik else "zaten tam"))

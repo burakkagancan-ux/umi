@@ -40,6 +40,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 - js/ arayüz (klasik betik, `defer`, sayfadaki sırayla; yalnızca depo.js ve tema.js <head>'de defer'siz): depo.js (cihaz deposu, ilk), tema.js (açık/koyu), veri_surum.js, dil.js, yukari.js, alt_menu.js, hareket.js (küçük hareket detayları), arayuz_ortak/profil/sonuc.js, arayuz_<alan>.js.
 - worker/: Cloudflare Worker (OCR, barkod, D1, yönetim); ortak hesapları js/'ten içe aktarır.
 - kaynak/: elle yazılan veri (TSV/JSON) → gen_*.py → data/ (üretilir, elle düzenlenmez). sw.js'in CORE/CACHE'i gen_sw.py ile üretilir. kaynak/simge/: uygulama simgesinin SVG kaynağı (gen_simge.js).
+- uygulama/: iOS mağaza uygulaması (Capacitor; www/ ve ios/App/App/public üretilir); ios-kaynak/ cihaz içi okuma (Swift), arac/xcode_ekle.py Xcode bağlantısı. belgeler/mimari/okuma.md §6.
 - test/: birim testleri, test/arayuz/ (tarayıcı grupları), test/kabul/ (kabul testleri; kodu görmeyen ajan yazar), test/veri/ (etiket setleri, altın çıktı).
 
 ## Komutlar
@@ -48,6 +49,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 - `node test/arayuz.js [grup]`: tarayıcı testi (~11 sn; Playwright 1.47.2).
 - `node gen_simge.js`: uygulama simgeleri (kaynak/simge/*.svg → kökteki PNG'ler; simge değişince, ardından `python3 uret.py`).
 - `node test/arayuz.js kabul`: yalnızca kabul testleri. `python3 kabul_denetle.py origin/main`: PR'daki commit'ler yazan/sınayan ayrımına uyuyor mu (CI).
+- Uygulama: `cd uygulama && npm run sync` (www + Xcode projesi), `npm test` (paket + Swift çekirdeği, Mac), `npm run simulator` (simülatörde uçtan uca, CI'da değil).
 - Ölçümler (CI'da değil): `node test/olcum_mutasyon.js <dosya>` (testler hata yakalıyor mu), `node test/olcum_besin.js`, `node test/olcum_besin_konum.js` (besin tablosu konumdan), `node test/olcum_ingilizce.js`, `node test/olcum_turkce.js`.
 
 ## Roller ve dil

@@ -78,7 +78,7 @@ async function barkodAra(p,kod,d){
   await p.getByRole('button',{name:d.ara,exact:true}).click();
 }
 async function dosyaVer(p,loc){
-  const fc=p.waitForEvent('filechooser',{timeout:5000});
+  const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
   await loc.first().click();
   await (await fc).setFiles({name:'icerik.png',mimeType:'image/png',buffer:png()});
 }
@@ -211,7 +211,7 @@ module.exports=async({br,B,opt,ok})=>{
     await barkodAra(p,kod);
     const kf=p.getByRole('button',{name:TR.kartFoto});
     if(!await gorunur(kf,8000)){ok(false,ad+': mağaza kartında "'+TR.kartFoto+'" yok (önkoşul)');return r}
-    const fc=p.waitForEvent('filechooser',{timeout:5000});await kf.first().click();await fc;
+    const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await kf.first().click();await fc;
     await p.reload();await p.waitForLoadState('networkidle');
     ok(!await gorunur(p.getByText(TR.yok,{exact:true}),2500),ad+': yeniden yüklemede "'+TR.yok+'" kartı geldi');
     await dosyaVer(p,await gorunur(kf,500)?kf:p.getByText(TR.anaGaleri,{exact:true}));

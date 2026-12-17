@@ -1,0 +1,8 @@
+{
+  "appId": "com.burakkagancan.umi",
+  "appName": "Umi",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}

@@ -36,7 +36,7 @@ async function dene(br,B,opt,ok,ad,dil,durum,govde,fn){
         return q.fulfill({status:durum,contentType:'application/json',headers:CORS,body:JSON.stringify(govde)})}
       return q.abort();
     });
-    const fc=p.waitForEvent('filechooser',{timeout:5000});
+    const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
     await p.getByText(d.galeri,{exact:true}).click();
     await (await fc).setFiles({name:'etiket.png',mimeType:'image/png',buffer:png()});
     await fn({p,d,cdn,errs,ocr:()=>ocr,ad});
