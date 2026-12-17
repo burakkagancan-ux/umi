@@ -3,6 +3,10 @@
 Bilerek ertelenen işler. Yayına (mağaza/duyuru) çıkmadan önce kapatılmalı.
 Kapanan maddeler aynı başlıklarla belgeler/arsiv/teknik_borc_kapanan.md'de (15.10.2026'dan beri; madde kapanınca oraya taşınır, silinmez).
 
+## Kararsız kabul testleri CI'da: barkod_foto_eslesme, tesekkur_karti (17.12.2026)
+- `test/kabul/barkod_foto_eslesme.js` bütün arayüz testi paralel koşarken her koşuda 1–3 denetimde düşüyor (kart çıkmadı: 2a/2b/3a/3b, koşudan koşuya değişiyor); tek başına koşunca 48/48 geçiyor (17.12.2026'da üç ayrı koşuda görüldü: iki ajan ve ana oturum). Neden doğrulanmadı (testin yorumu: kart data/barkod_off.json inince çiziliyor, yük altında geç kalıyor). Yapılacak: bekleme süresi yerine kartın çizildiği sözü beklenmeli.
+- CI'da da düşüyor, öncelik: ana dalın son CI koşusu (03.12.2026, run 47060862629) barkod_foto_eslesme'de 4 denetimle düştü; PR #237'nin CI'ı (17.12.2026, run 50017573705) `kabul/tesekkur_karti` "TR sormadan: Worker'a kayıt (POST /urun) gitmedi" ile düştü, aynı test yerelde tek başına 3/3 koşuda 144/144 geçti. İkisi de paralel yük altında geç kalan bir sonucu sabit sürede bekliyor olabilir (doğrulanmadı). Kabul testine yazan dokunmaz (testler.md): düzeltmeyi sınayan ajan yapar, `Kabul-degisikligi:` satırıyla.
+
 ## Besin tablosu okuma oranı (A-02, 15.10.2026)
 - Güvenlik ölçütü sağlandı (34 gerçek etiketin hiçbirinde yanlış renk yok; CI denetler), ama okuma oranı düşük: 3 etikette tablo bulunamadı, 17'si şüpheli (renk yok, kullanıcıya soruluyor), yalnızca 14'ünde renk var. Ölçüm: `node test/olcum_besin.js --metin`.
 - Başlıca nedenler (Google Vision'ın metin sırası): değerler satır adından önce ya da tablonun sonunda toplu okunuyor (IMG_3937, 3933, 3943, 3949, 3951); "Yağ" OCR'da "Yad" okunuyor (3926); kJ/kcal ters sırada ("682 kcal/2667k", 3926; "kcal/kj", 3939); yalnızca Almanca/Fransızca/Felemenkçe/İsveççe tablo (3932, Türkçe yok); küçük, düşük çözünürlüklü fotoğraf (3931, 3924).

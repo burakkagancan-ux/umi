@@ -25,9 +25,12 @@ module.exports=async({br,B,opt,ok,server})=>{
   await p.setInputFiles('#dosya',path.join(R,'icon-192.png'));
   await p.waitForFunction(()=>getComputedStyle(document.getElementById('cropwrap')).display==='block',null,{timeout:5000});
   await p.click('#ornek');ok(await fotoYok(),'örnek metinde fotoğraf temizlenir');
+  // Fotoğraf okunur (okunamazsa önceki ürünün sonucu silinir, 1b3); kayıt bu okumanın sonucuyla yapılır
+  const ocr0=await p.evaluate(()=>OCR_URL),ocrYol0=u=>u.href.startsWith(ocr0)&&u.pathname==='/';
+  await p.route(ocrYol0,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'Şeker, E330'})}));
   await p.setInputFiles('#dosya',path.join(R,'icon-192.png'));
   await p.waitForFunction(()=>getComputedStyle(document.getElementById('cropwrap')).display==='block',null,{timeout:5000});
-  await p.waitForSelector('#sonuc .resbar .kayitb');await p.click('#sonuc .resbar .kayitb');
+  await p.waitForSelector('#sonuc .resbar .kayitb');await p.unroute(ocrYol0);await p.click('#sonuc .resbar .kayitb');
   await p.waitForSelector('#sheet:not([hidden]) .kname input');await p.fill('#sheet .kname input','Foto deneme');
   await p.evaluate(()=>[...document.querySelectorAll('#sheet button')].find(b=>b.textContent===t('kayit.kaydet')).click());
   await p.waitForFunction(()=>getComputedStyle(document.getElementById('cropwrap')).display==='none',null,{timeout:5000}).catch(()=>{});
@@ -49,6 +52,42 @@ module.exports=async({br,B,opt,ok,server})=>{
   ok(await p.evaluate(()=>histLoad().length)===n0+1,'yeniden okuma yeni kayıt açmaz');
   await p.unroute(ocrYol);
   await p.click('#ornek');
+  }
+
+  // 1b3) Okuma hatası (C-19 bozma turu 17.12.2026): gerçek boyutlu fotoğrafta mesaj fotoğrafın altında ekran dışında kalıyordu (O-1) ve yeni
+  // fotoğraf okunamayınca önceki ürünün metni ve sonucu kalıyordu (O-2). Üç telefon boyunda: önce A okunur, sonra B fotoğrafı tavana takılır;
+  // mesaj kaydırma çağrılmadan görünür (ekranın ve alt menünün içinde), metin kutusu boş, A'nın sonuç kartı yok.
+  {
+  const zlib=require('zlib'),W=1200,H=1600,ham=Buffer.alloc((W*3+1)*H,0xd8);for(let y=0;y<H;y++)ham[y*(W*3+1)]=0;
+  const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
+  const yigin=(t,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]),c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
+  const ih=Buffer.alloc(13);ih.writeUInt32BE(W,0);ih.writeUInt32BE(H,4);ih[8]=8;ih[9]=2;
+  const buyuk={name:'etiket.png',mimeType:'image/png',buffer:Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),yigin('IHDR',ih),yigin('IDAT',zlib.deflateSync(ham)),yigin('IEND',Buffer.alloc(0))])};
+  const ocr=await p.evaluate(()=>OCR_URL),ocrYol=u=>u.href.startsWith(ocr)&&u.pathname==='/';
+  for(const [w,h] of [[320,568],[375,667],[390,844]]){
+    await p.setViewportSize({width:w,height:h});await p.click('#ornek');await p.evaluate(()=>scrollTo(0,0));
+    let istek=0;
+    await p.route(ocrYol,r=>{istek++;r.fulfill(istek===1?{status:200,contentType:'application/json',body:JSON.stringify({text:'Su, şeker, E102'})}
+      :{status:503,contentType:'application/json',body:JSON.stringify({error:'x',kod:'tavan'})})});
+    await p.setInputFiles('#dosya',buyuk);
+    await p.waitForFunction(()=>document.getElementById('metin').value==='Su, şeker, E102'&&document.querySelectorAll('#sonuc .res').length>0,null,{timeout:8000}).catch(()=>{});
+    ok(await p.inputValue('#metin')==='Su, şeker, E102','okuma hatası '+w+'x'+h+': önkoşul, A okundu');
+    await p.evaluate(()=>scrollTo(0,0));
+    await p.setInputFiles('#dosya',buyuk);
+    await p.waitForFunction(()=>document.getElementById('st').textContent===t('ocr.tavan'),null,{timeout:8000}).catch(()=>{});
+    const d=await yerlesince(()=>p.evaluate(()=>{const r=document.getElementById('st').getBoundingClientRect(),m=document.querySelector('.tabbar').getBoundingClientRect();
+      return {mesaj:document.getElementById('st').textContent===t('ocr.tavan'),ust:r.top,alt:r.bottom,menu:m.top,yuk:r.height,metin:document.getElementById('metin').value,kart:document.querySelectorAll('#sonuc .res').length}}).then(JSON.stringify),3000).then(JSON.parse);   // kaydırma yerleşince
+    ok(d.mesaj&&istek===2,'okuma hatası '+w+'x'+h+': tavan mesajı yazıldı');
+    ok(d.yuk>0&&d.ust>=0&&d.alt<=d.menu,'okuma hatası '+w+'x'+h+': mesaj kaydırmadan görünür (ekranda, alt menünün üstünde): '+JSON.stringify(d));
+    ok(d.metin===''&&d.kart===0,'okuma hatası '+w+'x'+h+': önceki ürünün metni ve sonucu kalmaz: '+JSON.stringify(d));
+    await p.unroute(ocrYol);
+  }
+  // Tavan denetlenemedi (Worker kod "gecici", D-1): "ay doldu" değil "şu an kullanılamıyor" denir
+  await p.setViewportSize(opt.viewport||{width:1280,height:900});
+  await p.route(ocrYol,r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'x',kod:'gecici'})}));
+  await p.setInputFiles('#dosya',buyuk);
+  ok(await yerlesince(()=>p.textContent('#st'),5000)===await p.evaluate(()=>t('ocr.gecici')),'okuma hatası: kod gecici → ocr.gecici mesajı');
+  await p.unroute(ocrYol);await p.click('#ornek');
   }
 
   // 1c) Barkod: elle giriş (kamera testte yok) → uygulamadaki Open Food Facts verisinden içerik + kaynak kartı; geçersiz ve bulunamayan barkod

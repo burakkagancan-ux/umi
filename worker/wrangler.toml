@@ -5,6 +5,9 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 keep_vars = true
+# Dal önizlemeleri kapalı (C-19 bozma turu 17.12.2026, O-3): önizleme sürümü aynı VISION_KEY'i paylaşır ve eski daldaki kod aylık
+# tavanı tanımaz; tahmin edilebilir önizleme adresi Google'a tavansız yol açardı. test/ocr_tavan_ayar.js denetler.
+preview_urls = false
 
 # ALLOWED_ORIGIN ve VISION_KEY panelde (Settings > Variables and Secrets) tanımlı; keep_vars = true
 # sayesinde dağıtım onları silmez. Burada tekrar tanımlanmaz (gizli değişkenle çakışmasın diye).
@@ -18,6 +21,17 @@ head_sampling_rate = 1
 
 [observability.logs]
 invocation_logs = false
+
+# C-19 aylık Google tavanı (17.12.2026, belgeler/mimari/okuma.md §2): ayda Google Cloud Vision'a gidecek en çok okuma (Pasifik saatiyle ay).
+# Dolunca Worker Google'a gitmez, uygulama "barkodu okutun ya da içeriği yazın" der. 1000 = Google'ın aylık ücretsiz kotası (fatura 0 $).
+# Yükseltmek: bu satırı değiştirip main'e birleştirmek (1.000 üstü her 1.000 okuma 1,50 $). test/ocr_tavan_ayar.js bu satırın varlığını denetler.
+# Ağ başına günlük sınır (17.12.2026, kullanıcı kararı: tek kişi aylık tavanı tek başına dolduramasın): aynı ağdan (IPv4 adresi ya da
+# IPv6 /64) günde en çok bu kadar Google okuması; dolunca "bugün bu bağlantıdan…" mesajı. KATKI_TUZ secret'ı yoksa uygulanmaz (yönetimde
+# "kapalı"). 10 seçildi (doğrulanmadı): 10 × 31 = 310 < 1000, tek ağ ayın en çok üçte birini kullanır. Mobil operatörlerin ortak IPv4
+# adresinde (CGNAT) birçok kullanıcı aynı sınırı paylaşır. test/ocr_tavan_ayar.js OCR_AG_GUN × 31 < OCR_AY_TAVAN'ı denetler.
+[vars]
+OCR_AY_TAVAN = "1000"
+OCR_AG_GUN = "10"
 
 # IP başına dakikada en fazla 6 okuma
 [[ratelimits]]

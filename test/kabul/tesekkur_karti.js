@@ -101,12 +101,14 @@ async function sayfa(ctx,adres,metin,zaman){
     r={p,errs};
   }else r=await ac(ctx,adres);
   r.kayit=[];
+  // İlk kayıt isteği taklit route'a ulaşınca çözülür (kart istekten önce çizilebilir; okuma bu sözü bekler)
+  let geldi;r.kayitGeldi=new Promise(c=>{geldi=c});
   await r.p.route(/inapp-ocr-[^/]*\.workers\.dev/,q=>{
     const rq=q.request();let g=null;
     if(rq.method()==='POST'){try{g=JSON.parse(rq.postData()||'')}catch(e){}}
     const u=rq.url().split('?')[0];
     if(g&&typeof g.image==='string')return json(q,{text:metin||ICERIK});
-    if(rq.method()==='POST'&&/\/(urun|besin)(\/|$)/.test(u)){r.kayit.push(u);return json(q,{ok:true})}
+    if(rq.method()==='POST'&&/\/(urun|besin)(\/|$)/.test(u)){r.kayit.push(u);geldi(true);return json(q,{ok:true})}
     return q.abort();
   });
   return r;
@@ -135,6 +137,12 @@ async function ekle(ctx,B,d,kod,o,ok,e){
   }
   return r;
 }
+// Kayıt isteğinin (POST /urun|/besin) route'a ulaşmasını en çok sn saniye bekler; ulaştıysa true
+async function kayitBekle(r,sn){
+  let z;
+  try{return await Promise.race([r.kayitGeldi,new Promise(c=>{z=setTimeout(()=>c(false),sn*1000)})])}
+  finally{clearTimeout(z)}
+}
 const kartBul=(p,d)=>p.getByRole('status').filter({hasText:d.baslik});
 async function kartMetni(p,d){
   const k=kartBul(p,d);
@@ -146,7 +154,7 @@ async function kartDenetle(r,d,e,ok,b){
   const p=r.p,k=kartBul(p,d);
   const var_=await gorunur(k,5000);
   ok(var_,e+': "'+d.kaydet+'" sonrasında "'+d.baslik+'" içeren durum kartı (role=status) görünmüyor');
-  ok(r.kayit.length>0,e+': Worker\'a kayıt (POST /urun) gitmedi');
+  ok(await kayitBekle(r,5),e+': Worker\'a kayıt (POST /urun) gitmedi');
   if(!var_)return '';
   ok(await gorunur(k.getByRole('heading',{name:d.baslik}),1000),e+': kartta "'+d.baslik+'" başlığı (heading) yok');
   const m=await kartMetni(p,d);
@@ -203,6 +211,8 @@ module.exports=async({br,B,opt,ok})=>{
         // Ölçüt 9: Hayır → kart çıkmaz, kayıt gitmez
         {
           const r=await ekle(ctx,B,T,KOD[0],{cevap:'hayir',zaman:EKIM},ok,'TR Hayır');
+          // Tetikleyen olay: soru çıktı ve "Hayır" basıldı (ekle ok'ladı); "gitmedi" ancak kısa pencereden sonra okunur
+          ok(r.soru,'TR Hayır: soru çıkmadığı için "Hayır" yolu sınanmadı');
           await r.p.waitForTimeout(1500);
           ok(!await gorunur(r.p.getByText(T.baslik,{exact:true}),500),'TR Hayır: "Hayır" sonrasında "'+T.baslik+'" kartı çıktı');
           ok(r.kayit.length===0,'TR Hayır: "Hayır" sonrasında Worker\'a kayıt gitti');
