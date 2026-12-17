@@ -82,7 +82,7 @@ function showRecord(r){
     box.appendChild(rw);
   }
   footer(box,r);
-  rozetSay("okur",ansTur(r),r.id,function(c){box.insertBefore(c,box.firstChild)});
+  rozetSay("okur",ansTur(r),r.id,function(c){var rk=box.querySelector("section.card.risk");box.insertBefore(c,rk||null)});
 }
 function uretimAd(c){return {dogal:t("ans.uretim.dogal"),fermente:t("ans.uretim.fermente"),islenmis:t("ans.uretim.islenmis"),sentetik:t("ans.uretim.sentetik"),belirsiz:t("ans.uretim.belirsiz")}[c]}
 function panelGenel(r){
@@ -231,7 +231,10 @@ function gDagilim(hd,L){
   var d=h("span","gdag");d.setAttribute("aria-hidden","true");
   ["r","y","g","n"].forEach(function(k){if(s[k]){var e=h("span",k);e.style.flex=String(s[k]);d.appendChild(e)}});
   hd.appendChild(d);
-  hd.appendChild(h("span","vh",[[s.r,"risk.uyari"],[s.y,"risk.dikkat"],[s.g+s.n,"risk.yok"]].filter(function(x){return x[0]}).map(function(x){return t(x[1])+" "+dilSayi(x[0])}).join(", ")));
+  // Uyarı ve dikkat sayısı görünür metin (renk tek başına değil; UI/UX değerlendirmesi U7, 17.12.2026); uyarısızların sayısı yalnız ekran okuyucuya
+  var gs=[[s.r,"risk.uyari"],[s.y,"risk.dikkat"]].filter(function(x){return x[0]}).map(function(x){return t(x[1])+" "+dilSayi(x[0])});
+  if(gs.length)hd.appendChild(h("span","gsay",gs.join(" · ")));
+  if(s.g+s.n)hd.appendChild(h("span","vh",(gs.length?", ":"")+t("risk.yok")+" "+dilSayi(s.g+s.n)));
 }
 
 /* ---------- Açılış ---------- */

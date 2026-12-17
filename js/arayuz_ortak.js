@@ -91,3 +91,11 @@ function card(cls,title,lines){
 }
 /* Profil kartı verisini (js/profil_kart.js) çizer; {ozel:"zehir"} satırı Zehir Danışma Hattı kutusu (js/arayuz_temizlik.js) */
 function kartEl(v){return card(v.cls,v.title,v.lines.map(function(l){return typeof l==="string"?l:l&&l.ozel==="zehir"?zehirHatti():null}))}
+/* "Hiçbir şey bulunamadı" iletisi "Okunan Metin"i açıp düzeltmeyi söylüyordu ama bölüm kapalı kalıyordu (UI/UX değerlendirmesi U11, 17.12.2026):
+   iletinin altında bölümü açan ve metin kutusuna odaklanan düğme. */
+function ortakOkunanDugme(){
+  var b=el("button","alt okduzelt",t("sayfa.okunan_duzelt"));b.type="button";
+  b.onclick=function(){var d=$("okunan");if(d)d.open=true;var m=$("metin");if(m){m.focus();if(m.scrollIntoView)m.scrollIntoView({block:"center"})}};
+  return b;
+}
+function ortakBosSonuc(box,msg){box.textContent="";box.appendChild(el("p","bosmsg",msg));box.appendChild(ortakOkunanDugme())}

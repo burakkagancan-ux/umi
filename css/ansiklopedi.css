@@ -80,6 +80,7 @@ input[type=search]:focus{outline:3px solid var(--ok);outline-offset:1px}
 h1{letter-spacing:-.01em}
 input[type=search]{border-radius:16px}
 .fils{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:4px -2px 0;scrollbar-width:none}
+@media (max-width:520px){.fils{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}   /* dar ekranda satırın kaydığı belli olsun (U18) */
 .fils .okfil,.fils .rfil{flex:none;display:inline-flex;align-items:center;gap:7px;margin:0;white-space:nowrap}
 .fils .rfil .n{font-weight:500;opacity:.8}
 .fils .dot{width:9px;height:9px;border-radius:50%}.rfil.red .dot{background:var(--hic)}.rfil.amber .dot{background:var(--ambc)}.rfil.green .dot{background:var(--yesil)}
@@ -100,3 +101,6 @@ details.kdrop>summary>span:first-child,details.gdrop>summary>span:first-child{fl
 details.kdrop>summary>.n,details.gdrop>summary>.n{flex:none;min-width:3ch;text-align:end;font-variant-numeric:tabular-nums}
 /* Koyu tema (17.10.2026; belirteçler tema.css'te): iki renkli risk simgeleri css/ocr.css'teki gibi açık tona çevrilir */
 [data-tema="koyu"] .risk .ico,[data-tema="koyu"] .mini{filter:invert(1) hue-rotate(180deg)}
+/* Grup başlığında uyarı/dikkat sayısı görünür metin (renk tek başına değil; UI/UX U7, 17.12.2026) */
+details.gdrop>summary .gsay{font:500 12px var(--bf);color:var(--mute);flex:none;white-space:nowrap}
+@media (max-width:380px){details.gdrop>summary{flex-wrap:wrap;row-gap:2px;padding-block:6px}details.gdrop>summary .gsay{order:5;flex-basis:100%}}

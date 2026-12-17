@@ -155,7 +155,7 @@ function comedoCard(res){
 }
 function renderK(res){
   var box=$("sonuc");box.textContent="";
-  if(!res.length){box.textContent=t("koz.liste_yok");return}
+  if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"));return}
   var S=summarizeK(res,KIDX);
   if(S.cancer.length){
     var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));

@@ -190,9 +190,9 @@ function render(res,br){
   var box=$("sonuc");box.textContent="";LAST=res;LASTBR=br||[];
   var S=summarize(res,IDX);LASTSUM=S;
   if(!res.length&&!LASTBR.length){
-    box.textContent=t("gida.eslesme_yok");
+    ortakBosSonuc(box,t("gida.eslesme_yok"));
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
-    var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(besinKart(tx))}
+    var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
     return;
   }
   if(S.cancer.length){
@@ -250,4 +250,7 @@ function runIc(){
 // Metin elle düzeltildiğinde sonuç kendiliğinden güncellenir (yazmayı bitirmesi beklenir)
 var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=null;clearTimeout(RUN_T);RUN_T=setTimeout(run,600)});
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
-$("ornek").onclick=function(){HSCAN=HOCR=true;fotoTemizle();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+/* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
+   "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */
+var SONUC_KAYDIR=false;
+$("ornek").onclick=function(){HSCAN=HOCR=true;fotoTemizle();ST.textContent="";SONUC_KAYDIR=true;$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
