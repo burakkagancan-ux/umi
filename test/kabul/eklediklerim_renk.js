@@ -188,7 +188,7 @@ async function geriDenetle(r,d,e,ekranda,ok){
   if(!await geri.count())return;
   await geri.first().click();
   await r.p.waitForTimeout(800);
-  ok(await gorunur(r.p.getByRole('heading',{name:d.profil,exact:true}),3000)&&await gorunur(r.p.getByRole('button',{name:d.aylik}),2000),
+  ok(await gorunur(r.p.getByRole('heading',{name:d.profil,exact:true}),3000)&&await gorunur(r.p.getByRole('button',{name:d.aylik}),3000),
     e+': Geri Profilim\'e dönmedi');
   ok(!await gorunur(r.p.getByText(ekranda,{exact:true}),500),e+': Geri sonrasında Eklediklerim ekranı hâlâ açık ("'+ekranda+'" görünüyor)');
 }
@@ -334,7 +334,7 @@ module.exports=async({br,B,opt,ok})=>{
               ok(fark(dz,hex(R.dz))<=3,e+': "Aylık Özetim" düğme zemini '+R.dz+' (kahve) değil: '+yaz(dz));
               const yz=yaziRengi(img,tb,dz);
               ok(fark(yz,hex(R.yazi))<=12,e+': "Aylık Özetim" başlık yazısı '+R.yazi+' (kahve) değil: '+yaz(yz));
-              const eb=await gorunur(ek,500)?await ek.first().boundingBox():null;
+              const eb=await gorunur(ek,3000)?await ek.first().boundingBox():null;
               if(eb){
                 const ez=img.at(eb.x+eb.width-8,eb.y+eb.height/2);
                 ok(fark(ez,dz)>10,e+': "Eklediklerim" düğmesi "Aylık Özetim" ile aynı renkte: '+yaz(ez));

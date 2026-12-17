@@ -197,6 +197,7 @@ export async function yonetimApi(request, env, db, yol, R) {
     const simdi = Date.now(), ilk = olcumGun(simdi - (OLCUM_AYAR.gunSay - 1) * 864e5);
     const { results } = await db.prepare("SELECT gun, ad, n FROM olcum WHERE gun >= ?").bind(ilk).all();
     const oz = olcumOzet(results || [], env.SAYAC ? await sayacGunler(env.SAYAC) : {}, simdi), ay = ocrAy(simdi);
+    oz.esik = { barkod: OLCUM_AYAR.barkodEsik, enAz: OLCUM_AYAR.ulkeEnAz, kova: OLCUM_AYAR.sureKova };   // C-20/C-21 sayfada gösterilir
     // C-19: bu ay Google'a giden okuma ve tavan (tavan yoksa null)
     const o = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first();
     const tv = Number(env.OCR_AY_TAVAN);
@@ -485,6 +486,22 @@ function olcum(){
      ["Paylaşım",o.paylasim+" (taramaya oranı "+yuzde(o.paylasim,o.tarama)+")"],
      ["7. günde geri dönen",oranMetin(o.d7)],["30. günde geri dönen",oranMetin(o.d30)]].forEach(function(x){var li=el("li");li.appendChild(el("b",null,x[0]+": "));li.appendChild(document.createTextNode(String(x[1])));ul.appendChild(li)});
     d.appendChild(ul);
+    // C-20 (okuma.md §3): ülke başına "barkod okutuldu ve içerik bulundu" oranı; ülke uygulamadaki ayardan, listesi veriden (elle değil)
+    d.appendChild(el("h2",null,"Ülkeye Göre Barkod (Son "+j.gunler.length+" Gün)"));
+    d.appendChild(el("p","kucuk","Gıdada barkod-önce eşiği "+yuzde(j.esik.barkod,1)+"; oran ancak en az "+j.esik.enAz+" okumayla geçerli sayılır. “-”: ülke seçilmemiş (dil Türkçe değilse varsayılan). Kısıtlı barkod (mağaza içi, kupon) sayılmaz."));
+    if(!o.ulke.length)d.appendChild(el("p",null,"Henüz barkod okuması yok."));
+    else{var ut=el("table"),uh=el("tr");["Ülke","Bulundu","Bulunamadı","Oran","Durum"].forEach(function(x){uh.appendChild(el("th",null,x))});ut.appendChild(uh);
+      o.ulke.forEach(function(x){var r=el("tr");r.appendChild(el("td","kod",x.u));r.appendChild(el("td",null,x.b));r.appendChild(el("td",null,x.y));r.appendChild(el("td",null,yuzde(x.b,x.n)));
+        r.appendChild(el("td",x.gecti?"rozet ok":null,x.u==="-"?"ülke seçilmemiş":!x.yeterli?"veri az ("+x.n+"/"+j.esik.enAz+")":x.gecti?"eşiği geçti: barkod önce":"eşiğin altında: etiket önce"));ut.appendChild(r)});
+      var uw=el("div","tablo");uw.appendChild(ut);d.appendChild(uw)}
+    // C-21 (okuma.md §4): okutmadan sonuca süre kovaları, son 7 gün
+    d.appendChild(el("h2",null,"Okutmadan Sonuca Süre (Son 7 Gün)"));
+    var kv=j.esik.kova,kad=["< "+kv[0]+" ms"].concat(kv.slice(1).map(function(v,i){return kv[i]+"–"+v+" ms"})).concat(["≥ "+kv[kv.length-1]+" ms"]);
+    var st=el("table"),sh=el("tr");["Okuma","Sayı","Hedef","Hedefin altında"].concat(kad).forEach(function(x,i){sh.appendChild(el("th",i>3?"gizle":null,x))});st.appendChild(sh);
+    [["b","Barkod"],["c","Etiket, cihazda"],["g","Etiket, Google"]].forEach(function(a){var s=o.sure[a[0]],r=el("tr");
+      r.appendChild(el("td",null,a[1]));r.appendChild(el("td",null,s.n));r.appendChild(el("td",null,(s.hedef/1000)+" sn"));r.appendChild(el("td",null,s.n?yuzde(s.hedefAlti,s.n):"—"));
+      s.kova.forEach(function(v){r.appendChild(el("td","gizle",v))});st.appendChild(r)});
+    var sw=el("div","tablo");sw.appendChild(st);d.appendChild(sw);
     d.appendChild(el("h2",null,"Gün Gün"));
     var tb=el("table"),h=el("tr");["Gün","Açan","Yeni","Tarama","Gıda / Koz. / Tem.","Foto / Barkod / Yok","Paylaşım","7. Gün","30. Gün"].forEach(function(x,i){h.appendChild(el("th",i===4||i===5?"gizle":null,x))});tb.appendChild(h);
     j.gunler.forEach(function(g){

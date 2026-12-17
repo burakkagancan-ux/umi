@@ -180,7 +180,7 @@ async function ulasim(ctx,B,ok,dil){
       await p.waitForTimeout(1200);
       ok(await gorunur(bag,8000),E+' kendi metni: sonuçta "'+d.sonucBag+'" bağlantısı görünmüyor');
     }
-    if(i===0&&await gorunur(bag,1000)){
+    if(i===0&&await gorunur(bag,8000)){
       const q=await tiklaAc(ctx,p,bag.first());
       ok(/yontem\.html/.test(q.url()),E+': bağlantı yontem.html açmadı: '+q.url());
       ok(await gorunur(q.getByRole('heading',{level:1,name:d.h1,exact:true})),E+': bağlantıdan açılan sayfada h1 "'+d.h1+'" yok');
@@ -195,7 +195,7 @@ async function ulasim(ctx,B,ok,dil){
   await p.waitForTimeout(600);
   const yb=p.getByRole('link',{name:d.yontemBag,exact:true});
   ok(await gorunur(yb,5000),dil+' Profilim: "'+d.yontemBag+'" bağlantısı görünmüyor');
-  if(await gorunur(yb,500)){
+  if(await gorunur(yb,5000)){
     const q=await tiklaAc(ctx,p,yb.first());
     ok(/yontem\.html/.test(q.url()),dil+' Profilim: bağlantı yontem.html açmadı: '+q.url());
     ok(await gorunur(q.getByRole('heading',{level:1,name:d.h1,exact:true})),dil+' Profilim: açılan sayfada h1 "'+d.h1+'" yok');

@@ -49,7 +49,7 @@ function toplulukAc(){
 function toplulukListe(hd,ul){
   var tur=TOPLULUK_SUZ;
   ul.textContent="";ul.appendChild(el("p","mut",t("ortak.yukleniyor")));
-  Promise.all([barkodWorker("/topluluk?tur="+tur),barkodOffYukle()]).then(function(s){
+  Promise.all([barkodWorker("/topluluk?tur="+tur),barkodOffYukle(5000)]).then(function(s){
     if(!document.body.classList.contains("mode-topluluk")||tur!==TOPLULUK_SUZ)return;
     var j=s[0];ul.textContent="";
     if(!j||j.devreDisi||!Array.isArray(j.eksik)){hd.textContent="";hd.appendChild(el("p","mut",t("ekle.ulasilamadi")));return}
@@ -89,7 +89,7 @@ function toplulukUrun(kod,tur){
   history.replaceState(null,"",location.pathname+location.search);tabSync();
   window.scrollTo(0,0);
   if(tur&&tur!==MODE){$("metin").value="";setMode(tur,true)}
-  barkodIsle(kod);
+  barkodIsle(kod,{olcum:false});   // okutma değil: C-20/C-21 ölçümüne girmez (bozma turu B3)
 }
 function toplulukKapat(){
   document.body.classList.remove("mode-topluluk");$("topluluk").hidden=true;

@@ -15,6 +15,7 @@
 //   GLOBAL_LIMIT    rate limit      tüm kullanıcılar için dakikada en fazla istek (Cloudflare konumu başına)
 //   SAYAC           KV (isteğe bağlı) anonim paylaşım sayacı; bağlı değilse /sayac istekleri sayılmadan 204 döner
 //   SAYAC_LIMIT     rate limit      paylaşım sayacı için IP başına sınır
+//   OLCUM_LIMIT     rate limit      ölçüm (/olcum) için IP başına sınır (yoksa SAYAC_LIMIT)
 //
 //   URUNLER         D1 (isteğe bağlı) barkodlu ürün veritabanı (kullanıcı katkısı); bağlı değilse /urun sessizce devre dışı
 //   BARKOD_LIMIT    rate limit      barkod uç noktaları için IP başına sınır
@@ -200,8 +201,11 @@ async function sayac(request, env, allowed, R) {
 async function olcum(request, env, allowed, R) {
   if (request.method !== "POST") return R(405, { error: "Yalnızca POST isteği kabul edilir." });
   if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor." });
-  if (env.SAYAC_LIMIT) {   // paylaşım sayacıyla aynı sınır, ayrı anahtar (IP saklanmaz, yalnızca sınırın anahtarı)
-    const { success } = await env.SAYAC_LIMIT.limit({ key: "olcum:" + (request.headers.get("CF-Connecting-IP") || "bilinmiyor") });
+  // Kendi sınırı (OLCUM_LIMIT, dakikada 60): barkod başına 3 olay (t, s, u) gider; paylaşım sayacının 10'u art arda okutmada ve ortak
+  // IP'de (CGNAT) 4. barkodu düşürüyordu (C-21 bozma turu B5). Bağlama yoksa eski sınır. IP saklanmaz, yalnızca sınırın anahtarı.
+  const lim = env.OLCUM_LIMIT || env.SAYAC_LIMIT;
+  if (lim) {
+    const { success } = await lim.limit({ key: "olcum:" + (request.headers.get("CF-Connecting-IP") || "bilinmiyor") });
     if (!success) return new Response(null, { status: 429 });
   }
   const a = olcumAnahtar(new URL(request.url).searchParams, Date.now());

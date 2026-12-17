@@ -69,6 +69,14 @@ namespace_id = "1003"
   limit = 10
   period = 60
 
+# Ölçüm (/olcum) için IP başına dakikada en fazla 60 istek: barkod başına 3 olay gider; ortak IP'de (CGNAT) birden çok kullanıcı (C-21)
+[[ratelimits]]
+name = "OLCUM_LIMIT"
+namespace_id = "1006"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 # Barkod uç noktaları (/off, /urun) için IP başına dakikada en fazla 30 istek
 [[ratelimits]]
 name = "BARKOD_LIMIT"

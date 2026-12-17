@@ -441,4 +441,28 @@ module.exports=async({br,B,opt,ok,server})=>{
     ok(!e2.length,'yarış: konsol hatası yok: '+e2.join(' | '));
     await c2.close();
   }
+  // 1z2 (17.12.2026): dil dosyası gelmeden "Barkod okut"a dokunulursa alt sayfa çevrilmemiş anahtarlarla açılmaz; dil gelince açılır, tek sayfa
+  {
+    const c3=await br.newContext(opt),q=await c3.newPage(),e3=[];q.on('pageerror',e=>e3.push(e.message));
+    await q.route(/^(?!http:\/\/localhost)/,r=>r.abort());
+    // Kamera isteği sayılır: iki açılış iki akış başlatır, ilki kapanmaz (kamera ışığı yanık kalır)
+    await q.addInitScript(()=>{window.__gum=0;const md=navigator.mediaDevices||(Object.defineProperty(navigator,'mediaDevices',{value:{},configurable:true}),navigator.mediaDevices);
+      md.getUserMedia=()=>{window.__gum++;return new Promise(()=>{})}});
+    let birak;const dilBekle=new Promise(r=>{birak=r});let istendi=false;
+    await q.route(/\/i18n\/tr\.json$/,async r=>{istendi=true;await dilBekle;r.continue().catch(()=>{})});
+    await q.goto(B+'ocr.html',{waitUntil:'domcontentloaded'});
+    for(let i=0;i<100&&!istendi;i++)await q.waitForTimeout(50);   // bekleme-bilerek: dil isteği yakalanana dek yoklama
+    ok(istendi,'1z2 ön koşul: dil dosyası istendi ve bekletiliyor');
+    ok(await q.evaluate(()=>typeof t==='function'&&t('barkod.baslik')==='barkod.baslik'),'1z2 ön koşul: dil yokken çeviri anahtarın kendisini verir');
+    await q.click('#barkodb');await q.click('#barkodb');
+    const ham=await q.evaluate(()=>/barkod\.[a-z_]+/.test(document.body.innerText));
+    ok(!ham,'1z2: dil gelmeden dokunulunca çevrilmemiş anahtar görünmez');
+    birak();
+    ok(await q.waitForFunction(()=>!!document.querySelector('.bsheet'),null,{timeout:10000}).then(()=>true,()=>false),'1z2: dil gelince barkod sayfası açılır (dokunuş kaybolmaz)');
+    const st=await yerlesince(()=>q.evaluate(()=>document.querySelectorAll('.bsheet').length+'|'+/barkod\.[a-z_]+/.test(document.body.innerText)+'|'+!!document.querySelector('[aria-label="Barkod numarası"], input[placeholder]')));
+    ok(st.startsWith('1|false'),'1z2: tek sayfa, çevrilmiş metinlerle ('+st+')');
+    ok(await yerlesince(()=>q.evaluate(()=>window.__gum))===1,'1z2: dil beklenirken iki dokunuş tek kamera isteği başlatır ('+(await q.evaluate(()=>window.__gum))+')');
+    ok(!e3.length,'1z2: sayfa hatası yok: '+e3.join(' | '));
+    await c3.close();
+  }
 };

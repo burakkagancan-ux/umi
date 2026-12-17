@@ -1,6 +1,6 @@
 // Gizlilik dostu ölçüm (A-03): cihazın açılış olayları, geri dönüş penceresi, Worker'ın kabul ettiği satırlar, yönetim özeti.
 // Çalıştır: node test/olcum.js
-const {OLCUM_AYAR,olcumGun,olcumGunGecerli,olcumFark,olcumAcilis,olcumTaramaOlay,olcumSorgu,olcumAnahtar,olcumOzet}=require('./yukle.js');
+const {OLCUM_AYAR,olcumGun,olcumGunGecerli,olcumFark,olcumAcilis,olcumTaramaOlay,olcumSorgu,olcumAnahtar,olcumOzet,olcumKova,olcumSureOlay,olcumUlkeOlay,ULKELER}=require('./yukle.js');
 let fail=0,n=0;const ok=(c,m,x)=>{n++;if(!c){fail++;console.log('HATA',m,x===undefined?'':JSON.stringify(x))}};
 const G=g=>Date.parse(g+'T12:00:00Z');
 const adlar=r=>r.olaylar.map(o=>o.o).join();
@@ -48,6 +48,23 @@ ok(A('o=d7&ilk=2026-10-02')!=='null','bir gün saat payı (14. gün) kabul');
 for(const s of ['','o=x','o=t','o=t&k=f','o=t&k=f&m=x','o=t&k=constructor&m=gida','o=t&k=f&m=__proto__','o=d7','o=d7&ilk=2026-10-10','o=d7&ilk=2026-09-01','o=d30&ilk=2026-10-01','o=d7&ilk=2026-02-30','o=d7&ilk=../x'])
   ok(A(s)==='null','geçersiz ölçüm reddedilir: '+s);
 
+// 4b) C-20 ülke ayrımlı barkod, C-21 süre kovası (okuma.md §3, §4)
+ok(OLCUM_AYAR.sureKova.join()==='500,1000,2000,3000,5000,10000','kova sınırları (ms)',OLCUM_AYAR.sureKova);
+{const K=[[0,0],[499,0],[500,1],[999,1],[1000,2],[1999,2],[2000,3],[2999,3],[3000,4],[4999,4],[5000,5],[9999,5],[10000,6],[3600e3,6]];
+ for(const [ms,z] of K)ok(olcumKova(ms)===z,'kova '+ms+' ms → '+z,olcumKova(ms));
+ for(const ms of [-1,NaN,Infinity,'500',null,undefined])ok(olcumKova(ms)===null,'geçersiz süre kovasız: '+String(ms));}
+ok(olcumSorgu(olcumSureOlay('b',1500))==='o=s&k=b&z=2'&&olcumSorgu(olcumSureOlay('c',300))==='o=s&k=c&z=0'&&olcumSorgu(olcumSureOlay('g',12000))==='o=s&k=g&z=6','süre sorgusu yalnız o, k, z');
+ok(olcumSureOlay('x',100)===null&&olcumSureOlay('b',-5)===null&&olcumSureOlay('f',100)===null,'geçersiz süre olayı gönderilmez');
+ok(olcumSorgu(olcumUlkeOlay('TR',true))==='o=u&u=TR&s=b'&&olcumSorgu(olcumUlkeOlay('GB',false))==='o=u&u=GB&s=y','ülke sorgusu yalnız o, u, s');
+ok(olcumSorgu(olcumUlkeOlay('',true))==='o=u&u=-&s=b'&&olcumSorgu(olcumUlkeOlay(null,false))==='o=u&u=-&s=y','ülke seçilmemiş: -');
+ok(olcumSorgu(olcumUlkeOlay('ZZ',true))==='o=u&u=-&s=b','listede olmayan ülke - sayılır (cihaz)');
+ok(A('o=u&u=TR&s=b')==='{"gun":"2026-10-16","ad":"u:TR:b"}'&&A('o=u&u=-&s=y')==='{"gun":"2026-10-16","ad":"u:-:y"}'&&A('o=u&u=GB&s=y')==='{"gun":"2026-10-16","ad":"u:GB:y"}','ülke satırı bugüne');
+ok(A('o=s&k=b&z=0')==='{"gun":"2026-10-16","ad":"s:b:0"}'&&A('o=s&k=c&z=6')==='{"gun":"2026-10-16","ad":"s:c:6"}'&&A('o=s&k=g&z=3')==='{"gun":"2026-10-16","ad":"s:g:3"}','süre satırı bugüne');
+for(const s of ['o=u','o=u&u=TR','o=u&u=TR&s=x','o=u&u=ZZ&s=b','o=u&u=tr&s=b','o=u&u=__proto__&s=b','o=u&u=TR%00&s=b','o=u&u=TRR&s=b',
+  'o=s','o=s&k=b','o=s&k=x&z=1','o=s&k=f&z=1','o=s&k=b&z=7','o=s&k=b&z=-1','o=s&k=b&z=01','o=s&k=b&z=1.0','o=s&k=b&z= 1','o=s&k=constructor&z=1'])
+  ok(A(s)==='null','geçersiz ölçüm reddedilir: '+s);
+ok(ULKELER.every(u=>A('o=u&u='+u+'&s=b')!=='null'),'uygulamadaki her ülke kabul edilir (elle liste yok: ULKELER)');
+
 // 5) Yönetim özeti
 {
   const sat=[{gun:'2026-10-16',ad:'a',n:10},{gun:'2026-10-16',ad:'n',n:3},{gun:'2026-10-16',ad:'t:f:gida',n:5},{gun:'2026-10-16',ad:'t:b:koz',n:2},{gun:'2026-10-16',ad:'t:y',n:1},
@@ -63,6 +80,29 @@ for(const s of ['','o=x','o=t','o=t&k=f','o=t&k=f&m=x','o=t&k=constructor&m=gida
   ok(o.gunler.find(g=>g.gun==='2026-10-05').acik7&&!o.gunler.find(g=>g.gun==='2026-10-01').acik7,'pencere sürüyor işareti');
   ok(o.ozet.d30===null,'30. gün penceresi kapanmış yeni cihazlı gün yoksa oran yok');
   ok(olcumOzet([],{},S).ozet.d7===null,'boş tablo');
+}
+// 5b) Yönetim: ülke başına barkod bulunma oranı (C-20; pencerenin bütün günleri) ve süre kovaları (C-21; son 7 gün)
+{
+  ok(OLCUM_AYAR.barkodEsik===0.5&&OLCUM_AYAR.ulkeEnAz===30,'eşik %50 (kullanıcı kararı), en az 30 okuma',OLCUM_AYAR);
+  ok(OLCUM_AYAR.sureHedef.b===1000&&OLCUM_AYAR.sureHedef.c===2000&&OLCUM_AYAR.sureHedef.g===2000,'süre hedefi: barkod 1 sn, etiket 2 sn',OLCUM_AYAR.sureHedef);
+  const sat=[{gun:'2026-10-16',ad:'u:TR:b',n:20},{gun:'2026-10-16',ad:'u:TR:y',n:5},{gun:'2026-09-01',ad:'u:TR:b',n:10},
+    {gun:'2026-10-15',ad:'u:GB:b',n:14},{gun:'2026-10-15',ad:'u:GB:y',n:16},{gun:'2026-10-16',ad:'u:-:y',n:3},{gun:'2026-10-16',ad:'u:-:b',n:1},
+    {gun:'2026-10-16',ad:'u:US:b',n:29},{gun:'2026-08-01',ad:'u:US:b',n:500},
+    {gun:'2026-10-16',ad:'s:b:0',n:4},{gun:'2026-10-16',ad:'s:b:1',n:3},{gun:'2026-10-16',ad:'s:b:2',n:2},{gun:'2026-10-12',ad:'s:b:6',n:1},{gun:'2026-10-01',ad:'s:b:0',n:50},
+    {gun:'2026-10-16',ad:'s:g:2',n:5},{gun:'2026-10-16',ad:'s:g:3',n:5},{gun:'2026-10-16',ad:'s:c:1',n:2}];
+  const o=olcumOzet(sat,{},S),U={};for(const x of o.ozet.ulke)U[x.u]=x;
+  ok(o.ozet.ulke.map(x=>x.u).join()==='TR,GB,US,-','ülkeler okuma sayısına göre (çoktan aza); pencere dışı gün sayılmaz',o.ozet.ulke.map(x=>x.u+':'+x.n));
+  ok(U.TR.b===30&&U.TR.y===5&&U.TR.n===35&&Math.abs(U.TR.oran-30/35)<1e-9&&U.TR.yeterli&&U.TR.gecti,'TR: 60 gün içindeki bütün günler, eşiği geçti',U.TR);
+  ok(U.GB.n===30&&Math.abs(U.GB.oran-14/30)<1e-9&&U.GB.yeterli&&!U.GB.gecti,'GB: tam 30 okuma yeterli, oran %47 eşiğin altında',U.GB);
+  ok(U.US.n===29&&U.US.oran===1&&!U.US.yeterli&&!U.US.gecti,'US: 29 okuma yetersiz (oran %100 olsa da geçmedi); 76 gün önceki 500 sayılmaz',U.US);
+  ok(U['-'].n===4&&!U['-'].gecti,'ülke seçilmemiş ayrı satır ve hiçbir zaman "geçti" değil',U['-']);
+  {const x=olcumOzet([{gun:'2026-10-16',ad:'u:-:b',n:40}],{},S).ozet.ulke[0];
+   ok(x.u==='-'&&x.yeterli&&x.oran===1&&!x.gecti,'ülke seçilmemiş: 40 okuma, oran %100 olsa da "geçti" değil (ülkesi bilinmeyen için geçiş yazılamaz)',x);}
+  const g0=o.gunler[0];ok(g0.ulke.TR.b===20&&g0.ulke.TR.y===5&&g0.sure.b.join()==='4,3,2,0,0,0,0','günlük satırda ülke ve süre',g0);
+  const B=o.ozet.sure.b,G=o.ozet.sure.g,C=o.ozet.sure.c;
+  ok(B.n===10&&B.kova.join()==='4,3,2,0,0,0,1'&&B.hedefAlti===7&&Math.abs(B.oran-0.7)<1e-9,'barkod süresi: son 7 gün, 1 sn altı 7/10 (15 gün önceki 50 sayılmaz)',B);
+  ok(G.n===10&&G.hedefAlti===5&&C.n===2&&C.hedefAlti===2,'etiket süresi: 2 sn altı (kova 0–2)',{G,C});
+  ok(olcumOzet([],{},S).ozet.sure.b.oran===null&&olcumOzet([],{},S).ozet.ulke.length===0,'boş tabloda oran yok');
 }
 
 console.log(fail?fail+' hata / '+n:'tamam: '+n+' denetim');

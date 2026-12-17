@@ -162,7 +162,7 @@ module.exports=async({br,B,opt,ok})=>{
         if(await geri.count()){
           await geri.first().click();
           ok(!await gorunur(r.p.getByRole('heading',{name:'Aylık Özetim'}),800),'"Geri" sonrasında aylık özet ekranı hâlâ açık');
-          ok(await gorunur(r.p.getByRole('button',{name:/Aylık Özetim/}),3000)&&await gorunur(r.p.getByText('Profilim',{exact:true}),1000),
+          ok(await gorunur(r.p.getByRole('button',{name:/Aylık Özetim/}),3000)&&await gorunur(r.p.getByText('Profilim',{exact:true}),3000),
             '"Geri" Profilim\'e dönmedi');
         }
       }

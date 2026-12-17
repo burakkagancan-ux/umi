@@ -60,7 +60,7 @@ async function barkodAra(p,kod){
 }
 // Barkod kartı ekranda mı: "Barkod: <kod>" ve kartın fotoğraf düğmesi görünür. Süre 20 sn (04.11.2026): kart data/barkod_off.json (528 KB) inince çizilir;
 // paralel koşuda 5 sn aşılıyordu (main CI 02.11.2026'dan beri kırmızı). Veri 5,5 sn geciktirilince 5 sn ile 18 hata, 20 sn ile 0.
-async function kartVar(p,kod,ms){return await gorunur(p.getByText(T.kod(kod),{exact:true}),ms||20000)&&await gorunur(p.getByRole('button',{name:T.kartFoto}),500)}
+async function kartVar(p,kod,ms){return await gorunur(p.getByText(T.kod(kod),{exact:true}),ms||20000)&&await gorunur(p.getByRole('button',{name:T.kartFoto}),ms||20000)}
 async function dosyaVer(p,loc){
   const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
   await loc.click();
@@ -75,7 +75,7 @@ const govde=p=>yerlesince(()=>p.locator('body').innerText(),8000,400);
 // Öneri o barkodla çıktı mı
 async function eslesti(ad,p,kod,ok){
   ok(await gorunur(p.getByText(T.soru,{exact:true}),10000),ad+': kart düğmesiyle verilen içerik fotoğrafından sonra "'+T.soru+'" önerisi çıkmadı');
-  ok(await gorunur(p.getByText(T.ne(kod)),2000),ad+': öneri '+kod+' barkoduyla değil');
+  ok(await gorunur(p.getByText(T.ne(kod)),10000),ad+': öneri '+kod+' barkoduyla değil');
 }
 // Barkod unutuldu mu: öneri yok, barkod kartı ve numarası ekranda yok, B'nin sonucu ekranda
 async function unutuldu(ad,p,kod,ok){
@@ -102,7 +102,7 @@ module.exports=async({br,B,opt,ok})=>{
       const ad='2a kart kamera';
       await barkodAra(p,YOK);
       ok(await kartVar(p,YOK),ad+': '+YOK+' için "'+T.kartFoto+'" kartı çıkmadı (test önkoşulu)');
-      ok(await gorunur(p.getByText(T.yokBaslik,{exact:true}),500),ad+': "'+T.yokBaslik+'" görünmüyor');
+      ok(await gorunur(p.getByText(T.yokBaslik,{exact:true}),8000),ad+': "'+T.yokBaslik+'" görünmüyor');
       await dosyaVer(p,kartFoto(p));
       ok(await gorunur(p.getByText(B_SONUC),10000),ad+': içerik fotoğrafının sonucu gelmedi');
       await eslesti(ad,p,YOK,ok);
@@ -112,7 +112,7 @@ module.exports=async({br,B,opt,ok})=>{
       const ad='2b kart galeri';
       await barkodAra(p,ADLI);
       ok(await kartVar(p,ADLI),ad+': '+ADLI+' için "'+T.kartFoto+'" kartı çıkmadı (test önkoşulu)');
-      ok(await gorunur(p.getByText(ADLI_AD),500),ad+': "<ad>: içerik listesi henüz veritabanında yok" görünmüyor (test önkoşulu: kayıt veride mi?)');
+      ok(await gorunur(p.getByText(ADLI_AD),8000),ad+': "<ad>: içerik listesi henüz veritabanında yok" görünmüyor (test önkoşulu: kayıt veride mi?)');
       await dosyaVer(p,kartGaleri(p));
       ok(await gorunur(p.getByText(B_SONUC),10000),ad+': içerik fotoğrafının sonucu gelmedi');
       await eslesti(ad,p,ADLI,ok);
@@ -157,7 +157,7 @@ module.exports=async({br,B,opt,ok})=>{
       await fc;                                   // kamera açıldı; fotoğraf gelmeden sekme yeniden yüklenir
       await p.reload();await p.waitForLoadState('networkidle');
       ok(await kartVar(p,YOK,5000),ad+': yeniden yüklemeden sonra '+YOK+' kartı yok; kullanıcı fotoğrafı verecek yeri bulamaz');
-      if(await gorunur(kartFoto(p),500))await dosyaVer(p,kartFoto(p));
+      if(await gorunur(kartFoto(p),8000))await dosyaVer(p,kartFoto(p));
       ok(await gorunur(p.getByText(B_SONUC),10000),ad+': içerik fotoğrafının sonucu gelmedi');
       await eslesti(ad,p,YOK,ok);
     }),

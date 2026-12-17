@@ -7,6 +7,10 @@ export var BARKOD_AYAR={
   acik:true,
   offDosya:"data/barkod_off.json",
   zamanAsimi:3500,         // Worker sorguları (ms); aşılırsa sıradaki adıma geçilir
+  offErken:400,            // gömülü veri bu sürede gelmezse canlı OFF beklemeden sorulur (CI'da gömülü veri geç inince /off 1,9 sn geç çıkıyordu)
+  offBekle:1500,           // aramada gömülü OFF verisi en çok bu kadar beklenir, sonra canlı OFF sorulur (C-21 bozma turu B1: askıda kalan
+                           // indirme bütün aramaları kilitliyordu)
+  offAski:20000,           // bu süreden uzun askıda kalan indirme bırakılır, sonraki arama yeniden indirir
   katkiEnAzParca:3,        // katkı önerisi için içerik listesinde en az parça
   katkiEnAzOran:0.6,       // ve tanınan parça oranı (gıda, kozmetik)
   benzerlik:0.85           // iki katkı metni bu orandan benzerse aynı içerik sayılır (Worker'da da aynı)
