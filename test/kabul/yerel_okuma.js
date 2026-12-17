@@ -72,6 +72,8 @@ async function dosyaVer(p,loc){
 }
 const kutu=(p,d)=>p.getByPlaceholder(d.ph);
 const govde=p=>p.locator('body').innerText();
+// Görünen sayfa metninde (gizli öğeler sayılmaz) ifade belirene dek yoklar; getByText().first() gizli bir eşleşmeyi seçebilir
+async function metinVar(p,re,ms){const son=Date.now()+ms;while(Date.now()<son){if(re.test(await govde(p)))return true;await bekle(200)}return false}
 async function kutuMetni(p,d,ms){return yerlesince(()=>kutu(p,d).inputValue(),ms||6000,300)}
 async function kutuda(p,d,parca,ms){
   const son=Date.now()+(ms||10000);let t='';
@@ -115,12 +117,20 @@ module.exports=async({br,B,opt,ok})=>{
     isler.push(durum(br,B,opt,ok,A+' 2 güven düşük',d,ZAYIF,{mod:'ok',text:FINDIK,gecikme:2000},async r=>{
       const ad=A+' 2 güven düşük';
       await dosyaVer(r.p,r.p.getByText(d.foto,{exact:true}));
-      await bekle(500);
-      const t=await govde(r.p);
-      ok(d.dogruluyor.test(t),ad+': Worker yanıtı gelmeden doğrulamanın sürdüğünü söyleyen durum yok. Ekran: '+t.replace(/\n+/g,' | ').slice(0,300));
-      ok(!d.bulunamadi.test(t),ad+': Worker yanıtı gelmeden "bulunamadı" görünüyor');
-      ok(!d.tamam.test(t),ad+': Worker yanıtı gelmeden "Okuma tamamlandı" görünüyor');
-      ok(!d.analiz.test(t),ad+': Worker yanıtı gelmeden analiz sonucu görünüyor');
+      // Worker 2 sn sonra yanıtlar: yanıttan önceki pencerede (1,6 sn) 100 ms aralıkla yoklanır; doğrulama durumu en az bir kez
+      // görülmeli, yasak metinler hiç görülmemeli (sabit bir an yerine pencere: paralel koşuda köprü gidiş-dönüşü yavaşlayabilir)
+      let gordu=false,ilk='';const yasak=[];
+      const bas=Date.now();
+      while(Date.now()-bas<1600){
+        const t=await govde(r.p);if(!ilk)ilk=t;
+        if(d.dogruluyor.test(t))gordu=true;
+        if(d.bulunamadi.test(t))yasak.push('bulunamadı');
+        if(d.tamam.test(t))yasak.push('Okuma tamamlandı');
+        if(d.analiz.test(t))yasak.push('analiz sonucu');
+        await bekle(100);
+      }
+      ok(gordu,ad+': Worker yanıtı gelmeden doğrulamanın sürdüğünü söyleyen durum hiç görünmedi. İlk ekran: '+ilk.replace(/\n+/g,' | ').slice(0,300));
+      ok(yasak.length===0,ad+': Worker yanıtı gelmeden görünmemesi gerekenler göründü: '+[...new Set(yasak)].join(', '));
       const son=await kutuda(r.p,d,FPARCA,9000);
       ok(son.includes(FPARCA),ad+': yanıttan sonra kutuda Worker metni ('+FPARCA+') yok: "'+son+'"');
       await bekle(800);
@@ -132,7 +142,7 @@ module.exports=async({br,B,opt,ok})=>{
       isler.push(durum(br,B,opt,ok,A+' 3 '+etiket,d,ZAYIF,{mod},async r=>{
         const ad=A+' 3 '+etiket;
         await dosyaVer(r.p,r.p.getByText(d.foto,{exact:true}));
-        ok(await gorunur(r.p.getByText(d.uyari),12000),ad+': metnin doğrulanamadığını söyleyen uyarı görünmüyor. Ekran: '+(await govde(r.p)).replace(/\n+/g,' | ').slice(0,300));
+        ok(await metinVar(r.p,d.uyari,12000),ad+': metnin doğrulanamadığını söyleyen uyarı görünmüyor. Ekran: '+(await govde(r.p)).replace(/\n+/g,' | ').slice(0,300));
         const t=await kutuMetni(r.p,d,5000);
         ok(t.includes(ZPARCA),ad+': kutuda cihaz metni ("'+ZPARCA+'") yok: "'+t+'"');
         ok(r.worker>=1,ad+': Worker\'a hiç gidilmedi');
