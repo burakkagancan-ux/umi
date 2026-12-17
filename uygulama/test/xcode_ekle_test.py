@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as d:
     for g in ("AcilisLogo.imageset", "AcilisImza.imageset"): shutil.rmtree(os.path.join(APP, "Assets.xcassets", g), ignore_errors=True)
     os.makedirs(os.path.join(APP, "Assets.xcassets", "Splash.imageset"), exist_ok=True)
     PL = os.path.join(d, "ios", "App", "App", "Info.plist"); pl = plistlib.load(open(PL, "rb"))
-    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption", "FirebaseAutomaticScreenReportingEnabled")]: del pl[a]
+    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption", "FirebaseAutomaticScreenReportingEnabled", "FirebaseDataCollectionDefaultEnabled") or a.startswith("GOOGLE_ANALYTICS_DEFAULT_ALLOW_")]: del pl[a]
     plistlib.dump(pl, open(PL, "wb"))
     q = "\n".join(l for l in q.split("\n") if not any(i in l for i in idler))
     q = q.replace("/* Begin PBXNativeTarget section */\n", "/* Begin PBXNativeTarget section */\n" + IKINCI, 1)
@@ -107,6 +107,9 @@ with tempfile.TemporaryDirectory() as d:
        kk.get("NSPrivacyCollectedDataTypePurposes") == ["NSPrivacyCollectedDataTypePurposeAnalytics"],
        "manifestte kaba konum (Analytics IP'den türetir; bozma turu B3): " + str(kk))
     ok(pl.get("FirebaseAutomaticScreenReportingEnabled") is False, "otomatik ekran raporu kapalı (bozma turu B6)")
+    for k in ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE", "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE",
+              "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA", "FirebaseDataCollectionDefaultEnabled"):
+        ok(pl.get(k) is False, "izin yokken kimlik/depolama yok (bozma turu 2, Y1): " + k + "=" + str(pl.get(k)))
     k, cikti = kos(d, "--denetim"); ok(k == 0 and cikti.endswith("tam"), "sonra denetim tam: " + cikti)
     once = open(P, encoding="utf-8").read(); kos(d); ok(open(P, encoding="utf-8").read() == once, "ikinci koşu dosyayı değiştirmez")
     # Kaynak yanlış hedefte: App'ten silinip ikinci hedefe taşınırsa denetim yakalar

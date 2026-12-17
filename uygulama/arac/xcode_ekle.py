@@ -122,7 +122,13 @@ ISTENEN = {"NSCameraUsageDescription": KAMERA, "FIREBASE_ANALYTICS_COLLECTION_EN
            # İhracat uyumu (kapı L-SIFRELEME): yalnız işletim sisteminin HTTPS'i kullanılır, muaf şifreleme
            "ITSAppUsesNonExemptEncryption": False,
            # Yalnız elle verilen ekran adları gitsin; UIViewController sınıfına dayalı otomatik screen_view yok (bozma turu B6)
-           "FirebaseAutomaticScreenReportingEnabled": False}
+           "FirebaseAutomaticScreenReportingEnabled": False,
+           # İzin verilene dek analitik kimliği ve depolama yok (Consent Mode varsayılanı reddedilmiş; bozma turu 2 Y1: izinsiz
+           # ilk açılışta app_instance_id üretildi ve Installation ID istendi). "İzin ver" → js/uygulama_olcum.js setConsent GRANTED.
+           "GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE": False, "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE": False,
+           "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA": False,
+           # Firebase genel veri toplama varsayılanı kapalı (heartbeat vb.); Analytics açıkça setEnabled(true) ile açılır
+           "FirebaseDataCollectionDefaultEnabled": False}
 fark = [a for a, v in ISTENEN.items() if pl.get(a) is not v and pl.get(a) != v or type(pl.get(a)) is not type(v)]
 if fark:
     pl.update(ISTENEN)

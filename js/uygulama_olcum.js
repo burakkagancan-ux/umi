@@ -27,11 +27,14 @@ function faEkranAdi(){var ad=(location.pathname||"").split("/").pop();return FA_
 function faYanit(izin){
   izin=!!izin&&!faSinyal();
   if(typeof depoYaz==="function"&&!depoYaz("fa",{izin:izin})&&!izin&&typeof depoSil==="function")depoSil("fa");
-  faCagir("setEnabled",{enabled:izin});
+  faIzinKur(izin);
   if(izin){var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})}
   else faCagir("resetAnalyticsData");
   var sec=document.getElementById("fasec");if(sec)sec.value=faAcik()?"acik":"kapali";   // Profilim yanıttan önce çizilmiş olabilir
 }
+/* Toplama + Consent Mode birlikte: Info.plist varsayılanı analytics_storage reddedilmiş (uygulama/arac/xcode_ekle.py; bozma turu 2 Y1:
+   izin yokken SDK kimlik üretmesin). İzin verilince analytics_storage GRANTED, reklam onayları hep reddedilmiş kalır. */
+function faIzinKur(izin){faCagir("setConsent",{type:"ANALYTICS_STORAGE",status:izin?"GRANTED":"DENIED"});faCagir("setEnabled",{enabled:!!izin})}
 function faOlay(ad,p){if(FA_OLAYLAR.indexOf(ad)<0||!faEklenti()||!faAcik())return;faCagir("logEvent",{name:ad,params:p||{}})}
 /* İlk açılış sorusu: alttan çıkan, arkası erişilemez kutu (tema.css .faonay); iki eşit düğme (karanlık desen yok), Esc ile kapanmaz. */
 function faSoru(){
@@ -43,13 +46,23 @@ function faSoru(){
   var h=document.createElement("h2");h.id="faonay-t";h.textContent=tt("fa.soru_baslik");
   var m=document.createElement("p");m.id="faonay-m";m.textContent=tt("fa.soru_metin");
   var n=document.createElement("p");n.className="faonay-not";n.textContent=tt("fa.soru_not");
+  var g=document.createElement("div");g.className="faonay-g";   // metin kayar, düğmeler hep görünür (dar ekran, büyük yazı)
   var b=document.createElement("div");b.className="faonay-b";
   var arka=Array.prototype.filter.call(document.body.children,function(x){return x.tagName!=="SCRIPT"&&!x.inert});
-  function kapat(izin){faYanit(izin);arka.forEach(function(x){x.inert=false;x.removeAttribute("aria-hidden")});if(k.parentNode)k.parentNode.removeChild(k)}
+  /* Esc kutuyu kapatmaz ve arkadaki alt sayfaya da ulaşmaz (o kapanınca arkası etkinleşiyordu: bozma turu 2 Y3); Tab kutuda kalır */
+  function tus(e){
+    if(e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault()}
+    else if(e.key==="Tab"){   // odak kutunun iki düğmesi arasında döner (sayfanın dışına, adres çubuğuna da çıkmaz)
+      var d=b.querySelectorAll("button"),i=Array.prototype.indexOf.call(d,document.activeElement);
+      e.preventDefault();d[(i<0?0:i+(e.shiftKey?d.length-1:1))%d.length].focus();
+    }
+  }
+  document.addEventListener("keydown",tus,true);
+  function kapat(izin){document.removeEventListener("keydown",tus,true);faYanit(izin);arka.forEach(function(x){x.inert=false;x.removeAttribute("aria-hidden")});if(k.parentNode)k.parentNode.removeChild(k)}
   [["fa.izin_verme",false],["fa.izin_ver",true]].forEach(function(o){
     var d=document.createElement("button");d.type="button";d.className="faonay-d";d.textContent=tt(o[0]);d.onclick=function(){kapat(o[1])};b.appendChild(d);
   });
-  p.appendChild(h);p.appendChild(m);p.appendChild(n);p.appendChild(b);k.appendChild(p);
+  g.appendChild(h);g.appendChild(m);g.appendChild(n);p.appendChild(g);p.appendChild(b);k.appendChild(p);
   arka.forEach(function(x){x.inert=true;x.setAttribute("aria-hidden","true")});
   document.body.appendChild(k);b.firstChild.focus();
 }
@@ -58,7 +71,7 @@ function faSoru(){
   if(!faEklenti())return;
   var izin=faIzin();
   if(faSinyal()||izin!==true){
-    faCagir("setEnabled",{enabled:false});
+    faIzinKur(false);
     if(!faSinyal()&&izin===null){
       var gecen=typeof performance!=="undefined"&&performance.now?performance.now():0;
       var hazir=typeof DIL_HAZIR!=="undefined"&&DIL_HAZIR&&typeof DIL_HAZIR.then==="function"?DIL_HAZIR:Promise.resolve();
@@ -66,6 +79,6 @@ function faSoru(){
     }
     return;
   }
-  faCagir("setEnabled",{enabled:true});
+  faIzinKur(true);
   var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek});
 })();
