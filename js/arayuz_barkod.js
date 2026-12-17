@@ -63,10 +63,12 @@ function barkodOffCanli(kod,iz){
    barkodSec'in sırası uygulanır (doğrulanmış > gömülü OFF > canlı OFF > doğrulanmamış katkı; 17.12.2026'dan önce doğrulanmamış katkı
    varken canlı OFF hiç sorulmuyordu). */
 function barkodAra(kod,iz){
-  var sira=barkodSira(),s={},canli=null;
+  var sira=barkodSira(),s={},canli=null,gomuluGeldi=false;
   function canliSor(){if(!canli)canli=barkodOffCanli(kod,iz).then(function(c){s.offCanli=c});return canli}
+  // Gömülü veri offErken içinde gelmezse canlı OFF beklemeden sorulur (içerikli mi bilinmiyor); gelirse ve içerikliyse hiç sorulmaz
+  var erken=BARKOD_OFF?null:setTimeout(function(){if(!gomuluGeldi)canliSor()},BARKOD_AYAR.offErken);
   return Promise.all([
-    barkodOffYukle(BARKOD_AYAR.offBekle).then(function(v){s.off=barkodOffBul(v,kod);if(!barkodIcerikli(s.off,sira))canliSor()}),
+    barkodOffYukle(BARKOD_AYAR.offBekle).then(function(v){gomuluGeldi=true;clearTimeout(erken);s.off=barkodOffBul(v,kod);if(!barkodIcerikli(s.off,sira))canliSor()}),
     barkodUrun(kod,iz).then(function(u){s.urun=u})
   ]).then(function(){
     var u=s.urun,dogru=!!(u&&u.dogrulandi&&barkodIcerikli(u,sira));
