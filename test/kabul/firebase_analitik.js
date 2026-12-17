@@ -260,13 +260,13 @@ module.exports=async({br,B,opt,ok})=>{
         ok(!/firebase|google|analytics/i.test(m),ad+': Anonim sayım açıklaması uygulamada Google/Analytics diyor: '+m.slice(0,300));
         await r.p.keyboard.press('Escape');
         if(k==='tr'){
-          const s0=say(r,'setEnabled').length,r0=say(r,'resetAnalyticsData').length;
+          const s0=kapaliSay(r),r0=say(r,'resetAnalyticsData').length;   // yalnız kapatan çağrılar sayılır: "Etiket Oku" tam sayfa yüklemesi izin varsa setEnabled(true)+setCurrentScreen getirir
           await sec(r,ok,ad,d.anonim,d.kapali,true);
           await okuyaDon(r);
           if(await tara(r,ok,ad+' anonim kapalı','koz')){
             ok(await bekleKosul(()=>taramalar(r).length>=1,8000),ad+': Anonim sayım Kapalıyken Firebase taraması durdu (etkilememeliydi)');
-            const t=await yerlesince(()=>say(r,'setEnabled').length-s0+say(r,'resetAnalyticsData').length-r0,3000,500);
-            ok(t===0,ad+': Anonim sayım ayarı Firebase çağrısı (setEnabled/resetAnalyticsData) üretti');
+            const t=await yerlesince(()=>kapaliSay(r)-s0+say(r,'resetAnalyticsData').length-r0,3000,500);
+            ok(t===0,ad+': Anonim sayım Kapalı Firebase\'i kapattı/sıfırladı (setEnabled(false)/resetAnalyticsData)');
           }
         }
       }
