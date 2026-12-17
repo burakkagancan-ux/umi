@@ -133,11 +133,15 @@ ISTENEN = {"NSCameraUsageDescription": KAMERA, "FIREBASE_ANALYTICS_COLLECTION_EN
            # ilk açılışta app_instance_id üretildi ve Installation ID istendi). "İzin ver" → js/uygulama_olcum.js setConsent GRANTED.
            "GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE": False, "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE": False,
            "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA": False,
-           # Firebase genel veri toplama varsayılanı kapalı (heartbeat vb.); Analytics açıkça setEnabled(true) ile açılır
-           "FirebaseDataCollectionDefaultEnabled": False}
+}
+# Kaldırılan anahtarlar: FirebaseDataCollectionDefaultEnabled false (17.12.2026'da eklenip aynı gün kaldırıldı): Firebase artık yalnız izinle
+# başladığı için gizliliğe katkısı yok, izin sonrası Firebase bileşenlerinin veri göndermesini sessizce engelleyebilirdi (bozma turu 3).
+ISTENMEYEN = ("FirebaseDataCollectionDefaultEnabled",)
 fark = [a for a, v in ISTENEN.items() if pl.get(a) is not v and pl.get(a) != v or type(pl.get(a)) is not type(v)]
+fark += [a + " (silindi)" for a in ISTENMEYEN if a in pl]
 if fark:
     pl.update(ISTENEN)
+    for a in ISTENMEYEN: pl.pop(a, None)
     eksik.append("Info.plist: " + ", ".join(fark))
     if not denetim:
         with open(PLIST, "wb") as f:

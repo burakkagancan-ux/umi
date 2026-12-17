@@ -27,7 +27,7 @@ function faEkranAdi(){var ad=(location.pathname||"").split("/").pop();return FA_
 function faYanit(izin){
   izin=!!izin&&!faSinyal();
   if(typeof depoYaz==="function"&&!depoYaz("fa",{izin:izin})&&!izin&&typeof depoSil==="function")depoSil("fa");
-  if(izin)faBaslat().then(function(){faIzinKur(true);var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})});
+  if(izin)faBaslat().then(faUygula);
   else{faIzinKur(false);faCagir("resetAnalyticsData")}   // başlamamışsa çağrı gitmez: başlamamış Firebase'de veri yok
   var sec=document.getElementById("fasec");if(sec)sec.value=faAcik()?"acik":"kapali";   // Profilim yanıttan önce çizilmiş olabilir
 }
@@ -44,6 +44,12 @@ function faBaslat(){
   return FA_BASLAT;
 }
 function faBaslamadi(){return faIzinEklentisi()&&!FA_BASLADI}
+/* Başlatma bittiğinde O ANKİ yanıt uygulanır: başlatma sürerken "Kapalı" seçildiyse toplama açılmaz, kapatılır ve sıfırlanır
+   (bozma turu 3 Z1: izin verilip başlatma sürerken Kapalı seçilince söz çözülünce toplama yine açılıyordu). */
+function faUygula(){
+  if(faAcik()){faIzinKur(true);var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})}
+  else{faIzinKur(false);faCagir("resetAnalyticsData")}
+}
 function faOlay(ad,p){if(FA_OLAYLAR.indexOf(ad)<0||!faEklenti()||!faAcik())return;faCagir("logEvent",{name:ad,params:p||{}})}
 /* İlk açılış sorusu: alttan çıkan, arkası erişilemez kutu (tema.css .faonay); iki eşit düğme (karanlık desen yok), Esc ile kapanmaz. */
 function faSoru(){
@@ -58,6 +64,7 @@ function faSoru(){
   var g=document.createElement("div");g.className="faonay-g";   // metin kayar, düğmeler hep görünür (dar ekran, büyük yazı)
   var b=document.createElement("div");b.className="faonay-b";
   var arka=Array.prototype.filter.call(document.body.children,function(x){return x.tagName!=="SCRIPT"&&!x.inert});
+  var onceki=document.activeElement;   // kutu kapanınca odak buraya döner (bozma turu 3 Z3)
   /* Esc kutuyu kapatmaz ve arkadaki alt sayfaya da ulaşmaz (o kapanınca arkası etkinleşiyordu: bozma turu 2 Y3); Tab kutuda kalır */
   function tus(e){
     if(e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault()}
@@ -67,7 +74,7 @@ function faSoru(){
     }
   }
   document.addEventListener("keydown",tus,true);
-  function kapat(izin){document.removeEventListener("keydown",tus,true);faYanit(izin);arka.forEach(function(x){x.inert=false;x.removeAttribute("aria-hidden")});if(k.parentNode)k.parentNode.removeChild(k)}
+  function kapat(izin){document.removeEventListener("keydown",tus,true);faYanit(izin);arka.forEach(function(x){x.inert=false;x.removeAttribute("aria-hidden")});if(k.parentNode)k.parentNode.removeChild(k);try{if(onceki&&onceki!==document.body&&document.contains(onceki))onceki.focus()}catch(e){}}
   [["fa.izin_verme",false],["fa.izin_ver",true]].forEach(function(o){
     var d=document.createElement("button");d.type="button";d.className="faonay-d";d.textContent=tt(o[0]);d.onclick=function(){kapat(o[1])};b.appendChild(d);
   });
@@ -88,5 +95,5 @@ function faSoru(){
     }
     return;
   }
-  faBaslat().then(function(){faIzinKur(true);var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})});
+  faBaslat().then(faUygula);
 })();

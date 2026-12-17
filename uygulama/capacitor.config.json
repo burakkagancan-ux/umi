@@ -20,7 +20,7 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,
-      "launchShowDuration": 4000,
+      "launchShowDuration": 6000,
       "showSpinner": false
     }
   }

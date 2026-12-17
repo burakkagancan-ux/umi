@@ -1,5 +1,5 @@
 /* iOS uygulamasında tek açılış ekranı (D-ACILIS-MARKA, 17.12.2026): yerel açılış (uygulama/ios-kaynak/acilis/LaunchScreen.storyboard;
-   ortada Umi logosu + adı, altta Little Hazelnut imzası) kendiliğinden kalkmaz (capacitor.config SplashScreen launchAutoHide false).
+   ortada Umi logosu + adı, altta Little Hazelnut imzası) JS gizler; JS hiç koşmazsa yerel yedek kaldırır (capacitor.config SplashScreen launchAutoHide true, launchShowDuration 6000; yerel süre eklenti yüklenince, JS'inki sayfa gezinmesinden sayılır, bu yüzden yerel yedek belirgin uzun).
    Burada sayfanın açılışından en az ACILIS_SURE ms sonra yerel açılış gizlenir; web katmanı ayrı bir açılış çizmez (iki ekran görünmesin).
    Her sayfada bir kez; açılış zaten kalkmışsa çağrı etkisizdir. Tarayıcıda ve eklenti yoksa hiçbir şey yapmaz; hata fırlatmaz. */
 var ACILIS_SURE=1500,ACILIS_EN_GEC=3800;
