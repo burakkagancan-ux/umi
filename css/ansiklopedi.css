@@ -103,4 +103,4 @@ details.kdrop>summary>.n,details.gdrop>summary>.n{flex:none;min-width:3ch;text-a
 [data-tema="koyu"] .risk .ico,[data-tema="koyu"] .mini{filter:invert(1) hue-rotate(180deg)}
 /* Grup başlığında uyarı/dikkat sayısı görünür metin (renk tek başına değil; UI/UX U7, 17.12.2026) */
 details.gdrop>summary .gsay{font:500 12px var(--bf);color:var(--mute);flex:none;white-space:nowrap}
-@media (max-width:380px){details.gdrop>summary{flex-wrap:wrap;row-gap:2px;padding-block:6px}details.gdrop>summary .gsay{order:5;flex-basis:100%}}
+details.gdrop>summary:has(.gsay){flex-wrap:wrap;row-gap:0;padding-block:6px}details.gdrop>summary .gsay{order:5;flex-basis:100%;white-space:normal}   /* her genişlikte alt satır: yanda adı eziyordu (bozma turu B2) */

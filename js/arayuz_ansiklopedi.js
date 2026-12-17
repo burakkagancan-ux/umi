@@ -82,7 +82,7 @@ function showRecord(r){
     box.appendChild(rw);
   }
   footer(box,r);
-  rozetSay("okur",ansTur(r),r.id,function(c){var rk=box.querySelector("section.card.risk");box.insertBefore(c,rk||null)});
+  rozetSay("okur",ansTur(r),r.id,function(c){var rk=box.querySelector("section.card.risk");box.insertBefore(c,rk?rk.nextSibling:null)});
 }
 function uretimAd(c){return {dogal:t("ans.uretim.dogal"),fermente:t("ans.uretim.fermente"),islenmis:t("ans.uretim.islenmis"),sentetik:t("ans.uretim.sentetik"),belirsiz:t("ans.uretim.belirsiz")}[c]}
 function panelGenel(r){

@@ -252,5 +252,7 @@ var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=nul
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
    "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */
-var SONUC_KAYDIR=false;
-$("ornek").onclick=function(){HSCAN=HOCR=true;fotoTemizle();ST.textContent="";SONUC_KAYDIR=true;$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+/* Veri geç yüklenirken önce "yükleniyor" yazılır: bayrak o ara yazıda inmez, gerçek sonuç çizilince iner (bozma turu B1); takılı kalmasın diye 20 sn sınırı. */
+var SONUC_KAYDIR=0;
+function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")}
+$("ornek").onclick=function(){HSCAN=HOCR=true;fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};

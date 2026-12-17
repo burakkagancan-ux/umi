@@ -198,4 +198,5 @@ function renderK(res){
   box.appendChild(el("div","how it",t("koz.alt_not",{tr:ulkeOz("kozmetik_uyum")?t(ulkeOz("kozmetik_uyum")):""})));
   box.appendChild(yontemBag());
   payBar(box,{mode:"koz",res:res,S:S});
+  if(!S.found){var rb=box.querySelector(".resbar");box.insertBefore(ortakOkunanDugme(),rb?rb.nextSibling:box.firstChild)}   // hiçbir bileşen tanınmadı (bozma turu B3)
 }
