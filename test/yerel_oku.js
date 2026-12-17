@@ -1,6 +1,6 @@
 // js/yerel_oku.js birim testi (C-04, C-18): node test/yerel_oku.js
 // Karma kuralın sınırları: eşik tam 0,80'de cihaz, altında Google; bozuk yanıt güvensiz; köprü yalnız uygulamada; dil eşlemesi; barkod seçimi.
-const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelMetin,yerelBarkod}=require('./yukle.js');
+const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelMetin,yerelBarkod,yerelSureli}=require('./yukle.js');
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('HATA',m)}else console.log('ok  ',m)};
 
 // Eşik: ölçümdeki değer (okuma.md §5); girdiler sabit sayılarla kurulur, eşiğe ayrıca sınır iddiası
@@ -41,5 +41,16 @@ ok(yerelBarkod({kodlar:[{deger:'abc'},{deger:'96385074',tur:'ean8'}]})==='963850
 ok(yerelBarkod({kodlar:[{deger:'1234567'}]})===null&&yerelBarkod({kodlar:[{deger:'123456789012345'}]})===null,'8–14 hane dışı kod yok sayılır');
 ok(yerelBarkod({kodlar:[]})===null&&yerelBarkod(null)===null&&yerelBarkod({kodlar:'x'})===null,'boş/bozuk yanıt: null');
 
-console.log(fail?`\n${fail} HATA`:'\ntüm testler geçti');
-process.exit(fail?1:0);
+// Güven 1'i aşamaz (bozma turu 17.12.2026 B10): bozuk yanıt güvenli sayılmaz
+ok(!yerelGuvenli({text:'Su, şeker',guven:5})&&!yerelGuvenli({text:'Su',guven:1.0001})&&yerelGuvenli({text:'Su',guven:1}),'güven 1 üstü güvensiz, tam 1 güvenli');
+
+// Köprü süresi (B4): dönmeyen köprü süre dolunca reddedilir, zamanında dönen geçer, hata aynen geçer
+ok(YEREL_AYAR.sure>=3000&&YEREL_AYAR.sure<=20000,'köprü süresi 3–20 sn: '+YEREL_AYAR.sure);
+(async()=>{
+  const t0=Date.now();let e1=null;await yerelSureli(new Promise(()=>{}),50).catch(e=>{e1=e});
+  ok(e1&&e1.message==='YEREL_SURE'&&Date.now()-t0<1000,'hiç dönmeyen köprü süre dolunca reddedilir');
+  ok(await yerelSureli(new Promise(r=>setTimeout(()=>r(7),10)),200)===7,'zamanında dönen sonuç geçer');
+  let e2=null;await yerelSureli(Promise.reject(new Error('x')),200).catch(e=>{e2=e});ok(e2&&e2.message==='x','köprü hatası aynen geçer');
+  console.log(fail?`\n${fail} HATA`:'\ntüm testler geçti');
+  process.exit(fail?1:0);
+})();

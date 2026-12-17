@@ -17,7 +17,7 @@ const eksik = core.filter((f) => !fs.existsSync(path.join(W, f)));
 ok(!eksik.length, 'CORE dosyalarının hepsi www içinde' + (eksik.length ? ': eksik ' + eksik.join(', ') : ''));
 const farkli = core.filter((f) => fs.existsSync(path.join(W, f)) && !fs.readFileSync(path.join(W, f)).equals(fs.readFileSync(path.join(K, f))));
 ok(!farkli.length, 'kopyalar kaynakla bayt bayt aynı' + (farkli.length ? ': ' + farkli.join(', ') : ''));
-for (const f of ['ocr.html', 'index.html', 'ansiklopedi.html', 'js/yerel_oku.js', 'js/arayuz_sayfa.js', 'data/barkod_off.json', 'i18n/en.json'])
+for (const f of ['ocr.html', 'index.html', 'ansiklopedi.html', 'js/yerel_oku.js', 'js/arayuz_sayfa.js', 'data/barkod_off.json', 'i18n/en.json', 'i18n/manifest/en.webmanifest'])
   ok(fs.existsSync(path.join(W, f)), 'www içinde: ' + f);
 const hepsi = [];
 (function gez(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) gez(p); else hepsi.push(path.relative(W, p)); } })(W);

@@ -6,7 +6,17 @@
      barkodOku({image}) → {kodlar: [{deger, tur}]}
    Eşik 0,80: 17.12.2026 ölçümünde (100 gerçek etiket) karma yol Google kadar bulgu kaçırdı (15), fotoğrafların %14'ü Google'a gitti; eşik
    aynı sette seçildi, ayrı sette doğrulanacak (C-22). guven: Apple'ın satır güveni × harf / toplam harf. */
-export var YEREL_AYAR={esik:0.80};
+/* sure: köprü bu sürede dönmezse Google yoluna geçilir (bozma turu 17.12.2026 B4: Vision takılınca okuyucu kalıcı kilitleniyordu).
+   10 sn seçildi (doğrulanmadı): Mac'te ısınmış okuma 0,1–1,2 sn, simülatörde soğuk açılışta fotoğraftan sonuca 5,3 sn (okuma.md §6). */
+export var YEREL_AYAR={esik:0.80,sure:10000};
+
+/* p sürede sonuçlanmazsa reddedilir (köprü hiç dönmese de okuyucu kilitlenmez) */
+export function yerelSureli(p,ms){
+  return new Promise(function(ok,no){
+    var z=setTimeout(function(){no(new Error("YEREL_SURE"))},ms);
+    Promise.resolve(p).then(function(v){clearTimeout(z);ok(v)},function(e){clearTimeout(z);no(e)});
+  });
+}
 
 /* Uygulamanın içindeysek köprü nesnesi, değilse null. Hata vermez (köprü yarım yüklenmiş olabilir). */
 export function yerelKopru(w){
@@ -24,9 +34,9 @@ export function yerelDiller(kod){
   return [a,"tr-TR","en-US"].filter(function(x,i,l){return x&&l.indexOf(x)===i});
 }
 
-/* Cihaz sonucu tek başına kullanılabilir mi: metin var ve güven eşikte ya da üstünde. Biçimi bozuk yanıt güvensiz sayılır. */
+/* Cihaz sonucu tek başına kullanılabilir mi: metin var ve güven eşikte ya da üstünde (en çok 1). Biçimi bozuk yanıt güvensiz sayılır. */
 export function yerelGuvenli(j){
-  return !!j&&typeof j.text==="string"&&j.text.trim().length>0&&typeof j.guven==="number"&&isFinite(j.guven)&&j.guven>=YEREL_AYAR.esik;
+  return !!j&&typeof j.text==="string"&&j.text.trim().length>0&&typeof j.guven==="number"&&isFinite(j.guven)&&j.guven>=YEREL_AYAR.esik&&j.guven<=1;
 }
 
 /* Google yedeği olmadan kullanılabilecek cihaz metni (doğrulanamadı uyarısıyla gösterilir): boşsa null */

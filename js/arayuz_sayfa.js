@@ -77,7 +77,7 @@ $("denemeb").onclick=function(){openSheet(t("sayfa.deneme"),null,el("p",null,t("
 function fotoSec(){
   var f=this.files[0];if(!f)return;var im=$("pre");im.src=URL.createObjectURL(f);
   $("cropwrap").style.display="block";$("cropbar").style.display="flex";resetCrop();
-  OKU.n++;OKU.okundu=false;kirpKaldir();besinFotoSecildi();if(typeof barkodFotoSecim==="function")barkodFotoSecim();im.onload=function(){im.onload=null;okuIste(0)};   // ayrı düğme yok: fotoğraf gelince okunur
+  OKU.n++;OKU.okundu=false;OKU.dogrulanmadi=false;kirpKaldir();besinFotoSecildi();if(typeof barkodFotoSecim==="function")barkodFotoSecim();im.onload=function(){im.onload=null;okuIste(0)};   // ayrı düğme yok: fotoğraf gelince okunur
   this.value="";   // aynı dosya yeniden seçilebilsin
 }
 $("foto").onchange=fotoSec;$("dosya").onchange=fotoSec;
@@ -87,7 +87,7 @@ $("foto").oncancel=$("dosya").oncancel=function(){if(typeof barkodKartIptal==="f
 function fotoTemizle(){
   var im=$("pre");if(im.src&&im.src.indexOf("blob:")===0)URL.revokeObjectURL(im.src);im.removeAttribute("src");
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();
-  OKU.n++;OKU.bekle=false;OKU.okundu=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();
+  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.dogrulanmadi=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();
 }
 function prep(img,on){
   // Yalnızca seçilen alan okunur; kırpılan alan küçükse daha yüksek çözünürlükte gönderilir
@@ -109,15 +109,19 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır ve yeniden okunur.
    Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false};   // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanamayan okuması (katkıya gitmez)
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 function fotoOku(){
   var im=$("pre");if(!im.getAttribute("src")||!im.naturalWidth)return;
   if(OKU.mesgul){OKU.bekle=true;return}
   var n=OKU.n,t0=Date.now();OKU.mesgul=true;ST.textContent=t("ocr.hazirlaniyor");
   function gecerli(){return n===OKU.n&&!OKU.bekle}
-  function yaz(tx,msj,V){
+  // Yeni fotoğrafın okuması başlarken önceki ürünün metni ve sonucu kalkar: okuma (Google ya da doğrulama) sürerken eski alerjen sonucu yeni
+  // ürünün sanılmasın (okuma.md §4; bozma turu 17.12.2026 B7). Besin tablosu eki ve barkod kartı aynı ürüne aittir, kalır (hata() ile aynı koşul).
+  if(!OKU.okundu&&!(BESIN_EKLE&&BESIN_EKLE.n===n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
+  function yaz(tx,msj,V,dogrulanmadi){
     if(!gecerli())return;
+    OKU.dogrulanmadi=!!dogrulanmadi;
     // Besin tablosu karışık sırayla okunduysa sözcük kutularının konumundan kurulur (A-02 / O-27, js/besin.js besinKonumSec; yalnızca gıda)
     if(V&&MODE==="gida"&&BESIN_SOZ)tx=besinKonumSec(tx,V,BESIN_SOZ);
     // Besin tablosunun fotoğrafı: okunan metin içerik metninin sonuna eklenir, aynı tarama güncellenir (js/arayuz_besin.js)
@@ -154,17 +158,21 @@ function fotoOku(){
   if(K&&OCR_URL){
     var b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];
     ST.textContent=t("ocr.okunuyor_cihaz");
-    Promise.resolve().then(function(){return K.metinOku({image:b64,diller:yerelDiller(DIL.kod)})}).then(function(j){
+    // Köprü YEREL_AYAR.sure içinde dönmezse Google yolu (B4). Vazgeçilen fotoğraf (yeni fotoğraf, çerçeve değişti) Google'a gönderilmez (B6).
+    // Sonuç yazılırken istisna olursa da bitti() çalışır, okuyucu kilitlenmez (B5). Doğrulanamayan cihaz metni katkıya gitmez (B2).
+    yerelSureli(Promise.resolve().then(function(){return K.metinOku({image:b64,diller:yerelDiller(DIL.kod)})}),YEREL_AYAR.sure).then(function(j){
+      if(!gecerli())return;
       if(yerelGuvenli(j)){yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j);return}
       var y=yerelMetin(j);
-      if(gecerli())ST.textContent=t("ocr.dogrulaniyor");
+      ST.textContent=t("ocr.dogrulaniyor");
       return google(b64).then(function(g){
-        if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g);else yaz(y,t("ocr.dogrulanamadi"),j);
-      },function(e){if(y)yaz(y,t("ocr.dogrulanamadi"),j);else hata(googleHata(e))});
+        if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g);else yaz(y,t("ocr.dogrulanamadi"),j,true);
+      },function(e){if(y)yaz(y,t("ocr.dogrulanamadi"),j,true);else hata(googleHata(e))});
     },function(){
-      if(gecerli())ST.textContent=t("ocr.okunuyor");
+      if(!gecerli())return;
+      ST.textContent=t("ocr.okunuyor");
       return google(b64).then(function(g){yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g)},function(e){hata(googleHata(e))});
-    }).then(bitti);
+    }).catch(function(e){hata(googleHata(e))}).then(bitti);
     return;
   }
   if(OCR_URL){

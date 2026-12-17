@@ -305,6 +305,9 @@ function barkodAySira(kod){
 function barkodKatki(){
   var B=BARKOD,tx=B.icerik;
   if(B.katki){if(B.soru&&!B.soru.isConnected)sonucUst(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucUst(B.uygunDegil);return}
+  // Telefonda okunup Google'la doğrulanamayan metin veritabanına gitmez, sorulmaz da (bozma turu 17.12.2026 B2; okuma.md §6). Kullanıcı metni
+  // elle düzeltirse barkodla ilişki biter (yukarıda); aynı ürün doğrulanmış bir okumayla yeniden okunursa katkı o zaman sorulur.
+  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return;
   B.katki=true;B.uygunDegil=null;
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;

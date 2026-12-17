@@ -1,5 +1,5 @@
 // www/ klasörünü depo kökündeki web sürümünden türetir (Capacitor bunu uygulamanın içine koyar). Elle düzenlenmez: `npm run www`.
-// Kopyalanan: kökteki .html/.png, manifest, tema.css ve css/ js/ data/ fonts/ i18n/ (yalnız .json). Belge, betik, test, worker kopyalanmaz.
+// Kopyalanan: kökteki .html/.png, manifest, tema.css ve css/ js/ data/ fonts/ i18n/ (.json ve dil manifestleri). Belge, betik, test, worker kopyalanmaz.
 // Denetim: sw.js'deki çevrimdışı listenin (CORE, gen_sw.py) her dosyası www'de olmalı; yoksa durur (web'de açılan her şey uygulamada da açılsın).
 // sw.js kopyalanmaz: WKWebView capacitor:// şemasında service worker çalışmaz, uygulama zaten dosyaları paketin içinde taşır.
 import fs from 'fs';
@@ -20,7 +20,7 @@ function agac(d, suz) {
   }
 }
 for (const d of ['css', 'js', 'data', 'fonts']) agac(d, (g) => !/\.(md|py|pyc)$/.test(g));
-agac('i18n', (g) => g.endsWith('.json'));
+agac('i18n', (g) => g.endsWith('.json') || g.endsWith('.webmanifest'));   // dil manifesti: js/dil.js İngilizcede i18n/manifest/en.webmanifest'e çevirir (B10)
 const sw = fs.readFileSync(path.join(kok, 'sw.js'), 'utf8');
 const core = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1].replace(/,\s*\]$/, ']'));   // gen_sw.py son öğeden sonra virgül bırakır
 const eksik = core.filter((f) => f !== './' && f !== 'sw.js' && !fs.existsSync(path.join(www, f)));

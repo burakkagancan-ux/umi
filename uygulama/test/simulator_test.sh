@@ -10,12 +10,13 @@ cd "$(dirname "$0")/.."
 AYGIT="${AYGIT:-iPhone 17}"
 PAKET=com.burakkagancan.umi
 node hazirla.mjs >/dev/null && npx cap sync ios >/dev/null && python3 arac/xcode_ekle.py >/dev/null
+APP=build/dd/Build/Products/Debug-iphonesimulator/App.app
+# Eski ürün silinir ve yeni ürün derleme başlangıcından yeni olmalı: git (rebase, checkout) kaynağın zamanını yenilerken Xcode içerik aynı
+# diye yeniden bağlamayabiliyor; zaman karşılaştırması o zaman yanlış "eski" diyordu (17.12.2026)
+rm -rf "$APP"; mkdir -p build; BASLA=build/.derleme_basladi; touch "$BASLA"; sleep 1
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,name=$AYGIT" \
   -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build > build/simulator_derleme.log 2>&1 || { tail -n 30 build/simulator_derleme.log; exit 1; }
-APP=build/dd/Build/Products/Debug-iphonesimulator/App.app
-for k in ios-kaynak/*.swift; do   # Debug'da kod App.debug.dylib içinde; ürün her kaynaktan yeni olmalı
-  [ "$APP/App.debug.dylib" -nt "$k" ] || { echo "derleme ürünü kaynaktan eski: $APP ($k)"; exit 1; }
-done
+[ "$APP/App.debug.dylib" -nt "$BASLA" ] || { echo "derleme ürünü bu derlemeden değil: $APP"; exit 1; }   # Debug'da kod App.debug.dylib içinde
 KIM=$(xcrun simctl list devices available | grep -F "    $AYGIT (" | head -n 1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$KIM" ] || { echo "simülatör yok: $AYGIT"; exit 1; }
 acik=$(xcrun simctl list devices booted | grep -c "$KIM" || true)
