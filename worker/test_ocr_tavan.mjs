@@ -67,18 +67,18 @@ ok(ocrAy(Date.parse("2026-07-01T06:59:00Z")) === "2026-06" && ocrAy(Date.parse("
 for (const v of ["", "abc", "0", "-5", "2.5", "1e3x"]) {
   simdi = Date.parse("2027-03-10T12:00:00Z"); google = 0; KAYIT.length = 0;
   const r = await oku(env({ OCR_AY_TAVAN: v }));
-  ok(r.s === 503 && r.j.kod === "tavan" && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_gecersiz"), "geçersiz tavan " + JSON.stringify(v) + ": Google'a gidilmez", r);
+  ok(r.s === 503 && r.j.kod === "gecici" && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_gecersiz"), "geçersiz tavan " + JSON.stringify(v) + ": Google'a gidilmez, kod gecici (ay doldu denmez)", r);
 }
 ok(sayac("2027-03") === 0, "geçersiz tavanda sayaç yazılmaz");
 
 // 6) Tavan tanımlı, D1 yok ya da çöktü: Google'a gidilmez
 { google = 0; KAYIT.length = 0; const e = env({ OCR_AY_TAVAN: "1000" }); delete e.URUNLER;
   const r = await oku(e);
-  ok(r.s === 503 && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_d1_yok"), "D1 yok: Google'a gidilmez", r); }
+  ok(r.s === 503 && r.j.kod === "gecici" && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_d1_yok"), "D1 yok: Google'a gidilmez, kod gecici", r); }
 { google = 0; KAYIT.length = 0;
   const bozuk = { prepare() { throw new Error("D1 çöktü"); }, batch: async () => { throw new Error("D1 çöktü"); } };
   const r = await oku(env({ OCR_AY_TAVAN: "1000", URUNLER: bozuk }));
-  ok(r.s === 503 && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_d1_hata"), "D1 çöktü: Google'a gidilmez", r); }
+  ok(r.s === 503 && r.j.kod === "gecici" && google === 0 && KAYIT.some((k) => JSON.parse(k).olay === "tavan_d1_hata"), "D1 çöktü: Google'a gidilmez, kod gecici", r); }
 
 // 7) Tavan tanımlı değil (yerel geliştirme, eski davranış): sayılmaz, okunur
 { simdi = Date.parse("2027-04-10T12:00:00Z"); google = 0; const e = env(); delete e.OCR_AY_TAVAN;
@@ -97,7 +97,11 @@ ok(sayac("2027-03") === 0, "geçersiz tavanda sayaç yazılmaz");
   const j = await r.json();
   ok(r.status === 200 && j.ocr && j.ocr.ay === "2026-12" && j.ocr.n === 3 && j.ocr.tavan === 3, "yönetim: bu ay 3 / tavan 3", j.ocr);
   const r2 = await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { Authorization: "Bearer " + ANAHTAR } }), env());
-  ok((await r2.json()).ocr.tavan === null, "yönetim: tavan tanımsızsa null"); }
+  ok((await r2.json()).ocr.tavan === null, "yönetim: tavan tanımsızsa null");
+  for (const v of ["", "0", "abc", "2.5"]) {
+    const r3 = await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { Authorization: "Bearer " + ANAHTAR } }), env({ OCR_AY_TAVAN: v }));
+    ok((await r3.json()).ocr.tavan === "gecersiz", "yönetim: geçersiz tavan " + JSON.stringify(v) + " \"gecersiz\" (okuma kapalı; tanımsızla karışmaz)");
+  } }
 
 // 10) Google hata verse de ayrılan yer geri verilmez (tavan muhafazakâr; hata döngüsü faturayı aşamaz)
 { simdi = Date.parse("2027-06-10T12:00:00Z"); const e = env({ OCR_AY_TAVAN: "2" }); const eski = globalThis.fetch; google = 0;

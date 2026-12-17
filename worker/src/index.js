@@ -20,7 +20,8 @@
 //   BARKOD_LIMIT    rate limit      barkod uç noktaları için IP başına sınır
 //   ARANAN_LIMIT    rate limit      aynı IP + barkod için dakikada bir arama sayımı (G-04)
 //   KATKI_TUZ       gizli (secret, isteğe bağlı, en az 32 karakter) katkı izinin anahtarı (katkiIz); yoksa iz yazılmaz
-//   OCR_AY_TAVAN    değişken (wrangler.toml [vars]) ayda Google'a gidecek en çok okuma (C-19); doluysa 503 {error, kod: "tavan"}
+//   OCR_AY_TAVAN    değişken (wrangler.toml [vars]) ayda Google'a gidecek en çok okuma (C-19); doluysa 503 {error, kod: "tavan"},
+//                   denetlenemezse (geçersiz değer, D1 yok/hata) 503 {error, kod: "gecici"}
 //
 // Barkod (08.10.2026):
 //   GET  /off/:barkod   Open Food Facts / Open Beauty Facts / Open Products Facts'te arar (kullanıcının IP'si üçüncü tarafa gitmez;
@@ -71,18 +72,20 @@ const KISITLI = { error: "Bu barkod bir ürünü tanımlamaz (mağaza içi, yay�
 // kalır). Tavan tanımlı ama geçersizse ya da D1 yoksa/çalışmıyorsa Google'a gidilmez (fatura sınırı kullanılabilirlikten önce gelir).
 // Tanımlı değilse tavan yok (yerel testler); üretimde tanımlı olduğunu test/ocr_tavan_ayar.js denetler.
 const TAVAN = { error: "Bu ayın fotoğraf okuma kapasitesi doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz.", kod: "tavan" };
+// Tavan denetlenemedi (D1 yok/hata, değer geçersiz): yine Google'a gidilmez ama kullanıcıya "ay doldu" denmez (bozma turu 17.12.2026, D-1)
+const GECICI = { error: "Fotoğraf okuma şu an kullanılamıyor. Biraz sonra yeniden deneyin ya da barkodu okutun.", kod: "gecici" };
 async function ocrTavanAyir(env) {
   if (env.OCR_AY_TAVAN === undefined) return { ok: true };
   const tavan = Number(env.OCR_AY_TAVAN);
-  if (!Number.isInteger(tavan) || tavan < 1) { kayit("tavan_gecersiz", String(env.OCR_AY_TAVAN).slice(0, 20)); return { ok: false }; }
-  if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false }; }
+  if (!Number.isInteger(tavan) || tavan < 1) { kayit("tavan_gecersiz", String(env.OCR_AY_TAVAN).slice(0, 20)); return { ok: false, yanit: GECICI }; }
+  if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, yanit: GECICI }; }
   try {
     const db = await d1(env);
     const r = await db.prepare("INSERT INTO ocr_ay (ay, n) VALUES (?, 1) ON CONFLICT(ay) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
       .bind(ocrAy(Date.now()), tavan).first();
-    if (!r) { kayit("tavan_doldu"); return { ok: false }; }
+    if (!r) { kayit("tavan_doldu"); return { ok: false, yanit: TAVAN }; }
     return { ok: true, n: r.n };
-  } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false }; }
+  } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, yanit: GECICI }; }
 }
 
 const MAX_BODY = 4_000_000;         // ~4 MB (eski Worker'la aynı); uygulama 1800 px JPEG gönderir (genelde 0,3-1 MB)
@@ -526,7 +529,8 @@ async function isle(request, env) {
   if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış." }); }
 
   // 3) Aylık Google tavanı (C-19): bu ayın sayacından yer ayrılamazsa Google'a gidilmez
-  if (!(await ocrTavanAyir(env)).ok) return R(503, TAVAN);
+  const tv = await ocrTavanAyir(env);
+  if (!tv.ok) return R(503, tv.yanit);
 
   // 4) Google Cloud Vision
   const ctrl = new AbortController();

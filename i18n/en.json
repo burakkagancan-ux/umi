@@ -570,6 +570,7 @@
  "nav.aria": "App sections",
  "nav.liste": "List",
  "ocr.bilesen_yok": "The OCR component could not be loaded (internet required).",
+ "ocr.gecici": "Photo reading is unavailable right now. Please try again shortly or scan the barcode.",
  "ocr.hata": "Reading error: {m}",
  "ocr.hata_internet": "Reading error: {m} (check your internet connection)",
  "ocr.hazirlaniyor": "Preparing… (language data is downloaded on first use)",

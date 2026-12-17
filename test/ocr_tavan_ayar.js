@@ -11,5 +11,8 @@ ok(!!v,'[vars] içinde OCR_AY_TAVAN = "<tam sayı>"');
 const n=v?Number(v[1]):NaN;
 ok(Number.isInteger(n)&&n>=1&&n<=100000,'tavan 1 ile 100.000 arasında (yazım hatasıyla sıfır ya da sınırsıza yakın değer değil): '+n);
 ok((s.match(/^OCR_AY_TAVAN\s*=/mg)||[]).length===1,'OCR_AY_TAVAN tek kez tanımlı');
+// Dal önizlemesi (O-3): üst düzeyde (ilk tablo başlığından önce) preview_urls = false; tablonun içine düşerse Cloudflare onu okumaz
+const ust=s.split(/^\[/m)[0];
+ok(/^preview_urls\s*=\s*false\s*$/m.test(ust),'dal önizlemeleri kapalı: üst düzeyde preview_urls = false');
 console.log(fail?`\n${fail} HATA`:'\ntüm testler geçti');
 process.exit(fail?1:0);

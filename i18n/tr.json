@@ -549,6 +549,7 @@
  "nav.aria": "Uygulama bölümleri",
  "nav.liste": "Liste",
  "ocr.bilesen_yok": "OCR bileşeni yüklenemedi (internet gerekir).",
+ "ocr.gecici": "Fotoğraf okuma şu an kullanılamıyor. Biraz sonra yeniden deneyin ya da barkodu okutun.",
  "ocr.hata": "Okuma hatası: {m}",
  "ocr.hata_internet": "Okuma hatası: {m} (internet bağlantısını kontrol edin)",
  "ocr.hazirlaniyor": "Hazırlanıyor… (ilk kullanımda dil verisi indirilir)",

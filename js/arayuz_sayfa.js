@@ -129,7 +129,14 @@ function fotoOku(){
     if(typeof barkodFoto==="function")barkodFoto();ST.textContent=msj;run();
     kirpOner(V);
   }
-  function hata(m){if(gecerli())ST.textContent=m}
+  function hata(m){
+    if(!gecerli())return;ST.textContent=m;
+    // Yeni fotoğraf okunamadı (ör. aylık tavan): önceki ürünün metni ve sonucu kalmasın, kullanıcı onu bu ürününki sanmasın. Besin tablosu
+    // eki ve barkod kartı aynı ürüne aittir, onlarda kalır. Mesaj fotoğrafın altında ekran dışında kalabilir: görünür yere kaydırılır.
+    // (C-19 bozma turu 17.12.2026, O-1 ve O-2; test/arayuz/1_acilis_barkod_besin.js "okuma hatası")
+    if(!OKU.okundu&&!(BESIN_EKLE&&BESIN_EKLE.n===n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
+    if(ST.scrollIntoView)ST.scrollIntoView({block:"center"});
+  }
   function bitti(){OKU.mesgul=false;if(OKU.bekle){OKU.bekle=false;fotoOku()}}
   // Gri ton + kontrast germe yalnızca yedek OCR'da (Tesseract) yarar; Google Vision kendi ön işlemesini yapar
   var cv=prep(im,!OCR_URL);
@@ -138,7 +145,7 @@ function fotoOku(){
     fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",0.85).split(",")[1],kutu:true})})
     .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})})
     .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:dilSayi((Date.now()-t0)/1000,1,true)}),j)})
-    .catch(function(e){hata(e.kod==="tavan"?t("ocr.tavan"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);   // C-19: aylık Google tavanı; Tesseract'a düşülmez (okuma.md §2)
+    .catch(function(e){hata(e.kod==="tavan"?t("ocr.tavan"):e.kod==="gecici"?t("ocr.gecici"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);   // C-19: aylık Google tavanı; Tesseract'a düşülmez (okuma.md §2)
     return;
   }
   tesseractYukle().then(function(){

@@ -196,7 +196,7 @@ export async function yonetimApi(request, env, db, yol, R) {
     // C-19: bu ay Google'a giden okuma ve tavan (tavan yoksa null)
     const o = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first();
     const tv = Number(env.OCR_AY_TAVAN);
-    oz.ocr = { ay, n: o ? o.n : 0, tavan: Number.isInteger(tv) ? tv : null };
+    oz.ocr = { ay, n: o ? o.n : 0, tavan: Number.isInteger(tv) && tv >= 1 ? tv : env.OCR_AY_TAVAN === undefined ? null : "gecersiz" };
     return R(200, oz);
   }
   if (request.method === "GET" && p[0] === "liste" && p.length === 1) {
@@ -466,7 +466,7 @@ function olcum(){
     var d=$("icerik"),o=j.ozet,tt=o.tur.gida+o.tur.koz+o.tur.tem;d.textContent="";msj("");
     d.appendChild(el("p","kucuk","Günler UTC. Kimlik, ürün, metin ve barkod sayılmaz; yalnızca günlük toplamlar. Ayarlardan kapatan ve tarayıcısında izlenme karşıtı ayar açık olan kullanıcılar sayılmaz."));
     if(j.ocr){var oc=j.ocr;d.appendChild(el("h2",null,"Google Okuma Tavanı"));
-      d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil)")))}
+      d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan==="gecersiz"?" — OCR_AY_TAVAN değeri geçersiz, fotoğraf okuma KAPALI":oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil: sınırsız)")))}
     d.appendChild(el("h2",null,"Son 7 Gün"));
     var ul=el("ul");
     [["Açan cihaz (günlük toplam)",o.aktif],["Yeni cihaz",o.yeni],["Tarama",o.tarama+" (fotoğraf "+o.kaynak.f+", barkod "+o.kaynak.b+", barkod bulunamadı "+o.kaynak.y+")"],

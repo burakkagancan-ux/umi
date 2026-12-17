@@ -5,6 +5,9 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 keep_vars = true
+# Dal önizlemeleri kapalı (C-19 bozma turu 17.12.2026, O-3): önizleme sürümü aynı VISION_KEY'i paylaşır ve eski daldaki kod aylık
+# tavanı tanımaz; tahmin edilebilir önizleme adresi Google'a tavansız yol açardı. test/ocr_tavan_ayar.js denetler.
+preview_urls = false
 
 # ALLOWED_ORIGIN ve VISION_KEY panelde (Settings > Variables and Secrets) tanımlı; keep_vars = true
 # sayesinde dağıtım onları silmez. Burada tekrar tanımlanmaz (gizli değişkenle çakışmasın diye).
