@@ -57,6 +57,10 @@ for(const d of diller){
   for(const e of L.etiketler){
     const c=C[e.ad+'.jpg'];if(!c||c.hata)continue;
     const B=bulgular(e),umi=d==='tr'||d==='en';
+    // Ölçerin kendini sınaması: referans metin kendi bulgularının hiçbirini kaçırmaz; bir bulgunun yazımları silinmiş metin onu kaçırır
+    if(eksikler(B,e.ref).length){console.error('ÖLÇER BOZUK: '+e.ad+' referans kendi bulgusunu kaçırıyor: '+eksikler(B,e.ref));process.exit(3)}
+    if(B.length){const sil=B[0].yazimlar.reduce((m,y)=>m.replace(new RegExp(kac(y),'gi'),' '),e.ref);
+      if(!eksikler(B,sil).includes(B[0].ad)&&B[0].yazimlar.every(y=>!var_(norm(sil),y))){console.error('ÖLÇER BOZUK: '+e.ad+' silinen bulgu bulunmuş sayıldı: '+B[0].ad);process.exit(3)}}
     const f={ad:e.ad,dil:d,n:B.length,g:eksikler(B,e.google),c:eksikler(B,c.text),guven:+c.guven||0,bos:!String(c.text).trim(),ms:c.ms,
       kapG:kapsama(e.ref,e.google),kapC:kapsama(e.ref,c.text),diller:c.diller};
     if(umi){const ug=umiEksik(e.ref,e.google),uc=umiEksik(e.ref,c.text);f.umi={n:ug.n,g:ug.eksik,c:uc.eksik}}
