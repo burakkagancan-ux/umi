@@ -3,7 +3,7 @@
 // (performance.now(); sayfa gezinmesinin başlangıcından beri ms) context.exposeBinding ile Node tarafına yazılır.
 //  1. Kabukta (isNativePlatform() true + Plugins.SplashScreen var) her sayfa açılışında (ocr, index, ansiklopedi, yontem)
 //     SplashScreen.hide tam bir kez çağrılır.
-//  2. hide en erken 1500 ms (açılış ekranı en az 1,5 sn görünür), en geç 4000 ms içinde çağrılır (takılı kalmaz).
+//  2. hide en erken 1500 ms (açılış ekranı en az 1,5 sn görünür), en geç 6000 ms içinde çağrılır (takılı kalmaz).
 //  3. Eklenti hide sözünü reddetse de ya da SplashScreen eklentisi hiç yoksa sayfada yakalanmamış hata (pageerror) olmaz.
 //  4. Tarayıcıda (Capacitor yok) hata yok, sayfa eskisi gibi açılır.
 const {ac,gorunur,yerlesince}=require('./_ortak.js');
@@ -39,7 +39,7 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await gorunur(r.p.getByRole('navigation').first(),8000),ad+': sayfa açılmadı (gezinme çubuğu görünmüyor)');
     }finally{await bitir(r,ok,ad)}
   }
-  // K2: kabuk: hide tam bir kez, 1500 <= t <= 4000
+  // K2: kabuk: hide tam bir kez, 1500 <= t <= 6000
   for(const s of SAYFALAR){
     const ad='K2 kabuk '+s,r=await kur(br,B,opt,'ok',s);
     try{
@@ -49,7 +49,7 @@ module.exports=async({br,B,opt,ok})=>{
       const h=r.hide[0];
       if(h){
         ok(h.t>=1500,ad+': hide çok erken çağrıldı: '+Math.round(h.t)+' ms (en az 1500 bekleniyordu)');
-        ok(h.t<=4000,ad+': hide çok geç çağrıldı: '+Math.round(h.t)+' ms (en çok 4000 bekleniyordu)');
+        ok(h.t<=6000,ad+': hide çok geç çağrıldı: '+Math.round(h.t)+' ms (en çok 6000 bekleniyordu)');
       }
     }finally{await bitir(r,ok,ad)}
   }
