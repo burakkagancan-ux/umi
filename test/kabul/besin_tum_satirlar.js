@@ -106,7 +106,7 @@ async function durum(br,B,opt,ok,ad,dil,yol,metin,beklenenYeni,ek){
     if(yol==='foto'){
       const mod=p.getByRole('radio',{name:d.mod,exact:true});
       if(await gorunur(mod,2000))await mod.click();
-      const fc=p.waitForEvent('filechooser',{timeout:5000});
+      const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
       await p.getByText(d.galeri,{exact:true}).click();
       await (await fc).setFiles({name:'tablo.png',mimeType:'image/png',buffer:png()});
       ok(await gorunur(p.getByText(d.tamam),10000),ad+': fotoğraf okunmadı (test önkoşulu)');

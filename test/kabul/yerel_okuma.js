@@ -66,7 +66,7 @@ async function kur(br,B,opt,d,kopru,worker){
   return r;
 }
 async function dosyaVer(p,loc){
-  const fc=p.waitForEvent('filechooser',{timeout:5000});
+  const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
   await loc.click();
   await (await fc).setFiles({name:'etiket.png',mimeType:'image/png',buffer:png()});
 }

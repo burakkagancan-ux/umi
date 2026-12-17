@@ -62,7 +62,7 @@ async function barkodAra(p,kod){
 // paralel koşuda 5 sn aşılıyordu (main CI 02.11.2026'dan beri kırmızı). Veri 5,5 sn geciktirilince 5 sn ile 18 hata, 20 sn ile 0.
 async function kartVar(p,kod,ms){return await gorunur(p.getByText(T.kod(kod),{exact:true}),ms||20000)&&await gorunur(p.getByRole('button',{name:T.kartFoto}),500)}
 async function dosyaVer(p,loc){
-  const fc=p.waitForEvent('filechooser',{timeout:5000});
+  const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
   await loc.click();
   await (await fc).setFiles({name:'icerik.png',mimeType:'image/png',buffer:png()});
 }
@@ -152,7 +152,7 @@ module.exports=async({br,B,opt,ok})=>{
       const ad='5 kart + yeniden yükleme';
       await barkodAra(p,YOK);
       ok(await kartVar(p,YOK),ad+': kart çıkmadı (test önkoşulu)');
-      const fc=p.waitForEvent('filechooser',{timeout:5000});
+      const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
       await kartFoto(p).click();
       await fc;                                   // kamera açıldı; fotoğraf gelmeden sekme yeniden yüklenir
       await p.reload();await p.waitForLoadState('networkidle');
