@@ -4,7 +4,11 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
   - Umi satırları silinmiş şablonda araç her Swift kaynağını App hedefinin kendi Sources aşamasına bağlar; dosyada App'ten ÖNCE gelen
     başka bir hedefin Sources aşaması boş kalır (bozma turu 17.12.2026 B9: ilk Sources aşamasına bağlıyor, denetim "tam" diyordu)
   - ikinci koşu hiçbir şey değiştirmez, --denetim "tam" ve 0 döner; kaynak başka hedefteyse --denetim eksik der
+  - ios-kaynak/ altındaki paket dosyaları (GoogleService-Info.plist, PrivacyInfo.xcprivacy) App hedefinin Resources aşamasına bağlanır
+  - Info.plist: Firebase Analytics toplaması açılışta kapalı (ölçüm ayarı açıksa js/arayuz_olcum.js açar), reklam sinyali, reklam ağı
+    kaydı ve IDFV kapalı; capacitor.config.json eklentiyi IDFA'sız (AnalyticsWithoutAdIdSupport) bağlar
 """
+import json, plistlib
 import os, re, shutil, subprocess, sys, tempfile, hashlib
 U = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 hata = 0
@@ -16,6 +20,15 @@ def kimlik(ad, tur): return hashlib.sha1(f"umi:{tur}:{ad}".encode()).hexdigest()
 if not os.path.exists(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pbxproj")):
     print("ATLANDI ios/ yok"); sys.exit(0)
 SWIFT = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith(".swift"))
+KAYNAKLAR = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith((".plist", ".xcprivacy")))
+ok(KAYNAKLAR == ["GoogleService-Info.plist", "PrivacyInfo.xcprivacy"], "paket dosyaları ios-kaynak'ta: " + ", ".join(KAYNAKLAR))
+gs = plistlib.load(open(os.path.join(U, "ios-kaynak", "GoogleService-Info.plist"), "rb")) if "GoogleService-Info.plist" in KAYNAKLAR else {}
+ok(gs.get("BUNDLE_ID") == "com.burakkagancan.umi" and gs.get("PROJECT_ID") == "umi-bkc", "GoogleService-Info.plist Umi'nin: " + str(gs.get("BUNDLE_ID")))
+yap = json.load(open(os.path.join(U, "capacitor.config.json"), encoding="utf-8"))
+ok(yap.get("experimental", {}).get("ios", {}).get("spm", {}).get("packageTraits", {}).get("@capacitor-firebase/analytics") == ["AnalyticsWithoutAdIdSupport"], "eklenti IDFA'sız bağlanır")
+def res_faz(q):  # App hedefinin Resources aşamasının dosya listesi
+    m = re.search(r"\n\t\t([0-9A-F]{24}) /\* Resources \*/ = \{\s*isa = PBXResourcesBuildPhase;.*?files = \((.*?)\);", q, re.S)
+    return m.group(2) if m else ""
 IKINCI = """\t\tAAAAAAAAAAAAAAAAAAAAAAA1 /* Ikinci */ = {
 \t\t\tisa = PBXNativeTarget;
 \t\t\tbuildPhases = (
@@ -43,7 +56,10 @@ with tempfile.TemporaryDirectory() as d:
     shutil.copytree(os.path.join(U, "ios-kaynak"), os.path.join(d, "ios-kaynak"))
     P = os.path.join(d, "ios", "App", "App.xcodeproj", "project.pbxproj")
     q = open(P, encoding="utf-8").read()
-    idler = [kimlik(a, t) for a in SWIFT for t in ("ref", "bf")]
+    idler = [kimlik(a, t) for a in SWIFT + KAYNAKLAR for t in ("ref", "bf")]
+    PL = os.path.join(d, "ios", "App", "App", "Info.plist"); pl = plistlib.load(open(PL, "rb"))
+    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_"))]: del pl[a]
+    plistlib.dump(pl, open(PL, "wb"))
     q = "\n".join(l for l in q.split("\n") if not any(i in l for i in idler))
     q = q.replace("/* Begin PBXNativeTarget section */\n", "/* Begin PBXNativeTarget section */\n" + IKINCI, 1)
     q = q.replace("/* Begin PBXSourcesBuildPhase section */\n", "/* Begin PBXSourcesBuildPhase section */\n" + ASAMA, 1)
@@ -56,6 +72,13 @@ with tempfile.TemporaryDirectory() as d:
     for a in SWIFT:
         bf = kimlik(a, "bf")
         ok(q.count(bf) == 2, a + ": derleme satırı bir kez tanımlı, bir aşamada (App) listeli")
+    for a in KAYNAKLAR:
+        bf = kimlik(a, "bf")
+        ok(q.count(bf) == 2 and bf in res_faz(q), a + ": App'in Resources aşamasında bir kez")
+    pl = plistlib.load(open(PL, "rb"))
+    for a, v in [("FIREBASE_ANALYTICS_COLLECTION_ENABLED", False), ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", False),
+                 ("GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED", False), ("GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", False)]:
+        ok(pl.get(a) is v, "Info.plist " + a + " = " + str(pl.get(a)))
     k, cikti = kos(d, "--denetim"); ok(k == 0 and cikti.endswith("tam"), "sonra denetim tam: " + cikti)
     once = open(P, encoding="utf-8").read(); kos(d); ok(open(P, encoding="utf-8").read() == once, "ikinci koşu dosyayı değiştirmez")
     # Kaynak yanlış hedefte: App'ten silinip ikinci hedefe taşınırsa denetim yakalar

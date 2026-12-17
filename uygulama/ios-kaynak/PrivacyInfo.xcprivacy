@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Umi uygulamasının kendi gizlilik manifesti (17.12.2026). arac/xcode_ekle.py App hedefinin Resources aşamasına bağlar.
+  Satırların kaynağı:
+  - ProductInteraction, DeviceID: Firebase Analytics (ölçüm ayarı açıkken; uygulama örneği kimliği, IDFA yok, IDFV kapalı,
+    Info.plist). GoogleAppMeasurement 12.19.2'nin SPM ikilisi kendi manifestini taşımıyor (okundu: derlenen App.app ve
+    SourcePackages/artifacts, 17.12.2026); satırlar ortak şemadan (~/Documents/Claude_Yedek/ANALITIK_SEMASI.md), doğrulanmadı.
+    Umi'nin kendi kimliksiz sayımı (Worker /olcum, js/arayuz_olcum.js) da ProductInteraction'dır.
+  - OtherDiagnosticData: Firebase Installations manifesti (okundu: App.app/Firebase_FirebaseInstallations.bundle).
+  - OtherUserContent + UserID: topluluğa gönderilen içerik listesi/besin tablosu katkısı (Worker POST /urun, /besin; D1) cihazda
+    rastgele üretilen katkıcı kimliğiyle saklanır (js/arayuz_barkod.js katkiciUret; Eklediklerim G-02). Ad, e-posta, hesap yok; Apple'ın
+    "atanmış kullanıcı kimliği" tanımına girdiği için temkinle Linked true yazıldı.
+  Fotoğraf yazı tanıma için sunucuya gidip saklanmadığından "toplanan" sayılmaz.
+  NSPrivacyTracking yok: izleme yapılmaz, alan adı listesi gerekmez (true + boş liste ITMS-91064).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>

@@ -10,6 +10,7 @@
     "simulator": "bash test/simulator_test.sh"
   },
   "dependencies": {
+    "@capacitor-firebase/analytics": "8.7.0",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2"
   },
