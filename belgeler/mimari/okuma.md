@@ -17,7 +17,7 @@ Maliyet tarama sayısıyla değil farklı ürün sayısıyla büyür (4. basamak
 
 ## 2. Aylık Google tavanı (C-19)
 
-Worker, Google'a giden isteği ay başına sayar; tavan dolunca Google'a istek gitmez, istemci "uygulamayı indirin ya da barkod okutun" der. Fatura en kötü durumda da bilinen bir sayıda kalır. Dakikalık sınırlar (IP_LIMIT, GLOBAL_LIMIT) ayrıca sürer. Tarayıcı içi ücretsiz okuyucuya (Tesseract) düşülmez: kalitesi belirgin düşük, alerjen kaçırma riski taşır (kullanıcı kararı 17.12.2026, önerilen yol). Uygulama sürümü tavandan etkilenmez: okuma cihazda.
+Worker, Google'a giden isteği ay başına sayar; tavan dolunca Google'a istek gitmez, istemci "uygulamayı indirin ya da barkod okutun" der. Fatura en kötü durumda da bilinen bir sayıda kalır. Dakikalık sınırlar (IP_LIMIT, GLOBAL_LIMIT) ayrıca sürer. Tarayıcı içi ücretsiz okuyucuya (Tesseract) düşülmez: kalitesi belirgin düşük, alerjen kaçırma riski taşır (kullanıcı kararı 17.12.2026, önerilen yol). Uygulama sürümü tavandan etkilenmez: okuma cihazda. ✅ 17.12.2026 yapıldı (ayrıntı barkod_worker.md "Aylık Google tavanı"). Mağaza uygulaması yayına çıkınca mesaja "uygulamayı indirin" eklenir (bugün uygulama mağazada değil).
 
 ## 3. Giriş sırası ülkeye ve türe göre (C-20)
 

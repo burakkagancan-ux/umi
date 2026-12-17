@@ -19,6 +19,12 @@ head_sampling_rate = 1
 [observability.logs]
 invocation_logs = false
 
+# C-19 aylık Google tavanı (17.12.2026, belgeler/mimari/okuma.md §2): ayda Google Cloud Vision'a gidecek en çok okuma (Pasifik saatiyle ay).
+# Dolunca Worker Google'a gitmez, uygulama "barkodu okutun ya da içeriği yazın" der. 1000 = Google'ın aylık ücretsiz kotası (fatura 0 $).
+# Yükseltmek: bu satırı değiştirip main'e birleştirmek (1.000 üstü her 1.000 okuma 1,50 $). test/ocr_tavan_ayar.js bu satırın varlığını denetler.
+[vars]
+OCR_AY_TAVAN = "1000"
+
 # IP başına dakikada en fazla 6 okuma
 [[ratelimits]]
 name = "IP_LIMIT"

@@ -136,9 +136,9 @@ function fotoOku(){
   if(OCR_URL){
     ST.textContent=t("ocr.okunuyor");
     fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",0.85).split(",")[1],kutu:true})})
-    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;throw er}return j})})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})})
     .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:dilSayi((Date.now()-t0)/1000,1,true)}),j)})
-    .catch(function(e){hata(t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);
+    .catch(function(e){hata(e.kod==="tavan"?t("ocr.tavan"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);   // C-19: aylık Google tavanı; Tesseract'a düşülmez (okuma.md §2)
     return;
   }
   tesseractYukle().then(function(){

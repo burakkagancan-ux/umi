@@ -13,7 +13,8 @@ let fail = 0;
 const ok = (c, m, x) => { if (!c) { fail++; console.log("HATA", m, x === undefined ? "" : JSON.stringify(x)); } else console.log("ok  ", m); };
 
 // Kullanıcı katkısı tarafı (ve yalnızca kendi verimizin kopyasını tutan yönetim tabloları). OFF tarafı: adı off_ ile başlayan tablolar (O-29 off_onbellek).
-export const KATKI_TABLO = ["katki", "besin", "aranan", "toplam", "olcum", "islem", "silinen"];
+// ocr_ay (C-19): aylık Google okuma sayısı; kendi verimiz, OFF verisi değil
+export const KATKI_TABLO = ["katki", "besin", "aranan", "toplam", "olcum", "islem", "silinen", "ocr_ay"];
 const OFF_TABLO = /^off_/;
 
 // --- 1) Dinamik denetim ---

@@ -19,6 +19,10 @@
 //   GET  /yonetim/api/olcum             A-03 ölçümü: son 60 günün günlük toplamları (D1 olcum + paylaşım sayacı KV) ve son 7 günün özeti
 import { barkodGecerli, besinGrupla, grupla, kisitliKosul, toplamFark, urunSec } from "./barkod.js";
 import { OLCUM_AYAR, olcumGun, olcumOzet } from "../../js/olcum.js";
+// C-19: Google faturasının ayı (Pasifik saati) "YYYY-AA"; index.js'teki tavan sayacı ve yönetim görünümü aynı işlevi kullanır
+export function ocrAy(ms) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" }).format(new Date(ms));
+}
 import { BARKOD_ONEK } from "../../js/barkod_onek.js";
 
 export const YONETIM_ANAHTAR_EN_AZ = 32;   // daha kısa anahtar kabul edilmez (yönetim kapalı kalır)
@@ -188,7 +192,12 @@ export async function yonetimApi(request, env, db, yol, R) {
   if (request.method === "GET" && p[0] === "olcum" && p.length === 1) {
     const simdi = Date.now(), ilk = olcumGun(simdi - (OLCUM_AYAR.gunSay - 1) * 864e5);
     const { results } = await db.prepare("SELECT gun, ad, n FROM olcum WHERE gun >= ?").bind(ilk).all();
-    return R(200, olcumOzet(results || [], env.SAYAC ? await sayacGunler(env.SAYAC) : {}, simdi));
+    const oz = olcumOzet(results || [], env.SAYAC ? await sayacGunler(env.SAYAC) : {}, simdi), ay = ocrAy(simdi);
+    // C-19: bu ay Google'a giden okuma ve tavan (tavan yoksa null)
+    const o = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first();
+    const tv = Number(env.OCR_AY_TAVAN);
+    oz.ocr = { ay, n: o ? o.n : 0, tavan: Number.isInteger(tv) ? tv : null };
+    return R(200, oz);
   }
   if (request.method === "GET" && p[0] === "liste" && p.length === 1) {
     const gor = url.searchParams.get("gor") || "son";
@@ -456,6 +465,8 @@ function olcum(){
   return api("/olcum").then(function(j){
     var d=$("icerik"),o=j.ozet,tt=o.tur.gida+o.tur.koz+o.tur.tem;d.textContent="";msj("");
     d.appendChild(el("p","kucuk","Günler UTC. Kimlik, ürün, metin ve barkod sayılmaz; yalnızca günlük toplamlar. Ayarlardan kapatan ve tarayıcısında izlenme karşıtı ayar açık olan kullanıcılar sayılmaz."));
+    if(j.ocr){var oc=j.ocr;d.appendChild(el("h2",null,"Google Okuma Tavanı"));
+      d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil)")))}
     d.appendChild(el("h2",null,"Son 7 Gün"));
     var ul=el("ul");
     [["Açan cihaz (günlük toplam)",o.aktif],["Yeni cihaz",o.yeni],["Tarama",o.tarama+" (fotoğraf "+o.kaynak.f+", barkod "+o.kaynak.b+", barkod bulunamadı "+o.kaynak.y+")"],
