@@ -1,6 +1,7 @@
 // Arayüz testi, 13. grup: barkod ölçümünün (C-20, o=u) sayılmadığı yanıtlar — ikinci bozma turu (17.12.2026) gerileme testi.
 // /urun 2xx dışı (500) yanıt verir, /off {bulundu:false}: bir kaynak sorulamadı, "bulunamadı" denemez → o=u ve o=s gitmez.
 // Kontrol: ikisi de {bulundu:false} (200) → o=u&s=y gider (taklit ve ölçüm yolu çalışıyor).
+// Y1: gömülü veri geç iner + canlı OFF düşer → içerikli ürün yine bulunur (aşağıda).
 // Tek başına çalışmaz; test/arayuz.js grupları paralel çalıştırır.
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
@@ -26,7 +27,33 @@ async function kos(br,B,opt,urunDurum){
   const r={kart,urun,off,u:olc.filter(x=>/o=u/.test(x)),s:olc.filter(x=>/o=s/.test(x)),errs};
   await c.close();return r;
 }
+// Y1 (ikinci bozma turu): gömülü veri bekleme sınırından (offBekle 1,5 sn) geç iner, canlı /off ağ hatası verir, /urun bulundu:false →
+// gömülü veride içerikli ürün yine bulunur ("henüz veritabanında yok" kartı hiç görünmez; yanlış "yok" fotoğraf ister, eksik listesine yazar)
+async function gecGomulu(br,B,opt){
+  const c=await br.newContext({...opt,locale:'tr-TR'}),p=await c.newPage(),errs=[];let gomulu=0,off=0,yokGordu=false;
+  p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/^(?!http:\/\/localhost)/,q=>q.abort());
+  await p.route(/inapp-ocr-[^/]*\.workers\.dev/,q=>{
+    const u=new URL(q.request().url());
+    if(q.request().method()==='OPTIONS')return q.fulfill({status:204,headers:CORS}).catch(()=>{});
+    if(/^\/off\//.test(u.pathname)){off++;return q.abort().catch(()=>{})}
+    return q.fulfill({status:200,headers:CORS,contentType:'application/json',body:/^\/urun\//.test(u.pathname)?'{"bulundu":false}':'{}'}).catch(()=>{});
+  });
+  await p.route(/\/data\/barkod_off\.json$/,async q=>{gomulu++;await bekle(3500);q.continue().catch(()=>{})});
+  await p.goto(B+'ocr.html',{waitUntil:'domcontentloaded'});
+  await p.getByRole('button',{name:'Barkod okut'}).click();
+  await p.getByLabel('Barkod numarası').first().fill(GOMULU);
+  await p.getByRole('button',{name:'Ara',exact:true}).click();
+  const son=Date.now()+12000;let bulundu=false;
+  while(Date.now()<son){const tx=await p.locator('#sonuc').innerText().catch(()=>'');if(/henüz veritabanında yok/.test(tx))yokGordu=true;if(new RegExp('Ürün bulundu \\('+GOMULU+'\\)').test(await p.locator('body').innerText()))bulundu=true;if(bulundu||yokGordu)break;await bekle(100)}
+  await c.close();return {gomulu,off,bulundu,yokGordu,errs};
+}
+const GOMULU='8699118059905';   // data/barkod_off.json'da içerikli (kabul f senaryosu)
 module.exports=async({br,B,opt,ok})=>{
+  {const g=await gecGomulu(br,B,opt);
+   ok(g.gomulu>=1&&g.off>=1,'Y1 ön koşul: gömülü veri geciktirildi ('+g.gomulu+'), canlı /off soruldu ve düştü ('+g.off+')');
+   ok(g.bulundu&&!g.yokGordu,'Y1: gömülü veri geç inse de içerikli ürün bulunur, "yok" kartı görünmez (bulundu '+g.bulundu+', yok '+g.yokGordu+')');
+   ok(!g.errs.length,'Y1: sayfa hatası yok: '+g.errs.join(' | '));}
   const [h,k]=await Promise.all([kos(br,B,opt,500),kos(br,B,opt,200)]);
   ok(k.kart&&k.urun===1&&k.off===1,'B-ölçüm kontrol ön koşul: iki kaynak soruldu, bulunamadı kartı göründü');
   ok(k.u.length===1&&/u=TR/.test(k.u[0])&&/s=y/.test(k.u[0])&&k.s.length===1,'B-ölçüm kontrol: ikisi yanıt verince o=u&s=y ve o=s gider: '+k.u.concat(k.s).join(' '));

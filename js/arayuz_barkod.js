@@ -75,6 +75,11 @@ function barkodAra(kod,iz){
     if(r&&!r.icerikYok)return r;
     return canliSor().then(function(){return barkodSec(s,sira)});
   }).then(function(r){
+    // Gömülü veri bekleme sınırından (offBekle) sonra iniyorsa ve ağ kaynakları içerik vermediyse "bulunamadı" demeden önce o beklenir
+    // (ikinci bozma turu Y1: gömülü veride içerikli ürüne "yok" denip fotoğraf isteniyordu); en çok offAski
+    if((r&&!r.icerikYok)||s.off||BARKOD_OFF||!BARKOD_OFF_YUK)return r;
+    return barkodOffYukle(BARKOD_AYAR.offAski).then(function(v){if(!v)return r;s.off=barkodOffBul(v,kod);return barkodSec(s,sira)});
+  }).then(function(r){
     if(r&&r.ad&&!r.icerikYok&&s.off&&s.off.ad&&!r.ad){r.ad=s.off.ad;r.marka=s.off.marka}
     return r;
   });
