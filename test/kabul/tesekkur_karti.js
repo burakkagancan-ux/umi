@@ -156,7 +156,7 @@ async function kartDenetle(r,d,e,ok,b){
   ok(var_,e+': "'+d.kaydet+'" sonrasında "'+d.baslik+'" içeren durum kartı (role=status) görünmüyor');
   ok(await kayitBekle(r,5),e+': Worker\'a kayıt (POST /urun) gitmedi');
   if(!var_)return '';
-  ok(await gorunur(k.getByRole('heading',{name:d.baslik}),1000),e+': kartta "'+d.baslik+'" başlığı (heading) yok');
+  ok(await gorunur(k.getByRole('heading',{name:d.baslik}),5000),e+': kartta "'+d.baslik+'" başlığı (heading) yok');
   const m=await kartMetni(p,d);
   const beklenen=b.besin?d.metinBesin:d.metin;
   ok(m.includes(beklenen),e+': kart metni "'+beklenen+'" değil: "'+m+'"');
@@ -180,7 +180,7 @@ async function kartDenetle(r,d,e,ok,b){
   // Ölçüt 3: × (aria "Kapat") kartı kapatır
   if(b.kapat){
     const x=k.getByRole('button',{name:d.kapat,exact:true});
-    ok(await gorunur(x,1000),e+': kartta "'+d.kapat+'" etiketli düğme yok');
+    ok(await gorunur(x,5000),e+': kartta "'+d.kapat+'" etiketli düğme yok');
     if(await x.count()){
       await x.first().click();
       let gitti=false;

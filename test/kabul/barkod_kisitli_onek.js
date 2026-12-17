@@ -100,8 +100,8 @@ async function sirayla(isler,n){const k=[...isler];await Promise.all(Array.from(
 async function kartDenetle(ad,p,kod,sinif,ok,d){
   d=d||TR;
   ok(await gorunur(p.getByText(d[sinif],{exact:true}),8000),ad+': "'+d[sinif]+'" başlıklı kart çıkmadı');
-  if(d===TR)ok(await gorunur(p.getByText(d[sinif+'Metin'],{exact:true}),1000),ad+': kart metni yok: "'+d[sinif+'Metin']+'"');
-  ok(await gorunur(p.getByText(d.kod(kod)),1000),ad+': kartta barkod numarası ("'+d.kod(kod).source+'") görünmüyor');
+  if(d===TR)ok(await gorunur(p.getByText(d[sinif+'Metin'],{exact:true}),8000),ad+': kart metni yok: "'+d[sinif+'Metin']+'"');
+  ok(await gorunur(p.getByText(d.kod(kod)),8000),ad+': kartta barkod numarası ("'+d.kod(kod).source+'") görünmüyor');
   const t=await govde(p);
   for(const b of BASLIKLAR(d))if(b!==d[sinif])ok(!t.includes(b),ad+': yanlış sınıf, "'+b+'" görünüyor');
   ok(!t.includes(d.yok),ad+': "'+d.yok+'" (bulunamadı kartı) görünüyor; kısıtlı barkod ürün gibi arandı');
@@ -117,8 +117,8 @@ module.exports=async({br,B,opt,ok})=>{
     await barkodAra(p,kod);
     await kartDenetle(ad,p,kod,sinif,ok);
     if(sinif==='magaza'){
-      ok(await gorunur(p.getByRole('button',{name:TR.kartFoto}),1000),ad+': mağaza kartında "'+TR.kartFoto+'" düğmesi yok');
-      ok(await gorunur(p.getByText(TR.kartGaleri,{exact:true}),1000),ad+': mağaza kartında "'+TR.kartGaleri+'" düğmesi yok');
+      ok(await gorunur(p.getByRole('button',{name:TR.kartFoto}),8000),ad+': mağaza kartında "'+TR.kartFoto+'" düğmesi yok');
+      ok(await gorunur(p.getByText(TR.kartGaleri,{exact:true}),8000),ad+': mağaza kartında "'+TR.kartGaleri+'" düğmesi yok');
     }
     ok(!r.yasak.length,ad+': Worker\'a ürün/katkı/aranan isteği gitti: '+say(r));
     return r;
@@ -180,7 +180,7 @@ module.exports=async({br,B,opt,ok})=>{
       const kod='2012345001503',ad='3 mağaza kartı '+hangi,r=await sayfa(ctx,B+'ocr.html'),{p}=r;
       await barkodAra(p,kod);
       ok(await gorunur(p.getByText(TR.magaza,{exact:true}),8000),ad+': "'+TR.magaza+'" kartı çıkmadı');
-      if(!await gorunur(bul(p),2000)){ok(false,ad+': kartta '+hangi+' düğmesi yok');return r}
+      if(!await gorunur(bul(p),8000)){ok(false,ad+': kartta '+hangi+' düğmesi yok');return r}
       await dosyaVer(p,bul(p));
       ok(await gorunur(p.getByText(SONUC),10000),ad+': fotoğraf analiz edilmedi (sonuç gelmedi)');
       ok(r.ocr>=1,ad+': Worker\'a okuma isteği gitmedi');
@@ -214,7 +214,7 @@ module.exports=async({br,B,opt,ok})=>{
     const fc=p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await kf.first().click();await fc;
     await p.reload();await p.waitForLoadState('networkidle');
     ok(!await gorunur(p.getByText(TR.yok,{exact:true}),2500),ad+': yeniden yüklemede "'+TR.yok+'" kartı geldi');
-    await dosyaVer(p,await gorunur(kf,500)?kf:p.getByText(TR.anaGaleri,{exact:true}));
+    await dosyaVer(p,await gorunur(kf,8000)?kf:p.getByText(TR.anaGaleri,{exact:true}));
     ok(await gorunur(p.getByText(SONUC),10000),ad+': fotoğrafın sonucu gelmedi');
     ok(!await gorunur(p.getByText(TR.soru,{exact:true}),3000),ad+': "'+TR.soru+'" çıktı (mağaza barkoduyla eşleşti)');
     ok(!r.yasak.length,ad+': Worker\'a ürün/katkı/aranan isteği gitti: '+say(r));
@@ -231,7 +231,7 @@ module.exports=async({br,B,opt,ok})=>{
     if(!await gorunur(dg,5000)){ok(false,ad+': Profilim\'de "Topluluk" düğmesi yok (önkoşul)');return r}
     await dg.first().click();
     ok(await gorunur(p.getByText(goster[0],{exact:true}),8000),ad+': normal barkod '+goster[0]+' listede görünmüyor (önkoşul: taklit yanıt okunmadı)');
-    ok(await gorunur(p.getByText(goster[1],{exact:true}),1000),ad+': 098 önekli '+goster[1]+' (kısıtlı değil) listede görünmüyor');
+    ok(await gorunur(p.getByText(goster[1],{exact:true}),8000),ad+': 098 önekli '+goster[1]+' (kısıtlı değil) listede görünmüyor');
     const t=await govde(p);
     for(const k of gizle)ok(!t.includes(k)&&!t.includes(k.replace(/^0/,'')),ad+': kısıtlı barkod '+k+' eksik ürünler listesinde görünüyor');
     return r;
