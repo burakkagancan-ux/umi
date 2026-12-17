@@ -7,6 +7,8 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
   - ios-kaynak/ altındaki paket dosyaları (GoogleService-Info.plist, PrivacyInfo.xcprivacy) App hedefinin Resources aşamasına bağlanır
   - Info.plist: Firebase Analytics toplaması açılışta kapalı (ölçüm ayarı açıksa js/arayuz_olcum.js açar), reklam sinyali, reklam ağı
     kaydı ve IDFV kapalı; capacitor.config.json eklentiyi IDFA'sız (AnalyticsWithoutAdIdSupport) bağlar
+  - Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/ LaunchScreen.storyboard ve AcilisLogo/AcilisImza görselleri projeye
+    bayt bayt kopyalanır, Capacitor'ın varsayılan Splash görseli kalkar; capacitor.config SplashScreen launchAutoHide false
 """
 import json, plistlib
 import os, re, shutil, subprocess, sys, tempfile, hashlib
@@ -57,8 +59,12 @@ with tempfile.TemporaryDirectory() as d:
     P = os.path.join(d, "ios", "App", "App.xcodeproj", "project.pbxproj")
     q = open(P, encoding="utf-8").read()
     idler = [kimlik(a, t) for a in SWIFT + KAYNAKLAR for t in ("ref", "bf")]
+    AC = os.path.join(U, "ios-kaynak", "acilis"); APP = os.path.join(d, "ios", "App", "App")
+    SB = os.path.join(APP, "Base.lproj", "LaunchScreen.storyboard"); open(SB, "w").write("<!-- Capacitor varsayılanı -->")
+    for g in ("AcilisLogo.imageset", "AcilisImza.imageset"): shutil.rmtree(os.path.join(APP, "Assets.xcassets", g), ignore_errors=True)
+    os.makedirs(os.path.join(APP, "Assets.xcassets", "Splash.imageset"), exist_ok=True)
     PL = os.path.join(d, "ios", "App", "App", "Info.plist"); pl = plistlib.load(open(PL, "rb"))
-    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_"))]: del pl[a]
+    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption")]: del pl[a]
     plistlib.dump(pl, open(PL, "wb"))
     q = "\n".join(l for l in q.split("\n") if not any(i in l for i in idler))
     q = q.replace("/* Begin PBXNativeTarget section */\n", "/* Begin PBXNativeTarget section */\n" + IKINCI, 1)
@@ -79,6 +85,19 @@ with tempfile.TemporaryDirectory() as d:
     for a, v in [("FIREBASE_ANALYTICS_COLLECTION_ENABLED", False), ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", False),
                  ("GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED", False), ("GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", False)]:
         ok(pl.get(a) is v, "Info.plist " + a + " = " + str(pl.get(a)))
+    ok(open(SB, "rb").read() == open(os.path.join(AC, "LaunchScreen.storyboard"), "rb").read(), "LaunchScreen.storyboard kaynaktan kopyalandı")
+    sb = open(SB, encoding="utf-8").read()
+    ok('image="AcilisLogo"' in sb and 'image="AcilisImza"' in sb, "açılış ekranında logo ve imza var")
+    for g in ("AcilisLogo.imageset", "AcilisImza.imageset"):
+        kay = sorted(os.listdir(os.path.join(AC, g))) if os.path.isdir(os.path.join(AC, g)) else []
+        ok(len(kay) == 3 and all(open(os.path.join(AC, g, f), "rb").read() == open(os.path.join(APP, "Assets.xcassets", g, f), "rb").read()
+                                 for f in kay if os.path.exists(os.path.join(APP, "Assets.xcassets", g, f))) and
+           all(os.path.exists(os.path.join(APP, "Assets.xcassets", g, f)) for f in kay), g + " bayt bayt kopyalandı (" + str(len(kay)) + " dosya)")
+    ok(not os.path.exists(os.path.join(APP, "Assets.xcassets", "Splash.imageset")), "Capacitor'ın varsayılan Splash görseli kalktı")
+    diller = sorted(json.load(open(os.path.join(os.path.dirname(U), "i18n", "diller.json"), encoding="utf-8"))["diller"])
+    ok(pl.get("CFBundleLocalizations") == diller, "Info.plist CFBundleLocalizations = i18n/diller.json: " + str(pl.get("CFBundleLocalizations")))
+    ok(pl.get("ITSAppUsesNonExemptEncryption") is False, "Info.plist şifreleme beyanı (yalnız HTTPS, muaf): " + str(pl.get("ITSAppUsesNonExemptEncryption")))
+    ok(yap.get("plugins", {}).get("SplashScreen", {}).get("launchAutoHide") is False, "SplashScreen kendiliğinden kalkmaz (launchAutoHide false)")
     k, cikti = kos(d, "--denetim"); ok(k == 0 and cikti.endswith("tam"), "sonra denetim tam: " + cikti)
     once = open(P, encoding="utf-8").read(); kos(d); ok(open(P, encoding="utf-8").read() == once, "ikinci koşu dosyayı değiştirmez")
     # Kaynak yanlış hedefte: App'ten silinip ikinci hedefe taşınırsa denetim yakalar

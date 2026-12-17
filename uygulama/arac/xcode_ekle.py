@@ -6,14 +6,18 @@
   3. Info.plist: kamera izni açıklaması (web görünümündeki fotoğraf çek ve canlı barkod okutma); Firebase Analytics toplaması
      açılışta kapalı (js/arayuz_olcum.js ölçüm ayarı açıksa açar), reklam sinyali, reklam ağı kaydı ve IDFV kapalı
   4. uygulama/ios-kaynak/*.plist, *.xcprivacy → App hedefinin Resources aşamasına (GoogleService-Info.plist, PrivacyInfo.xcprivacy)
+  5. Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/LaunchScreen.storyboard ve *.imageset → ios/App/App/ (bayt bayt kopya;
+     Capacitor'ın varsayılan Splash.imageset'i silinir). Bekleme süresi js/uygulama_acilis.js'te.
 Denetim: --denetim ile hiçbir şey yazmaz, eksik varsa 1 döner (test/hazirla_test.mjs kullanır)."""
 import hashlib
+import json
 import os
 import plistlib
 import re
 import sys
 
 KOK = os.environ.get("UMI_UYGULAMA_KOK") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # test geçici kopyada koşar
+DEPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # dil listesi depodan (test geçici kopyada da)
 PROJE = os.path.join(KOK, "ios", "App", "App.xcodeproj", "project.pbxproj")
 SAHNE = os.path.join(KOK, "ios", "App", "App", "Base.lproj", "Main.storyboard")
 PLIST = os.path.join(KOK, "ios", "App", "App", "Info.plist")
@@ -112,7 +116,11 @@ with open(PLIST, "rb") as f:
 # Firebase: toplama açılışta kapalı; ölçüm ayarı açıksa js/arayuz_olcum.js setEnabled(true) der (ayar kapalıyken ilk açılış bile gitmez).
 ISTENEN = {"NSCameraUsageDescription": KAMERA, "FIREBASE_ANALYTICS_COLLECTION_ENABLED": False,
            "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS": False,
-           "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": False, "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED": False}
+           "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": False, "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED": False,
+           # Uygulama içi diller (gözlem 0141, kapı D-DIL-LISTESI): web katmanının dilleri pakete de bildirilir; tek kaynak i18n/diller.json
+           "CFBundleLocalizations": sorted(json.load(open(os.path.join(DEPO, "i18n", "diller.json"), encoding="utf-8"))["diller"]),
+           # İhracat uyumu (kapı L-SIFRELEME): yalnız işletim sisteminin HTTPS'i kullanılır, muaf şifreleme
+           "ITSAppUsesNonExemptEncryption": False}
 fark = [a for a, v in ISTENEN.items() if pl.get(a) is not v and pl.get(a) != v or type(pl.get(a)) is not type(v)]
 if fark:
     pl.update(ISTENEN)
@@ -120,6 +128,39 @@ if fark:
     if not denetim:
         with open(PLIST, "wb") as f:
             plistlib.dump(pl, f)
+
+# 5) Açılış ekranı
+import shutil
+ACILIS = os.path.join(KAYNAK, "acilis")
+APP = os.path.join(KOK, "ios", "App", "App")
+VARLIK = os.path.join(APP, "Assets.xcassets")
+
+
+def kopya(kaynak, hedef, ne):
+    a = open(kaynak, "rb").read()
+    if not os.path.exists(hedef) or open(hedef, "rb").read() != a:
+        eksik.append(ne)
+        if not denetim:
+            os.makedirs(os.path.dirname(hedef), exist_ok=True)
+            with open(hedef, "wb") as f:
+                f.write(a)
+
+
+kopya(os.path.join(ACILIS, "LaunchScreen.storyboard"), os.path.join(APP, "Base.lproj", "LaunchScreen.storyboard"), "açılış ekranı")
+for g in sorted(x for x in os.listdir(ACILIS) if x.endswith(".imageset")):
+    hedef_g = os.path.join(VARLIK, g)
+    fazla = set(os.listdir(hedef_g)) - set(os.listdir(os.path.join(ACILIS, g))) if os.path.isdir(hedef_g) else set()
+    if fazla:
+        eksik.append(g + " fazla dosya")
+        if not denetim:
+            for f in fazla:
+                os.remove(os.path.join(hedef_g, f))
+    for f in sorted(os.listdir(os.path.join(ACILIS, g))):
+        kopya(os.path.join(ACILIS, g, f), os.path.join(hedef_g, f), g)
+if os.path.isdir(os.path.join(VARLIK, "Splash.imageset")):
+    eksik.append("varsayılan Splash görseli")
+    if not denetim:
+        shutil.rmtree(os.path.join(VARLIK, "Splash.imageset"))
 
 if denetim:
     print("xcode_ekle denetim: " + ("eksik: " + ", ".join(eksik) if eksik else "tam"))

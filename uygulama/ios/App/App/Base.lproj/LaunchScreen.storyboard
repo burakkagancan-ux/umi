@@ -1,22 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Tek açılış ekranı (D-ACILIS-MARKA, 17.12.2026): ortada Umi logosu + adı, altta Little Hazelnut imzası; açık/koyu görünüm.
+     Kaynak uygulama/ios-kaynak/acilis/, arac/xcode_ekle.py ios/App/App/'a kopyalar. Görseller
+     ~/Projects/littlehazelnut/marka/kaynak/acilis_uret.js ile basılır (simge AppIcon-512@2x.png, ad "Umi", yazı #1c4286 / #e8eef8).
+     js/uygulama_acilis.js yerel ekranı en az 1,5 sn tutar, sonra SplashScreen.hide. -->
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17132" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
-    <device id="retina4_7" orientation="portrait" appearance="light"/>
+    <device id="retina6_1" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17105"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--View Controller-->
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <imageView key="view" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="Splash" id="snD-IY-ifK">
-                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
-                        <autoresizingMask key="autoresizingMask"/>
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisLogo" translatesAutoresizingMaskIntoConstraints="NO" id="Lg0-aa-001">
+                                <rect key="frame" x="82" y="282" width="250" height="250"/>
+                            </imageView>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisImza" translatesAutoresizingMaskIntoConstraints="NO" id="Iz0-aa-002">
+                                <rect key="frame" x="132" y="746" width="150" height="60"/>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Sa0-aa-003"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                    </imageView>
+                        <constraints>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c01"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="c02"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.6" priority="750" id="c03"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="width" relation="lessThanOrEqual" constant="320" id="c04"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="width" secondItem="Lg0-aa-001" secondAttribute="height" multiplier="1" id="c05"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c06"/>
+                            <constraint firstItem="Sa0-aa-003" firstAttribute="bottom" secondItem="Iz0-aa-002" secondAttribute="bottom" constant="28" id="c07"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.42" priority="750" id="c08"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" relation="lessThanOrEqual" constant="200" id="c09"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" secondItem="Iz0-aa-002" secondAttribute="height" multiplier="2.5" id="c10"/>
+                        </constraints>
+                    </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
@@ -24,7 +49,8 @@
         </scene>
     </scenes>
     <resources>
-        <image name="Splash" width="1366" height="1366"/>
+        <image name="AcilisLogo" width="512" height="512"/>
+        <image name="AcilisImza" width="500" height="200"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
