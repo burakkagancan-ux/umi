@@ -9,11 +9,11 @@ cd "$(dirname "$0")/.."            # uygulama/
 KOK=$(cd .. && pwd)
 G=${TMPDIR:-/tmp}/umi_paket; mkdir -p "$G"
 # Gözlem 0218: paket temiz ağaçtan, npm ci sonrası; cap sync ağacı değiştirirse paket yüklenmez.
-KIRLI=$(git -C "$KOK" status --porcelain -- . ':!ios/DerivedData' ':!build' ':!node_modules')
+KIRLI=$(git -C "$KOK" status --porcelain -- . ':!.claude' ':!uygulama/ios/DerivedData' ':!uygulama/build' ':!uygulama/node_modules')
 [ -z "$KIRLI" ] || { echo "commit'lenmemiş değişiklik var; paket ancak commit'ten derlenir:" >&2; echo "$KIRLI" >&2; exit 1; }
 npm ci > "$G/npm.log" 2>&1 || { echo "npm ci düştü: $G/npm.log" >&2; exit 1; }
 npm run sync > "$G/sync.log" 2>&1 || { echo "sync düştü: $G/sync.log" >&2; exit 1; }
-KIRLI=$(git -C "$KOK" status --porcelain -- . ':!ios/DerivedData' ':!build' ':!node_modules')
+KIRLI=$(git -C "$KOK" status --porcelain -- . ':!.claude' ':!uygulama/ios/DerivedData' ':!uygulama/build' ':!uygulama/node_modules')
 [ -z "$KIRLI" ] || { echo "sync ağacı değiştirdi (commit'lenmemiş üretim farkı); paket derlenmez:" >&2; echo "$KIRLI" >&2; exit 1; }
 echo "testler (paketten önce): birim + paket"
 (cd "$KOK" && node test/hepsi.js) > "$G/test.log" 2>&1 && npm test >> "$G/test.log" 2>&1 \
