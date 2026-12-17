@@ -59,7 +59,7 @@
 //   KV yerine D1: ücretsiz katmanda KV günde 1.000, D1 100.000 yazma; UPSERT eşzamanlı istekte de sayıyı kaybetmez.
 
 import { barkodGecerli, besinKatki, besinOff, besinSec, katkiOzet, kisitliKosul, sozcukler, toplamFark, toplulukSay, urunSec } from "./barkod.js";
-import { YONETIM_CSP, YONETIM_CSS, YONETIM_HTML, YONETIM_JS, ocrAy, sayacGunler, toplamUygula, yonetimApi, yonetimYetki } from "./yonetim.js";
+import { YONETIM_CSP, YONETIM_CSS, YONETIM_HTML, YONETIM_JS, ocrAy, ocrGun, sayacGunler, toplamUygula, yonetimApi, yonetimYetki } from "./yonetim.js";
 import { olcumAnahtar } from "../../js/olcum.js";
 import { barkodKisitli } from "../../js/barkod.js";
 // C-10: ürünü tanımlamayan barkod (GS1 önek tablosu, kaynak/gs1_onek.tsv) OFF'a sorulmaz, D1'de aranmaz, hiçbir tabloya yazılmaz. Uygulama da
@@ -86,6 +86,36 @@ async function ocrTavanAyir(env) {
     if (!r) { kayit("tavan_doldu"); return { ok: false, yanit: TAVAN }; }
     return { ok: true, n: r.n };
   } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, yanit: GECICI }; }
+}
+
+// C-19 ek, ağ başına günlük sınır (kullanıcı kararı 17.12.2026: tek kişi aylık tavanı tek başına dolduramasın). OCR_AG_GUN (wrangler.toml
+// [vars]) tanımlıysa aynı ağdan (IPv4 adresi, IPv6 /64: agOnek) bir günde (Pasifik saati) Google'a en çok bu kadar istek gider; doluysa
+// 429 {kod: "kisi"} ve aylık tavana dokunulmaz. Ağ saklanmaz: D1 `ocr_ag` yalnız HMAC(KATKI_TUZ, "ocr:" + ağ + ":" + gün) ilk 8 baytını
+// tutar (gün girdiği için iki günün satırı birbirine bağlanamaz), dünden eski satırlar o günün ilk isteğinde silinir.
+// Fatura sınırı aylık tavandır; bu sınır adalet içindir: KATKI_TUZ yoksa ya da kısaysa sınır uygulanmaz (yönetimde "kapalı" görünür),
+// değer geçersizse ya da D1 çalışmıyorsa Google'a gidilmez (GECICI, aylık tavanla aynı). OCR_AG_GUN × 31 < OCR_AY_TAVAN (test/ocr_tavan_ayar.js).
+const KISI = { error: "Bugün bu bağlantıdan yapılabilecek fotoğraf okuma sayısı doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz; yarın yeniden deneyebilirsiniz.", kod: "kisi" };
+export function agSinirAcik(env) { return env.OCR_AG_GUN !== undefined && !!env.KATKI_TUZ && String(env.KATKI_TUZ).length >= 32; }
+async function ocrAgAyir(env, request) {
+  if (env.OCR_AG_GUN === undefined) return { ok: true };
+  const sinir = Number(env.OCR_AG_GUN);
+  if (!Number.isInteger(sinir) || sinir < 1) { kayit("ag_sinir_gecersiz", String(env.OCR_AG_GUN).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
+  if (!agSinirAcik(env)) { kayit("ag_sinir_tuz_yok"); return { ok: true }; }
+  if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) { kayit("ag_ip_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
+  const simdi = Date.now(), gun = ocrGun(simdi);
+  try {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(env.KATKI_TUZ)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("ocr:" + agOnek(ip) + ":" + gun)));
+    const iz = [...h.slice(0, 8)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const db = await d1(env);
+    const r = await db.prepare("INSERT INTO ocr_ag (gun, iz, n) VALUES (?, ?, 1) ON CONFLICT(gun, iz) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
+      .bind(gun, iz, sinir).first();
+    if (!r) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
+    if (r.n === 1) await db.prepare("DELETE FROM ocr_ag WHERE gun < ?").bind(ocrGun(simdi - 86_400_000)).run();
+    return { ok: true };
+  } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, durum: 503, yanit: GECICI }; }
 }
 
 const MAX_BODY = 4_000_000;         // ~4 MB (eski Worker'la aynı); uygulama 1800 px JPEG gönderir (genelde 0,3-1 MB)
@@ -266,6 +296,8 @@ async function d1(env) {
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS olcum (gun TEXT NOT NULL, ad TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (gun, ad))"),
       // C-19: Google'a giden okuma isteği, ay başına (ay "YYYY-AA", Pasifik saati); kimlik ve içerik yok
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS ocr_ay (ay TEXT PRIMARY KEY, n INTEGER NOT NULL)"),
+      // C-19 ek: ağ başına günlük Google okuma sayısı; iz = HMAC(KATKI_TUZ, ağ + gün) ilk 8 baytı, ağ saklanmaz; dünden eskisi silinir
+      env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS ocr_ag (gun TEXT NOT NULL, iz TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (gun, iz))"),
       // Yönetimde silinen satırlar geri alınabilsin diye (yonetim.js): islem = her silme ve geri alma; silinen = silinen satırın
       // tamamı (JSON), SILINEN_OMUR_GUN gün sonra kalıcı silinir
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS islem (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, ne TEXT NOT NULL, ayrinti TEXT NOT NULL, geri INTEGER)"),
@@ -528,7 +560,9 @@ async function isle(request, env) {
 
   if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış." }); }
 
-  // 3) Aylık Google tavanı (C-19): bu ayın sayacından yer ayrılamazsa Google'a gidilmez
+  // 3) Ağ başına günlük sınır, sonra aylık Google tavanı (C-19): ikisinden biri yer ayıramazsa Google'a gidilmez
+  const ag = await ocrAgAyir(env, request);
+  if (!ag.ok) return R(ag.durum, ag.yanit, ag.durum === 429 ? { "Retry-After": "3600" } : undefined);
   const tv = await ocrTavanAyir(env);
   if (!tv.ok) return R(503, tv.yanit);
 

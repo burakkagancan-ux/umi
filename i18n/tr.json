@@ -553,6 +553,7 @@
  "ocr.hata": "Okuma hatası: {m}",
  "ocr.hata_internet": "Okuma hatası: {m} (internet bağlantısını kontrol edin)",
  "ocr.hazirlaniyor": "Hazırlanıyor… (ilk kullanımda dil verisi indirilir)",
+ "ocr.kisi": "Bugün bu bağlantıdan yapılabilecek fotoğraf okuma sayısı doldu. Barkodu okutabilir ya da içerik listesini kutuya elle yazabilirsiniz; yarın yeniden deneyebilirsiniz.",
  "ocr.tavan": "Bu ayın fotoğraf okuma kapasitesi doldu. Barkodu okutabilir ya da içerik listesini kutuya elle yazabilirsiniz.",
  "ocr.okunuyor": "Google Vision ile okunuyor…",
  "ocr.tamam": "Okuma tamamlandı ({sn} sn).",

@@ -1,4 +1,4 @@
-// C-19: üretim yapılandırmasında aylık Google tavanı tanımlı mı (worker/wrangler.toml [vars] OCR_AY_TAVAN).
+// C-19: üretim yapılandırmasında aylık Google tavanı ve ağ başına günlük sınır tanımlı mı (worker/wrangler.toml [vars] OCR_AY_TAVAN, OCR_AG_GUN).
 // Worker tavan tanımlı değilse eski davranışa döner (sınırsız); bu test o satırın silinmesini ya da bozulmasını CI'da yakalar.
 const fs=require('fs'),path=require('path');
 const s=fs.readFileSync(path.join(__dirname,'..','worker','wrangler.toml'),'utf8');
@@ -11,6 +11,13 @@ ok(!!v,'[vars] içinde OCR_AY_TAVAN = "<tam sayı>"');
 const n=v?Number(v[1]):NaN;
 ok(Number.isInteger(n)&&n>=1&&n<=100000,'tavan 1 ile 100.000 arasında (yazım hatasıyla sıfır ya da sınırsıza yakın değer değil): '+n);
 ok((s.match(/^OCR_AY_TAVAN\s*=/mg)||[]).length===1,'OCR_AY_TAVAN tek kez tanımlı');
+// Ağ başına günlük sınır (C-19 ek, kullanıcı kararı 17.12.2026): tanımlı, tam sayı ve tek ağ bir ayda aylık tavanı dolduramaz
+const g=m&&m[1].match(/^OCR_AG_GUN\s*=\s*"(\d+)"\s*$/m);
+ok(!!g,'[vars] içinde OCR_AG_GUN = "<tam sayı>"');
+const ag=g?Number(g[1]):NaN;
+ok(Number.isInteger(ag)&&ag>=1,'ağ sınırı en az 1: '+ag);
+ok(ag*31<n,'tek ağ bir ayda aylık tavanı dolduramaz: '+ag+' × 31 = '+(ag*31)+' < '+n);
+ok((s.match(/^OCR_AG_GUN\s*=/mg)||[]).length===1,'OCR_AG_GUN tek kez tanımlı');
 // Dal önizlemesi (O-3): üst düzeyde (ilk tablo başlığından önce) preview_urls = false; tablonun içine düşerse Cloudflare onu okumaz
 const ust=s.split(/^\[/m)[0];
 ok(/^preview_urls\s*=\s*false\s*$/m.test(ust),'dal önizlemeleri kapalı: üst düzeyde preview_urls = false');

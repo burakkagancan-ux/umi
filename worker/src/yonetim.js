@@ -23,6 +23,10 @@ import { OLCUM_AYAR, olcumGun, olcumOzet } from "../../js/olcum.js";
 export function ocrAy(ms) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" }).format(new Date(ms));
 }
+// Ağ başına günlük sınırın günü (C-19 ek): aylık tavanla aynı saat dilimi, "YYYY-AA-GG"
+export function ocrGun(ms) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+}
 import { BARKOD_ONEK } from "../../js/barkod_onek.js";
 
 export const YONETIM_ANAHTAR_EN_AZ = 32;   // daha kısa anahtar kabul edilmez (yönetim kapalı kalır)
@@ -197,6 +201,12 @@ export async function yonetimApi(request, env, db, yol, R) {
     const o = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first();
     const tv = Number(env.OCR_AY_TAVAN);
     oz.ocr = { ay, n: o ? o.n : 0, tavan: Number.isInteger(tv) && tv >= 1 ? tv : env.OCR_AY_TAVAN === undefined ? null : "gecersiz" };
+    // C-19 ek: ağ başına günlük sınır; bugün okuma yapan ağ sayısı ve sınırı dolduran ağ sayısı (ağın kendisi yok, yalnız sayılar)
+    const sg = Number(env.OCR_AG_GUN), gun = ocrGun(simdi);
+    const sinir = env.OCR_AG_GUN === undefined ? null : Number.isInteger(sg) && sg >= 1 ? sg : "gecersiz";
+    const g = Number.isInteger(sinir)
+      ? await db.prepare("SELECT COUNT(*) AS ag, SUM(CASE WHEN n >= ? THEN 1 ELSE 0 END) AS dolan FROM ocr_ag WHERE gun = ?").bind(sinir, gun).first() : null;
+    oz.ocr.ag = { gun, sinir, acik: sinir !== null && !!env.KATKI_TUZ && String(env.KATKI_TUZ).length >= 32, ag: g ? g.ag || 0 : 0, dolan: g ? g.dolan || 0 : 0 };
     return R(200, oz);
   }
   if (request.method === "GET" && p[0] === "liste" && p.length === 1) {
@@ -466,7 +476,8 @@ function olcum(){
     var d=$("icerik"),o=j.ozet,tt=o.tur.gida+o.tur.koz+o.tur.tem;d.textContent="";msj("");
     d.appendChild(el("p","kucuk","Günler UTC. Kimlik, ürün, metin ve barkod sayılmaz; yalnızca günlük toplamlar. Ayarlardan kapatan ve tarayıcısında izlenme karşıtı ayar açık olan kullanıcılar sayılmaz."));
     if(j.ocr){var oc=j.ocr;d.appendChild(el("h2",null,"Google Okuma Tavanı"));
-      d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan==="gecersiz"?" — OCR_AY_TAVAN değeri geçersiz, fotoğraf okuma KAPALI":oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil: sınırsız)")))}
+      d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan==="gecersiz"?" — OCR_AY_TAVAN değeri geçersiz, fotoğraf okuma KAPALI":oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil: sınırsız)")));
+      var ag=oc.ag;if(ag)d.appendChild(el("p",null,"Ağ başına günlük sınır: "+(ag.sinir==="gecersiz"?"OCR_AG_GUN değeri geçersiz, fotoğraf okuma KAPALI":ag.sinir===null?"tanımlı değil":!ag.acik?ag.sinir+" — KAPALI (KATKI_TUZ secret'ı yok ya da 32 karakterden kısa)":ag.sinir+"; "+ag.gun+" günü okuma yapan ağ "+ag.ag+", sınırı dolduran "+ag.dolan)))}
     d.appendChild(el("h2",null,"Son 7 Gün"));
     var ul=el("ul");
     [["Açan cihaz (günlük toplam)",o.aktif],["Yeni cihaz",o.yeni],["Tarama",o.tarama+" (fotoğraf "+o.kaynak.f+", barkod "+o.kaynak.b+", barkod bulunamadı "+o.kaynak.y+")"],

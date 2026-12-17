@@ -574,6 +574,7 @@
  "ocr.hata": "Reading error: {m}",
  "ocr.hata_internet": "Reading error: {m} (check your internet connection)",
  "ocr.hazirlaniyor": "Preparing… (language data is downloaded on first use)",
+ "ocr.kisi": "Today's photo reading limit for this connection has been reached. You can scan the barcode or type the ingredient list into the box; you can try again tomorrow.",
  "ocr.tavan": "This month's photo reading capacity is full. You can scan the barcode or type the ingredient list into the box.",
  "ocr.okunuyor": "Reading with Google Vision…",
  "ocr.tamam": "Reading complete ({sn} s).",
