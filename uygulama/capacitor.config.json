@@ -19,7 +19,8 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchAutoHide": false,
+      "launchAutoHide": true,
+      "launchShowDuration": 4000,
       "showSpinner": false
     }
   }

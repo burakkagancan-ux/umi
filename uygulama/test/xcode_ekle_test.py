@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as d:
     for g in ("AcilisLogo.imageset", "AcilisImza.imageset"): shutil.rmtree(os.path.join(APP, "Assets.xcassets", g), ignore_errors=True)
     os.makedirs(os.path.join(APP, "Assets.xcassets", "Splash.imageset"), exist_ok=True)
     PL = os.path.join(d, "ios", "App", "App", "Info.plist"); pl = plistlib.load(open(PL, "rb"))
-    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption")]: del pl[a]
+    for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption", "FirebaseAutomaticScreenReportingEnabled")]: del pl[a]
     plistlib.dump(pl, open(PL, "wb"))
     q = "\n".join(l for l in q.split("\n") if not any(i in l for i in idler))
     q = q.replace("/* Begin PBXNativeTarget section */\n", "/* Begin PBXNativeTarget section */\n" + IKINCI, 1)
@@ -97,7 +97,16 @@ with tempfile.TemporaryDirectory() as d:
     diller = sorted(json.load(open(os.path.join(os.path.dirname(U), "i18n", "diller.json"), encoding="utf-8"))["diller"])
     ok(pl.get("CFBundleLocalizations") == diller, "Info.plist CFBundleLocalizations = i18n/diller.json: " + str(pl.get("CFBundleLocalizations")))
     ok(pl.get("ITSAppUsesNonExemptEncryption") is False, "Info.plist şifreleme beyanı (yalnız HTTPS, muaf): " + str(pl.get("ITSAppUsesNonExemptEncryption")))
-    ok(yap.get("plugins", {}).get("SplashScreen", {}).get("launchAutoHide") is False, "SplashScreen kendiliğinden kalkmaz (launchAutoHide false)")
+    ss = yap.get("plugins", {}).get("SplashScreen", {})
+    ok(ss.get("launchAutoHide") is True and 3000 <= (ss.get("launchShowDuration") or 0) <= 6000,
+       "açılışın yerel yedeği: JS gizlemezse 3–6 sn'de kendiliğinden kalkar (bozma turu B5): " + str(ss))
+    pm = plistlib.load(open(os.path.join(U, "ios-kaynak", "PrivacyInfo.xcprivacy"), "rb"))
+    tur = {c["NSPrivacyCollectedDataType"]: c for c in pm.get("NSPrivacyCollectedDataTypes", [])}
+    kk = tur.get("NSPrivacyCollectedDataTypeCoarseLocation", {})
+    ok(kk.get("NSPrivacyCollectedDataTypeLinked") is False and kk.get("NSPrivacyCollectedDataTypeTracking") is False and
+       kk.get("NSPrivacyCollectedDataTypePurposes") == ["NSPrivacyCollectedDataTypePurposeAnalytics"],
+       "manifestte kaba konum (Analytics IP'den türetir; bozma turu B3): " + str(kk))
+    ok(pl.get("FirebaseAutomaticScreenReportingEnabled") is False, "otomatik ekran raporu kapalı (bozma turu B6)")
     k, cikti = kos(d, "--denetim"); ok(k == 0 and cikti.endswith("tam"), "sonra denetim tam: " + cikti)
     once = open(P, encoding="utf-8").read(); kos(d); ok(open(P, encoding="utf-8").read() == once, "ikinci koşu dosyayı değiştirmez")
     # Kaynak yanlış hedefte: App'ten silinip ikinci hedefe taşınırsa denetim yakalar

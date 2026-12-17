@@ -18,6 +18,19 @@
 <dict>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
+		<!-- Google Analytics maskelenmiş IP'den kaba konum (ülke/şehir) türetir (support.google.com/analytics/answer/10285841; bozma turu B3, 17.12.2026) -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>

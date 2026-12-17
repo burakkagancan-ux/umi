@@ -120,7 +120,9 @@ ISTENEN = {"NSCameraUsageDescription": KAMERA, "FIREBASE_ANALYTICS_COLLECTION_EN
            # Uygulama içi diller (gözlem 0141, kapı D-DIL-LISTESI): web katmanının dilleri pakete de bildirilir; tek kaynak i18n/diller.json
            "CFBundleLocalizations": sorted(json.load(open(os.path.join(DEPO, "i18n", "diller.json"), encoding="utf-8"))["diller"]),
            # İhracat uyumu (kapı L-SIFRELEME): yalnız işletim sisteminin HTTPS'i kullanılır, muaf şifreleme
-           "ITSAppUsesNonExemptEncryption": False}
+           "ITSAppUsesNonExemptEncryption": False,
+           # Yalnız elle verilen ekran adları gitsin; UIViewController sınıfına dayalı otomatik screen_view yok (bozma turu B6)
+           "FirebaseAutomaticScreenReportingEnabled": False}
 fark = [a for a, v in ISTENEN.items() if pl.get(a) is not v and pl.get(a) != v or type(pl.get(a)) is not type(v)]
 if fark:
     pl.update(ISTENEN)
