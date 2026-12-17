@@ -70,6 +70,20 @@ const tablo = (e) => e.URUNLER.db.prepare("SELECT gun, ad, n FROM olcum ORDER BY
   for (let i = 0; i < 10; i++) await olc(e, "o=a");
   ok((await olc(e, "o=a")).status === 429, "IP sınırı (11. istek)");
 }
+{ // C-21 bozma turu B5: ölçümün kendi sınırı varsa o kullanılır (paylaşım sayacının 10'u barkod başına 3 olayla 4. barkodu düşürüyordu)
+  const e = env(); e.SAYAC_LIMIT = lim(10); e.OLCUM_LIMIT = lim(60);
+  let s = []; for (let i = 0; i < 12; i++) s.push((await olc(e, "o=a")).status);
+  ok(s.every((x) => x === 204), "OLCUM_LIMIT varken 12 istek geçer (SAYAC_LIMIT'e takılmaz)", s);
+  for (let i = 12; i < 60; i++) await olc(e, "o=a");
+  ok((await olc(e, "o=a")).status === 429, "OLCUM_LIMIT sınırı (61. istek)");
+}
+{ // wrangler.toml: OLCUM_LIMIT bağlaması tanımlı, dakikada en az 30 (barkod başına 3 olay × 10 barkod); ad alanı başka sınırla çakışmaz
+  const fs = await import("node:fs"), t = fs.readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
+  const bl = t.split("[[ratelimits]]").slice(1).map((b) => ({ ad: (b.match(/name = "(\w+)"/) || [])[1], ns: (b.match(/namespace_id = "(\d+)"/) || [])[1], lim: +(b.match(/limit = (\d+)/) || [])[1], per: +(b.match(/period = (\d+)/) || [])[1] }));
+  const o = bl.find((b) => b.ad === "OLCUM_LIMIT");
+  ok(o && o.lim >= 30 && o.per === 60, "wrangler.toml OLCUM_LIMIT ≥ 30/dk", o);
+  ok(new Set(bl.map((b) => b.ns)).size === bl.length, "ratelimit ad alanları (namespace_id) benzersiz", bl.map((b) => b.ad + ":" + b.ns));
+}
 {
   const e = env(); delete e.URUNLER;
   ok((await olc(e, "o=a")).status === 204, "D1 bağlı değilse sayılmadan 204");

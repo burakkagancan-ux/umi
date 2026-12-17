@@ -488,7 +488,7 @@ function olcum(){
     d.appendChild(ul);
     // C-20 (okuma.md §3): ülke başına "barkod okutuldu ve içerik bulundu" oranı; ülke uygulamadaki ayardan, listesi veriden (elle değil)
     d.appendChild(el("h2",null,"Ülkeye Göre Barkod (Son "+j.gunler.length+" Gün)"));
-    d.appendChild(el("p","kucuk","Gıdada barkod-önce eşiği "+yuzde(j.esik.barkod,1)+"; oran ancak en az "+j.esik.enAz+" okumayla geçerli sayılır. \"-\": ülke seçilmemiş (dil Türkçe değilse varsayılan). Kısıtlı barkod (mağaza içi, kupon) sayılmaz."));
+    d.appendChild(el("p","kucuk","Gıdada barkod-önce eşiği "+yuzde(j.esik.barkod,1)+"; oran ancak en az "+j.esik.enAz+" okumayla geçerli sayılır. “-”: ülke seçilmemiş (dil Türkçe değilse varsayılan). Kısıtlı barkod (mağaza içi, kupon) sayılmaz."));
     if(!o.ulke.length)d.appendChild(el("p",null,"Henüz barkod okuması yok."));
     else{var ut=el("table"),uh=el("tr");["Ülke","Bulundu","Bulunamadı","Oran","Durum"].forEach(function(x){uh.appendChild(el("th",null,x))});ut.appendChild(uh);
       o.ulke.forEach(function(x){var r=el("tr");r.appendChild(el("td","kod",x.u));r.appendChild(el("td",null,x.b));r.appendChild(el("td",null,x.y));r.appendChild(el("td",null,yuzde(x.b,x.n)));

@@ -133,11 +133,14 @@ function fotoOku(){
     var ilk=HSCAN&&!!tx.trim();
     if(ilk){rozetSay("dedektif",MODE,"f:"+rozetIz(tx),rozetGoster);olcumTarama("f",MODE)}   // aynı fotoğrafın yeniden okunması (çerçeve) sayılmaz
     if(typeof barkodFoto==="function")barkodFoto();ST.textContent=msj;run();
-    if(ilk&&kaynak)olcumSure(kaynak,OKU.t0!=null?OKU.t0:t0);   // sonuç çizildikten sonra (C-21); yeniden okuma sayılmaz
+    // Süre (C-21) yalnız fotoğrafın ilk okuma denemesinin sonucu için, çizildikten sonra: yeniden okuma ve ilk denemesi hata veren fotoğrafın
+    // sonraki okuması sayılmaz (OKU.t0 bir kez kullanılır; hata() da siler: bozma turu B6, bekleme süresi okuma süresine katılıyordu)
+    if(ilk&&kaynak&&OKU.t0!=null)olcumSure(kaynak,OKU.t0);
+    OKU.t0=null;
     kirpOner(V);
   }
   function hata(m){
-    if(!gecerli())return;ST.textContent=m;
+    if(!gecerli())return;OKU.t0=null;ST.textContent=m;
     // Yeni fotoğraf okunamadı (ör. aylık tavan): önceki ürünün metni ve sonucu kalmasın, kullanıcı onu bu ürününki sanmasın. Besin tablosu
     // eki ve barkod kartı aynı ürüne aittir, onlarda kalır. Mesaj fotoğrafın altında ekran dışında kalabilir: görünür yere kaydırılır.
     // (C-19 bozma turu 17.12.2026, O-1 ve O-2; test/arayuz/1_acilis_barkod_besin.js "okuma hatası")

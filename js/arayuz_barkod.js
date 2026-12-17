@@ -20,23 +20,28 @@ function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a
 /* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
    cihaz okumasıyken gönderilmez (OKU.dogrulanmadi; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
    katkısı korunmuş, besin tablosu yolu atlanmıştı (2. tur Y1). Okuma (GET) etkilenmez. */
-function barkodWorker(yol,opt){
+/* iz verilirse yanıt alınamadığında (ağ hatası, zaman aşımı, 2xx dışı) iz.hata=true olur: "bulunamadı" ile "sorulamadı" ayrılır (bozma turu B4) */
+function barkodWorker(yol,opt,iz){
   if(!OCR_URL)return Promise.resolve(null);
   if(opt&&opt.method==="POST"&&typeof OKU!=="undefined"&&OKU.dogrulanmadi)return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
-  return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){clearTimeout(tm);return j});
+  return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){if(!r.ok&&iz)iz.hata=true;return r.ok?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
 }
 /* Gömülü OFF verisi (~0,5 MB): barkod alt sayfası açılınca yüklenmeye başlar (barkodAc; kullanıcı nişan alırken iner, C-21). Yükleme sözü
-   paylaşılır: aynı anda iki çağrı iki kez indirmez. İnemezse söz bırakılır, sonraki barkod yeniden dener. */
-var BARKOD_OFF_YUK=null;
-function barkodOffYukle(){
+   paylaşılır: aynı anda iki çağrı iki kez indirmez. İnemezse söz bırakılır, sonraki barkod yeniden dener.
+   ms verilirse en çok o kadar beklenir, sonra null döner (indirme sürer). İndirme offAski'den uzun askıda kaldıysa bırakılır: yanıt vermeyen
+   bir istek sayfa yenilenene dek bütün aramaları kilitlemesin (bozma turu B1). */
+var BARKOD_OFF_YUK=null,BARKOD_OFF_YUK_T=0;
+function barkodOffYukle(ms){
   if(BARKOD_OFF)return Promise.resolve(BARKOD_OFF);
-  if(!BARKOD_OFF_YUK)BARKOD_OFF_YUK=getJson(BARKOD_AYAR.offDosya).then(function(j){BARKOD_OFF=j;return j}).catch(function(){BARKOD_OFF_YUK=null;return null});
-  return BARKOD_OFF_YUK;
+  if(BARKOD_OFF_YUK&&Date.now()-BARKOD_OFF_YUK_T>BARKOD_AYAR.offAski)BARKOD_OFF_YUK=null;
+  if(!BARKOD_OFF_YUK){var p=BARKOD_OFF_YUK=getJson(BARKOD_AYAR.offDosya).then(function(j){BARKOD_OFF=j;return j}).catch(function(){if(BARKOD_OFF_YUK===p)BARKOD_OFF_YUK=null;return null});BARKOD_OFF_YUK_T=Date.now()}
+  var y=BARKOD_OFF_YUK;if(!ms)return y;
+  return new Promise(function(ok){var tm=setTimeout(function(){ok(null)},ms);y.then(function(v){clearTimeout(tm);ok(v)})});
 }
-function barkodUrun(kod){
-  return barkodWorker("/urun/"+kod).then(function(j){
+function barkodUrun(kod,iz){
+  return barkodWorker("/urun/"+kod,null,iz).then(function(j){
     if(!j||(!j.bulundu&&!j.besin))return null;
     var m={};if(j.bulundu)m[j.dil||"?"]=j.metin;   // içeriksiz kayıt yalnızca besin tablosu taşır (barkodBesinEkle)
     var r={kod:kod,kaynak:"urun",tur:j.bulundu?barkodTur(j.tur):"gida",ad:"",marka:"",t:j.t||0,metin:m,dogrulandi:!!j.dogrulandi,sayi:j.sayi||1};
@@ -45,8 +50,8 @@ function barkodUrun(kod){
     return r;
   });
 }
-function barkodOffCanli(kod){
-  return barkodWorker("/off/"+kod).then(function(j){
+function barkodOffCanli(kod,iz){
+  return barkodWorker("/off/"+kod,null,iz).then(function(j){
     if(!j||!j.bulundu)return null;
     return {kod:kod,kaynak:"off",canli:true,db:j.db,tur:barkodTur(j.db),ad:j.ad||"",marka:j.marka||"",t:j.t||0,metin:j.metin||{},dogrulandi:null,besin:j.besin||null,kat:Array.isArray(j.kat)?j.kat:[]};
   });
@@ -57,12 +62,12 @@ function barkodOffCanli(kod){
    doğrulanmış /urun içeriği varsa canlı OFF yanıtı kullanılmaz (önceliği en üstte; zenginleştirme de yok), yoksa canlı OFF beklenir ve
    barkodSec'in sırası uygulanır (doğrulanmış > gömülü OFF > canlı OFF > doğrulanmamış katkı; 17.12.2026'dan önce doğrulanmamış katkı
    varken canlı OFF hiç sorulmuyordu). */
-function barkodAra(kod){
+function barkodAra(kod,iz){
   var sira=barkodSira(),s={},canli=null;
-  function canliSor(){if(!canli)canli=barkodOffCanli(kod).then(function(c){s.offCanli=c});return canli}
+  function canliSor(){if(!canli)canli=barkodOffCanli(kod,iz).then(function(c){s.offCanli=c});return canli}
   return Promise.all([
-    barkodOffYukle().then(function(v){s.off=barkodOffBul(v,kod);if(!barkodIcerikli(s.off,sira))canliSor()}),
-    barkodUrun(kod).then(function(u){s.urun=u})
+    barkodOffYukle(BARKOD_AYAR.offBekle).then(function(v){s.off=barkodOffBul(v,kod);if(!barkodIcerikli(s.off,sira))canliSor()}),
+    barkodUrun(kod,iz).then(function(u){s.urun=u})
   ]).then(function(){
     var u=s.urun,dogru=!!(u&&u.dogrulandi&&barkodIcerikli(u,sira));
     if(canli&&!dogru)return canli.then(function(){return barkodSec(s,sira)});
@@ -76,13 +81,15 @@ function barkodAra(kod){
 }
 /* Barkod bulundu: sırayla ara, sonucu göster */
 var BARKOD_ISTEK=0;               // son okutulan barkodun sıra numarası: yavaş gelen eski aramanın yanıtı yenisinin ekranını ezmesin (C-10 bozma turu)
-function barkodIsle(ham){
-  var kod=barkodNorm(ham),no=++BARKOD_ISTEK,t0=Date.now();
+function barkodIsle(ham,ops){
+  var kod=barkodNorm(ham),no=++BARKOD_ISTEK,t0=Date.now(),iz={},olc=!(ops&&ops.olcum===false);
   if(!kod){ST.textContent=t("barkod.gecersiz",{kod:barkodTemiz(ham)});return}
   var ks=barkodKisitli(ham);if(ks){barkodKisitliGoster(kod,ks,null);return}   // C-10: aranmaz, katkı ve aranan bildirimi yok
   ST.textContent=t("barkod.araniyor",{kod:kod});
-  // Ölçüm (C-20/C-21): sonuç ekrana çizildikten sonra; yerini yeni okutma alan arama sayılmaz
-  barkodAra(kod).then(function(r){if(no!==BARKOD_ISTEK)return;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r);olcumSure("b",t0);olcumBarkodUlke(var_)});
+  // Ölçüm (C-20/C-21): sonuç ekrana çizildikten sonra; yerini yeni okutma alan arama sayılmaz. Okutma olmayan açılış (Topluluk "Bu ürün
+  // elimde": ops.olcum false) sayılmaz; bulunamadıysa ve bir kaynak yanıt vermediyse (ağ hatası, zaman aşımı) "bulunamadı" denemez, sayılmaz
+  barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r);
+    if(olc&&(var_||!iz.hata)){olcumSure("b",t0);olcumBarkodUlke(var_)}});
 }
 /* Ürünü tanımlamayan barkod (C-10; tür js/barkod.js barkodKisitli): açıklama kartı. Barkod unutulur (BARKOD yok, bekleyen kayıt silinir),
    Worker'a hiçbir istek gitmez. Mağaza içi barkodda kartın fotoğraf düğmeleri olağan taramayı başlatır, fotoğraf bu barkodla eşleşmez.
@@ -478,7 +485,7 @@ function barkodOdak(s){
 }
 /* isle: okunan barkodla ne yapılacağı (verilmezse barkodIsle: ürünü bul ve göster) */
 function barkodAc(ret,isle){
-  barkodOffYukle();   // gömülü veri nişan alınırken insin (C-21): okutunca yalnız ağ kaynakları beklenir
+  barkodOffYukle();   // gömülü veri nişan alınırken insin (C-21); okutunca en çok BARKOD_AYAR.offBekle beklenir
   var body=el("div","bsheet"),vid=document.createElement("video");vid.setAttribute("playsinline","");vid.muted=true;vid.className="bvid";
   var st=el("div","how",t("barkod.kamera_aciliyor"));
   body.appendChild(vid);body.appendChild(st);
