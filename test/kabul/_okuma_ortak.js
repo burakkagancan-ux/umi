@@ -13,14 +13,14 @@ const DIL={
     foto:'Fotoğraf çek',galeri:'Galeriden',tamam:/Okuma tamamlandı/,
     bulundu:k=>new RegExp('Ürün bulundu \\('+k+'\\)'),
     ulkeAd:{TR:'Türkiye',GB:'Birleşik Krallık',US:'Amerika Birleşik Devletleri',YOK:'Seçilmedi'},
-    kesir:'Yalnızca içerik listesini analiz et',
+    kesir:'Yalnızca içerik listesini analiz et',tumunu:'Tümünü seç',elimde:'Bu ürün elimde',yokRe:/henüz veritabanında yok/,metinRe:/Okunan metin burada görünür/,
     metinU:'Buğday unu, şeker, E322.',metinOff:'Buğday unu, şeker, E330.',metinFoto:'İçindekiler: Buğday unu, şeker, E322.'},
   en:{loc:'en-US',profil:'My Profile',ulke:'Country',etiketOku:'Read Label',olcum:'Anonymous Usage Count',kapali:'Off',
     barkod:'Scan barcode',elle:'Barcode number',ara:'Search',yok:'This product is not in the database yet',magaza:'In-Store Barcode',
     foto:'Take photo',galeri:'From gallery',tamam:/Reading complete/,
     bulundu:k=>new RegExp('Product found \\('+k+'\\)'),
     ulkeAd:{TR:'Türkiye',GB:'United Kingdom',US:'United States'},
-    kesir:'Analyse only the ingredient list',
+    kesir:'Analyse only the ingredient list',tumunu:'Select all',elimde:'I have this product',yokRe:/not in the database yet/,metinRe:/The text that was read appears here/,
     metinU:'Wheat flour, sugar, E322.',metinOff:'Wheat flour, sugar, E330.',metinFoto:'Ingredients: Wheat flour, sugar, E322.'},
 };
 const YOK=ean('869999912345');      // gömülü veride yok
@@ -40,10 +40,19 @@ async function workerKur(p,cfg){
     const rq=q.request(),m=rq.method(),u=new URL(rq.url()),yol=u.pathname;
     if(m==='OPTIONS')return q.fulfill({status:204,headers:CORS}).catch(()=>{});
     if(yol==='/olcum'){r.olcum.push({t:Date.now(),q:u.searchParams,url:rq.url(),govde:rq.postData()||''});return q.fulfill({status:204,headers:CORS}).catch(()=>{})}
-    const kur=(a,dizi)=>{dizi.push(Date.now());return (async()=>{const c=a||{};if(c.ms)await bekle(c.ms);return json(q,c.govde||{bulundu:false})})()};
+    // c.mod==='abort': ağ hatası; c.durum: HTTP durumu (ör. 500); aksi halde c.govde (yoksa {bulundu:false}) 200 ile
+    const kur=(a,dizi)=>{dizi.push(Date.now());return (async()=>{const c=a||{};if(c.ms)await bekle(c.ms);
+      if(c.mod==='abort')return q.abort().catch(()=>{});
+      if(c.durum)return q.fulfill({status:c.durum,contentType:'application/json',headers:CORS,body:'{"hata":"x"}'}).catch(()=>{});
+      return json(q,c.govde||{bulundu:false})})()};
     if(m==='GET'&&/^\/urun\//.test(yol))return kur(cfg.urun,r.urunGet);
     if(m==='GET'&&/^\/off\//.test(yol))return kur(cfg.off,r.offGet);
-    if(m==='POST'&&/"image"/.test(rq.postData()||'')){r.ocr++;const c=cfg.ocr||{};if(c.ms)await bekle(c.ms);return json(q,c.govde||{text:''})}
+    if(m==='POST'&&/"image"/.test(rq.postData()||'')){r.ocr++;let c=cfg.ocr||{};
+      if(c.sira)c=c.sira[Math.min(r.ocr,c.sira.length)-1];   // sıralı yanıtlar: [{durum:500},{govde:…}]
+      if(c.ms)await bekle(c.ms);
+      if(c.durum)return q.fulfill({status:c.durum,contentType:'application/json',headers:CORS,body:'{"error":"x"}'}).catch(()=>{});
+      return json(q,c.govde||{text:''})}
+    if(m==='GET'&&/^\/topluluk/.test(yol)&&cfg.topluluk)return json(q,cfg.topluluk);
     if(m==='GET')return json(q,{});
     return json(q,{ok:true});
   });

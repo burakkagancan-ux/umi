@@ -136,12 +136,14 @@ async function foto(br,B,opt,ok,k,cerceve){
     }
     ok(r.w.ocr===1,ad+': Google okuması '+r.w.ocr+' kez gitti (1 bekleniyordu)');
     if(cerceve){
-      const dg=r.p.getByRole('button',{name:d.kesir});
-      ok(await gorunur(dg,5000),ad+': çerçeve düğmesi ("'+d.kesir+'") yok (test önkoşulu)');
+      // Gerçek yeniden okuma: "Tümünü seç" (EN "Select all") çerçeveyi sıfırlar ve fotoğraf yeniden okunur
+      const dg=r.p.getByRole('button',{name:d.tumunu});
+      ok(await gorunur(dg,5000),ad+': çerçeve düğmesi ("'+d.tumunu+'") yok (test önkoşulu)');
       await dg.click();
-      await bekle(1500);
+      ok(await bekleKosul(()=>r.w.ocr>=2,8000),ad+': önkoşul: çerçeve sıfırlanınca ikinci Google okuması gitmedi (ocr='+r.w.ocr+')');
+      await bekle(2500);   // ikinci okuma (1200 ms) bitsin
       n=await yerles(()=>olayS(r).length);
-      ok(n===1,ad+': çerçeve değişince o=s sayısı '+n+' oldu (1 kalmalıydı)');
+      ok(n===1,ad+': yeniden okumadan sonra o=s sayısı '+n+' oldu (1 kalmalıydı)');
     }
   }finally{await bitir(r,ok,ad)}
 }
@@ -203,7 +205,7 @@ module.exports=async({br,B,opt,ok})=>{
     ()=>kapaliAdim(br,B,opt,ok,'en','b ölçüm kapalı',{kapali:true}),
     ()=>kapaliAdim(br,B,opt,ok,'tr','b GPC açık',{gpc:true}),
     // g
-    ()=>foto(br,B,opt,ok,'tr',true),()=>foto(br,B,opt,ok,'en',false),
+    ()=>foto(br,B,opt,ok,'tr',true),()=>foto(br,B,opt,ok,'en',true),
     // h
     ()=>cihaz(br,B,opt,ok,'tr'),()=>cihaz(br,B,opt,ok,'en'),
   ];
