@@ -17,8 +17,12 @@ var BARKOD_FOTO_SURE=10*60000;   // barkoddan sonra en çok bu süre içinde oku
 var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("Barkodu okut ve eşleştir" yalnızca ona sunulur)
 var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan barkod {kod, ad, tur, t}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
+/* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
+   cihaz okumasıyken gönderilmez (OKU.dogrulanmadi; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
+   katkısı korunmuş, besin tablosu yolu atlanmıştı (2. tur Y1). Okuma (GET) etkilenmez. */
 function barkodWorker(yol,opt){
   if(!OCR_URL)return Promise.resolve(null);
+  if(opt&&opt.method==="POST"&&typeof OKU!=="undefined"&&OKU.dogrulanmadi)return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){clearTimeout(tm);return j});
@@ -344,6 +348,7 @@ function barkodBesinAl(){
 }
 /* Tabloyu barkoda gönderir. Döner: 0 tablo yok, 1 aynısı zaten gitti, 2 şimdi gönderildi */
 function barkodBesinGonder(B){
+  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
   var k=JSON.stringify(p);if(B.besinGitti===k)return 1;
   B.besinGitti=k;
@@ -420,7 +425,8 @@ function barkodYerelCozucu(K){
     var w=src.videoWidth||src.naturalWidth||src.width,hh=src.videoHeight||src.naturalHeight||src.height;if(!w||!hh)return Promise.resolve(null);
     var sc=Math.min(1,1280/Math.max(w,hh));cv.width=Math.round(w*sc);cv.height=Math.round(hh*sc);x.drawImage(src,0,0,cv.width,cv.height);
     var b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
-    return Promise.resolve().then(function(){return K.barkodOku({image:b64})}).then(yerelBarkod,function(){return null});
+    // Köprü YEREL_AYAR.sure içinde dönmezse "okunamadı" (null): barkod okuma sonsuz beklemesin (2. tur Y2)
+    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure).then(yerelBarkod,function(){return null});
   };
 }
 /* ZXing çizgi barkodu yalnızca yataya yakınken (±30°) okur: kare döndürülerek denenir. Canlı kamerada her karede bir yön (yatay ve dik

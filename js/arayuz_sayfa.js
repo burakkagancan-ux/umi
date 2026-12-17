@@ -172,7 +172,7 @@ function fotoOku(){
       if(!gecerli())return;
       ST.textContent=t("ocr.okunuyor");
       return google(b64).then(function(g){yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g)},function(e){hata(googleHata(e))});
-    }).catch(function(e){hata(googleHata(e))}).then(bitti);
+    }).catch(function(e){if(typeof console!=="undefined")console.error(e);hata(t("ocr.hata",{m:e&&e.message||String(e)}))}).then(bitti);   // yazım hatası ağ sorunu gibi gösterilmez (2. tur Y4)
     return;
   }
   if(OCR_URL){
