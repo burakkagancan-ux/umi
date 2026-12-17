@@ -96,6 +96,8 @@ ok(ULKELER.every(u=>A('o=u&u='+u+'&s=b')!=='null'),'uygulamadaki her ülke kabul
   ok(U.GB.n===30&&Math.abs(U.GB.oran-14/30)<1e-9&&U.GB.yeterli&&!U.GB.gecti,'GB: tam 30 okuma yeterli, oran %47 eşiğin altında',U.GB);
   ok(U.US.n===29&&U.US.oran===1&&!U.US.yeterli&&!U.US.gecti,'US: 29 okuma yetersiz (oran %100 olsa da geçmedi); 76 gün önceki 500 sayılmaz',U.US);
   ok(U['-'].n===4&&!U['-'].gecti,'ülke seçilmemiş ayrı satır ve hiçbir zaman "geçti" değil',U['-']);
+  {const x=olcumOzet([{gun:'2026-10-16',ad:'u:-:b',n:40}],{},S).ozet.ulke[0];
+   ok(x.u==='-'&&x.yeterli&&x.oran===1&&!x.gecti,'ülke seçilmemiş: 40 okuma, oran %100 olsa da "geçti" değil (ülkesi bilinmeyen için geçiş yazılamaz)',x);}
   const g0=o.gunler[0];ok(g0.ulke.TR.b===20&&g0.ulke.TR.y===5&&g0.sure.b.join()==='4,3,2,0,0,0,0','günlük satırda ülke ve süre',g0);
   const B=o.ozet.sure.b,G=o.ozet.sure.g,C=o.ozet.sure.c;
   ok(B.n===10&&B.kova.join()==='4,3,2,0,0,0,1'&&B.hedefAlti===7&&Math.abs(B.oran-0.7)<1e-9,'barkod süresi: son 7 gün, 1 sn altı 7/10 (15 gün önceki 50 sayılmaz)',B);
