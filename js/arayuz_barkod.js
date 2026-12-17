@@ -398,6 +398,7 @@ function barkodZxYukle(){
 }
 /* Çözücü: (kaynak: video, resim ya da tuval; tum: bütün yönler bir seferde, fotoğraf için) → barkod metni ya da null */
 function barkodCozucu(){
+  var K=yerelKopru();if(K)return Promise.resolve(barkodYerelCozucu(K));
   if("BarcodeDetector" in window){
     return Promise.resolve(BarcodeDetector.getSupportedFormats?BarcodeDetector.getSupportedFormats():["ean_13"]).then(function(f){
       var bi=["ean_13","ean_8","upc_a","upc_e"].filter(function(x){return f.indexOf(x)>-1});
@@ -407,6 +408,17 @@ function barkodCozucu(){
     }).catch(barkodZxCozucu);
   }
   return barkodZxCozucu();
+}
+/* Mağaza uygulamasında barkod telefonda okunur (Apple Vision, C-04; js/yerel_oku.js): 17.12.2026 ölçümünde ZXing'den çok okudu (288 karede
+   252'ye 236) ve kare başına ~10 kat hızlı (okuma.md §5); her yönü kendisi dener, döndürme gerekmez. Köprü hata verirse kare okunmamış sayılır. */
+function barkodYerelCozucu(K){
+  var cv=document.createElement("canvas"),x=cv.getContext("2d");
+  return function(src){
+    var w=src.videoWidth||src.naturalWidth||src.width,hh=src.videoHeight||src.naturalHeight||src.height;if(!w||!hh)return Promise.resolve(null);
+    var sc=Math.min(1,1280/Math.max(w,hh));cv.width=Math.round(w*sc);cv.height=Math.round(hh*sc);x.drawImage(src,0,0,cv.width,cv.height);
+    var b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
+    return Promise.resolve().then(function(){return K.barkodOku({image:b64})}).then(yerelBarkod,function(){return null});
+  };
 }
 /* ZXing çizgi barkodu yalnızca yataya yakınken (±30°) okur: kare döndürülerek denenir. Canlı kamerada her karede bir yön (yatay ve dik
    daha sık), fotoğrafta hepsi. ZXing'in kendi 90° denemesi kapalı (kare başına tek geçiş). decodeWithState: decode(bm) ipuçlarını siler,

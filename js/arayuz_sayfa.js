@@ -140,12 +140,38 @@ function fotoOku(){
   function bitti(){OKU.mesgul=false;if(OKU.bekle){OKU.bekle=false;fotoOku()}}
   // Gri ton + kontrast germe yalnızca yedek OCR'da (Tesseract) yarar; Google Vision kendi ön işlemesini yapar
   var cv=prep(im,!OCR_URL);
+  function sn(){return dilSayi((Date.now()-t0)/1000,1,true)}
+  // Google Cloud Vision (Worker): {text, kutu…}; hata nesnesinde srv (sunucu yanıtı) ve kod ("tavan": aylık tavan dolu, C-19)
+  function google(b64){
+    return fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:b64,kutu:true})})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})});
+  }
+  function googleHata(e){return e.kod==="tavan"?t("ocr.tavan"):e.kod==="kisi"?t("ocr.kisi"):e.kod==="gecici"?t("ocr.gecici"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message})}   // C-19: aylık tavan ve ağ başına günlük sınır; Tesseract'a düşülmez (okuma.md §2)
+  /* Mağaza uygulaması (C-04, C-18; js/yerel_oku.js, okuma.md §1 ve §4): önce telefonda okunur, güven eşikteyse Google'a gidilmez.
+     Güven düşükse Google'a gidilir; o sürerken sonuç yazılmaz, "doğrulanıyor" yazar (hızlı gösterilen eksik sonuç sonra uyarıya dönmesin).
+     Google yanıt veremezse (tavan, internet) ya da boş dönerse cihaz metni "doğrulanamadı, kontrol edin" notuyla kullanılır. */
+  var K=yerelKopru();
+  if(K&&OCR_URL){
+    var b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];
+    ST.textContent=t("ocr.okunuyor_cihaz");
+    Promise.resolve().then(function(){return K.metinOku({image:b64,diller:yerelDiller(DIL.kod)})}).then(function(j){
+      if(yerelGuvenli(j)){yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j);return}
+      var y=yerelMetin(j);
+      if(gecerli())ST.textContent=t("ocr.dogrulaniyor");
+      return google(b64).then(function(g){
+        if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g);else yaz(y,t("ocr.dogrulanamadi"),j);
+      },function(e){if(y)yaz(y,t("ocr.dogrulanamadi"),j);else hata(googleHata(e))});
+    },function(){
+      if(gecerli())ST.textContent=t("ocr.okunuyor");
+      return google(b64).then(function(g){yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g)},function(e){hata(googleHata(e))});
+    }).then(bitti);
+    return;
+  }
   if(OCR_URL){
     ST.textContent=t("ocr.okunuyor");
-    fetch(OCR_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:cv.toDataURL("image/jpeg",0.85).split(",")[1],kutu:true})})
-    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.error){var er=new Error(j.error||("HTTP "+r.status));er.srv=true;er.kod=j.kod;throw er}return j})})
-    .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:dilSayi((Date.now()-t0)/1000,1,true)}),j)})
-    .catch(function(e){hata(e.kod==="tavan"?t("ocr.tavan"):e.kod==="kisi"?t("ocr.kisi"):e.kod==="gecici"?t("ocr.gecici"):t(e.srv?"ocr.hata":"ocr.hata_internet",{m:e.message}))}).then(bitti);   // C-19: aylık Google tavanı ve ağ başına günlük sınır; Tesseract'a düşülmez (okuma.md §2)
+    google(cv.toDataURL("image/jpeg",0.85).split(",")[1])
+    .then(function(j){yaz(j.text||"",t("ocr.tamam_vision",{sn:sn()}),j)})
+    .catch(function(e){hata(googleHata(e))}).then(bitti);
     return;
   }
   tesseractYukle().then(function(){

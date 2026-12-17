@@ -49,8 +49,20 @@ Google'a istek atılmadı. Apple Vision bu Mac'te (macOS 27.2) koşuldu; iPhone'
 - Apple'ın desteklediği diller (33): en, fr, it, de, es, pt, zh-Hans/Hant, yue, ko, ja, ru, uk, th, vi, ar, tr, id, cs, da, nl, no/nn/nb, ms, pl, ro, sv, fi, hi, mr. Yunanca, İbranice, Bengalce yok: bu alfabelerde Google yedeği ya da ayrı model (C-22 ölçümü isterse).
 - "Otomatik dil" ayarı Türkçe sette fark yaratmadı, İngilizce sette bir fotoğrafta takıldı: kullanılmaz.
 
-## 6. Sınırlar
+## 6. Mağaza uygulaması (iOS, C-03/C-04/C-18; 17.12.2026)
+
+- Kabuk: `uygulama/` (Capacitor 8). Web dosyaları depo kökünden `www/`'ye kopyalanır (`uygulama/hazirla.mjs`; sw.js'deki çevrimdışı listenin her dosyası olmalı), iOS projesi `npx cap add ios` ile üretilir, Umi'nin parçalarını `uygulama/arac/xcode_ekle.py` bağlar (Swift kaynakları, kök ekran SceneDelegate + storyboard, kamera izni). Komut: `cd uygulama && npm run sync`. Paket kimliği `com.burakkagancan.umi`.
+- Yerel okuma: `uygulama/ios-kaynak/YerelOkuma.swift` (Apple Vision; ölçümdeki araçla aynı yol: accurate + dil düzeltmesi, 2x2 parçalı okuma, Worker'ın `kutu_surum 1` biçimi, `guven` = harf ağırlıklı satır güveni), köprü `YerelOkuEklentisi.swift` (`window.Capacitor.Plugins.YerelOku.metinOku/barkodOku`), istemci kuralı `js/yerel_oku.js`.
+- Karma kural (js/arayuz_sayfa.js): güven ≥ 0,80 → cihaz metni, Google'a gidilmez; altında → "Okuma doğrulanıyor…" yazar, Google'a gidilir, sonuç Google'ınki; Google yanıt veremezse (tavan, internet) cihaz metni "doğrulanamadı, kontrol edin" notuyla. Köprü hata verirse Google. Web'de köprü yok, akış değişmedi.
+- Barkod (js/arayuz_barkod.js barkodCozucu): uygulamada Apple Vision (ZXing ve BarcodeDetector yüklenmez).
+- Parça kırıntıları: kenarda kesilen satırları ayıklayan süzgeç 100 gerçek etikette kaçırılan bulguyu 19'dan 23'e çıkardı, eklenmedi (fazla uyarı, kaçırmaktan iyi). Bu yolla 100 etikette kaçırılan: Apple 19, Google 15, karma (0,80) 17, Google'a giden %14 (türetildi: arac/olc_karma.js, uygulamanın yolu: 1800 px JPEG 0,85).
+- İlk okuma: Vision modeli ilk çağrıda yüklenir (Mac'te 33 sn, sonra 20–100 ms). Eklenti açılıştan 3 sn sonra arka planda bir boş okuma yapar (hemen başlatınca simülatörde web görünümü yüklenmedi). Simülatörde soğuk açılışta fotoğraftan sonuca 5,3 sn (iPhone'da ölçülmedi; hedef 2 sn, §4).
+- Testler: `node test/yerel_oku.js` (kural), `test/kabul/yerel_okuma.js` (kör kabul: köprü ve Worker taklidi), `cd uygulama && npm test` (paket + Swift çekirdeği Mac'te), `npm run simulator` (simülatörde uçtan uca: köprü bulundu, telefonda okundu, Türkçe metin, analiz kartı).
+- Yayına kalan (C-03): ALLOWED_ORIGIN'e `capacitor://localhost` (Cloudflare paneli; yoksa uygulamada Google yedeği 403 alır ve düşük güvenli okumalar "doğrulanamadı" ile kalır; C-08), uygulama simgesi ve açılış ekranı (bugün Capacitor'ın varsayılanı; D-ACILIS-MARKA), analitik, imza ve App Store kaydı, iPhone'da ölçüm.
+
+## 7. Sınırlar
 
 - Cihaz içi okuma yalnız mağaza uygulamasında; web sürümü Google'la sürer ve tavan (§2) onu sınırlar.
+- Canlı kameradan deklanşörsüz okuma (§4.3) henüz yok: uygulama bugün fotoğrafla okur.
 - Android: Play Store 23.11.2026 kararıyla bırakıldı; gerekirse karşılığı ML Kit (ölçülmedi).
 - OFF'taki referans içerik metni çoğu zaman Google OCR'ından türetilip düzeltilir: §5'teki karşılaştırma Google lehine yanlı olabilir (doğrulanmadı).

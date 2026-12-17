@@ -1,0 +1,19 @@
+{
+  "name": "umi-uygulama",
+  "private": true,
+  "type": "module",
+  "description": "Umi iOS uygulaması (Capacitor kabuğu). Web dosyaları depo kökünden www/'ye kopyalanır (hazirla.mjs); cihaz içi okuma ios-kaynak/ (C-03, C-04, belgeler/mimari/okuma.md).",
+  "scripts": {
+    "www": "node hazirla.mjs",
+    "sync": "node hazirla.mjs && cap sync ios && python3 arac/xcode_ekle.py",
+    "test": "node test/hazirla_test.mjs && bash test/yerel_okuma_test.sh",
+    "simulator": "bash test/simulator_test.sh"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}
