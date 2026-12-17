@@ -5,7 +5,7 @@
   2. İlk ekran UmiViewController (cihaz içi okuma eklentisini kaydeder): SceneDelegate.swift ve Main.storyboard
   3. Info.plist: kamera izni açıklaması (web görünümündeki fotoğraf çek ve canlı barkod okutma); Firebase Analytics toplaması
      açılışta kapalı (js/arayuz_olcum.js ölçüm ayarı açıksa açar), reklam sinyali, reklam ağı kaydı ve IDFV kapalı
-  4. uygulama/ios-kaynak/*.plist, *.xcprivacy → App hedefinin Resources aşamasına (GoogleService-Info.plist, PrivacyInfo.xcprivacy)
+  4. uygulama/ios-kaynak/*.plist, *.xcprivacy → App hedefinin Resources aşamasına (FirebaseUmi.plist: Firebase yalnız izinle başlar; PrivacyInfo.xcprivacy)
   5. Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/LaunchScreen.storyboard ve *.imageset → ios/App/App/ (bayt bayt kopya;
      Capacitor'ın varsayılan Splash.imageset'i silinir). Bekleme süresi js/uygulama_acilis.js'te.
 Denetim: --denetim ile hiçbir şey yazmaz, eksik varsa 1 döner (test/hazirla_test.mjs kullanır)."""
@@ -94,6 +94,12 @@ for ad in sorted(f for f in os.listdir(KAYNAK) if f.endswith(tuple(TUR))):
     bas, son = app_kaynak(q, "PBXResourcesBuildPhase")
     if bf not in q[bas:son]:
         q = q[:bas] + f"\n\t\t\t\t{bf} /* {ad} in Resources */," + q[bas:]
+# ios-kaynak'tan kalkmış (adı değişmiş) dosyanın eski bağları silinir (17.12.2026: GoogleService-Info.plist → FirebaseUmi.plist;
+# eski ad pakette kalırsa eklenti Firebase'i izinsiz başlatır)
+for ad in sorted(set(re.findall(r"path = \.\./\.\./ios-kaynak/([^;]+);", q))):
+    if not os.path.exists(os.path.join(KAYNAK, ad)):
+        for k in (kimlik(ad, "ref"), kimlik(ad, "bf")):
+            q = re.sub(r"\n[^\n]*" + k + r"[^\n]*", "", q)
 yaz(PROJE, p, q, "paket dosyaları")
 
 # 2) İlk ekran. Capacitor 8 şablonu kök ekranı SceneDelegate.swift'te kurar (storyboard ancak sahne temsilcisi yoksa okunur):

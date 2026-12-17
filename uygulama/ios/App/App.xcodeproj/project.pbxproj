@@ -19,8 +19,9 @@
 		1856B901D28BE23DF402D891 /* UmiViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D167532B9B2FEDE81F2A68DD /* UmiViewController.swift */; };
 		F63D402C7851193666A5E854 /* YerelOkuEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = EADA1015BFB7CDDD35304082 /* YerelOkuEklentisi.swift */; };
 		0EDEC225BA70CC489815FB2C /* YerelOkuma.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D2DAE72C298BFC4AC3625C /* YerelOkuma.swift */; };
-		C3808A503793B08CE78F6F7F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = EAC25F5820AA2E97CF02FAAF /* GoogleService-Info.plist */; };
 		14963530B2A0F5571D54E104 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */; };
+		8EC7D1C2BE60E5278ABBDB15 /* FirebaseIzinEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */; };
+		FE6AC4729493E4DB2B9B95CB /* FirebaseUmi.plist in Resources */ = {isa = PBXBuildFile; fileRef = D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,8 +39,9 @@
 		D167532B9B2FEDE81F2A68DD /* UmiViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/UmiViewController.swift; sourceTree = SOURCE_ROOT; };
 		EADA1015BFB7CDDD35304082 /* YerelOkuEklentisi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/YerelOkuEklentisi.swift; sourceTree = SOURCE_ROOT; };
 		25D2DAE72C298BFC4AC3625C /* YerelOkuma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/YerelOkuma.swift; sourceTree = SOURCE_ROOT; };
-		EAC25F5820AA2E97CF02FAAF /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ../../ios-kaynak/GoogleService-Info.plist; sourceTree = SOURCE_ROOT; };
 		C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = ../../ios-kaynak/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
+		11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/FirebaseIzinEklentisi.swift; sourceTree = SOURCE_ROOT; };
+		D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ../../ios-kaynak/FirebaseUmi.plist; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,8 +76,9 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */,
+				11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */,
 				C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */,
-				EAC25F5820AA2E97CF02FAAF /* GoogleService-Info.plist */,
 				25D2DAE72C298BFC4AC3625C /* YerelOkuma.swift */,
 				EADA1015BFB7CDDD35304082 /* YerelOkuEklentisi.swift */,
 				D167532B9B2FEDE81F2A68DD /* UmiViewController.swift */,
@@ -157,8 +160,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FE6AC4729493E4DB2B9B95CB /* FirebaseUmi.plist in Resources */,
 				14963530B2A0F5571D54E104 /* PrivacyInfo.xcprivacy in Resources */,
-				C3808A503793B08CE78F6F7F /* GoogleService-Info.plist in Resources */,
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
@@ -175,6 +178,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8EC7D1C2BE60E5278ABBDB15 /* FirebaseIzinEklentisi.swift in Sources */,
 				0EDEC225BA70CC489815FB2C /* YerelOkuma.swift in Sources */,
 				F63D402C7851193666A5E854 /* YerelOkuEklentisi.swift in Sources */,
 				1856B901D28BE23DF402D891 /* UmiViewController.swift in Sources */,

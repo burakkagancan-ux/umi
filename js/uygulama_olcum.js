@@ -14,7 +14,7 @@ var FA_EKRAN={"ocr.html":"etiket_oku","index.html":"liste","":"liste","ansiklope
 var FA_SORU_SURE=1900;   // açılış ekranı (js/uygulama_acilis.js, 1500 ms + 300 ms solma) kalktıktan sonra sorulur
 function faEklenti(){try{var C=window.Capacitor;return C&&typeof C.isNativePlatform==="function"&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAnalytics||null}catch(e){return null}}
 function faCagir(ad,arg){
-  var F=faEklenti();if(!F||typeof F[ad]!=="function")return;
+  var F=faEklenti();if(!F||typeof F[ad]!=="function"||faBaslamadi())return;
   try{var p=arg===undefined?F[ad]():F[ad](arg);if(p&&typeof p.catch==="function")p.catch(function(){})}catch(e){}
 }
 function faSinyal(){try{return navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"}catch(e){return false}}
@@ -27,14 +27,23 @@ function faEkranAdi(){var ad=(location.pathname||"").split("/").pop();return FA_
 function faYanit(izin){
   izin=!!izin&&!faSinyal();
   if(typeof depoYaz==="function"&&!depoYaz("fa",{izin:izin})&&!izin&&typeof depoSil==="function")depoSil("fa");
-  faIzinKur(izin);
-  if(izin){var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})}
-  else faCagir("resetAnalyticsData");
+  if(izin)faBaslat().then(function(){faIzinKur(true);var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})});
+  else{faIzinKur(false);faCagir("resetAnalyticsData")}   // başlamamışsa çağrı gitmez: başlamamış Firebase'de veri yok
   var sec=document.getElementById("fasec");if(sec)sec.value=faAcik()?"acik":"kapali";   // Profilim yanıttan önce çizilmiş olabilir
 }
 /* Toplama + Consent Mode birlikte: Info.plist varsayılanı analytics_storage reddedilmiş (uygulama/arac/xcode_ekle.py; bozma turu 2 Y1:
    izin yokken SDK kimlik üretmesin). İzin verilince analytics_storage GRANTED, reklam onayları hep reddedilmiş kalır. */
 function faIzinKur(izin){faCagir("setConsent",{type:"ANALYTICS_STORAGE",status:izin?"GRANTED":"DENIED"});faCagir("setEnabled",{enabled:!!izin})}
+/* Firebase'in kendisi yalnız izinle başlar (uygulama/ios-kaynak/FirebaseIzinEklentisi.swift; yapılandırma FirebaseUmi.plist, varsayılan adla
+   pakette değil). Başlamamış Firebase'e hiçbir çağrı yapılmaz. Eklenti yoksa (eski paket, test sahtesi) Firebase başlamış sayılır. */
+var FA_BASLADI=false,FA_BASLAT=null;
+function faIzinEklentisi(){try{var C=window.Capacitor;return C&&C.Plugins&&C.Plugins.FirebaseIzin&&typeof C.Plugins.FirebaseIzin.baslat==="function"?C.Plugins.FirebaseIzin:null}catch(e){return null}}
+function faBaslat(){
+  if(!FA_BASLAT){var E=faIzinEklentisi(),p;try{p=E?E.baslat():null}catch(e){p=null}
+    FA_BASLAT=Promise.resolve(p).catch(function(){return null}).then(function(r){FA_BASLADI=!E||!!(r&&r.hazir);return FA_BASLADI})}
+  return FA_BASLAT;
+}
+function faBaslamadi(){return faIzinEklentisi()&&!FA_BASLADI}
 function faOlay(ad,p){if(FA_OLAYLAR.indexOf(ad)<0||!faEklenti()||!faAcik())return;faCagir("logEvent",{name:ad,params:p||{}})}
 /* İlk açılış sorusu: alttan çıkan, arkası erişilemez kutu (tema.css .faonay); iki eşit düğme (karanlık desen yok), Esc ile kapanmaz. */
 function faSoru(){
@@ -79,6 +88,5 @@ function faSoru(){
     }
     return;
   }
-  faIzinKur(true);
-  var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek});
+  faBaslat().then(function(){faIzinKur(true);var ek=faEkranAdi();if(ek)faCagir("setCurrentScreen",{screenName:ek})});
 })();

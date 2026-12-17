@@ -37,7 +37,8 @@ P() { /usr/libexec/PlistBuddy -c "Print :$1" "$2"; }
 [ "$(P CFBundleShortVersionString "$APP/Info.plist")+$(P CFBundleVersion "$APP/Info.plist")" = "$SURUM+$NO" ] \
   || { echo "IPA sürümü pbxproj'la aynı değil ($SURUM+$NO)" >&2; exit 1; }
 [ "$(P CFBundleIdentifier "$APP/Info.plist")" = com.burakkagancan.umi ] || { echo "IPA paket kimliği yanlış" >&2; exit 1; }
-[ "$(P BUNDLE_ID "$APP/GoogleService-Info.plist")" = com.burakkagancan.umi ] || { echo "IPA'da Umi'nin GoogleService-Info.plist'i yok" >&2; exit 1; }
+[ "$(P BUNDLE_ID "$APP/FirebaseUmi.plist")" = com.burakkagancan.umi ] || { echo "IPA'da Umi'nin FirebaseUmi.plist'i yok" >&2; exit 1; }
+[ ! -e "$APP/GoogleService-Info.plist" ] || { echo "IPA'da GoogleService-Info.plist var: Firebase izinsiz başlar (Y1)" >&2; exit 1; }
 [ "$(P FIREBASE_ANALYTICS_COLLECTION_ENABLED "$APP/Info.plist")" = false ] || { echo "Firebase toplaması açılışta açık" >&2; exit 1; }
 [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "IPA'da uygulama gizlilik manifesti yok" >&2; exit 1; }
 [ -f "$APP/public/js/uygulama_acilis.js" ] && [ -f "$APP/public/js/uygulama_olcum.js" ] || { echo "IPA'da uygulama betikleri yok" >&2; exit 1; }

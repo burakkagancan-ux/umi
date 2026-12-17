@@ -23,9 +23,19 @@ if not os.path.exists(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pb
     print("ATLANDI ios/ yok"); sys.exit(0)
 SWIFT = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith(".swift"))
 KAYNAKLAR = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith((".plist", ".xcprivacy")))
-ok(KAYNAKLAR == ["GoogleService-Info.plist", "PrivacyInfo.xcprivacy"], "paket dosyaları ios-kaynak'ta: " + ", ".join(KAYNAKLAR))
-gs = plistlib.load(open(os.path.join(U, "ios-kaynak", "GoogleService-Info.plist"), "rb")) if "GoogleService-Info.plist" in KAYNAKLAR else {}
-ok(gs.get("BUNDLE_ID") == "com.burakkagancan.umi" and gs.get("PROJECT_ID") == "umi-bkc", "GoogleService-Info.plist Umi'nin: " + str(gs.get("BUNDLE_ID")))
+# Firebase yapılandırması varsayılan adla (GoogleService-Info.plist) pakette OLMAZ: eklenti onu bulunca açılışta Firebase'i başlatıyor ve
+# SDK izin verilmeden app_instance_id üretip Installation ID istiyordu (bozma turu 2 Y1, simülatör kabı 17.12.2026). Firebase yalnız izinle,
+# FirebaseIzinEklentisi.baslat ile FirebaseUmi.plist'ten başlatılır.
+ok(KAYNAKLAR == ["FirebaseUmi.plist", "PrivacyInfo.xcprivacy"], "paket dosyaları ios-kaynak'ta (GoogleService-Info.plist yok): " + ", ".join(KAYNAKLAR))
+gs = plistlib.load(open(os.path.join(U, "ios-kaynak", "FirebaseUmi.plist"), "rb")) if "FirebaseUmi.plist" in KAYNAKLAR else {}
+ok(gs.get("BUNDLE_ID") == "com.burakkagancan.umi" and gs.get("PROJECT_ID") == "umi-bkc", "FirebaseUmi.plist Umi'nin: " + str(gs.get("BUNDLE_ID")))
+EK = open(os.path.join(U, "ios-kaynak", "FirebaseIzinEklentisi.swift"), encoding="utf-8").read() if os.path.exists(os.path.join(U, "ios-kaynak", "FirebaseIzinEklentisi.swift")) else ""
+ok('jsName = "FirebaseIzin"' in EK and '"baslat"' in EK and 'forResource: "FirebaseUmi"' in EK and "FirebaseApp.configure(options:" in EK,
+   "izinle başlatan eklenti: FirebaseIzin.baslat FirebaseUmi.plist'ten yapılandırır")
+ok("registerPluginInstance(FirebaseIzinEklentisi())" in open(os.path.join(U, "ios-kaynak", "UmiViewController.swift"), encoding="utf-8").read(),
+   "UmiViewController izin eklentisini kaydeder")
+GERCEK = open(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pbxproj"), encoding="utf-8").read()
+ok("GoogleService-Info.plist" not in GERCEK, "gerçek Xcode projesinde GoogleService-Info.plist bağlantısı kalmadı (eski bağ silinir)")
 yap = json.load(open(os.path.join(U, "capacitor.config.json"), encoding="utf-8"))
 ok(yap.get("experimental", {}).get("ios", {}).get("spm", {}).get("packageTraits", {}).get("@capacitor-firebase/analytics") == ["AnalyticsWithoutAdIdSupport"], "eklenti IDFA'sız bağlanır")
 def res_faz(q):  # App hedefinin Resources aşamasının dosya listesi

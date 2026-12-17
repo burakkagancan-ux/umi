@@ -1,16 +1,26 @@
-// Uygulamanın tek ekranı: Capacitor web görünümü + cihaz içi okuma eklentisinin kaydı (Main.storyboard bu sınıfı açar; arac/xcode_ekle.py bağlar).
+// Uygulamanın tek ekranı: Capacitor web görünümü + cihaz içi okuma ve Firebase izin eklentilerinin kaydı (Main.storyboard bu sınıfı açar; arac/xcode_ekle.py bağlar).
 import Capacitor
 import UIKit
 
 class UmiViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(YerelOkuEklentisi())
+        bridge?.registerPluginInstance(FirebaseIzinEklentisi())   // Google Analytics yalnız izinle başlar
         #if DEBUG
         // Simülatör öz-sınaması (uygulama/test/simulator_test.sh): yalnız Debug derlemede ve -yerelDeneme argümanıyla.
         // Gerçek akış sürülür: ocr.html'de galeri girdisine yazılı bir etiket görüntüsü verilir, sayfa kendi okur (köprü → Apple Vision);
         // sonuç Documents/yerel_deneme.json'a (ve stdout'a "YEREL_DENEME {...}") yazılır.
         // Sayfaya 2 sn arayla en çok 90 kez uygulanır; betik her sayfada bir kez çalışır (window.__yerelDeneme). Kullanıcı betiği
         // (WKUserScript) Capacitor'ın web görünümünde ilk yüklemede çalışmadı (17.12.2026 simülatör), bu yüzden zamanlayıcı.
+        // Google Analytics izin öz-sınaması (17.12.2026, bozma turu 2 Y1): -faIzinDeneme ile 8 sn sonra sayfadaki "İzin ver" yolu
+        // (faYanit(true)) çağrılır; betik Firebase'in ancak bundan sonra başladığını uygulama kabından ve günlükten okur.
+        if ProcessInfo.processInfo.arguments.contains("-faIzinDeneme") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                self?.webView?.evaluateJavaScript("typeof faYanit==='function'&&(faYanit(true),document.getElementById('faonay')&&document.getElementById('faonay').remove(),'FA_IZIN_VERILDI')") { v, _ in
+                    print("FA_IZIN_DENEME \(String(describing: v))")
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-yerelDeneme") {
             var kalan = 120
             print("YEREL_DENEME_BASLADI")
