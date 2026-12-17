@@ -5,8 +5,9 @@
 // içerikle yanıtlasa da ekranda /urun'un içeriği görünür. Gömülü veride içeriği olan barkodda canlı /off hiç sorulmaz.
 // Bütün kaynaklar yanıtlamadan "bulunamadı" kartı gösterilmez.
 // Denetimler (TR ve EN):
-//   d) /urun ve /off 1500 ms gecikmeli, barkod gömülü veride yok → o=s&k=b, z ∈ {2,3} (sıralı olsaydı ≥3000 ms, z≥4) ve
-//      sonuç, barkod gönderildikten sonra < 2700 ms içinde görünür (testin kendi ölçümü); ikisine de tam 1 istek gider
+//   d) /urun ve /off 1500 ms gecikmeli, barkod gömülü veride yok → /off isteği /urun'un yanıtını beklemeden çıkar (iki istek
+//      arası < 700 ms; sıralıda ≥ 1500; duvar saati üst sınırı yok, paralel koşuda kararsız: testler.md), sonuç 1400 ms'den önce
+//      görünmez; o=s&k=b, z ≥ 2 ve testin ölçtüğü süreden hesaplanan kovadan büyük değil (2 ≤ z ≤ kova(ölçülen); test penceresi uygulamanınkini kapsar); ikisine de tam 1 istek gider
 //   e) /off 100 ms'de farklı içerikle (E330), /urun 1200 ms'de doğrulanmış içerikle (E322) → ekranda E322 (/urun'unki), E330 yok,
 //      "henüz veritabanında yok" kartı hiç görünmez
 //   f) gömülü veride içerikli barkod (8699118059905, data/barkod_off.json) → sonuç görünür, /off isteği yok
@@ -40,8 +41,10 @@ async function d_sure(br,B,opt,ok,k){
     let sure=-1;
     while(Date.now()-bas<8000){if(await kart.first().isVisible().catch(()=>false)){sure=Date.now()-bas;break}await bekle(40)}
     ok(sure>=0,ad+': "bulunamadı" kartı 8 sn içinde görünmedi');
-    ok(sure<0||sure<2700,ad+': sonuç '+sure+' ms sonra göründü (iki kaynak aynı anda sorulsaydı 2700 ms\'den az; sıralıda ≥3000)');
     ok(sure<0||sure>=1400,ad+': sonuç '+sure+' ms\'de göründü: yanıtlar (1500 ms) gelmeden "bulunamadı" gösterilmiş');
+    // Yapı: /off isteği /urun'un yanıtını (1500 ms) beklemeden çıkar. Duvar saati üst sınırı yok (paralel koşuda kararsız).
+    const ara=r.w.urunGet.length&&r.w.offGet.length?Math.abs(r.w.offGet[0]-r.w.urunGet[0]):-1;
+    ok(ara>=0&&ara<700,ad+': /urun ve /off istekleri arasında '+ara+' ms var (aynı anda < 700; sıralıda ≥ 1500)');
     ok(r.w.urunGet.length===1,ad+': /urun\'a '+r.w.urunGet.length+' istek gitti (1 bekleniyordu)');
     ok(r.w.offGet.length===1,ad+': /off\'a '+r.w.offGet.length+' istek gitti (1 bekleniyordu)');
     ok(await bekleKosul(()=>olayS(r).length>=1,10000),ad+': o=s isteği gitmedi: '+(r.w.olcum.map(x=>x.url.replace(/.*workers.dev/,'')).join(', ')||'(hiç)'));
@@ -50,7 +53,9 @@ async function d_sure(br,B,opt,ok,k){
     const x=olayS(r)[0];
     if(x){
       ok(x.q.get('k')==='b',ad+': k='+x.q.get('k')+' (b bekleniyordu)');
-      ok(['2','3'].includes(x.q.get('z')),ad+': z='+x.q.get('z')+' (1500 ms için 2 ya da 3 bekleniyordu; sıralı olsaydı ≥4)');
+      const z=+x.q.get('z'),kv=K.kova(sure);
+      ok(z>=2,ad+': z='+z+' (1500 ms\'lik bekleme için en az 2 bekleniyordu)');
+      ok(sure>=0&&z<=kv,ad+': z='+z+', testin ölçtüğü '+sure+' ms için kova '+kv+' (z ≤ kova bekleniyordu: test penceresi uygulamanınkini kapsar)');
       ok(anahtar(x)==='k,o,z',ad+': sorgu parametreleri "'+anahtar(x)+'" (k,o,z bekleniyordu)');
     }
   }finally{await bitir(r,ok,ad)}

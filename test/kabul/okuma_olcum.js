@@ -52,11 +52,16 @@ async function ara(r,d,ok,ad,kod,bek){
 }
 
 // a + c: tam bir o=u, değerleri beklenen; parametre kümesi tam; barkod numarası/ad yok
-async function olcumU(br,B,opt,ok,k,etiket,{ulke,kod,sonuc,u,s,cfg}){
+async function olcumU(br,B,opt,ok,k,etiket,{ulke,kod,sonuc,u,s,cfg,varsayilan}){
   const d=DIL[k],ad=k.toUpperCase()+' '+etiket;
   const r=await kur(br,B,opt,d,cfg);
   try{
     await ayarla(r.p,d,ok,ad,{ulke});
+    if(varsayilan){   // varsayılan, Profilim'de görünen ayarla aynı mı
+      await r.p.getByRole('link',{name:d.profil}).first().click();
+      ok(await bekleKosul(async()=>await r.p.getByRole('option',{name:varsayilan,selected:true}).count()===1,5000),ad+': Ülke seçicisinde "'+varsayilan+'" seçili görünmüyor');
+      await r.p.getByRole('link',{name:d.etiketOku}).first().click();
+    }
     await ara(r,d,ok,ad,kod,sonuc);
     ok(await bekleKosul(()=>olayU(r).length>=1,10000),ad+': o=u isteği gitmedi (Worker\'a gelen /olcum istekleri: '+kisa(r)+')');
     const n=await yerles(()=>olayU(r).length);
@@ -114,15 +119,19 @@ async function foto(br,B,opt,ok,k,cerceve){
   const r=await kur(br,B,opt,d,{ocr:{ms:1200,govde:govdeOcr}});
   try{
     const buf=cerceve?pngBoyut(VERI.boyut[0],VERI.boyut[1]):K.png();
+    const bas=Date.now();
     await r.p.getByLabel(d.galeri,{exact:true}).setInputFiles({name:'etiket.png',mimeType:'image/png',buffer:buf});
     ok(await gorunur(r.p.getByText(d.tamam),15000),ad+': okuma tamamlanmadı');
+    const sure=Date.now()-bas;
     ok(await bekleKosul(()=>olayS(r).length>=1,10000),ad+': o=s isteği gitmedi ('+kisa(r)+')');
     let n=await yerles(()=>olayS(r).length);
     ok(n===1,ad+': '+n+' tane o=s isteği (1 bekleniyordu)');
     const x=olayS(r)[0];
     if(x){
       ok(x.q.get('k')==='g',ad+': k='+x.q.get('k')+' (g bekleniyordu)');
-      ok(x.q.get('z')==='2',ad+': z='+x.q.get('z')+' (1200 ms\'lik okuma için 2 bekleniyordu)');
+      const z=+x.q.get('z'),kv=K.kova(sure);
+      ok(z>=2,ad+': z='+z+' (1200 ms\'lik okuma için en az 2 bekleniyordu)');
+      ok(z<=kv,ad+': z='+z+', testin ölçtüğü '+sure+' ms için kova '+kv+' (z ≤ kova bekleniyordu: test penceresi uygulamanınkini kapsar)');
       ok(anahtar(x)==='k,o,z',ad+': sorgu parametreleri "'+anahtar(x)+'" (k,o,z bekleniyordu)');
     }
     ok(r.w.ocr===1,ad+': Google okuması '+r.w.ocr+' kez gitti (1 bekleniyordu)');
@@ -151,8 +160,10 @@ async function cihaz(br,B,opt,ok,k){
   const w=await workerKur(p,{});
   const r={ctx,p,errs,w};
   try{
+    const bas=Date.now();
     await dosyaVerKamera(p,p.getByText(d.foto,{exact:true}));
     ok(await bekleKosul(async()=>/Alerjenler|Allergens|Katkı maddesi|Additive/.test(await govde(p)),15000),ad+': analiz sonucu görünmedi');
+    const sure=Date.now()-bas;
     ok(await bekleKosul(()=>olayS(r).length>=1,10000),ad+': o=s isteği gitmedi ('+kisa(r)+')');
     const n=await yerles(()=>olayS(r).length);
     ok(n===1,ad+': '+n+' tane o=s isteği (1 bekleniyordu)');
@@ -160,7 +171,9 @@ async function cihaz(br,B,opt,ok,k){
     if(x){
       ok(x.q.get('k')==='c',ad+': k='+x.q.get('k')+' (c bekleniyordu)');
       ok(/^[0-6]$/.test(x.q.get('z')||''),ad+': z='+x.q.get('z')+' (0..6 bekleniyordu)');
-      ok(['2','3'].includes(x.q.get('z')),ad+': z='+x.q.get('z')+' (1200 ms\'lik cihaz okuması için 2 ya da 3 bekleniyordu)');
+      const z=+x.q.get('z'),kv=K.kova(sure);
+      ok(z>=2,ad+': z='+z+' (1200 ms\'lik cihaz okuması için en az 2 bekleniyordu)');
+      ok(z<=kv,ad+': z='+z+', testin ölçtüğü '+sure+' ms için kova '+kv+' (z ≤ kova bekleniyordu: test penceresi uygulamanınkini kapsar)');
       ok(anahtar(x)==='k,o,z',ad+': sorgu parametreleri "'+anahtar(x)+'" (k,o,z bekleniyordu)');
     }
     ok(w.ocr===0,ad+': güvenli cihaz okumasında Worker\'a '+w.ocr+' OCR isteği gitti');
@@ -169,25 +182,31 @@ async function cihaz(br,B,opt,ok,k){
 
 module.exports=async({br,B,opt,ok})=>{
   const BUL=k=>({urun:{govde:URUN_B(DIL[k])}});
-  await Promise.all([
+  const is=[
     // a + c (TR): bulundu, bulunamadı, ülkesiz, adı bilinen/içeriksiz
-    olcumU(br,B,opt,ok,'tr','a bulundu TR',{ulke:'TR',kod:YOK,sonuc:'b',u:'TR',s:'b',cfg:BUL('tr')}),
-    olcumU(br,B,opt,ok,'tr','a bulunamadı GB',{ulke:'GB',kod:YOK,sonuc:'y',u:'GB',s:'y',cfg:{}}),
-    olcumU(br,B,opt,ok,'tr','a ülke seçilmemiş',{ulke:null,kod:YOK,sonuc:'y',u:'-',s:'y',cfg:{}}),
-    olcumU(br,B,opt,ok,'tr','a adlı ama içeriksiz',{ulke:'US',kod:ADLI,sonuc:'y',u:'US',s:'y',cfg:{}}),
+    ()=>olcumU(br,B,opt,ok,'tr','a bulundu TR',{ulke:'TR',kod:YOK,sonuc:'b',u:'TR',s:'b',cfg:BUL('tr')}),
+    ()=>olcumU(br,B,opt,ok,'tr','a bulunamadı GB',{ulke:'GB',kod:YOK,sonuc:'y',u:'GB',s:'y',cfg:{}}),
+    // Türkçe arayüzde ülke hiç seçilmemişse varsayılan TR'dir (Ülke seçicisinde "Türkiye" seçili görünür); "-" yalnız
+    // kullanıcı "Seçilmedi"yi seçince ya da İngilizce arayüzde hiç dokunulmamışken olur (B-05, kullanıcı kararı)
+    ()=>olcumU(br,B,opt,ok,'tr','a ülke "Seçilmedi" seçildi',{ulke:'YOK',kod:YOK,sonuc:'y',u:'-',s:'y',cfg:{}}),
+    ()=>olcumU(br,B,opt,ok,'tr','a ülkeye dokunulmadı (varsayılan TR)',{ulke:null,kod:YOK,sonuc:'y',u:'TR',s:'y',cfg:{},varsayilan:'Türkiye'}),
+    ()=>olcumU(br,B,opt,ok,'en','a ülkeye dokunulmadı (EN, ülke yok)',{ulke:null,kod:YOK,sonuc:'y',u:'-',s:'y',cfg:{}}),
+    ()=>olcumU(br,B,opt,ok,'tr','a adlı ama içeriksiz',{ulke:'US',kod:ADLI,sonuc:'y',u:'US',s:'y',cfg:{}}),
     // a + c (EN)
-    olcumU(br,B,opt,ok,'en','a bulundu US',{ulke:'US',kod:YOK,sonuc:'b',u:'US',s:'b',cfg:BUL('en')}),
-    olcumU(br,B,opt,ok,'en','a bulunamadı GB',{ulke:'GB',kod:YOK,sonuc:'y',u:'GB',s:'y',cfg:{}}),
-    kisitli(br,B,opt,ok,'tr'),kisitli(br,B,opt,ok,'en'),
+    ()=>olcumU(br,B,opt,ok,'en','a bulundu US',{ulke:'US',kod:YOK,sonuc:'b',u:'US',s:'b',cfg:BUL('en')}),
+    ()=>olcumU(br,B,opt,ok,'en','a bulunamadı GB',{ulke:'GB',kod:YOK,sonuc:'y',u:'GB',s:'y',cfg:{}}),
+    ()=>kisitli(br,B,opt,ok,'tr'),()=>kisitli(br,B,opt,ok,'en'),
     // b
-    kapaliAdim(br,B,opt,ok,'tr','b ölçüm açık',{}),
-    kapaliAdim(br,B,opt,ok,'tr','b ölçüm kapalı',{kapali:true}),
-    kapaliAdim(br,B,opt,ok,'en','b ölçüm açık',{}),
-    kapaliAdim(br,B,opt,ok,'en','b ölçüm kapalı',{kapali:true}),
-    kapaliAdim(br,B,opt,ok,'tr','b GPC açık',{gpc:true}),
+    ()=>kapaliAdim(br,B,opt,ok,'tr','b ölçüm açık',{}),
+    ()=>kapaliAdim(br,B,opt,ok,'tr','b ölçüm kapalı',{kapali:true}),
+    ()=>kapaliAdim(br,B,opt,ok,'en','b ölçüm açık',{}),
+    ()=>kapaliAdim(br,B,opt,ok,'en','b ölçüm kapalı',{kapali:true}),
+    ()=>kapaliAdim(br,B,opt,ok,'tr','b GPC açık',{gpc:true}),
     // g
-    foto(br,B,opt,ok,'tr',true),foto(br,B,opt,ok,'en',false),
+    ()=>foto(br,B,opt,ok,'tr',true),()=>foto(br,B,opt,ok,'en',false),
     // h
-    cihaz(br,B,opt,ok,'tr'),cihaz(br,B,opt,ok,'en'),
-  ].map((pr,i)=>pr.catch(e=>ok(false,'senaryo '+(i+1)+' beklenmedik hatayla durdu (öğe bulunamadı olabilir): '+String(e.message).split('\n').slice(0,3).join(' ')))));
+    ()=>cihaz(br,B,opt,ok,'tr'),()=>cihaz(br,B,opt,ok,'en'),
+  ];
+  // Tek tarayıcıda hepsi aynı anda açılınca yük altında sayfalar geç çiziliyordu: en çok 4'lük partiler
+  for(let b=0;b<is.length;b+=4)await Promise.all(is.slice(b,b+4).map((f,n)=>f().catch(e=>ok(false,'senaryo '+(b+n+1)+' beklenmedik hatayla durdu (öğe bulunamadı olabilir): '+String(e.message).split('\n').slice(0,3).join(' ')))));
 };

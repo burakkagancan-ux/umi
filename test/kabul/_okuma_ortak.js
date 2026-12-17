@@ -12,7 +12,7 @@ const DIL={
     barkod:'Barkod okut',elle:'Barkod numarası',ara:'Ara',yok:'Bu ürün henüz veritabanında yok',magaza:'Mağaza İçi Barkod',
     foto:'Fotoğraf çek',galeri:'Galeriden',tamam:/Okuma tamamlandı/,
     bulundu:k=>new RegExp('Ürün bulundu \\('+k+'\\)'),
-    ulkeAd:{TR:'Türkiye',GB:'Birleşik Krallık',US:'Amerika Birleşik Devletleri'},
+    ulkeAd:{TR:'Türkiye',GB:'Birleşik Krallık',US:'Amerika Birleşik Devletleri',YOK:'Seçilmedi'},
     kesir:'Yalnızca içerik listesini analiz et',
     metinU:'Buğday unu, şeker, E322.',metinOff:'Buğday unu, şeker, E330.',metinFoto:'İçindekiler: Buğday unu, şeker, E322.'},
   en:{loc:'en-US',profil:'My Profile',ulke:'Country',etiketOku:'Read Label',olcum:'Anonymous Usage Count',kapali:'Off',
@@ -83,7 +83,7 @@ async function barkodAra(p,d,kod){
     if(await gorunur(dg,10000))await dg.first().click();
     if(await gorunur(kutu,25000))break;
   }
-  if(!(await gorunur(kutu,500)))throw new Error('barkod kutusu açılmadı. Ekran: '+(await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,300));
+  if(!(await gorunur(kutu,500)))throw new Error('barkod kutusu açılmadı. Ekran: '+(await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,1200));
   await kutu.fill(kod);
   await p.getByRole('button',{name:d.ara,exact:true}).click();
 }
