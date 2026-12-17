@@ -85,9 +85,14 @@ Sütunlar: kimlik · iş · sahibi · bağımlılık · kabul ölçütü · duru
 | Kimlik | İş | Sahibi | Bağımlı | Kabul ölçütü | Durum |
 |---|---|---|---|---|---|
 | C-01 | Geliştirici hesapları: Google Play (tek sefer 25 $), Apple Developer (yıllık 99 $); mümkünse şirket adına (bkz. D-06) | 👤 | — | Hesaplar açık | ⬜ 👤 |
-| C-02 | Android sürümü (TWA ya da Capacitor), kapalı test, sonra yayın | Claude | C-01 | Play Store'da yayında | ⬜ |
-| C-03 | iOS sürümü (Capacitor) | Claude | C-01 | App Store'da yayında | ⬜ |
-| C-04 | Cihaz içi metin okuma (Google ML Kit / Apple Vision); Google Vision yedek kalır. Tarama maliyeti sıfırlanır, bütün alfabeler okunur | Claude | C-02, C-03 | İnternetsiz okuma çalışır | ⬜ |
+| C-02 | Android sürümü (TWA ya da Capacitor), kapalı test, sonra yayın | Claude | C-01 | Play Store'da yayında | ⏸ 23.11.2026 kullanıcı kararı: Play Store'a emek verilmez (bütün uygulamalar) |
+| C-03 | iOS sürümü (Capacitor). **17.12.2026: öne alındı** (kullanıcı kararı; okuma mimarisinin tasarrufu ve hızı uygulamaya bağlı, belgeler/mimari/okuma.md) | Claude | C-01 (Apple hesabı) | App Store'da yayında | ⬜ |
+| C-04 | Cihaz içi metin okuma ve barkod (Apple Vision); Google Vision yedek kalır (C-18 karma kural). 17.12.2026 ölçümü (Mac'te, okuma.md §5): içerik listesinde Apple tek başına Google'dan az kaçırıyor değil (100 gerçek etikette 21'e 15), karma yolla eşit (15, fotoğrafların %14'ü Google'a); besin tablosunda ve barkodda Apple önde | Claude | C-03 | İnternetsiz okuma çalışır; C-22 setinde karma yol Google'dan fazla bulgu kaçırmaz | ⬜ |
+| C-18 | **Maliyet merdiveni** (17.12.2026, kullanıcı kararı): kayıt (barkod) → cihaz içi okuma → Google yedeği (yalnız cihaz güveni düşükse) → başarılı okumanın barkodla D1'e geri yazılması. Kurallar ve ölçümler: belgeler/mimari/okuma.md §1 | Claude | C-03, C-04, C-19 | Uygulamada Google'a giden fotoğraf oranı ölçülür (A-03), C-22 setinde kalite Google'dan düşük değil | ⬜ |
+| C-19 | **Aylık Google tavanı** (17.12.2026): Worker Google isteğini ay başına sayar, tavan dolunca Google'a gitmez; istemci "uygulamayı indirin ya da barkod okutun" der (Tesseract'a düşülmez, kullanıcı kararı). okuma.md §2 | Claude | — | Tavan dolunca Google'a hiç istek gitmez (Worker testi); kota mesajı iki dilde; sayaç /yonetim'de görünür | ⬜ |
+| C-20 | **Ülkeye ve türe göre giriş sırası** (17.12.2026): kozmetik ve temizlikte önce etiket; gıdada ülke başına "barkodla içerik bulundu" oranı ≥ %50 ise barkod önce (eşik kullanıcı kararı, veri gelince yeniden). 1. adım: ülke ayrımlı ölçüm; 2. adım: eşiği geçen ilk ülkede geçiş. okuma.md §3 | Claude | A-03, B-05 | Oran /yonetim › Ölçüm'de ülke başına; elle ülke listesi yok | ⬜ |
+| C-21 | **Hız** (17.12.2026; rakipler hızlı): okutmadan sonuca hedef barkodda 1 sn, etikette 2 sn altı (seçildi, doğrulanmadı); süre ölçümü, ağ kaynakları aynı anda, cihaz içi barkod, deklanşörsüz etiket okuma, aşamalı gösterim. Değişmez kural: güven düşükken ya da yedek okuma sürerken "bulunamadı" gösterilmez, "doğrulanıyor" yazar. okuma.md §4 | Claude | C-03 (cihaz içi kısımlar) | Süre /yonetim › Ölçüm'de kovalı; hedefi aşan değişiklik yayına girmez | ⬜ |
+| C-22 | **Çok dilli okuma ölçüm seti** (17.12.2026): Open Food Facts'ten dil başına ~100 etiket fotoğrafı + OFF'un yayınladığı Google Vision yanıtı + referans içerik metni (Google'a para ödenmeden); karma yolun güven eşiği bu ayrı setle doğrulanır; hazır motorların zayıf kaldığı alfabe çıkarsa yalnız orada kendi model (ör. PaddleOCR ince ayarı) | Claude | — | En az 10 dilde set; her dilde Google / Apple / karma kaçırılan bulgu sayısı | ⬜ |
 | C-06 | Mağaza sayfaları çok dilli (ekran görüntüleri, açıklama) | Claude | B-02, C-02 | Türkçe ve İngilizce sayfa | ⬜ |
 | C-07 | Alternatif ürün önerisi (aynı kategoride daha az uyarılı ürün; markadan para alınmaz) | Claude | C-05 | Yalnızca veritabanı yeterliyse | ⬜ |
 | C-09 | **Ürün adıyla ya da markasıyla arama** (20.10.2026, Lupa karşılaştırmasından; Lupa'da Premium'un ana sebebi). Barkodu okunamayan ya da elde olmayan ürünü barkod verisinde (data/barkod_off.json + D1 doğrulanmış kayıtlar) adla bulmak; Türkçe harf duyarsız. Sonuç bulunan ürünün değerlendirmesini açar, uyarılar hiçbir yolda kısılmaz. D-01 kararı (02.11.2026): ücretsiz | Claude | D-01 (ücretli mi kararı), katalog büyüklüğü | Arama cihazda çalışır, sonuç değerlendirmeyi değiştirmez; bulunamayınca fotoğraf yolu önerilir | ⬜ |
@@ -181,6 +186,8 @@ Amaç: kullanıcıları barkodlu ürün eklemeye (C-05 katkısı) ve doğrulamay
 
 22.10.2026, barkod analizinden öneri (👤 onay; gerekçe ve her işte hangi ajanın kullanılacağı belgeler/mimari/barkod_analiz.md §8): F-01 lansmanından önce, sırayla **C-10** (kısıtlı önek; bugünkü hata, küçük) → **O-29** (OFF hız sınırı; lansman günü kırılır) → **O-32** (katkı koşulu; taslak Claude, son söz E-05) → O-31 (1 saat). C-02 öncesi O-30; F-03 öncesi O-28 → C-16. C-15 ölçümü C-10'dan sonra; C-12 yalnızca onun verisi isterse. C-14 O-32'den sonra.
 
+**17.12.2026, okuma mimarisi (kullanıcı kararı: "bu yapıyı kur"; en büyük engel OCR maliyeti ve rakip hızı):** sırayla **C-19** aylık Google tavanı → **C-20/C-21 ölçümü** (ülke ayrımlı barkod bulunma oranı, okutmadan sonuca süre) → C-21 web hızı (ağ kaynakları aynı anda) → **C-03 + C-04 + C-18** iOS uygulaması, cihaz içi okuma ve karma kural → C-22 çok dilli ölçüm seti (karma eşiğin doğrulanması; C-04 yayından önce). Gerekçe ve kurallar belgeler/mimari/okuma.md.
+
 Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 
 ---
@@ -209,6 +216,7 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 - 👤 Çeviri kontrolcüleri (B-06)
 - 👤 Barkod (22.10.2026 analizi): C-11 kayıt ülkesi satırı gösterilsin mi; O-32 katkı koşulu metninin onayı; C-12 ticari API C-15 verisi gelince
 - 👤 Not: ÜTS (TİTCK) kozmetik ürün kaydı için resmi veri paylaşımı başvurusu E-05'ten sonra, F-01 öncesi değerlendirilir (barkod_analiz.md §5.4)
+- ✅ 17.12.2026 okuma mimarisi kararları: iOS uygulaması öne alındı (C-03); web'de Google tavanı dolunca "uygulamayı indirin ya da barkod okutun" (Tesseract'a düşülmez); gıdada barkod-önce eşiği %50 (C-20). 👤 Açık: aylık Google tavanının sayısı (C-19 varsayılanı ücretsiz kota olan 1.000; yükseltmek Worker değişkeni)
 - 👤 Ver-al ödülünün türü ve oranı (G-03; öneri: tarama hakkı değil Premium günü; 02.11.2026: D-01 kararından sonra ertelendi, kullanıcı "sonra karar")
 - 👤 **Önleyici kararlar (§9.1, ucuzken):** alan adı (O-01), ~~küresel marka adı (O-02)~~ ✅ 15.10.2026 (Umi), depo ve veri lisansı (O-03), GitHub organizasyonu ve şirket adına hesaplar (O-04; 2FA ✅ 15.10.2026); ~~bulut bütçe uyarıları (O-08)~~ ✅ 15.10.2026
 
@@ -221,8 +229,8 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 | Hukuki (yeni ülkelerde "zararlı" dili, ürün adı geçen paylaşım) | Kaynaklı, olasılık dili; E-05 tetiği; yöntem sayfası |
 | Çeviri hatası 60 dilde katlanır | Ana içerik İngilizce (B-03), resmi çeviri önceliği, kontrol işareti (B-06) |
 | Mevzuat bakımı her ülkede yük | Otomatik izleme (A-06), ülke katmanı veri olarak (B-05) |
-| Tarama maliyeti ölçekle artar (Google Vision ~1,5 $ / 1.000 görüntü) | Cihaz içi okuma (C-04) |
-| Barkodlu rakiplere göre yavaşlık | A-04, C-05 |
+| Tarama maliyeti ölçekle artar (Google Vision 1,5 $ / 1.000 görüntü, ayda ilk 1.000 ücretsiz) | Maliyet merdiveni (C-18), aylık tavan (C-19), cihaz içi okuma (C-04) |
+| Barkodlu rakiplere göre yavaşlık | A-04, C-05, C-21 (hedef ve süre ölçümü) |
 | Kişiye bağımlılık (bir mimar + Claude) | Belgeler güncel; büyüyünce insan geliştirici ve danışman (E-04) |
 | Gelir baskısı ilkeyi aşındırır | §0 kuralları, Bağımsızlık sayfası (D-03), sözleşme maddesi (D-04) |
 | Yerli rakiplerin hızlanması (Ürün Dedektörü 12 dilde; Lupa mağazada ve satışta, 20.10.2026) | Kaynak derinliği, kozmetik ve temizlik, barkodsuz etiket okuma, Bakanlık listesi ve çok ülkeli altyapı ile ayrışma; Türkiye gıda barkod kataloğunda kafa kafaya yarışılmaz (belgeler/rakipler/lupa.md §5) |
