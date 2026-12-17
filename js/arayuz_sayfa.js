@@ -133,10 +133,9 @@ function fotoOku(){
     var ilk=HSCAN&&!!tx.trim();
     if(ilk){rozetSay("dedektif",MODE,"f:"+rozetIz(tx),rozetGoster);olcumTarama("f",MODE)}   // aynı fotoğrafın yeniden okunması (çerçeve) sayılmaz
     if(typeof barkodFoto==="function")barkodFoto();ST.textContent=msj;run();
-    // Süre (C-21) yalnız fotoğrafın ilk okuma denemesinin sonucu için, çizildikten sonra: yeniden okuma ve ilk denemesi hata veren fotoğrafın
-    // sonraki okuması sayılmaz (OKU.t0 bir kez kullanılır; hata() da siler: bozma turu B6, bekleme süresi okuma süresine katılıyordu)
+    // Süre (C-21) yalnız fotoğrafın ilk okuma denemesinin sonucu için, çizildikten sonra: yeniden okuma ilk değil (HSCAN), ilk denemesi hata
+    // veren fotoğrafın sonraki okuması da sayılmaz (hata() OKU.t0'ı siler: bozma turu B6, bekleme süresi okuma süresine katılıyordu)
     if(ilk&&kaynak&&OKU.t0!=null)olcumSure(kaynak,OKU.t0);
-    OKU.t0=null;
     kirpOner(V);
   }
   function hata(m){
