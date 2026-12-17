@@ -19,6 +19,10 @@ function olcumAc(){
 }
 /* Yeni tarama: k "f" fotoğraf, "b" barkodla bulunan, "y" barkodla bulunamayan; m tür (gida/koz/tem) */
 function olcumTarama(k,m){olcumGonder(olcumTaramaOlay(k,m))}
+/* C-21 okutmadan sonuca süre (okuma.md §4): k "b" barkod, "c" cihaz içi okuma, "g" Google okuması; t0 okutma anı (Date.now). Yalnız kova gider. */
+function olcumSure(k,t0){var ol=typeof t0==="number"?olcumSureOlay(k,Date.now()-t0):null;if(ol)olcumGonder(ol)}
+/* C-20 ülke ayrımlı barkod (okuma.md §3): barkod araması sonuçlandı; ülke uygulamadaki ülke ayarından (IP değil), barkod numarası gitmez */
+function olcumBarkodUlke(bulundu){olcumGonder(olcumUlkeOlay(typeof ulke==="function"?ulke():"",bulundu))}
 /* Profilim › Ayarlar: açık/kapalı seçici; açıklama (i) düğmesinin arkasında (barkodAyarKutusu ile aynı görünüm) */
 function olcumAyarKutusu(){
   var d=el("div","pbark"),hd=el("div","pt",t("olcum.ayar_baslik"));d.appendChild(hd);

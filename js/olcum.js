@@ -5,14 +5,23 @@
    Günler UTC "YYYY-AA-GG" (cihaz ve Worker aynı takvimi kullansın diye).
    Geri dönüş oranı kimliksiz hesaplanır: X günü ilk kez açan cihaz sayısı (gun X, "n") ile X'te başlayıp 7–13. günde yeniden açan cihaz sayısı
    (gun X, "d7"; cihaz ilk kullanım gününü gönderir) karşılaştırılır. */
+import {ULKELER} from "./ceviri.js";
 export const OLCUM_AYAR={
   yol:"/olcum",     // OCR Worker adresine eklenir
   d7:[7,13],        // ilk kullanımdan 7–13 gün sonra açan cihaz "7. günde dönen" sayılır (ikinci hafta)
   d30:[30,59],      // 30–59 gün sonra açan "30. günde dönen"
-  gunSay:60         // yönetim sayfasında gösterilen gün sayısı
+  gunSay:60,        // yönetim sayfasında gösterilen gün sayısı
+  // C-21 (okuma.md §4): okutmadan sonuca süre kovası; sınırlar ms, kova i = sureKova[i-1] ≤ süre < sureKova[i] (son kova ≥ 10 sn)
+  sureKova:[500,1000,2000,3000,5000,10000],
+  sureHedef:{b:1000,c:2000,g:2000},   // b barkod, c cihaz içi okuma, g Google okuması (hedefler seçildi, doğrulanmadı; okuma.md §4)
+  // C-20 (okuma.md §3): gıdada barkod-önce eşiği (kullanıcı kararı 17.12.2026); oran ancak en az ulkeEnAz okumayla "geçti" sayılır (seçildi)
+  barkodEsik:0.5,
+  ulkeEnAz:30
 };
 const TURLER=new Set(["gida","koz","tem"]);
 const KAYNAKLAR=new Set(["f","b"]);   // f: fotoğraf, b: barkodla bulunan ürün; y (barkodla bulunamayan) türsüz sayılır
+const SURE_K=new Set(["b","c","g"]);  // süre olayının kaynağı: barkod, cihaz içi okuma, Google okuması
+const ULKE=new Set(ULKELER);
 const GUN_RE=/^\d{4}-\d{2}-\d{2}$/;
 const GUN_MS=864e5;
 
@@ -43,8 +52,17 @@ export function olcumAcilis(durum,simdi,eskiVeri){
 }
 /* Yeni tarama olayı. k: "f" fotoğraf, "b" barkodla bulunan, "y" barkodla bulunamayan (tür bilinmez) */
 export function olcumTaramaOlay(k,m){return k==="y"?{o:"t",k:"y"}:{o:"t",k,m}}
+/* Süre kovası (0–6) ya da geçersiz süreye null */
+export function olcumKova(ms){
+  if(typeof ms!=="number"||!isFinite(ms)||ms<0)return null;
+  const s=OLCUM_AYAR.sureKova;let i=0;while(i<s.length&&ms>=s[i])i++;return i;
+}
+/* Okutmadan sonuca süre (C-21): k "b" barkod, "c" cihaz içi okuma, "g" Google okuması. Geçersizse null (gönderilmez) */
+export function olcumSureOlay(k,ms){const z=olcumKova(ms);return SURE_K.has(k)&&z!=null?{o:"s",k,z}:null}
+/* Barkod araması sonuçlandı (C-20): ülke ayarı (B-05; uygulamanın listesinde değilse ya da seçilmemişse "-"), içerik bulundu mu */
+export function olcumUlkeOlay(ulke,bulundu){return {o:"u",u:ULKE.has(ulke)?ulke:"-",s:bulundu?"b":"y"}}
 /* Olayın sorgu metni (gövdesiz istek; sendBeacon) */
-export function olcumSorgu(ol){return ["o","k","m","ilk"].filter(a=>ol[a]!=null).map(a=>a+"="+encodeURIComponent(ol[a])).join("&")}
+export function olcumSorgu(ol){return ["o","k","m","u","s","z","ilk"].filter(a=>ol[a]!=null).map(a=>a+"="+encodeURIComponent(ol[a])).join("&")}
 
 /* Worker: sorgudan sayılacak satır {gun, ad} ya da null (geçersiz). q: URLSearchParams gibi get(ad) olan nesne.
    Bilinmeyen değer hiçbir satıra yazılmaz: toplam tablosu küçük ve tahmin edilebilir kalır. */
@@ -55,6 +73,14 @@ export function olcumAnahtar(q,simdi){
     const k=q.get("k"),m=q.get("m");
     if(k==="y")return {gun:bugun,ad:"t:y"};
     return KAYNAKLAR.has(k)&&TURLER.has(m)?{gun:bugun,ad:"t:"+k+":"+m}:null;
+  }
+  if(o==="u"){
+    const u=q.get("u"),s=q.get("s");
+    return (u==="-"||ULKE.has(u))&&(s==="b"||s==="y")?{gun:bugun,ad:"u:"+u+":"+s}:null;
+  }
+  if(o==="s"){
+    const k=q.get("k"),z=q.get("z");
+    return SURE_K.has(k)&&/^[0-6]$/.test(z||"")&&+z<=OLCUM_AYAR.sureKova.length?{gun:bugun,ad:"s:"+k+":"+z}:null;
   }
   if(o==="d7"||o==="d30"){
     const ilk=q.get("ilk");if(!olcumGunGecerli(ilk))return null;
@@ -75,8 +101,15 @@ export function olcumOzet(satirlar,paylasim,simdi,gunSay){
     const tur={gida:0,koz:0,tem:0},kaynak={f:0,b:0,y:s["t:y"]||0};
     for(const m of TURLER)for(const k of KAYNAKLAR){const v=s["t:"+k+":"+m]||0;tur[m]+=v;kaynak[k]+=v}
     const f=olcumFark(gun,bugun);
+    // C-20 ülke başına barkod (u:<ülke>:b|y), C-21 süre kovaları (s:<k>:<z>)
+    const ulke={},sure={};for(const k of SURE_K)sure[k]=OLCUM_AYAR.sureKova.map(()=>0).concat([0]);
+    for(const ad in s){
+      const x=ad.split(":");
+      if(x[0]==="u"&&x.length===3&&(x[2]==="b"||x[2]==="y")){(ulke[x[1]]=ulke[x[1]]||{b:0,y:0})[x[2]]+=s[ad]}
+      else if(x[0]==="s"&&x.length===3&&SURE_K.has(x[1])&&/^[0-6]$/.test(x[2]))sure[x[1]][+x[2]]+=s[ad];
+    }
     gunler.push({gun,aktif:s.a||0,yeni:s.n||0,tarama:kaynak.f+kaynak.b+kaynak.y,tur,kaynak,
-      paylasim:(Number(p.s)||0)+(Number(p.d)||0),d7:s.d7||0,d30:s.d30||0,acik7:f<=OLCUM_AYAR.d7[1],acik30:f<=OLCUM_AYAR.d30[1]});
+      paylasim:(Number(p.s)||0)+(Number(p.d)||0),d7:s.d7||0,d30:s.d30||0,acik7:f<=OLCUM_AYAR.d7[1],acik30:f<=OLCUM_AYAR.d30[1],ulke,sure});
   }
   const son7=gunler.slice(0,7),top=(l,a)=>l.reduce((x,g)=>x+g[a],0);
   // Kesinleşmiş geri dönüş: penceresi kapanmış günlerin toplamı (yeni cihazı olmayan gün oranı etkilemez)
@@ -84,5 +117,17 @@ export function olcumOzet(satirlar,paylasim,simdi,gunSay){
   const ozet={aktif:top(son7,"aktif"),yeni:top(son7,"yeni"),tarama:top(son7,"tarama"),paylasim:top(son7,"paylasim"),
     tur:{gida:0,koz:0,tem:0},kaynak:{f:0,b:0,y:0},d7:oran("d7","acik7"),d30:oran("d30","acik30")};
   for(const g of son7){for(const m in ozet.tur)ozet.tur[m]+=g.tur[m];for(const k in ozet.kaynak)ozet.kaynak[k]+=g.kaynak[k]}
+  // Ülke başına barkod bulunma oranı: penceredeki bütün günler (oran için hacim gerekir). "-" (ülke seçilmemiş) hiçbir zaman geçmez.
+  const U={};
+  for(const g of gunler)for(const u in g.ulke){const x=U[u]=U[u]||{u,b:0,y:0};x.b+=g.ulke[u].b;x.y+=g.ulke[u].y}
+  ozet.ulke=Object.values(U).map(x=>{const n=x.b+x.y,oran=n?x.b/n:null,yeterli=n>=OLCUM_AYAR.ulkeEnAz;
+    return {...x,n,oran,yeterli,gecti:yeterli&&x.u!=="-"&&oran>=OLCUM_AYAR.barkodEsik}}).sort((a,b)=>b.n-a.n||(a.u<b.u?-1:1));
+  // Süre: son 7 gün (yavaşlayan değişiklik çabuk görünsün); hedefAlti = üst sınırı hedefi aşmayan kovalar
+  ozet.sure={};
+  for(const k of SURE_K){
+    const kova=OLCUM_AYAR.sureKova.map(()=>0).concat([0]);for(const g of son7)g.sure[k].forEach((v,i)=>{kova[i]+=v});
+    const n=kova.reduce((a,b)=>a+b,0),hedefAlti=kova.reduce((a,v,i)=>a+(i<OLCUM_AYAR.sureKova.length&&OLCUM_AYAR.sureKova[i]<=OLCUM_AYAR.sureHedef[k]?v:0),0);
+    ozet.sure[k]={kova,n,hedefAlti,oran:n?hedefAlti/n:null,hedef:OLCUM_AYAR.sureHedef[k]};
+  }
   return {bugun,gunler,ozet};
 }

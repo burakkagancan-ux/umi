@@ -26,6 +26,7 @@ Worker, Google'a giden isteği ay başına sayar; tavan dolunca Google'a istek g
 - Etiket önce olduğunda barkod kaybolmaz, sona geçer: barkod, okunan etiketin kaydedilme anahtarıdır (4. basamak). Sonuçtaki "Barkodu okut ve eşleştir" akışı bunu yapar.
 - Ülke: uygulamadaki ülke ayarı (B-05), IP değil.
 - Bugünkü arayüz her ülkede etiket-önce; oran ölçümü (C-20 1. adım) eşiği geçen ilk ülke çıkınca geçiş kodu yazılır.
+- ✅ 1. adım (17.12.2026): her barkod araması sonuçlanınca A-03 ölçümüne `o=u&u=<ülke>&s=b|y` gider (b: içerik bulundu, y: bulunamadı ya da yalnız adı var; kısıtlı barkod ve "Barkodu okut ve eşleştir" sayılmaz). Ülke `ulke()` (uygulamadaki ayar; seçilmemişse ve listede değilse `-`), Worker yalnız `ULKELER`'deki ülkeyi ya da `-`'yi kabul eder (js/ceviri.js; elle ayrı liste yok). /yonetim › Ölçüm "Ülkeye Göre Barkod": son 60 günün toplamı, oran, en az 30 okumada (OLCUM_AYAR.ulkeEnAz, seçildi) "eşiği geçti: barkod önce" ya da "eşiğin altında"; `-` hiçbir zaman geçmez. Bilinen sınır: dili Türkçe olmayan ve ülke seçmeyen kullanıcı `-` sayılır (ülke ayarı varsayılanı yalnız Türkçede TR); `-` payı büyük kalırsa ülke sorusu ayrı karar.
 
 ## 4. Hız (C-21)
 
@@ -36,6 +37,8 @@ Rakiplerin hızı cihaz içi barkod okuyucu ve hazır kayıttan gösterimden gel
 3. Deklanşörsüz etiket okuma: canlı kameradan kareler (uygulamada).
 4. Aşamalı gösterim: uyarılar ve alerjenler önce, ayrıntılar sonra.
 5. Süre ölçümü: "okutmadan sonuca" süresi anonim, kovalı sayılır (A-03 ölçümüne yeni anahtar); hedefi aşan değişiklik yayına girmez.
+
+✅ 17.12.2026 (2. ve 5.): web'de barkod araması (js/arayuz_barkod.js barkodAra) gömülü veride içerik yoksa canlı OFF'u (/off) kendi veritabanımızın (/urun) yanıtını beklemeden sorar; gömülü veride içerik varsa /off hiç sorulmaz. Seçim yanıt sırasına bağlı değil: doğrulanmış /urun içeriği varsa /off yanıtı kullanılmaz, yoksa /off beklenir ve barkodSec sırası uygulanır (doğrulanmış > gömülü OFF > canlı OFF > doğrulanmamış katkı; önceden doğrulanmamış katkı varken /off hiç sorulmuyordu, o ürün artık canlı OFF'ta içerikliyse OFF metni gösterilir). Kabul testinde iki kaynak 1,5 sn gecikmeyle: sonuç ~1,5 sn'de (önce ~4 sn). Süre: `o=s&k=b|c|g&z=<0–6>` (b barkod: numara alındıktan sonuç ya da "bulunamadı" kartı çizilene dek; c/g fotoğraf: seçildiği andan analiz çizilene dek, ekrandaki metin cihazın mı Google'ın mı; doğrulanamayan cihaz metni c; çerçeve değişince yeniden okuma sayılmaz). Kovalar 500, 1000, 2000, 3000, 5000, 10 000 ms (OLCUM_AYAR.sureKova). /yonetim › Ölçüm "Okutmadan Sonuca Süre": son 7 gün, hedefin altındaki pay (barkod 1 sn, etiket 2 sn). Ölçülmeyen: barkod kamerasının açılıp kodu bulması (kullanıcının nişan alma süresi karışır), Tesseract yolu.
 
 **Değişmez kural:** güven düşükken ya da Google yedeği sürerken ekranda "bulunamadı" sonucu gösterilmez, "doğrulanıyor" yazar. Hızlı gösterilen boş sonucun bir saniye sonra alerjen uyarısına dönmesi kabul edilmez.
 

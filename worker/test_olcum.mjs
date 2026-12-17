@@ -47,6 +47,20 @@ const tablo = (e) => e.URUNLER.db.prepare("SELECT gun, ad, n FROM olcum ORDER BY
   ok((await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum"), e)).status === 401, "yönetim: anahtarsız 401");
 }
 {
+  // C-20 ülke ayrımlı barkod, C-21 süre kovası (okuma.md §3, §4): aynı tablo, yalnız gün/ad/sayı
+  const e = env();
+  for (const q of ["o=u&u=TR&s=b", "o=u&u=TR&s=b", "o=u&u=TR&s=y", "o=u&u=-&s=y", "o=s&k=b&z=1", "o=s&k=g&z=3", "o=s&k=c&z=0"]) {
+    const r = await olc(e, q); if (r.status !== 204) ok(false, "204 bekleniyordu: " + q, r.status);
+  }
+  const t = tablo(e);
+  ok(/2026-10-16 u:TR:b 2/.test(t) && /u:TR:y 1/.test(t) && /u:-:y 1/.test(t) && /s:b:1 1/.test(t) && /s:g:3 1/.test(t) && /s:c:0 1/.test(t), "ülke ve süre satırları", t);
+  for (const q of ["o=u&u=ZZ&s=b", "o=u&u=TR&s=x", "o=s&k=b&z=9", "o=s&k=f&z=1"]) ok((await olc(e, q)).status === 400, "geçersiz 400: " + q);
+  ok(!/ZZ|:9|s:f/.test(tablo(e)), "geçersiz değer tabloya girmez", tablo(e));
+  const j = await (await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { "Authorization": "Bearer " + ANAHTAR } }), e)).json();
+  const tr = (j.ozet.ulke || []).find((x) => x.u === "TR");
+  ok(tr && tr.b === 2 && tr.y === 1 && j.ozet.sure.b.n === 1 && j.ozet.sure.g.n === 1, "yönetim: ülke oranı ve süre özeti", j.ozet);
+}
+{
   const e = env(); e.SAYAC = (() => { const m = new Map([["g:2026-10-16:s", "4"], ["g:2026-10-16:d", "1"]]); return { get: async (k) => m.get(k) ?? null, list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }) }; })();
   const j = await (await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { "Authorization": "Bearer " + ANAHTAR } }), e)).json();
   ok(j.gunler[0].paylasim === 5 && j.ozet.paylasim === 5, "yönetim: paylaşım sayacı (KV) eklenir", j.ozet);
