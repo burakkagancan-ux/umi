@@ -5,8 +5,8 @@
 //     setEnabled({enabled:false}) ve hiç logEvent yok.
 //  2. Ayarlar'da "Anonim Kullanım Sayımı" Kapalı → setEnabled({enabled:false}) + resetAnalyticsData(); sonraki taramada logEvent yok.
 //     Açık → setEnabled({enabled:true}).
-//  3. Ayar açıkken tarama sonuçlanınca logEvent "tarama", parametreler yalnız {tur: gida|koz|tem, kaynak: foto|barkod|barkod_yok}
-//     kısa kodları; hiçbir parametre okunan metni/ürün adını/barkodu ya da 30 karakterden uzun değer taşımaz; olay adları yalnız
+//  3. Ayar açıkken tarama sonuçlanınca logEvent "tarama", parametreler yalnız {tur: gida|koz|tem, kaynak: foto|barkod|barkod_yok|ornek}
+//     kısa kodları ("Örnek metin dene" ile yapılan tarama foto/barkod değildir: kaynak tam "ornek"); hiçbir parametre okunan metni/ürün adını/barkodu ya da 30 karakterden uzun değer taşımaz; olay adları yalnız
 //     tarama, okuma_suresi, barkod_sonuc, screen_view; setUserId hiç çağrılmaz.
 //  4. Her sayfa açılışında setCurrentScreen({screenName}) bir kez: ocr.html etiket_oku, index.html liste, ansiklopedi.html
 //     ansiklopedi, yontem.html yontem.
@@ -123,7 +123,7 @@ module.exports=async({br,B,opt,ok})=>{
         if(son){
           const pr=olayPr(son);
           ok(pr.tur===tur,ad+': tarama olayında tur "'+tur+'" bekleniyordu: '+JSON.stringify(pr));
-          ok(['foto','barkod','barkod_yok'].includes(pr.kaynak),ad+': kaynak foto|barkod|barkod_yok olmalı: '+JSON.stringify(pr));
+          ok(pr.kaynak==='ornek',ad+': "Örnek metin dene" taramasında kaynak tam "ornek" olmalı (foto sayılırsa veri bozulur): '+JSON.stringify(pr));
           ok(Object.keys(pr).every(a=>['tur','kaynak'].includes(a)),ad+': tarama parametreleri yalnız tur ve kaynak olmalı: '+Object.keys(pr).join(','));
         }
       }
@@ -159,7 +159,11 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await bekleKosul(()=>say(r,'setEnabled').slice(s2).some(x=>x.arg&&x.arg.enabled===true),8000),ad+': Açık seçilince setEnabled({enabled:true}) çağrılmadı');
       await okuyaDon(r,d);
       if(await tara(r,d,ok,ad+' yeniden açık','tem'))
-        ok(await bekleKosul(()=>say(r,'logEvent').length>l0,8000),ad+': Açık yapılınca sonraki taramada logEvent çağrılmadı');
+        {
+          ok(await bekleKosul(()=>taramalar(r).length>=1,8000),ad+': Açık yapılınca sonraki taramada logEvent "tarama" çağrılmadı');
+          const son=taramalar(r).pop(),pr=son?olayPr(son):{};
+          ok(pr.tur==='tem'&&pr.kaynak==='ornek',ad+': örnek taramada tur "tem", kaynak "ornek" bekleniyordu: '+JSON.stringify(pr));
+        }
       olayDenetle(r,ok,ad);
     }finally{await bitir(r,ok,ad)}
   }
