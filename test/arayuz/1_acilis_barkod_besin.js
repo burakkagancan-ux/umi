@@ -359,8 +359,10 @@ module.exports=async({br,B,opt,ok,server})=>{
       ok(kr.bas.join('|')==='Besin Değerleri|100 g|Tablo yok'&&kr.yag.join('|')==='Yağ|8,9 g Orta|—'&&kr.dz===4,'karşılaştırmada besin satırları: '+JSON.stringify(kr));
       // Yukarı çık düğmesi: uzun sayfada aşağı inince görünür, dokununca başa döner
       const yk=await p.evaluate(async()=>{const b=document.querySelector('button.yukari');if(!b)return {yok:1};document.body.style.minHeight='6000px';
-        const once=b.hidden;window.scrollTo(0,4000);await new Promise(r=>setTimeout(r,100));const sonra=b.hidden;
-        window.matchMedia=()=>({matches:true});b.click();await new Promise(r=>setTimeout(r,100));const y=window.scrollY;document.body.style.minHeight='';
+        // Önceki adım sayfayı kaydırmış olabilir (hata mesajı görünür yere kaydırılır): önce başa dönülür; her durum sabit süre yerine yoklanır (CI yükü)
+        const bekle=async f=>{for(let i=0;i<40&&!f();i++)await new Promise(r=>setTimeout(r,50));return f()};
+        window.scrollTo(0,0);const once=await bekle(()=>b.hidden);window.scrollTo(0,4000);const sonra=!(await bekle(()=>!b.hidden));
+        window.matchMedia=()=>({matches:true});b.click();await bekle(()=>window.scrollY===0);const y=window.scrollY;document.body.style.minHeight='';
         return {once,sonra,y,ad:b.getAttribute('aria-label')}});
       ok(yk.once===true&&yk.sonra===false&&yk.y===0&&yk.ad==='Yukarı çık','yukarı çık düğmesi: '+JSON.stringify(yk));
       // Alt menü: yarı saydam; aşağı kayınca küçülür (yazılar gizlenir), yukarı kayınca ve başta tam boy
