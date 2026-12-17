@@ -86,16 +86,18 @@ async function ayarla(p,d,ok,ad,{ulke,olcumKapali}){
 }
 async function barkodAra(p,d,kod){
   const dg=p.getByRole('button',{name:d.barkod});
-  // Görünüm değişirken düğme bir an eski görünümde kalıp tıklama boşa gidebilir: kutu açılana dek yeniden dener
-  const kutu=p.getByLabel(d.elle).first();
-  for(let i=0;i<2&&!(await gorunur(kutu,500));i++){
+  // Görünüm değişirken düğme bir an eski görünümde kalıp tıklama boşa gidebilir: kutu açılana dek yeniden dener.
+  // Karar, uzun beklemeyle bulunan sonuçtan verilir; kısa (500 ms) yeniden denetim yük altında görünür kutuya hata fırlatıyordu
+  let acik=await gorunur(kutu0(p,d),500);   // yalnız "zaten açık mı" sorusu; false tıklamaya yol açmaz
+  for(let i=0;i<2&&!acik;i++){
     if(await gorunur(dg,10000))await dg.first().click();
-    if(await gorunur(kutu,25000))break;
+    acik=await gorunur(kutu0(p,d),25000);
   }
-  if(!(await gorunur(kutu,500)))throw new Error('barkod kutusu açılmadı. Ekran: '+(await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,1200));
-  await kutu.fill(kod);
+  if(!acik)throw new Error('barkod kutusu açılmadı. Ekran: '+(await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,1200));
+  await kutu0(p,d).fill(kod);
   await p.getByRole('button',{name:d.ara,exact:true}).click();
 }
+const kutu0=(p,d)=>p.getByLabel(d.elle).first();
 async function dosyaVerGaleri(p,d,ad){
   await p.getByLabel(d.galeri,{exact:true}).setInputFiles({name:ad||'etiket.png',mimeType:'image/png',buffer:png()});
 }
