@@ -32,6 +32,13 @@ module.exports=async({br,B,opt,ok})=>{
   const cfg=JSON.parse(fs.readFileSync(path.join(R,'uygulama','capacitor.config.json'),'utf8'));
   ok(cfg.server&&cfg.server.appStartPath==='ocr.html','uygulama Etiket Oku ile açılmıyor: capacitor.config.json server.appStartPath='+JSON.stringify(cfg.server&&cfg.server.appStartPath));
   ok(fs.existsSync(path.join(R,'ocr.html')),'ocr.html yok');
+  // Değişken gerçek güvenli alandan okunur (aşağıdaki ölçüm onu 59'a çektiği için sabit bir değeri göremez; bozma turunda kaçtı)
+  ok(/:root\{--ust:env\(safe-area-inset-top,0px\)\}/.test(fs.readFileSync(path.join(R,'tema.css'),'utf8')),'tema.css: --ust env(safe-area-inset-top) değil');
+  // Stiller güvenli alanı yalnız değişkenden okur: doğrudan env(safe-area-inset-top) yazılan yer test edilemez
+  for(const f of ['tema.css',...fs.readdirSync(path.join(R,'css')).filter(x=>x.endsWith('.css')).map(x=>'css/'+x)]){
+    const s=fs.readFileSync(path.join(R,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(':root{--ust:env(safe-area-inset-top,0px)}','');
+    ok(!/safe-area-inset-top/.test(s),f+': env(safe-area-inset-top) doğrudan kullanılmış; var(--ust) kullanın');
+  }
 
   for(const [loc,dil] of [['tr-TR','TR'],['en-US','EN']]){
     const ctx=await br.newContext({...opt,locale:loc,reducedMotion:'reduce'}),errs=[],p=await newPage(ctx);watch(p,errs);
