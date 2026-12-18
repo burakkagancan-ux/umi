@@ -164,7 +164,7 @@ async function tiklaAc(ctx,p,bag){
 async function ulasim(ctx,B,ok,dil){
   const d=DIL[dil];
   for(const [i,tur] of d.turler.entries()){
-    const {p,errs}=await ac(ctx,B+'ocr.html');
+    const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
     const E=dil+' '+tur;
     ok(await gorunur(p.getByRole('radio',{name:tur})),E+': ürün türü seçeneği görünmüyor');
     await p.getByRole('radio',{name:tur}).click();
@@ -190,7 +190,7 @@ async function ulasim(ctx,B,ok,dil){
     await p.close();
   }
   // Profilim > Yöntem
-  const {p,errs}=await ac(ctx,B+'ocr.html');
+  const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
   await p.getByRole('link',{name:d.profil,exact:true}).click();
   await p.waitForTimeout(600);
   const yb=p.getByRole('link',{name:d.yontemBag,exact:true});
@@ -220,7 +220,7 @@ module.exports=async({br,B,opt,ok})=>{
   {
     const ctx=await br.newContext(opt);
     try{
-      const {p,errs}=await ac(ctx,B+'ocr.html');
+      const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
       await p.getByRole('link',{name:'Profilim',exact:true}).click();
       const dil=p.getByRole('combobox',{name:/Language/});
       ok(await gorunur(dil),'en: dil seçimi görünmüyor');

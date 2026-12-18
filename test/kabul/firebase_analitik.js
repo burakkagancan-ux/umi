@@ -53,7 +53,8 @@ async function kur(br,B,opt,d,mod,s){
         SplashScreen:{hide:()=>m==='reddet'?Promise.reject(new Error('splash')):Promise.resolve({}),show:()=>Promise.resolve({})}}};
     },mod);
   }
-  const r=await ac(ctx,B+(s.sayfa||'ocr.html'));
+  const sf=s.sayfa||'ocr.html';
+  const r=await ac(ctx,B+sf+(sf==='ocr.html'?'?ornek=1':''));
   return {ctx,p:r.p,errs:r.errs,kayit,d};
 }
 const say=(r,ad)=>r.kayit.filter(x=>x.ad===ad);
@@ -292,7 +293,7 @@ module.exports=async({br,B,opt,ok})=>{
       if(await yanit(r,ok,ad,true)){
         ok(await bekleKosul(()=>acikSay(r)>=1,8000),ad+': izinden sonra setEnabled(true) yok');
         await r.ctx.addInitScript(()=>{Storage.prototype.setItem=function(){throw new Error('kota doldu')}});
-        await r.p.goto(B+'ocr.html');await gec(r);
+        await r.p.goto(B+'ocr.html?ornek=1');await gec(r);
         ok(await bekleKosul(()=>acikSay(r)>=2,8000),ad+': izinli açılışta setEnabled(true) yok');
         const k0=kapaliSay(r);
         await sec(r,ok,ad,d.ga,d.kapali,true);
