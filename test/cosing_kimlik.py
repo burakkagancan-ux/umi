@@ -47,6 +47,12 @@ for v in cok:
         for b in v:
             if a["id"] < b["id"] and a.get("cas") != b.get("cas"):
                 ok(a["name"] != b["name"], "%s ve %s ayrı maddeler, başlık aynı: %s" % (a["id"], b["id"], a["name"]))
+# Aynı numarada aynı CAS'lı satırlar (aynı madde, ayrı koşullar: III/16 ve III/16-2) çakışma sayılmaz, INCI başlığını korur
+ayni = [v for v in grup.values() if len(v) > 1 and len({tuple(x.get("cas", [])) for x in v}) == 1]
+ok(any(x["id"] == "III/16-2" for v in ayni for x in v), "aynı CAS'lı çoklu numara grubu bulunamadı (ölçer boş)")
+for v in ayni:
+    for x in v:
+        ok(x["name"] in x["inci"], "%s aynı madde, INCI başlığı korunmalı: %s" % (x["id"], x["name"]))
 ad = {x["id"]: x["name"] for x in veri}
 ok("PYRENE" in ad.get("II/38-3", ""), "II/38-3 başlığı CosIng kimyasal adını taşımalı: %s" % ad.get("II/38-3"))
 ok(not any("_chem" in x for x in veri), "üretecin geçici _chem alanı veriye sızdı")
