@@ -5,7 +5,10 @@ export var RANK={red:3,yellow:2,unrated:1,green:0};
 export var SENT="zzsentzz";
 export var SEP={"|":1,"(":1,")":1,":":1,"zzsentzz":1};
 export var ROMAN=["iii","vii","vi","iv","ii","v","i"];
-export function low(s){return s.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/[çğıöşüâîû]/g,function(c){return TRMAP[c]})}
+// Türkçe eşlemeden sonra kalan aksanlar (ñ, ä, è, í...) NFD ile atılır: yoksa norm() "jalapeño"yu "jalape o" diye ikiye bölüyordu ve elle
+// eklenen alerjen etikette bulunmuyordu (12.12.2026 kod incelemesi bulgu 6). Yalnız ASCII dışı harf kaldıysa (sık yol hızlı kalsın).
+export function low(s){var r=s.replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase().replace(/[çğıöşüâîû]/g,function(c){return TRMAP[c]});
+  return /[^\x00-\x7f]/.test(r)?r.normalize("NFD").replace(/[\u0300-\u036f]/g,""):r}
 export function norm(s){return low(s).replace(/[^a-z0-9]+/g," ").trim()}
 export function normText(s){return low(s.replace(/[.!?]+(?=\s|$)/g," "+SENT+" ")).replace(/[,;\[\]\/•·*]+/g," | ").replace(/\(/g," ( ").replace(/\)/g," ) ").replace(/:/g," : ").replace(/[^a-z0-9|():]+/g," ").trim()}
 export function hasSep(a){for(var i=0;i<a.length;i++)if(SEP[a[i]])return true;return false}

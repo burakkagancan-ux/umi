@@ -229,7 +229,7 @@ function kirpOner(V){
     var K=mode==="gida"&&tam!==V.text&&BESIN_SOZ?besinKonumMetni(V,BESIN_SOZ):null;
     if(K&&tam!==K.metin)return;
     var plan=kirpPlan(V,DIL.kod,mode==="gida",K&&K.tablo);if(!plan)return;
-    var bul=function(tx){return kirpBulgu(degerlendir(mode,tx,degBaglam(),PROF,""))};
+    var bul=function(tx){return kirpBulgu(degerlendir(mode,tx,degBaglam(),PROF,""),PROF,tx)};
     if(!kirpGuvenli(plan,bul).ok)return;
     var O={B:plan.B,metin:plan.metin,tam:tam,n:n};KIRP_ONERI=O;
     var c=el("div","res u kirponer");c.setAttribute("role","status");
@@ -250,6 +250,9 @@ function kirpCikanlar(mode,tam,kesik){
     A.items.forEach(function(it){if(it.rank>=2&&!var_[it.key])o.push(it.name)});
     if(mode==="gida"&&A.S&&K.S){Object.keys(A.S.allergen).forEach(function(k){var a=A.S.allergen[k],b=K.S.allergen[k];
       if((a.yes.length||a.may.length)&&!(b&&(b.yes.length||b.may.length)))o.push(alName(k))})}
+    // Elle eklenen alerjen (bulgu 3, 12.12.2026): tam metinde var, kesikte yoksa çıkacaklar satırında adıyla yazılır
+    ((PROF&&PROF.alOzel)||[]).forEach(function(ad){var a=ozelAraHepsi(tam,ad),b=ozelAraHepsi(kesik,ad);
+      if((a.yes.length||a.may.length)&&!(b.yes.length||b.may.length))o.push(ozelGoster(ad,DIL.kod))});
     return o;
   }catch(e){return []}
 }
