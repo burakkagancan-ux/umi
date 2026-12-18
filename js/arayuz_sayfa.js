@@ -6,6 +6,10 @@ getJson("data/tagsis.json").then(function(b){BRANDS=buildBrands(b)}).catch(funct
 DIL_HAZIR.then(function(){
   // Sonuç gelene kadar "Sonuç" başlığı yerine fotoğraf ipuçları görünür (ocr.html .ipucu)
   new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
+  if($("sonuc").firstElementChild)document.body.classList.add("sonuclu");   // gözlemciden önce çizilen sonuç gizli kalmasın
+  // "Örnek metin dene" ocr.html'de disabled: işleyici (arayuz_sonuc.js) ve sonucu görünür kılan gözlemci kurulmadan dokunulursa dokunma kaybolur
+  // ya da sonuç gizli çizilir (18.12.2026, CI kabul/firebase_analitik A4; test/arayuz/15_erken_tiklama.js 3-4)
+  $("ornek").disabled=false;
   besinYukle();
   loadDb(0);
   setMode(MODE,false);
