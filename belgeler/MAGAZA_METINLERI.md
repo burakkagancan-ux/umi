@@ -36,6 +36,7 @@ denetim `test/magaza_metinleri.py` ve `test/magaza_dilleri.py` o yükü okur (`n
   `bash ~/.claude/skills/kanitli-yeniden-yapilanma/scripts/bozma-turu.sh -t "python3 test/magaza_metinleri.py && python3 test/magaza_dilleri.py" belgeler/bozma/magaza`.
 
 - **Mağazada (18.12.2026):** ad `uygulama/arac/appstore_ad.py`, alt başlık + açıklama + anahtar sözcükler + tanıtım `uygulama/arac/appstore_metin.py` ile 20 yerelde 1.0 sürümüne yazıldı ve API'den geri okundu (fark yok). Metin değişince bu dosya düzenlenir, sonra iki araç yeniden koşulur; konsolda elle düzenlenmez.
+- **Bağlantılar (18.12.2026):** gizlilik (`privacyPolicyUrl`) ve destek (`supportUrl`) adresi tek kaynaktan, `uygulama/arac/magaza_metin.py` GIZLILIK/DESTEK; `appstore_metin.py` 20 yerelde yazdı ve geri okudu. Sayfalar littlehazelnut.com'da yayında (aynı gün; `arac/yasal_araclar.py`, EN + TR tek sayfa).
 
 ---
 
