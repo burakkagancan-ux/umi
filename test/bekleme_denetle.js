@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const K=path.join(__dirname,'..');
 const OKU=/\b(textContent|innerText|inputValue|getAttribute|evaluate|isVisible|isChecked|count)\s*\(|localStorage/;
 const TABAN={
-  'test/arayuz/10_kirpma.js':3,'test/arayuz/2_analiz_karsilastirma_kayit.js':3,'test/arayuz/3_ansiklopedi_rozet_profil.js':1,
+  'test/arayuz/10_kirpma.js':3,'test/arayuz/2_analiz_karsilastirma_kayit.js':2,'test/arayuz/3_ansiklopedi_rozet_profil.js':1,
   'test/arayuz/6_hareket.js':2,'test/arayuz/8_ulke.js':2,'test/arayuz/9_son_aylik.js':2,'test/kabul/besin_konum.js':1,
   'test/kabul/firma_bildirim_turu.js':1,'test/kabul/kirpma_onerisi.js':2,'test/kabul/ulke_katmani.js':1,
 };
