@@ -26,4 +26,20 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.evaluate(()=>document.querySelectorAll('#sonuc .res').length>0),'betikler yüklenince örnek tarama sonuç vermedi');
     ok(errs.length===0,'sayfa hatası: '+errs.join(' | '));
   }finally{await ctx.close()}
+  // 3. İşleyici hiç bağlanmadan "Örnek metin dene" (18.12.2026, kabul/firebase_analitik A4 CI'da "Özet görünmedi": Profilim'den Etiket Oku'ya
+  // dönülüp hemen dokunuldu; arayuz_sonuc.js henüz çalışmamıştı, dokunma kayboldu). Beklenen: düğme işleyici bağlanana dek kullanılamaz,
+  // kullanıcının (Playwright'ın) dokunması bağlanınca işler ve sonuç çıkar.
+  {const ctx3=await br.newContext({...opt,reducedMotion:'reduce'}),errs3=[],p3=await newPage(ctx3);watch(p3,errs3);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});
+      await p3.route(/\/js\/arayuz_sonuc\.js$/,async r=>{await bekle;await r.continue()});
+      await p3.goto(B+'ocr.html',{waitUntil:'commit'});
+      await p3.waitForSelector('#ornek',{state:'attached',timeout:15000});
+      ok(await p3.evaluate(()=>typeof document.getElementById('ornek').onclick!=='function'),'3 ön koşul: arayuz_sonuc.js geciktirildiği hâlde işleyici bağlı');
+      const tik=p3.click('#ornek',{timeout:15000}).catch(e=>e);
+      await p3.waitForTimeout(300);birak();await tik;
+      await p3.waitForFunction(()=>document.querySelectorAll('#sonuc .res').length>0,null,{timeout:15000}).catch(()=>{});
+      ok(await p3.evaluate(()=>document.querySelectorAll('#sonuc .res').length>0),'3: işleyiciden önce dokunulan "Örnek metin dene" sonuç vermedi');
+      ok(errs3.length===0,'3: sayfa hatası: '+errs3.join(' | '));
+    }finally{await ctx3.close()}}
 };
