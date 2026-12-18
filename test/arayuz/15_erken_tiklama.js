@@ -26,4 +26,24 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.evaluate(()=>document.querySelectorAll('#sonuc .res').length>0),'betikler yüklenince örnek tarama sonuç vermedi');
     ok(errs.length===0,'sayfa hatası: '+errs.join(' | '));
   }finally{await ctx.close()}
+  // 2. Fotoğraf erken seçilir (18.12.2026, kabul/elle_alerjen "B tr" CI'da her koşuda "Worker'a 0 okuma isteği": Profilim'den Etiket Oku'ya
+  // dönülünce dosya, change işleyicisi bağlanmadan seçiliyordu; seçim kayboluyor, okuma hiç başlamıyordu). Beklenen: betikler yüklenince
+  // girişte bekleyen dosya okunur (Worker'a tam bir istek).
+  {const ctx2=await br.newContext({...opt,reducedMotion:'reduce'}),errs2=[],p2=await newPage(ctx2);watch(p2,errs2);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});let istek=0;
+      await p2.route(/inapp-ocr-[^/]*\.workers\.dev/,r=>{const q=r.request();
+        if(q.method()==='POST'&&/"image"/.test(q.postData()||'')){istek++;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({text:'İçindekiler: su, şeker, tuz.'})})}
+        return r.abort()});
+      await p2.route(/\/js\/arayuz_sayfa\.js$/,async r=>{await bekle;await r.continue()});
+      await p2.goto(B+'ocr.html',{waitUntil:'commit'});
+      await p2.waitForSelector('#dosya',{state:'attached',timeout:15000});
+      ok(await p2.evaluate(()=>typeof fotoSec)==='undefined','2 ön koşul: arayuz_sayfa.js geciktirildiği hâlde fotoSec tanımlı; yarış penceresi kurulamadı');
+      const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
+      await p2.setInputFiles('#dosya',{name:'e.png',mimeType:'image/png',buffer:png});
+      birak();
+      await p2.waitForFunction(()=>/şeker/.test((document.getElementById('metin')||{}).value||''),null,{timeout:15000}).catch(()=>{});
+      ok(istek===1,'2: işleyiciden önce seçilen fotoğraf okunmadı (Worker\'a '+istek+' istek)');
+      ok(errs2.length===0,'2: sayfa hatası: '+errs2.join(' | '));
+    }finally{await ctx2.close()}}
 };
