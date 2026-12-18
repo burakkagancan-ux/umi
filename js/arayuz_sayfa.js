@@ -6,6 +6,10 @@ getJson("data/tagsis.json").then(function(b){BRANDS=buildBrands(b)}).catch(funct
 DIL_HAZIR.then(function(){
   // Sonuç gelene kadar "Sonuç" başlığı yerine fotoğraf ipuçları görünür (ocr.html .ipucu)
   new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
+  if($("sonuc").firstElementChild)document.body.classList.add("sonuclu");   // gözlemciden önce çizilen sonuç gizli kalmasın
+  // "Örnek metin dene" ocr.html'de disabled: işleyici (arayuz_sonuc.js) ve sonucu görünür kılan gözlemci kurulmadan dokunulursa dokunma kaybolur
+  // ya da sonuç gizli çizilir (18.12.2026, CI kabul/firebase_analitik A4; test/arayuz/15_erken_tiklama.js 3-4)
+  $("ornek").disabled=false;
   besinYukle();
   loadDb(0);
   setMode(MODE,false);
@@ -250,6 +254,9 @@ function kirpCikanlar(mode,tam,kesik){
     A.items.forEach(function(it){if(it.rank>=2&&!var_[it.key])o.push(it.name)});
     if(mode==="gida"&&A.S&&K.S){Object.keys(A.S.allergen).forEach(function(k){var a=A.S.allergen[k],b=K.S.allergen[k];
       if((a.yes.length||a.may.length)&&!(b&&(b.yes.length||b.may.length)))o.push(alName(k))})}
+    // Elle eklenen alerjen (bulgu 3, 12.12.2026): tam metinde var, kesikte yoksa çıkacaklar satırında adıyla yazılır
+    ((PROF&&PROF.alOzel)||[]).forEach(function(ad){var a=ozelAraHepsi(tam,ad),b=ozelAraHepsi(kesik,ad);
+      if((a.yes.length||a.may.length)&&!(b.yes.length||b.may.length))o.push(ozelGoster(ad,DIL.kod))});
     return o;
   }catch(e){return []}
 }
@@ -261,3 +268,6 @@ function kirpUygula(O){
   ST.textContent=t("foto.oneri.uygulandi");run();
   var s=$("sonuc");if(s&&s.scrollIntoView)s.scrollIntoView({block:"start"});
 }
+// Bu betik yüklenmeden seçilen fotoğraf (change işleyicisiz geçti) kaybolmasın: girişte bekleyen dosya betiğin sonunda (OKU ve okuma işlevleri tanımlandıktan sonra) okunur (18.12.2026; erken dokunma
+// yarışı, test/arayuz/15_erken_tiklama.js 2). İkisi de doluysa son seçilen bilinemez; kamera önce.
+["foto","dosya"].some(function(id){var g=$(id);if(g&&g.files&&g.files.length){fotoSec.call(g);return true}});

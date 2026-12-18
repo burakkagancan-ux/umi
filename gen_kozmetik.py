@@ -184,6 +184,17 @@ def short_chem(s):
     return list(dict.fromkeys(out))
 
 
+def bos_kimlik(eid, entries):
+    """CosIng'de aynı numarayı taşıyan ikinci, üçüncü... madde (ör. III/269, II/38) üzerine yazılmasın: -2, -3, ...
+    12.12.2026 incelemesi bulgu 1: yalnız "-2" deneniyordu, üçüncü satır ikincinin üzerine yazıyordu (II/38 orta satırı kayıptı)."""
+    if eid not in entries:
+        return eid
+    k = 2
+    while "%s-%d" % (eid, k) in entries:
+        k += 1
+    return "%s-%d" % (eid, k)
+
+
 def read_annex(cdir, annex):
     path = os.path.join(cdir, "annex.%s.csv" % annex)
     rows = list(csv.reader(open(path, encoding="utf-8")))[1:]
@@ -310,8 +321,7 @@ def build(cdir):
     for annex in ["II", "III", "IV", "V", "VI"]:
         for d in read_annex(cdir, annex):
             eid = "%s/%s" % (annex, d["ref"])
-            if eid in entries:   # CosIng'de aynı numarayı taşıyan ikinci madde (ör. III/269): üzerine yazılmasın
-                eid += "-2"
+            eid = bos_kimlik(eid, entries)
             inci = []
             for k in ("common", "identified"):
                 if d.get(k):
@@ -349,6 +359,7 @@ def build(cdir):
                 "name": inci[0] if inci and not inci[0].startswith(("CI ",)) else trim(chem, 90),
                 "inci": inci, "cas": split_cas(d["cas"])[:6],
                 "flags": flags, "regulation": clean(d["regulation"]),
+                "_chem": trim(chem, 90),   # finalize() aynı numaradaki ad çakışmasında kullanır, sonra siler
             }
             if annex != "II":
                 if clean(d.get("product_type")): e["product_type"] = trim(d["product_type"], 300)
@@ -515,6 +526,19 @@ def finalize(entries):
                 continue
             if e["name"] not in keep:
                 e["name"] = keep[0]
+    # Aynı CosIng numarasında başka maddeler (CAS farklı) aynı adı taşıyorsa (II/38-2 ve II/38-3 ikisi de "COAL TAR": ad
+    # ingredients.csv'deki ortak takma addan geliyordu) başlık ikilenmesin: her biri CosIng'deki kimyasal adıyla gösterilir.
+    # Aynı CAS'lı satırlar (ör. III/16 ve III/16-2: aynı madde, ayrı koşullar) aynı adı korur. (12.12.2026 incelemesi D2)
+    grup = defaultdict(list)
+    for e in entries.values():
+        grup[(e["annex"], e["ref"], e["name"])].append(e)
+    for es in grup.values():
+        if len(es) > 1 and len({tuple(e["cas"]) for e in es}) > 1:
+            for e in es:
+                if e.get("_chem"):
+                    e["name"] = e["_chem"].upper()
+    for e in entries.values():
+        e.pop("_chem", None)
     for e in entries.values():
         use_fields(e)
         e["level"] = compute_level(e)
