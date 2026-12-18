@@ -1,6 +1,7 @@
 // Arayüz testi: sayfalar gerçek bir tarayıcıda (Chromium, telefon genişliği) açılır ve tıklanır.
 // Gerekli: npm i --no-save playwright@1.47.2 && npx playwright install chromium. Çalıştır: node test/arayuz.js [grup numarası … | kabul]
-// Gruplar test/arayuz/<n>_*.js ve test/kabul/*.js (kabul testleri; belgeler/mimari/testler.md); her biri kendi tarayıcı bağlamı ve sunucusuyla, birbirinden bağımsız ve paralel çalışır.
+// Gruplar test/arayuz/<n>_*.js ve test/kabul/*.js (kabul testleri; belgeler/mimari/testler.md); her biri kendi tarayıcı bağlamı ve sunucusuyla, birbirinden bağımsız ve paralel çalışır
+// (aynı anda en çok ARAYUZ_ESZAMAN grup; varsayılan işlemci sayısı).
 // Bir grup önceki bir grubun bıraktığı duruma dayanmaz; gerekiyorsa başında o durumu kendisi kurar.
 // Denetlenen: konsol hatası yok; üç modda örnek analiz; üç modda karşılaştırma; ansiklopedi renkleri ve arama;
 // İngilizce tur (dil seçimi, üç modda analiz, paylaşım kartı, karşılaştırma, çevrilmemiş veri işareti, sağdan sola kart çizimi);
@@ -20,7 +21,12 @@ const gruplar=[
   const br=await chromium.launch();
   const opt={viewport:{width:390,height:844},serviceWorkers:'block',locale:'tr-TR'};
   let n=0,fail=0;
-  const sonuc=await Promise.all(gruplar.map(async g=>{
+  // Aynı anda en çok ESZAMAN grup koşar (varsayılan: işlemci sayısı, en az 2; ARAYUZ_ESZAMAN ile değişir).
+  // Sınırsız koşuda 48 grup tek tarayıcıda birlikte açılıyor, 4 çekirdekli CI'da her koşuda başka bir zaman aşımı düşüyordu (gözlem 0276).
+  const ESZAMAN=Math.max(1,parseInt(process.env.ARAYUZ_ESZAMAN,10)||Math.max(2,require('os').cpus().length));
+  const havuz=f=>{const s=[];let i=0;const isci=async()=>{while(i<gruplar.length){const k=i++;s[k]=await f(gruplar[k])}};
+    return Promise.all(Array.from({length:Math.min(ESZAMAN,gruplar.length)},isci)).then(()=>s)};
+  const sonuc=await havuz(async g=>{
     const ad=path.relative(__dirname,g).replace(/^arayuz[\\/]/,'').replace(/\.js$/,''),bas=Date.now(),server=sunucu();
     await new Promise(r=>server.listen(0,r));
     const B='http://localhost:'+server.address().port+'/';
@@ -29,7 +35,7 @@ const gruplar=[
     catch(e){fail++;console.log('HATA ['+ad+'] durdu:',e.message,(e.stack||'').split('\n').filter(l=>/\/test\/(arayuz|kabul)\//.test(l)).join(' | '))}
     await new Promise(r=>{server.close(r);server.closeAllConnections()});
     return ad+' '+((Date.now()-bas)/1000).toFixed(1)+' sn';
-  }));
+  });
   await br.close();
   console.log(sonuc.join(' · '));
   console.log(n+' arayüz denetimi, '+fail+' hata');process.exit(fail?1:0);
