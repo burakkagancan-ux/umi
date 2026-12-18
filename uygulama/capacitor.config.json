@@ -2,6 +2,9 @@
   "appId": "com.burakkagancan.umi",
   "appName": "Umi",
   "webDir": "www",
+  "server": {
+    "appStartPath": "ocr.html"
+  },
   "ios": {
     "contentInset": "never"
   },
