@@ -167,6 +167,9 @@ export function degHazir(mode,c){var T=TURLER[mode];return !!T&&T.hazir(c)}
 /* Metnin ürün modeli. mode bilinmiyorsa gıda. Döner modelde mode her zaman dolu. */
 export function degerlendir(mode,text,c,prof,name){
   var m=TURLER[mode]?mode:"gida",P=TURLER[m].urun(text,c,prof||null,name||"");
+  // Değerlendirmede kullanılan profil: modelden türeyen kararlar (js/foto.js kirpBulgu, elle alerjen) aynı profili çağırandan beklemesin.
+  // Sayılmayan alan: kayıt/altın çıktı gibi serileştirmelere girmez.
+  Object.defineProperty(P,"prof",{value:prof||null,enumerable:false,writable:true,configurable:true});
   P.mode=m;return P;
 }
 export function degTanima(P){return TURLER[P.mode].tanima(P)}

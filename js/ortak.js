@@ -34,16 +34,25 @@ export function lev(a,b,max){   // bantlı Levenshtein: yalnızca |i-j|<=max hü
    denenir ve tuttuğu sözcükler bir daha sayılmaz ("kiwi fruit" ile "kiwi" aynı yerde iki kez çıkmaz).
    Sonuç: {yes:[...], may:[...]} etikette yazıldığı biçimiyle, tekrarsız. */
 export var OZEL_YUM={k:"[kg]",p:"[pb]",t:"[td]"};
+/* Elle eklenen alerjen için katlama (12.12.2026 kod incelemesi bulgu 6): norm() "jalapeño"yu "jalape o" diye bölüyordu. Bütün aksanlar
+   (NFD) ve NFD'nin ayrıştırmadığı harfler (ł ø ß æ œ đ) yalnız BURADA katlanır, genel analizin low()/norm()'unda değil: orada katlama
+   başka dillerdeki etiketlerde eşleşmeyi değiştiriyordu (bozma turu 18.12.2026: Romence "lactoză" sütü, Fransızca "Tahiné" susamı
+   kaybettiriyor, Portekizce "Não contém glúten" glüten içerir sayılıyordu). Girdi NFC'ye çevrilir: ayrıştırılmış gelen metin de aynı. */
+export var OZEL_HARF={"ł":"l","ø":"o","ß":"ss","æ":"ae","œ":"oe","đ":"d"};
+export function ozelNorm(s){
+  var r=low(String(s||"").normalize("NFC")).replace(/[łøßæœđ]/g,function(c){return OZEL_HARF[c]});
+  return (/[^\x00-\x7f]/.test(r)?r.normalize("NFD").replace(/[\u0300-\u036f]/g,""):r).replace(/[^a-z0-9]+/g," ").trim();
+}
 export var OZEL_MAY=/ (icerebilir|iz miktar|eser miktar|may contain|traces?) /;
 export function ozelAra(metin,ad){
   var o={yes:[],may:[]};
-  var bs=[].concat(ad).map(function(a){return norm(a).split(" ").filter(Boolean)}).filter(function(w){return w.length&&w.join("").length>=2})
+  var bs=[].concat(ad).map(function(a){return ozelNorm(a).split(" ").filter(Boolean)}).filter(function(w){return w.length&&w.join("").length>=2})
     .sort(function(a,b){return b.length-a.length}).map(function(w){var s=w[w.length-1];
       return {w:w,s:s,son:s.length>=4?new RegExp("^"+s.slice(0,-1)+(OZEL_YUM[s.slice(-1)]||s.slice(-1))):null}});
   if(!bs.length)return o;
-  String(metin||"").split(/[.!?\n]+/).forEach(function(cu){
-    var tk=(cu.match(/[0-9A-Za-zÀ-ɏ]+/g)||[]).map(function(x){return {r:x,n:norm(x)}}).filter(function(x){return x.n}),
-        kind=OZEL_MAY.test(" "+norm(cu)+" ")?"may":"yes",tut={};
+  String(metin||"").normalize("NFC").split(/[.!?\n]+/).forEach(function(cu){
+    var tk=(cu.match(/[0-9A-Za-zÀ-ɏ]+/g)||[]).map(function(x){return {r:x,n:ozelNorm(x)}}).filter(function(x){return x.n}),
+        kind=OZEL_MAY.test(" "+ozelNorm(cu)+" ")?"may":"yes",tut={};
     bs.forEach(function(b){var w=b.w;
       for(var i=0;i+w.length<=tk.length;i++){
         var j=0;while(j<w.length-1&&!tut[i+j]&&tk[i+j].n===w[j])j++;
@@ -62,8 +71,8 @@ export function ozelAra(metin,ad){
    biçimle aynıysa (harf duyarsız) o kaydın bütün dillerdeki biçimleri aranır (etiketin dili arayüzün dilinden farklı olabilir) ve ad
    seçili dilde gösterilir; sözlükte yoksa yazıldığı gibi. Kayıt yine kullanıcının yazdığı addır, göç gerekmez. */
 export var OZEL_SOZLUK={};
-export function ozelSozlukKur(j){OZEL_SOZLUK={};((j&&j.k)||[]).forEach(function(k){Object.keys(k.ad).forEach(function(d){k.ad[d].forEach(function(f){OZEL_SOZLUK[norm(f)]=k})})})}
-export function ozelKayit(ad){return OZEL_SOZLUK[norm(ad)]||null}
+export function ozelSozlukKur(j){OZEL_SOZLUK={};((j&&j.k)||[]).forEach(function(k){Object.keys(k.ad).forEach(function(d){k.ad[d].forEach(function(f){OZEL_SOZLUK[ozelNorm(f)]=k})})})}
+export function ozelKayit(ad){return OZEL_SOZLUK[ozelNorm(ad)]||null}
 export function ozelGoster(ad,dil){var k=ozelKayit(ad);return k&&k.ad[dil]?k.ad[dil][0]:ad}
-export function ozelAyni(a,b){var x=ozelKayit(a),y=ozelKayit(b);return x||y?x===y:norm(a)===norm(b)}
+export function ozelAyni(a,b){var x=ozelKayit(a),y=ozelKayit(b);return x||y?x===y:ozelNorm(a)===ozelNorm(b)}
 export function ozelAraHepsi(metin,ad){var k=ozelKayit(ad);return ozelAra(metin,k?[].concat.apply([],Object.keys(k.ad).map(function(d){return k.ad[d]})):ad)}

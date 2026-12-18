@@ -181,4 +181,23 @@ module.exports=async({br,B,opt,ok})=>{
   {const r=await kur(br,B,opt,{cevaplar:[{sonuc:IYI}]});
     ok(await olunca(async()=>/listeleri yüklendi/.test((await durum(r.p)).st),8000),'Y8 kontrol: okuma yokken "listeler yüklendi" bilgisi görünüyor');
     await r.ctx.close();}
+  // Y9 (18.12.2026, gizlilik metni): uygulamada (köprü var) Gizlilik maddesi cihaz içi okumayı anlatır; web'de eski metin. İkisinde de ağ başına
+  // günlük okuma sınırının izi (gizlilik.7) yazar. Madde sayısı 7: biri düşerse ya da iki kez eklenirse düşer.
+  {const TR=require('../../i18n/tr.json');
+    const maddeler=p=>p.evaluate(()=>[...document.querySelectorAll('details.gzp li')].map(x=>x.textContent));
+    const r=await kur(br,B,opt,{cevaplar:[{sonuc:IYI}]});
+    ok(await olunca(async()=>(await maddeler(r.p)).length>0,8000),'Y9 ön koşul: uygulamada gizlilik maddeleri çizildi');
+    const u=await maddeler(r.p);
+    ok(u.length===7,'Y9: uygulamada 7 gizlilik maddesi ('+u.length+')');
+    ok(u.includes(TR['gizlilik.1_uygulama'])&&!u.includes(TR['gizlilik.1']),'Y9: uygulamada cihaz içi okuma anlatılıyor, "her fotoğraf Google\'a" metni yok');
+    ok(u.includes(TR['gizlilik.7']),'Y9: uygulamada ağ sınırı izi maddesi var');
+    await r.ctx.close();
+    const ctx=await br.newContext({...opt,viewport:{width:390,height:844},locale:'tr-TR'});const p=await ctx.newPage();
+    await p.route('**/*',x=>/^http:\/\/localhost:/.test(x.request().url())?x.continue():x.abort().catch(()=>{}));
+    await p.goto(B+'ocr.html');
+    ok(await olunca(async()=>(await maddeler(p)).length>0,8000),'Y9 ön koşul: web\'de gizlilik maddeleri çizildi');
+    const w=await maddeler(p);
+    ok(w.length===7&&w.includes(TR['gizlilik.1'])&&!w.includes(TR['gizlilik.1_uygulama'])&&w.includes(TR['gizlilik.7']),
+      'Y9: web\'de 7 madde, Google metni ve ağ sınırı izi: '+w.length);
+    await ctx.close();}
 };

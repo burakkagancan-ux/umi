@@ -30,6 +30,7 @@ function setMode(m,save,tasi){
 $("m-gida").onclick=function(){setMode("gida",true)};
 $("m-koz").onclick=function(){setMode("koz",true)};
 $("m-tem").onclick=function(){setMode("tem",true)};
+["gida","koz","tem"].forEach(function(x){$("m-"+x).disabled=false});   // ocr.html'de disabled: işleyici bağlanmadan dokunulan tür kaybolmasın (15_erken_tiklama 5)
 document.querySelectorAll("#ptype button").forEach(function(b){
   b.onclick=function(){
     PTYPE=PTYPE===b.getAttribute("data-p")?"":b.getAttribute("data-p");

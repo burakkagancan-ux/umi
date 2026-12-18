@@ -85,7 +85,10 @@ module.exports=async({br,B,opt,ok,server})=>{
   await scan(p,'tem',pairs.tem[0]);await p.click('#sonuc .resbar .kayitb');await p.fill('#sheet .kform input','');await p.click('#sheet .kform button:not(.alt)');
   ok(/ad verin/.test(await p.textContent('#sheet .kform')),'boş ad reddedilir');await p.evaluate(()=>closeSheet());
   // paylaşım kartı kayıtlı adı kullanır
-  await scan(p,'koz',pairs.koz[0]);ok(await p.evaluate(()=>payName().name)==='Şampuan C','paylaşım kartında kayıtlı ad');
+  // CI'da (18.12.2026, #245) tek okumada başka ad döndü: tür geçişi sonrası durum yerleşmeden okunuyordu. Yerleşen değer okunur, mesajda yazılır.
+  await scan(p,'koz',pairs.koz[0]);
+  {const ad=await yerlesince(()=>p.evaluate(()=>({ad:payName().name,mode:MODE,tx:document.getElementById('metin').value.slice(0,40)})).then(JSON.stringify),5000);
+    ok(JSON.parse(ad).ad==='Şampuan C','paylaşım kartında kayıtlı ad: '+ad);}
   // Profil > Kaydedilen Ürünlerim
   await p.goto(B+'ocr.html#profil');await p.waitForSelector('#kayitbar .kayitac');
   ok(/4 ürün/.test(await p.textContent('#kayitbar')),'profilde kayıt sayısı: '+(await p.textContent('#kayitbar')));
