@@ -184,6 +184,17 @@ def short_chem(s):
     return list(dict.fromkeys(out))
 
 
+def bos_kimlik(eid, entries):
+    """CosIng'de aynı numarayı taşıyan ikinci, üçüncü... madde (ör. III/269, II/38) üzerine yazılmasın: -2, -3, ...
+    12.12.2026 incelemesi bulgu 1: yalnız "-2" deneniyordu, üçüncü satır ikincinin üzerine yazıyordu (II/38 orta satırı kayıptı)."""
+    if eid not in entries:
+        return eid
+    k = 2
+    while "%s-%d" % (eid, k) in entries:
+        k += 1
+    return "%s-%d" % (eid, k)
+
+
 def read_annex(cdir, annex):
     path = os.path.join(cdir, "annex.%s.csv" % annex)
     rows = list(csv.reader(open(path, encoding="utf-8")))[1:]
@@ -310,8 +321,7 @@ def build(cdir):
     for annex in ["II", "III", "IV", "V", "VI"]:
         for d in read_annex(cdir, annex):
             eid = "%s/%s" % (annex, d["ref"])
-            if eid in entries:   # CosIng'de aynı numarayı taşıyan ikinci madde (ör. III/269): üzerine yazılmasın
-                eid += "-2"
+            eid = bos_kimlik(eid, entries)
             inci = []
             for k in ("common", "identified"):
                 if d.get(k):
