@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: "ücretsiz" ve karşılıkları yazılmaz
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -135,7 +135,7 @@
+ • Umi tıbbi tavsiye vermez.
+ 
+ REKLAM YOK, HESAP YOK
+-• Reklam yok, hesap yok, uygulama içi satın alma yok
++• Ücretsiz, reklam yok, hesap yok, uygulama içi satın alma yok
+ • Google Analytics yalnızca izin verirseniz; Profilim'den kapatabilirsiniz
+ • Fotoğraf saklanmaz. Çoğu fotoğraf cihazınızda okunur; okuma belirsizse fotoğraf yalnızca yazının okunması için Google Cloud Vision'a gönderilir.
+ 

@@ -27,6 +27,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 | [Barkod analizi ve gelecek planı](belgeler/mimari/barkod_analiz.md) | C-10–C-17, O-28–O-32'nin gerekçesi: veri mimarisi, ölçek, OFF/ticari API/GS1 yasal koşulları (kaynaklı), her işte kullanılacak ajan; barkod işi planlarken |
 | [Okuma mimarisi](belgeler/mimari/okuma.md) | C-18–C-22: maliyet merdiveni (kayıt → cihaz içi → Google yedeği → geri yazma), aylık Google tavanı, ülkeye göre giriş sırası, hız hedefleri, cihaz içi okuma ölçümleri; okuma, barkod hızı ya da OCR maliyetine dokunan işte |
 | [Besin değeri tablosu](belgeler/mimari/besin.md) | A-02: ayrıştırıcı, denetim, eşikler, porsiyon, ölçüm, topluluk tablosu |
+| [Mağaza metinleri](belgeler/MAGAZA_METINLERI.md) | App Store sayfası 19 dil / 20 yerel: ad, alt başlık, tanıtım, anahtar sözcükler, açıklama; kurallar dosyanın başında, tek ayrıştırıcı uygulama/arac/magaza_metin.py; mağaza metnine ya da ada dokunan işte |
 | [Testler](belgeler/mimari/testler.md) | test komutları ve her testin denetledikleri, altın çıktı, tarayıcı testi, CI |
 | [Kararlar, sınırlamalar, gelişim alanları](belgeler/mimari/kararlar.md) | kullanıcı kararları (tam metin), bilinen sınırlamalar, eş anlamlı ölçümü, gelişim alanları, araştırma belgeleri |
 | belgeler/rakipler/ | rakip incelemeleri (Lupa: lupa.md); rakiple ilgili iş planlarken ya da §8 rakip izlemede |

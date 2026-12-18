@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: uygulamada olmayan özellik (helal denetimi) yazılmaz
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -805,7 +805,7 @@
+ Foto daftar komposisi atau pindai barcode. Umi menampilkan apa yang diketahui tentang tiap bahan, lengkap dengan sumbernya. Tanpa iklan, tanpa akun.
+ 
+ ### keywords
+-bahan,aditif,kode e,inci,alergen,barcode,label,vegan,deterjen,gizi,paraben,gluten,skincare
++bahan,aditif,kode e,inci,alergen,barcode,label,vegan,deterjen,gizi,paraben,gluten,halal
+ 
+ ### description
+ Ubah tulisan kecil menjadi fakta yang jelas. Umi membaca daftar komposisi pada makanan, kosmetik, dan produk pembersih, lalu menampilkan apa yang diketahui tentang tiap bahan, lengkap dengan sumbernya.

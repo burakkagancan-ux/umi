@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: ja/ko/zh: ad ve alt başlıkta geçen dize anahtar sözcükte tekrarlanmaz (alt dize)
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -697,7 +697,7 @@
+ 拍下配料表或扫描条形码，Umi 会显示每种成分的已知信息并注明来源。支持食品、化妆品和清洁用品。无广告，无需账号。
+ 
+ ### keywords
+-添加剂,配料表,过敏原,条形码,护肤,纯素,营养,E编号,INCI,防腐剂,洗涤剂
++添加剂,配料表,过敏原,条形码,成分,纯素,营养,E编号,INCI,防腐剂,洗涤剂
+ 
+ ### description
+ 把小字变成清楚的事实。Umi 读取食品、化妆品和清洁用品的成分表，显示每种成分的已知信息，并注明来源。

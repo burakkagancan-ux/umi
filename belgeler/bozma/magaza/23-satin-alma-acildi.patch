@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: "satın alma yok" iddiası uygulama/yayin_kapisi.json ozellikler.satin_alma'ya bağlı
+--- a/uygulama/yayin_kapisi.json
++++ b/uygulama/yayin_kapisi.json
+@@ -9,7 +9,7 @@
+   "ozellikler": {
+     "reklam": false,
+     "izleme": false,
+-    "satin_alma": false,
++    "satin_alma": true,
+     "abonelik": false,
+     "hesap": false,
+     "mikrofon": false,

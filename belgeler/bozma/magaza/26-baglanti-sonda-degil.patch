@@ -1,0 +1,19 @@
+# kural: belgeler/MAGAZA_METINLERI.md: yasal bağlantılar açıklamanın son üç satırıdır
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -133,6 +133,7 @@
+ • Etiketteki içerikleri resmi kaynaklarla karşılaştırır; onay vermez.
+ • Bir şey bulunamadıysa Umi bunu söyler. Bu bir onay değildir; etiketi kendiniz kontrol edin.
+ • Umi tıbbi tavsiye vermez.
++Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+ 
+ REKLAM YOK, HESAP YOK
+ • Reklam yok, hesap yok, uygulama içi satın alma yok
+@@ -142,7 +143,6 @@
+ Diller: Türkçe, English. Uygulama ve bileşen tanıma Türkçe ve İngilizce çalışır.
+ 
+ Gizlilik: https://littlehazelnut.com/umi/gizlilik/
+-Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+ Destek: https://littlehazelnut.com/umi/destek/
+ 
+ ## de

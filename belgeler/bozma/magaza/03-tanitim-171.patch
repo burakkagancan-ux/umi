@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: tanıtım metni en çok 170 karakter
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -262,7 +262,7 @@
+ Aliments, cosmétiques, ménage
+ 
+ ### promo
+-Photographiez la liste d'ingrédients ou scannez le code-barres. Umi montre ce que l'on sait de chaque ingrédient, avec sa source. Sans publicité, sans compte.
++Photographiez la liste d'ingrédients ou scannez le code-barres. Umi montre ce que l'on sait de chaque ingrédient, avec sa source. Sans publicité, sans compte.xxxxxxxxxxxxx
+ 
+ ### keywords
+ additifs,numéros e,inci,allergènes,code-barres,étiquette,vegan,lessive,nutrition,gluten,soin
