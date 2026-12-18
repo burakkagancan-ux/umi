@@ -35,5 +35,20 @@ for r in ucler:
     var = [i for i in ids if i == "II/" + r or i.startswith("II/%s-" % r)]
     ok(len(var) == say[r], "II/%s: kaynakta %d satır, veride %d kimlik (%s)" % (r, say[r], len(var), sorted(var)))
 ok("101316-49-8" in cas, "II/38 orta satırı (CAS 101316-49-8) veride yok")
+
+# D2 (inceleme bozma turu): aynı numaradaki ayrı maddeler (CAS farklı) aynı başlıkla gösterilmez; II/38-2 ve -3 eskiden ikisi de "COAL TAR"
+grup = collections.defaultdict(list)
+for x in veri:
+    grup[(x["annex"], x["ref"])].append(x)
+cok = [v for v in grup.values() if len({tuple(x.get("cas", [])) for x in v}) > 1]
+ok(any(x["id"] == "II/38-3" for v in cok for x in v), "II/38 çoklu numara grubu bulunamadı (ölçer boş)")
+for v in cok:
+    for a in v:
+        for b in v:
+            if a["id"] < b["id"] and a.get("cas") != b.get("cas"):
+                ok(a["name"] != b["name"], "%s ve %s ayrı maddeler, başlık aynı: %s" % (a["id"], b["id"], a["name"]))
+ad = {x["id"]: x["name"] for x in veri}
+ok("PYRENE" in ad.get("II/38-3", ""), "II/38-3 başlığı CosIng kimyasal adını taşımalı: %s" % ad.get("II/38-3"))
+ok(not any("_chem" in x for x in veri), "üretecin geçici _chem alanı veriye sızdı")
 print("cosing kimlik: %d çoklu numara, %d hata" % (len(ucler), hata))
 sys.exit(1 if hata else 0)
