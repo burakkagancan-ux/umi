@@ -8,9 +8,13 @@
 //   Eşleşme: küçük harf, aksanlar ve ı/i farkı yok sayılır, boşluk ve satır sonu tek boşluk, satır sonundaki tire birleşir, harf/rakam sınırında.
 // Türkçe ve İngilizcede ayrıca Umi'nin kendi analiziyle bulgu (test/olcum_foto.js bulgu: alerjen + dikkat/uyarı katkı; 17.12.2026 ölçümüyle aynı).
 // Ek ölçü: referans sözcük kapsaması (referanstaki ≥ 3 harfli sözcüklerin okumada geçme oranı).
-// Kullanım: node test/olcum_c22.js <set> [--esik 0.80] [--json çıktı.json]
+// --duzelt: cihaz metni önce test/c22_duzelt.js ile düzeltilir (sözlük uygulamanın verisinden); zarar ölçüsü: aynı düzeltme referans metne
+//   uygulanınca değişen sözcük, kaybolan OFF bulgusu, Umi analizinde (tr/en) eklenen ya da kaybolan bulgu (referans doğru kabul edilir).
+// Kullanım: node test/olcum_c22.js <set> [--esik 0.80] [--duzelt] [--enkisa 5] [--json çıktı.json]
 const fs=require('fs'),path=require('path');
 const arg=process.argv.slice(2),sec=(ad,v)=>{const i=arg.indexOf(ad);if(i<0)return v;const x=arg[i+1];arg.splice(i,2);return x};
+const DZ=arg.includes('--duzelt');if(DZ)arg.splice(arg.indexOf('--duzelt'),1);
+const ENKISA=+sec('--enkisa',5);
 const ESIK=+sec('--esik',0.80),JSONC=sec('--json',''),SET=path.resolve(arg[0]||'');
 if(!arg[0]){console.error('kullanım: node test/olcum_c22.js <set> [--esik 0.80] [--json çıktı.json]');process.exit(2)}
 const ESIKLER=[0.5,0.6,0.7,0.75,0.8,0.85,0.9,0.95,1.01];
@@ -20,6 +24,10 @@ const sus=console.log;console.log=()=>{};
 Object.assign(globalThis,require('./yukle.js'));
 const {bulgu:umiBulgu}=require('./olcum_foto.js');
 console.log=sus;
+const DZM=require('./c22_duzelt.js');
+const DZS=DZ?DZM.duzeltSozluk(DZM.duzeltAdlar(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','e_kodlari.json'),'utf8')),
+  JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','bilesenler.json'),'utf8'))),{enKisa:ENKISA}):null;
+const ZARAR={ref:0,refSoz:0,refKayip:0,umiFazla:0,umiEksik:0,cihazSoz:0,ornek:[],dil:{},umiOrnek:[]};
 
 function norm(s){
   return String(s||'').replace(/-\s*\n\s*/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/ı/g,'i')
@@ -55,7 +63,14 @@ for(const d of diller){
   if(!fs.existsSync(cf)){console.log(`${d}: cihaz.json yok (uygulama/test/olcum_c22.sh), atlandı`);continue}
   const C=JSON.parse(fs.readFileSync(cf,'utf8')),F=[];
   for(const e of L.etiketler){
-    const c=C[e.ad+'.jpg'];if(!c||c.hata)continue;
+    let c=C[e.ad+'.jpg'];if(!c||c.hata)continue;
+    if(DZ){const dc=DZM.duzelt(c.text,DZS);ZARAR.cihazSoz+=dc.degisen.length;c={...c,text:dc.metin};
+      const dr=DZM.duzelt(e.ref,DZS);ZARAR.ref++;ZARAR.refSoz+=dr.degisen.length;
+      if(dr.degisen.length&&ZARAR.ornek.length<40)ZARAR.ornek.push(d+' '+e.ad+': '+dr.degisen.map(x=>x.join('→')).join(', '));
+      ZARAR.refKayip+=eksikler(bulgular(e),dr.metin).length;
+      {const z=ZARAR.dil[d]=ZARAR.dil[d]||{soz:0,kayip:0};z.soz+=dr.degisen.length;z.kayip+=eksikler(bulgular(e),dr.metin).length}
+      if(d==='tr'||d==='en'){const a=umiBulgu(e.ref),b=umiBulgu(dr.metin),fz=[...b].filter(x=>!a.has(x)),ek=[...a].filter(x=>!b.has(x));ZARAR.umiFazla+=fz.length;ZARAR.umiEksik+=ek.length;
+        if(fz.length||ek.length)ZARAR.umiOrnek.push(d+' '+e.ad+': eklenen ['+fz+'] kaybolan ['+ek+'] düzeltme: '+dr.degisen.map(x=>x.join('→')).join(', '))}}
     const B=bulgular(e),umi=d==='tr'||d==='en';
     // Ölçerin kendini sınaması: referans metin kendi bulgularının hiçbirini kaçırmaz; bir bulgunun yazımları silinmiş metin onu kaçırır
     if(eksikler(B,e.ref).length){console.error('ÖLÇER BOZUK: '+e.ad+' referans kendi bulgusunu kaçırıyor: '+eksikler(B,e.ref));process.exit(3)}
@@ -77,7 +92,7 @@ const ort=(F,k)=>{const l=F.map(f=>f[k]).filter(x=>x!=null);return l.length?l.re
 const yz=(x,y)=>y?Math.round(100*x/y)+'%':'-';
 const ortanca=l=>{l=l.filter(x=>x!=null).sort((a,b)=>a-b);return l.length?l[l.length>>1]:null};
 
-console.log(`C-22 ölçümü (${S.tarih}), set ${SET}; karma eşik ${ESIK}`);
+console.log(`C-22 ölçümü (${S.tarih}), set ${SET}; karma eşik ${ESIK}`+(DZ?`; cihaz metni düzeltildi (test/c22_duzelt.js, en kısa ${ENKISA} harf, sözlük ${DZS.bicim.size} sözcük)`:''));
 console.log('Bulgu: OFF\'un referans metinde işaretlediği alerjen sözcükleri + E koduna bağlı katkılar. Kaçırılan = referansta var, okumada yok.\n');
 console.log('dil  etiket  bulgu  Google  cihaz  karma  Google\'a giden  kapsama G/C   cihaz dilleri');
 const satir=[];
@@ -105,4 +120,11 @@ console.log(`\nCihaz süresi (bu Mac, fotoğraf başına, parçalı okuma dahil)
 console.log('\nCihazın Google\'dan fazla kaçırdığı ve güveni eşiğin üstünde olan (karma yolun kaçırdıkları) etiketler:');
 for(const f of TUM.filter(f=>!f.bos&&f.guven>=ESIK&&f.c.length>f.g.length))
   console.log(`  ${f.dil} ${f.ad} güven ${f.guven.toFixed(2)}: cihaz eksik [${f.c}] Google eksik [${f.g}]`);
+if(DZ){
+  console.log(`\nDüzeltme: cihaz metninde ${ZARAR.cihazSoz} sözcük değişti. Zarar (aynı düzeltme ${ZARAR.ref} referans metne): ${ZARAR.refSoz} sözcük değişti, `+
+    `${ZARAR.refKayip} OFF bulgusu kayboldu; Umi analizinde (tr/en) ${ZARAR.umiFazla} bulgu eklendi, ${ZARAR.umiEksik} kayboldu`);
+  console.log('  dil başına (referansta değişen sözcük / kaybolan OFF bulgusu): '+Object.entries(ZARAR.dil).map(([d,z])=>d+' '+z.soz+'/'+z.kayip).join(', '));
+  for(const o of ZARAR.umiOrnek)console.log('  Umi: '+o);
+  for(const o of ZARAR.ornek.slice(0,8))console.log('  '+o);
+}
 if(JSONC)fs.writeFileSync(JSONC,JSON.stringify({...S,ozet:{satir,hepsi:T}},null,1));
