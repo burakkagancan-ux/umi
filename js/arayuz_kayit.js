@@ -200,7 +200,7 @@ function kayitKarsSec(k,ret){
 }
 function kayitKarsAc(a,b){
   var hazir=karsReady(a.mode)?Promise.resolve():a.mode==="koz"?loadK():a.mode==="tem"?loadT():Promise.reject();
-  hazir.then(function(){kayitKapat();if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}showCompare(a.id,b.id)},
+  hazir.then(function(){kayitKapat();if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}karsGoster(a.id,b.id)},
     function(){alert(t("kayit.yuklenemedi_"+a.mode))});
 }
 // İlk çizim açılışta (js/arayuz_sayfa.js, dil yüklendikten sonra)

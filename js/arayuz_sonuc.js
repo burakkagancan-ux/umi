@@ -42,7 +42,8 @@ function summaryCard(S,res){
   var d=el("div","res sumbox");d.appendChild(el("div","t",t("ortak.ozet")));
   function row(label,val,cls){ozetSatir(d,label,val,cls)}
   var E=res.filter(function(r){return !r.isB&&!r.neg}),cnt=[0,0,0,0];E.forEach(function(r){cnt[r.rank]++});
-  row(t("gida.ozet.katki"),E.length?t(cnt[1]?"gida.ozet.katki_say_dog":"gida.ozet.katki_say",{n:E.length,u:cnt[3],d:cnt[2],v:cnt[1]}):t("ortak.bulunamadi"),cnt[3]?"r":cnt[2]?"y":"");
+  // Katkı sayısı ve uyarı/dikkat dağılımı en üstteki özet kartında ve grup başlıklarında; burada ikinci kez yazılmaz (18.12.2026, tasarım)
+  if(!E.length)row(t("gida.ozet.katki"),t("ortak.bulunamadi"));
   if(S.sugar.length){
     var f=document.createDocumentFragment();
     f.appendChild(document.createTextNode(t("gida.ozet.kaynak_say",{n:S.sugar.length})));
@@ -110,7 +111,8 @@ function additiveCard(r){
   top.appendChild(el("div","t",items.length===1?(items[0].id+" · "+itAd(items[0])):t("gida.kart.olasi_grup",{l:items.map(function(i){return i.id}).join(", "),grp:grp})));
   var b=el("button","info","i");b.type="button";b.setAttribute("aria-label",t("ortak.hakkinda",{ad:itAd(it)}));b.setAttribute("aria-expanded","false");
   top.appendChild(b);d.appendChild(top);
-  d.appendChild(el("div","how",LBL(r.rank)+" · "+(r.how==="kod"?t(r.fixed?"gida.kart.kodla_duzeltildi":"gida.kart.kodla"):r.how==="isim"?t("ortak.isimle"):t("ortak.benzer",{l:r.text}))+(r.may?t("ortak.icerebilir_bolum"):"")));
+  // U6 (18.12.2026): doğal üretim yolu yalnız simgeyle (yeşil onay) söyleniyordu, onay "güvenli" diye okunuyordu: yaprak simgesi + yazı
+  d.appendChild(el("div","how",LBL(r.rank)+(r.rank===0&&!notr?" · "+t("ans.uretim.dogal"):"")+" · "+(r.how==="kod"?t(r.fixed?"gida.kart.kodla_duzeltildi":"gida.kart.kodla"):r.how==="isim"?t("ortak.isimle"):t("ortak.benzer",{l:r.text}))+(r.may?t("ortak.icerebilir_bolum"):"")));
   // Kartın yüzünde yalnızca ad, durum ve bayraklar (tek satır); etiketler ve günlük sınır dokununca açılan ayrıntı sayfasında
   var pn=el("div","ipanel");pn.hidden=true;
   var bay=[];
@@ -257,4 +259,8 @@ var SONUC_KAYDIR=0;
 function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")}
 /* fotoTemizle sonraki betikte (arayuz_sayfa.js) tanımlı: defer betikleri arasında dokunulursa henüz yoktur, o anda temizlenecek fotoğraf da
    yoktur (18.12.2026: "fotoTemizle is not defined", örnek tarama hiç çalışmıyordu; test/arayuz/15_erken_tiklama.js) */
-$("ornek").onclick=function(){if(typeof faOlay==="function")faOlay("tarama",{tur:MODE,kaynak:"ornek"});HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+/* "Örnek metin dene" kullanıcıya hiç gösterilmez (18.12.2026, kullanıcı isteği: test izleri kaldırıldı): bayrak yoksa düğme DOM'dan kaldırılır
+   (gizli öğe de metin aramasında bulunuyordu); testler ?ornek=1 ile açar (js/magaza.js testBayrak) */
+var ORNEK_B=$("ornek");
+if(yerelTest()&&testBayrak("ornek")==="1")ORNEK_B.hidden=false;else ORNEK_B.remove();
+ORNEK_B.onclick=function(){if(typeof faOlay==="function")faOlay("tarama",{tur:MODE,kaynak:"ornek"});HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};

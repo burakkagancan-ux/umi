@@ -121,7 +121,7 @@ const metinA = "İçindekiler: buğday unu, şeker, palm yağı, kakao tozu, tuz
   const r = e.URUNLER.rows[0];
   if (!r || Object.keys(r).sort().join() !== "dil,iz,kim,kod,metin,t,tur" || r.kim !== null || r.iz !== null) { fail++; console.log("HATA urun: satırda yalnızca kod, tür, dil, metin, zaman, katkıcı, iz olmalı (IP yok); kimliksiz katkıda kim, KATKI_TUZ yokken iz boş", r); }
   await t("urun: tek katkı doğrulanmamış", breq("/urun/8690504025207"), e, 200, (j) => j.bulundu && !j.dogrulandi && j.sayi === 1 && j.tur === "gida");
-  if (e.URUNLER.ddl !== 13 ||   // 12: C-19 ocr_ay tablosu, 13: ocr_ag (ağ başına günlük sınır)
+  if (e.URUNLER.ddl !== 15 ||   // 12: C-19 ocr_ay tablosu, 13: ocr_ag (ağ başına günlük sınır), 14-15: kurucu + kurucu_say (Umi Premium)
    !e.URUNLER.sqls.some((q) => /CREATE INDEX IF NOT EXISTS katki_kim/.test(q))) { fail++; console.log("HATA urun: tablo ve indeksler otomatik oluşmalı (CREATE IF NOT EXISTS)"); }
   // Katkıcı kimliği (O-22)
   const kim = "0123456789abcdef0123456789abcdef";

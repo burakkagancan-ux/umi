@@ -21,6 +21,11 @@ var VERI_ANAHTAR={
   tema:"yazi",      // görünüm seçimi: acik | koyu; yoksa telefona göre (js/tema.js)
   aylik:"nesne",    // aylık özet: ay ay taranan ürünler, katkılar, rozetler (U-09, js/aylik.js; kendi şema sürümü "v": AYLIK_SURUM, aylikNorm okurken doğrular)
   fa:"nesne",       // iOS: Google Analytics izni {izin:true|false} (js/uygulama_olcum.js); cihaza özgü
+  premium:"nesne",  // Umi Premium durumu {plan, bitis, kaynak} (js/magaza.js; uygulamada her açılışta mağazadan yenilenir)
+  hak:"nesne",      // Premium değilken günlük ücretsiz haklar {g, kars:{tür:n}, gecmis:{tür:n}} (js/premium.js)
+  aile:"nesne",     // aile profilleri {secili, uyeler:[{id, ad, p}]} (js/premium.js aileTemiz, js/arayuz_profil.js)
+  kurucu:"nesne",   // son okunan kurucu sayacı {satilan} (js/magaza.js); çevrimdışıyken
+  magaza_sahte:"nesne",   // yalnız testte (localhost ?magaza=sahte): sahte satın alma, geri yükleme için
   olcum:"nesne"     // ölçüm durumu: ilk kullanım günü, son sayılan gün, kapalı mı (A-03, js/olcum.js); yedeğe girmez
 };
 /* Göç adımları: VERI_GOC[n] verisi n-1 sürümünde olan depoyu n sürümüne getirir. depo: {getItem, setItem, removeItem} */
