@@ -1,6 +1,6 @@
 /* Liste (index.html): Bakanlık taklit/tağşiş listesi, süzgeçler, kayıtlar. Sayfaya özgü stil; ortak belirteçler ve alt menü tema.css, yazı tipleri fonts/ansiklopedi.css.
    15.10.2026'ya kadar sayfanın içinde <style> olarak duruyordu (U-07 8. adım: aynı yerde, aynı sırayla bağlantı; kural değişmedi). */
-.wrap{max-width:720px;margin:0 auto;padding:16px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + var(--ust)) 16px 16px}
 h1{font-size:27.5px;line-height:1.1;margin:8px 0 4px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px}
 .note{background:var(--ambbg);color:var(--amb);border-radius:12px;padding:8px 12px;font-size:12px;margin-bottom:14px}
