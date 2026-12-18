@@ -99,9 +99,9 @@ module.exports=async({br,B,opt,ok,server})=>{
   await p.click('#kayitbar .kayitac');await p.waitForSelector('#kayit:not([hidden]) .kkayit');
   ok(await p.$$eval('#kayit .kkayit',e=>e.length)===4,'liste 4 kayıt');
   ok(/Tümü \(4\).*Gıda \(2\).*Kozmetik \(1\).*Temizlik \(1\)/.test(await p.textContent('#kayit .kseg')),'süzgeç sayıları');
-  await p.click('#kayit .kseg button[data-m="gida"]');ok((await p.$$eval('#kayit .kkayit .kin',e=>e.map(x=>x.textContent))).sort().join()==='Gofret A,Salam B','gıda süzgeci');
-  await p.click('#kayit .kseg button[data-m=""]');await p.fill('#kara','KIZIM');ok(await p.$$eval('#kayit .kkayit',e=>e.length)===1,'notta arama');
-  await p.fill('#kara','');await p.selectOption('#ksira','risk');ok((await p.textContent('#kayit .kkayit .kin'))!=='Gofret A','önce uyarılı sıralama');
+  await p.click('#kayit .kseg button[data-m="gida"]');{const g=await yerlesince(()=>p.$$eval('#kayit .kkayit .kin',e=>e.map(x=>x.textContent).sort().join()),5000);ok(g==='Gofret A,Salam B','gıda süzgeci: '+g)}
+  await p.click('#kayit .kseg button[data-m=""]');await p.fill('#kara','KIZIM');{const n=await yerlesince(()=>p.$$eval('#kayit .kkayit',e=>e.length),5000);ok(n===1,'notta arama: '+n)}
+  await p.fill('#kara','');await p.selectOption('#ksira','risk');{const ilk=await yerlesince(()=>p.textContent('#kayit .kkayit .kin'),5000);ok(ilk!=='Gofret A','önce uyarılı sıralama: '+ilk)}
   ok(/uyarı|dikkat|Özel uyarı yok/.test(await p.textContent('#kayit .kkayit .koz')),'satırda özet');
   // Aç: sonuç ekranı, geçmişe yazılmaz
   const hl=await p.evaluate(()=>JSON.parse(localStorage.getItem('taramalar')||'[]').length);
