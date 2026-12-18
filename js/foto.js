@@ -8,6 +8,7 @@
    bölge ne kadar iyi bulunursa bulunsun, atılan metin ancak gürültü olduğu kanıtlanırsa atılır (kirpPlan + kirpGuvenli): üretici/adres bölümü
    her zaman atılabilir; öteki satırlar (başka dilin listesi dahil) yalnızca içlerindeki her madde ve alerjen tutulan metinde zaten varsa.
    Değilse öneri hiç gösterilmez. Metinde olup kutusu olmayan parçalar (cihaz okumasının ek satırları) atılacaklar arasında sayılır. */
+import {ozelAraHepsi} from "./ortak.js";
 export var FOTO_AYAR={enAzSozcuk:4,enFazlaOran:0.8,dolgu:0.6,yakinlik:1.8,ortusme:0.5};
 /* İçerik listesi başlıkları ve dili (küçük harf, sondaki noktalama atılmış) */
 export var ICERIK_BASLIK={"içindekiler":"tr","i̇çindekiler":"tr","bileşenler":"tr","ingredients":"en","ingredient":"en","zutaten":"de","ingrédients":"fr","ingrediënten":"nl","ingredienten":"nl","ingredienti":"it","ingredientes":"es","składniki":"pl","összetevők":"hu","ingrediente":"ro","sastojci":"hr","съставки":"bg","состав":"ru","مكونات":"ar","المكونات":"ar"};
@@ -136,6 +137,10 @@ export function kirpBulgu(P){
   var o=new Set();if(!P)return o;
   (P.items||[]).forEach(function(it){o.add((it.rank>=1?"m:":"m0:")+it.key)});
   var al=P.S&&P.S.allergen;if(al)Object.keys(al).forEach(function(k){var a=al[k];if(a.yes.length)o.add("a:"+k);else if(a.may.length)o.add("a:"+k+"?")});
+  // Profilim'de elle eklenen alerjen ("o:"+ad; 12.12.2026 kod incelemesi bulgu 3: sayılmadığı için kırpma onun kırmızı uyarısını sessizce
+  // yeşile çevirebiliyordu). Her üç türde aranır (cmpMisfitOzel gibi). Profil ve metin modelden (degerlendir P.prof, P.text): çağıran unutamaz.
+  var prof=P.prof,metin=P.text||"";
+  if(prof&&prof.alOzel&&metin)prof.alOzel.forEach(function(ad){var r=ozelAraHepsi(metin,ad);if(r.yes.length)o.add("o:"+ad);else if(r.may.length)o.add("o:"+ad+"?")});
   return o;
 }
 /* Güvenlik: adres dışında atılan satırların her bulgusu tutulan metinde de olmalı ("içerebilir", "içerir"le de karşılanır; seviyesiz madde

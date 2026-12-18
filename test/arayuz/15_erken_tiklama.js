@@ -26,6 +26,26 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.evaluate(()=>document.querySelectorAll('#sonuc .res').length>0),'betikler yüklenince örnek tarama sonuç vermedi');
     ok(errs.length===0,'sayfa hatası: '+errs.join(' | '));
   }finally{await ctx.close()}
+  // 2. Fotoğraf erken seçilir (18.12.2026, kabul/elle_alerjen "B tr" CI'da her koşuda "Worker'a 0 okuma isteği": Profilim'den Etiket Oku'ya
+  // dönülünce dosya, change işleyicisi bağlanmadan seçiliyordu; seçim kayboluyor, okuma hiç başlamıyordu). Beklenen: betikler yüklenince
+  // girişte bekleyen dosya okunur (Worker'a tam bir istek).
+  {const ctx2=await br.newContext({...opt,reducedMotion:'reduce'}),errs2=[],p2=await newPage(ctx2);watch(p2,errs2);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});let istek=0;
+      await p2.route(/inapp-ocr-[^/]*\.workers\.dev/,r=>{const q=r.request();
+        if(q.method()==='POST'&&/"image"/.test(q.postData()||'')){istek++;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({text:'İçindekiler: su, şeker, tuz.'})})}
+        return r.abort()});
+      await p2.route(/\/js\/arayuz_sayfa\.js$/,async r=>{await bekle;await r.continue()});
+      await p2.goto(B+'ocr.html',{waitUntil:'commit'});
+      await p2.waitForSelector('#dosya',{state:'attached',timeout:15000});
+      ok(await p2.evaluate(()=>typeof fotoSec)==='undefined','2 ön koşul: arayuz_sayfa.js geciktirildiği hâlde fotoSec tanımlı; yarış penceresi kurulamadı');
+      const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
+      await p2.setInputFiles('#dosya',{name:'e.png',mimeType:'image/png',buffer:png});
+      birak();
+      await p2.waitForFunction(()=>/şeker/.test((document.getElementById('metin')||{}).value||''),null,{timeout:15000}).catch(()=>{});
+      ok(istek===1,'2: işleyiciden önce seçilen fotoğraf okunmadı (Worker\'a '+istek+' istek)');
+      ok(errs2.length===0,'2: sayfa hatası: '+errs2.join(' | '));
+    }finally{await ctx2.close()}}
   // 3. İşleyici hiç bağlanmadan "Örnek metin dene" (18.12.2026, kabul/firebase_analitik A4 CI'da "Özet görünmedi": Profilim'den Etiket Oku'ya
   // dönülüp hemen dokunuldu; arayuz_sonuc.js henüz çalışmamıştı, dokunma kayboldu). Beklenen: düğme işleyici bağlanana dek kullanılamaz,
   // kullanıcının (Playwright'ın) dokunması bağlanınca işler ve sonuç çıkar.
@@ -42,4 +62,36 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await p3.evaluate(()=>document.querySelectorAll('#sonuc .res').length>0),'3: işleyiciden önce dokunulan "Örnek metin dene" sonuç vermedi');
       ok(errs3.length===0,'3: sayfa hatası: '+errs3.join(' | '));
     }finally{await ctx3.close()}}
+  // 4. Sonuç alanı arayuz_sayfa.js'teki gözlemciyle görünür olur (body.sonuclu). "Örnek metin dene" ondan önce açılırsa sonuç çizilir ama gizli
+  // kalır (18.12.2026, kabul/firebase_analitik A4 CI'da "Özet görünmedi"). Beklenen: erken dokunulan örneğin sonucu görünür.
+  {const c=await br.newContext({...opt,reducedMotion:'reduce'}),e=[],p4=await newPage(c);watch(p4,e);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});
+      await p4.route(/\/js\/arayuz_sayfa\.js$/,async r=>{await bekle;await r.continue()});
+      await p4.goto(B+'ocr.html',{waitUntil:'commit'});
+      // Temizlik türü: listesi arayuz_sayfa.js'i beklemeden yüklenir, sonuç gözlemciden önce çizilebilir (CI'daki A4 "açık" yolu)
+      await p4.waitForFunction(()=>{const b=document.getElementById('m-tem');return b&&typeof b.onclick==='function'},null,{timeout:15000});
+      await p4.evaluate(()=>document.getElementById('m-tem').click());
+      const tik=p4.click('#ornek',{timeout:15000}).catch(x=>x);
+      await p4.waitForFunction(()=>!!document.querySelector('#sonuc .res'),null,{timeout:4000}).catch(()=>{});
+      // Sonuç çizildiyse görünür olmalı: gizli çizilip sonraki bir yeniden çizimle görünmesi şansa kalır (CI'da kalmadı)
+      ok(await p4.evaluate(()=>{const r=document.querySelector('#sonuc .res');return !r||r.offsetParent!==null}),'4: sonuç çizildi ama gizli (body.sonuclu yok)');
+      birak();await tik;
+      await p4.waitForFunction(()=>{const r=document.querySelector('#sonuc .res');return r&&r.offsetParent!==null},null,{timeout:15000}).catch(()=>{});
+      ok(await p4.evaluate(()=>{const r=document.querySelector('#sonuc .res');return !!r&&r.offsetParent!==null}),'4: erken dokunulan örneğin sonucu görünmüyor (body.sonuclu: '+await p4.evaluate(()=>document.body.classList.contains('sonuclu'))+')');
+      ok(e.length===0,'4: sayfa hatası: '+e.join(' | '));
+    }finally{await c.close()}}
+  // 5. Tür düğmesi işleyicisi (arayuz_kozmetik.js) bağlanmadan dokunulan tür kaybolmaz.
+  {const c=await br.newContext({...opt,reducedMotion:'reduce'}),e=[],p5=await newPage(c);watch(p5,e);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});
+      await p5.route(/\/js\/arayuz_kozmetik\.js$/,async r=>{await bekle;await r.continue()});
+      await p5.goto(B+'ocr.html',{waitUntil:'commit'});
+      await p5.waitForSelector('#m-tem',{state:'attached',timeout:15000});
+      const tik=p5.click('#m-tem',{timeout:15000}).catch(x=>x);
+      await p5.waitForTimeout(500);birak();await tik;
+      await p5.waitForFunction(()=>typeof MODE!=='undefined'&&MODE==='tem',null,{timeout:15000}).catch(()=>{});
+      ok(await p5.evaluate(()=>typeof MODE!=='undefined'&&MODE==='tem'&&document.getElementById('m-tem').getAttribute('aria-checked')==='true'),'5: erken dokunulan tür (temizlik) seçilmedi');
+      ok(e.length===0,'5: sayfa hatası: '+e.join(' | '));
+    }finally{await c.close()}}
 };

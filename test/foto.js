@@ -124,6 +124,17 @@ ok(kirpGuvenli(null,()=>new Set()).ok===false,'plan yoksa güvenli değil (öner
   const Vs=sahne([['İçindekiler: Su, şeker, buğday unu, süt tozu, fındık,',10,10,0],['soya lesitini, tuz.',10,40,0]]);
   Vs.text+='\nİçindekiler: Su, şeker, b\neker, bugday unu,\nsüt tozu, fındık, soya lesitir\nlesitini.';
   ok(icerikBolge(Vs,'tr')===null,'K11: yalnız liste olan fotoğrafta kutusuz kırıntılar öneri çıkarmaz (oran kutulu sözcüklere göre)'); }
+// Elle eklenen alerjen (12.12.2026 kod incelemesi bulgu 3): adres dışında atılacak bir satırda geçip tutulan metinde geçmiyorsa öneri yok
+{ const pr={al:[],alOzel:['kivi']},bulO=tx=>kirpBulgu(degerlendir('gida',tx,{idx},pr,''));
+  const Vk=sahne([['İçindekiler: Su, şeker, buğday unu, tuz.',10,10,0],['Serin yerde saklayınız. Kivi ile servis ediniz.',10,60,1],ADR]);
+  const pk=kirpPlan(Vk,'tr',true);
+  ok(pk&&kirpGuvenli(pk,bulP).ok,'EA0: ön koşul: profilsiz öneri güvenli (sahne öneriyi tetikler)');
+  const G=pk&&kirpGuvenli(pk,bulO);
+  ok(G&&!G.ok&&G.eksik.includes('o:kivi'),'EA1: atılacak satırdaki elle alerjen öneriyi engeller: '+JSON.stringify(G));
+  const Vl=sahne([['İçindekiler: Su, şeker, kivi, tuz.',10,10,0],['Serin yerde saklayınız. Kivi ile servis ediniz.',10,60,1],ADR]),pl=kirpPlan(Vl,'tr',true);
+  ok(pl&&kirpGuvenli(pl,bulO).ok,'EA2: elle alerjen tutulan listede de varsa öneri engellenmez');
+  ok(!bulO('İçindekiler: su.').size||![...bulO('İçindekiler: su.')].some(x=>x.startsWith('o:')),'EA3: metinde yoksa elle alerjen bulgusu yok');
+  ok(![...bulP('Kivi içerir.')].some(x=>x.startsWith('o:')),'EA4: profilsiz değerlendirmede elle alerjen bulgusu yok'); }
 // Ana kural setin tamamında da
 for(const e of SET)guvenli(e.vision,e.ad,['Üretici','Sütlüce','Tüketici','0850'],true);   // başka dilin listesinde seviyesiz bileşen farkı (Water/Su) uyarı kaybı değil
 console.log(n+' test, '+fail+' hata');process.exit(fail?1:0);
