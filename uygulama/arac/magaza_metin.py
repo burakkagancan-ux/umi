@@ -21,6 +21,10 @@ import sys
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 METIN = os.path.join(KOK, 'belgeler', 'MAGAZA_METINLERI.md')
 APPLE = json.load(open(os.path.join(KOK, 'uygulama', 'arac', 'magaza_dilleri.json'), encoding='utf-8'))['apple']
+# Mağazadaki gizlilik ve destek bağlantıları (her yerelde aynı; sayfalar littlehazelnut deposunda, arac/yasal_araclar.py, EN + TR tek sayfa).
+# appstore_metin.py privacyPolicyUrl/supportUrl olarak yazar; test/magaza_metinleri.py açıklamanın son satırlarıyla eşleştirir.
+GIZLILIK = 'https://littlehazelnut.com/umi/gizlilik/'
+DESTEK = 'https://littlehazelnut.com/umi/destek/'
 ALANLAR = ('name', 'subtitle', 'promo', 'keywords', 'description')
 APPLE_ALAN = {'name': 'name', 'subtitle': 'subtitle', 'promo': 'promotionalText', 'keywords': 'keywords',
               'description': 'description'}

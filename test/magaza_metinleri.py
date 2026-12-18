@@ -155,6 +155,14 @@ i18n = {d: json.load(open("i18n/%s.json" % d, encoding="utf-8")) for d in dil_ad
 ozellik = json.load(open("uygulama/yayin_kapisi.json", encoding="utf-8"))["ozellikler"]
 
 bak("yerel kümesi = magaza_dilleri.json", set(Y) == set(apple))
+# Mağazaya yazılan privacyPolicyUrl/supportUrl (appstore_metin.py) ayrıştırıcıdaki sabitlerden gelir; açıklamadaki bağlantılarla aynı olmalı
+import magaza_metin as _M  # noqa: E402
+bak("magaza_metin.GIZLILIK açıklamadaki gizlilik bağlantısı", _M.GIZLILIK == GIZLILIK)
+bak("magaza_metin.DESTEK açıklamadaki destek bağlantısı", _M.DESTEK == DESTEK)
+import appstore_metin as _AM  # noqa: E402
+_y = _AM.yuk()
+bak("appstore_metin yükü her yerelde privacyPolicyUrl ve supportUrl taşıyor",
+    set(_y) == set(apple) and all(v.get("privacyPolicyUrl") == GIZLILIK and v.get("supportUrl") == DESTEK for v in _y.values()))
 bak("yasak sözcük listesi her dil için tanımlı (eksik: %s)" % sorted(set(apple.values()) - set(YASAK)),
     set(YASAK) == set(apple.values()))
 bak("geri okunan ad tablosu her yerel için (fark: %s)" % sorted(set(AD_ASC) ^ set(apple)), set(AD_ASC) == set(apple))
