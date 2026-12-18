@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: onay sözü her dilde yasak (Japonca)
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -583,7 +583,7 @@
+ Umi: 成分チェッカー
+ 
+ ### subtitle
+-食品・化粧品・洗剤のラベルを読む
++食品・化粧品・洗剤の安心ラベル読み
+ 
+ ### promo
+ 原材料表示を撮影するか、バーコードをスキャン。Umiが各成分について分かっていることを出典つきで表示します。食品・化粧品・洗剤に対応。広告なし、アカウント不要。

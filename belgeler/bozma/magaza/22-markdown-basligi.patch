@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: satır başı Markdown başlığı metne girmez
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -285,7 +285,7 @@
+ • Encyclopédie (Encyclopedia) : des pages sur les numéros E et les ingrédients courants des cosmétiques et produits d'entretien
+ • Turquie : liste des aliments imités et falsifiés publiée par le ministère de l'Agriculture et des Forêts
+ 
+-FAIT POUR VOUS
++# FAIT POUR VOUS
+ • Mon profil (My Profile) : choisissez allergènes, végan ou végétarien, grossesse, bébé et plus ; les ingrédients concernés sont mis en avant
+ • Comparez deux produits côte à côte
+ • Produits enregistrés : gardez un produit pour plus tard

@@ -1,0 +1,64 @@
+# kural: belgeler/MAGAZA_METINLERI.md: her mağaza dilinin bölümü vardır (ana pazar: Japonya)
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -577,60 +577,6 @@
+ Warunki użytkowania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+ Pomoc: https://littlehazelnut.com/umi/destek/
+ 
+-## ja
+-
+-### name
+-Umi: 成分チェッカー
+-
+-### subtitle
+-食品・化粧品・洗剤のラベルを読む
+-
+-### promo
+-原材料表示を撮影するか、バーコードをスキャン。Umiが各成分について分かっていることを出典つきで表示します。食品・化粧品・洗剤に対応。広告なし、アカウント不要。
+-
+-### keywords
+-添加物,原材料,アレルゲン,バーコード,スキンケア,栄養,E番号,INCI,洗濯
+-
+-### description
+-小さな文字を、分かりやすい事実に。Umiは食品・化粧品・洗剤の成分表示を読み取り、各成分について分かっていることを出典とともに表示します。
+-
+-どんなラベルも読める
+-• ラベルを読む（アプリ内表記：Read Label）：成分表示を撮影、またはバーコードをスキャン
+-• 食品・化粧品・洗剤：3種類のラベルをひとつの場所で
+-• 認識した成分の解説：何であるか、規制当局や研究が何を述べているか
+-• すべての情報に出典を明記：EUとトルコの法令、EFSA、IARC、EUのCosIngデータベース
+-
+-表示される内容
+-• E番号と食品添加物。当局が定めている場合は一日の上限も表示
+-• INCI名による化粧品成分：制限・禁止・監視リストの物質
+-• 洗剤などの危険有害性情報（HコードとEUHコード）
+-• 組み合わせに注意：一緒に含まれると意味を持つ成分
+-• 栄養成分：ラベルから読み取った栄養成分表
+-• 事典（Encyclopedia）：E番号と、化粧品・洗剤によく使われる成分のページ
+-• トルコ：農業森林省が公表する食品の模倣・偽装リスト
+-
+-あなたに合わせて
+-• マイプロフィール（My Profile）：アレルゲン、ヴィーガン・ベジタリアン、妊娠中、乳児などを選ぶと、該当する成分が強調されます
+-• 2つの製品を並べて比較
+-• 保存した製品：あとで見返せるように保存
+-• 結果を画像で共有
+-
+-判定ではなく、出典を
+-• Umiはラベルの成分を公的な情報源と照合します。承認を与えることはありません。
+-• 何も見つからなかった場合はそのとおり表示します。これは承認ではありません。ラベルはご自身でご確認ください。
+-• Umiは医学的な助言ではありません。
+-
+-広告なし、アカウント不要
+-• 広告なし、アカウント不要、アプリ内課金なし
+-• Google Analyticsは許可した場合のみ。マイプロフィールからオフにできます
+-• 写真は保存されません。ほとんどは端末上で読み取られ、読み取りが不確かな場合のみ、文字を読むためだけにGoogle Cloud Visionへ送信されます。
+-
+-アプリの言語：English、Türkçe。アプリと成分の認識は英語とトルコ語に対応しています。
+-
+-プライバシー：https://littlehazelnut.com/umi/gizlilik/
+-利用規約：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+-サポート：https://littlehazelnut.com/umi/destek/
+-
+ ## ko
+ 
+ ### name

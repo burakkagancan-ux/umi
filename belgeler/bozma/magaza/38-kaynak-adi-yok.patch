@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: kaynak adları (EFSA, IARC, CosIng) her dilde yazılır
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -652,7 +652,7 @@
+ • 라벨 읽기(앱 내 표기: Read Label): 성분표를 촬영하거나 바코드를 스캔
+ • 식품 · 화장품 · 세제: 세 가지 라벨을 한곳에서
+ • 인식된 성분 설명: 무엇인지, 규제 기관과 연구에서 무엇이라고 하는지
+-• 모든 정보에 출처 표시: EU 및 튀르키예 법령, EFSA, IARC, EU CosIng 데이터베이스
++• 모든 정보에 출처 표시: EU 및 튀르키예 법령, EFSA, EU CosIng 데이터베이스
+ 
+ 볼 수 있는 내용
+ • E 번호와 식품첨가물, 기관이 정한 경우 일일 한도 표시

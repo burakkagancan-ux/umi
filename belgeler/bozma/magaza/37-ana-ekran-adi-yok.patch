@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: çevirisiz dilde ana ekran adı uygulamada göründüğü gibi de yazılır
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -541,7 +541,7 @@
+ Drobny druk zamienia się w jasne fakty. Umi czyta skład żywności, kosmetyków i środków czystości i pokazuje, co wiadomo o każdym składniku, razem ze źródłem.
+ 
+ PRZECZYTAJ KAŻDĄ ETYKIETĘ
+-• Czytaj etykietę (w aplikacji: Read Label): sfotografuj skład albo zeskanuj kod kreskowy
++• Czytaj etykietę: sfotografuj skład albo zeskanuj kod kreskowy
+ • Żywność · Kosmetyki · Środki czystości: trzy rodzaje etykiet w jednym miejscu
+ • Rozpoznane składniki z objaśnieniem: czym są i co mówią o nich urzędy i badania
+ • Każda informacja podaje źródło: prawo UE i Turcji, EFSA, IARC, unijna baza CosIng

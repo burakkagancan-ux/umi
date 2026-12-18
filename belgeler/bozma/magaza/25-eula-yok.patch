@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: açıklamanın sonunda kullanım koşulları (Apple standart EULA) bağlantısı her dilde bulunur
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -628,7 +628,7 @@
+ アプリの言語：English、Türkçe。アプリと成分の認識は英語とトルコ語に対応しています。
+ 
+ プライバシー：https://littlehazelnut.com/umi/gizlilik/
+-利用規約：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
++利用規約：https://www.apple.com/legal/
+ サポート：https://littlehazelnut.com/umi/destek/
+ 
+ ## ko

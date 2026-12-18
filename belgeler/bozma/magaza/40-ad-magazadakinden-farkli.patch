@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: belgedeki ad App Store Connect'ten geri okunan adla aynıdır
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -310,7 +310,7 @@
+ ## it
+ 
+ ### name
+-Umi: Analisi Ingredienti
++Umi: Lettore Ingredienti
+ 
+ ### subtitle
+ Alimenti, cosmetici, detersivi

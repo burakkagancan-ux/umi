@@ -1,0 +1,13 @@
+# kural: belgeler/MAGAZA_METINLERI.md: sürüm notu ilk sürümde mağazada yok; alan kümesi her dilde kaynak dille aynı
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -375,6 +375,9 @@
+ ### keywords
+ aditivos,números e,inci,alergénios,código,barras,rótulo,vegano,nutrição,parabenos,glúten
+ 
++### whats-new
++Primeira versão.
++
+ ### description
+ As letras pequenas tornam-se factos claros. O Umi lê a lista de ingredientes de alimentos, cosméticos e produtos de limpeza e mostra o que se sabe sobre cada ingrediente, com a fonte ao lado.
+ 

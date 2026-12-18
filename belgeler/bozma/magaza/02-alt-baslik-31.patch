@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: alt başlık en çok 30 karakter
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -151,7 +151,7 @@
+ Umi: Inhaltsstoff-Check
+ 
+ ### subtitle
+-Zutaten & INCI, mit Quellen
++Zutaten & INCI, mit Quellenxxxx
+ 
+ ### promo
+ Zutatenliste fotografieren oder Barcode scannen. Umi zeigt, was über jeden Inhaltsstoff bekannt ist, mit Quelle. Essen, Kosmetik, Reiniger. Keine Werbung, kein Konto.

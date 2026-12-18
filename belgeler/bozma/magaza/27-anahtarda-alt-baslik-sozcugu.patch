@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: ad ve alt başlıktaki sözcük anahtar sözcükte tekrarlanmaz
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -373,7 +373,7 @@
+ Fotografe a lista de ingredientes ou leia o código de barras. O Umi mostra o que se sabe sobre cada ingrediente, com a fonte. Sem anúncios, sem conta.
+ 
+ ### keywords
+-aditivos,números e,inci,alergénios,código,barras,rótulo,vegano,nutrição,parabenos,glúten
++aditivos,números e,inci,alergénios,código,barras,rótulo,vegano,nutrição,parabenos,alimentos
+ 
+ ### description
+ As letras pequenas tornam-se factos claros. O Umi lê a lista de ingredientes de alimentos, cosméticos e produtos de limpeza e mostra o que se sabe sobre cada ingrediente, com a fonte ao lado.

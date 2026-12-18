@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: ad "Umi: <yerel karşılık>" kalıbındadır
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -526,7 +526,7 @@
+ ## pl
+ 
+ ### name
+-Umi: Analiza składu
++Umi - Analiza składu
+ 
+ ### subtitle
+ Żywność, kosmetyki, chemia

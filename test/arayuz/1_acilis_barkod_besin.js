@@ -203,8 +203,12 @@ module.exports=async({br,B,opt,ok,server})=>{
      await foto();
      ok(await p.evaluate(()=>BARKOD===null)&&!/kaydedelim/.test(await p.textContent('#sonuc')),'cancel gelmeyen tarayıcı: bayrak süreyle düşer, ana fotoğraf eşleşmez');}
     okunan=ICERIK;await p.evaluate(()=>{BARKOD=null;fotoTemizle()});
-    await p.setInputFiles('#dosya',path.join(R,'icon-192.png'));await p.waitForSelector('#sonuc .beslestir button',{timeout:8000}).catch(()=>{});
-    ok(!!await p.$('#sonuc .beslestir button'),'önce fotoğraf: sonuçta "Barkodu okut ve eşleştir"');
+    // CI'da aralıklı düşüyordu (3/30 koşu, main dahil): okuma ile çizimin ikisi tek 8 sn'ye sığmıyordu. Önce okuma biter, sonra öneri beklenir;
+    // düşerse durum yazılır (testler.md "durum kaydı olmadan yük denmez")
+    await p.setInputFiles('#dosya',path.join(R,'icon-192.png'));
+    await p.waitForFunction(()=>!OKU.mesgul&&OKU.okundu,null,{timeout:15000}).catch(()=>{});
+    await p.waitForSelector('#sonuc .beslestir button',{timeout:8000}).catch(()=>{});
+    ok(!!await p.$('#sonuc .beslestir button'),'önce fotoğraf: sonuçta "Barkodu okut ve eşleştir" '+(await p.$('#sonuc .beslestir button')?'':JSON.stringify(await p.evaluate(()=>({oku:{n:OKU.n,m:OKU.mesgul,o:OKU.okundu,b:OKU.bekle},ayni:document.getElementById('metin').value.trim()===BARKOD_FOTO_METIN,metin:document.getElementById('metin').value.slice(0,40),bfm:String(BARKOD_FOTO_METIN).slice(0,40),barkod:!!BARKOD,st:document.getElementById('st').textContent.slice(0,80),sonuc:document.getElementById('sonuc').textContent.slice(0,80)})))));
     await p.click('#sonuc .beslestir button');await barkodYaz();
     ok(await soruVar()&&/barkoduyla eşleştirildi/.test(await p.textContent('#sonuc'))&&!await p.$('#sonuc .beslestir')&&(await p.inputValue('#metin')).trim()===ICERIK,'sonra barkod: içerik fotoğraftan kalır, barkodla eşleşir, kaydetme sorulur');
     await p.evaluate(()=>{BARKOD=null});await p.click('#ornek');await p.waitForTimeout(300);

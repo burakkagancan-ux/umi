@@ -1,0 +1,12 @@
+# kural: belgeler/MAGAZA_METINLERI.md: skor ya da puan iddiası yok
+--- a/belgeler/MAGAZA_METINLERI.md
++++ b/belgeler/MAGAZA_METINLERI.md
+@@ -160,7 +160,7 @@
+ lebensmittel,kosmetik,zusatzstoffe,e nummern,allergene,barcode,etikett,vegan,reiniger,nährwerte
+ 
+ ### description
+-Aus Kleingedrucktem werden klare Fakten. Umi liest die Zutatenliste von Lebensmitteln, Kosmetik und Reinigungsmitteln und zeigt, was über jeden Inhaltsstoff bekannt ist, mit der Quelle daneben.
++Aus Kleingedrucktem werden klare Fakten. Umi liest die Zutatenliste von Lebensmitteln, Kosmetik und Reinigungsmitteln und zeigt, was über jeden Inhaltsstoff bekannt ist, mit der Quelle daneben und einem Score von 0 bis 100.
+ 
+ JEDES ETIKETT LESEN
+ • Etikett lesen (in der App: Read Label): Zutatenliste fotografieren oder Barcode scannen
