@@ -1,7 +1,7 @@
 // Arayüz testi, 2. grup: üç modda örnek analiz, karşılaştırma ve tür ayrımı, kaydedilen ürünler (2–3b)
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const fs=require('fs'),path=require('path');
-const {R,newPage,watch,onbellekte,sample,scan,pairs,ACILIS}=require('./ortak.js');
+const {R,newPage,watch,onbellekte,sample,scan,pairs,ACILIS,yerlesince}=require('./ortak.js');
 module.exports=async({br,B,opt,ok,server})=>{
   let ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);
   await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS,null,{timeout:15000});
@@ -16,8 +16,12 @@ module.exports=async({br,B,opt,ok,server})=>{
       return {n:r.length,ust:l.bottom<=v.top+1,ic:!!d,vh:d?d.querySelector('.sl .vh').textContent:'',renk:d?getComputedStyle(d.querySelector('.sv')).color===getComputedStyle(document.body).color:false}});
      ok(o.n>=3&&o.ust&&o.ic&&/^(Uyarı|Dikkat): $/.test(o.vh)&&o.renk,m+': özet satırı düzeni: '+JSON.stringify(o))}
     // Kaydet / Paylaş çubuğu aşağı kayınca ekranın üstünde kalır
-    {await p.evaluate(()=>window.scrollTo(0,document.querySelector('#sonuc').getBoundingClientRect().top+scrollY+900));await p.waitForTimeout(100);
-     const t=await p.evaluate(()=>document.querySelector('#sonuc .resbar').getBoundingClientRect().top);ok(t>=-1&&t<5,m+': Kaydet/Paylaş çubuğu üstte kalıyor ('+t+')')}
+    {await p.evaluate(()=>window.scrollTo(0,document.querySelector('#sonuc').getBoundingClientRect().top+scrollY+900));
+     // Okuma yerleşince (sabit 100 ms bekleyip okumak yerine; 18.12.2026 CI'da bir kez 5,8 px okundu). Durum kaydı sınıflama için mesajda (gözlem 0276).
+     const d=JSON.parse(await yerlesince(()=>p.evaluate(()=>JSON.stringify((()=>{const b=document.querySelector('#sonuc .resbar'),s=document.querySelector('#sonuc');
+       return {t:b.getBoundingClientRect().top,y:scrollY,hedef:s.getBoundingClientRect().top+scrollY+900,boy:document.documentElement.scrollHeight,ekran:innerHeight,
+         sonucAlt:s.getBoundingClientRect().bottom,akt:document.activeElement&&document.activeElement.tagName}})())),3000,100));
+     ok(d.t>=-1&&d.t<5,m+': Kaydet/Paylaş çubuğu üstte kalıyor ('+JSON.stringify(d)+')')}
   }
   ok(!errs.length,'örnek analiz konsol hatası: '+errs.join(' | '));errs.length=0;
 
