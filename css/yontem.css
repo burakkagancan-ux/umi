@@ -1,7 +1,7 @@
 /* Yöntem (yontem.html, E-01): durağan metin sayfası. Başlık ansiklopedi ve Etiket Oku ile aynı; ortak belirteçler ve alt menü tema.css. */
 body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{margin:0}
-.top{max-width:720px;margin:0 auto;display:flex;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0}
+.top{max-width:720px;margin:0 auto;display:flex;align-items:center;padding:calc(16px + var(--ust)) 16px 0}
 .top h1{flex:1;font-size:27.5px;margin:6px 0 0}
 main{max-width:720px;margin:0 auto;padding:0 16px 16px}
 main>p.it{margin:10px 0 4px}

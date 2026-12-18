@@ -1,6 +1,6 @@
 /* Etiket Oku (ocr.html): fotoğraf kartı, sonuç kartları, alt sayfa, Profilim, karşılaştırma, kayıtlı ürünler, rozetler, paylaşım. Sayfaya özgü stil; ortak belirteçler ve alt menü tema.css, yazı tipleri fonts/ansiklopedi.css.
    15.10.2026'ya kadar sayfanın içinde <style> olarak duruyordu (U-07 8. adım: aynı yerde, aynı sırayla bağlantı; kural değişmedi). */
-.w{max-width:720px;margin:0 auto;padding:16px}h1{font-size:26px;margin:6px 0 4px}h2{font-size:18.5px;margin:20px 0 8px}
+.w{max-width:720px;margin:0 auto;padding:calc(16px + var(--ust)) 16px 16px}h1{font-size:26px;margin:6px 0 4px}h2{font-size:18.5px;margin:20px 0 8px}
 .sub,.mut{color:var(--mute);font-size:13px}
 .note{background:var(--ambbg);border-radius:12px;padding:8px 12px;font-size:12px;margin:10px 0}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--ok);background:var(--ok);color:var(--bg);cursor:pointer}
@@ -107,7 +107,7 @@ body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 .ic.u{border:2px dashed var(--notr);border-radius:50%}
 .ic.n{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%238A8F8B'/%3E%3Cpath d='M7.5 12h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
-.resbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px -16px 10px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
+.resbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px -16px 10px;padding:calc(6px + var(--ust)) 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.resbar{background:var(--camzemin);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}}
 .resbar .pay{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px}
 .resbar .pay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
