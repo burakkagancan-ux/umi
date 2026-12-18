@@ -133,12 +133,13 @@ export function kutusuzParcalar(S,tx){
 /* Ürün modelinden (js/degerlendirme.js degerlendir) karşılaştırılabilir bulgular: dikkat/uyarı/bilgi seviyeli madde ("m:"+anahtar),
    seviyesiz madde ("m0:"+anahtar) ve gıdada alerjen
    ("a:"+ad: içerir, "a:"+ad+"?": içerebilir). Madde anahtarı dilden bağımsız (E kodu, INCI, bileşen kimliği) */
-export function kirpBulgu(P,prof,metin){
+export function kirpBulgu(P){
   var o=new Set();if(!P)return o;
   (P.items||[]).forEach(function(it){o.add((it.rank>=1?"m:":"m0:")+it.key)});
   var al=P.S&&P.S.allergen;if(al)Object.keys(al).forEach(function(k){var a=al[k];if(a.yes.length)o.add("a:"+k);else if(a.may.length)o.add("a:"+k+"?")});
   // Profilim'de elle eklenen alerjen ("o:"+ad; 12.12.2026 kod incelemesi bulgu 3: sayılmadığı için kırpma onun kırmızı uyarısını sessizce
-  // yeşile çevirebiliyordu). Her üç türde aranır (cmpMisfitOzel gibi).
+  // yeşile çevirebiliyordu). Her üç türde aranır (cmpMisfitOzel gibi). Profil ve metin modelden (degerlendir P.prof, P.text): çağıran unutamaz.
+  var prof=P.prof,metin=P.text||"";
   if(prof&&prof.alOzel&&metin)prof.alOzel.forEach(function(ad){var r=ozelAraHepsi(metin,ad);if(r.yes.length)o.add("o:"+ad);else if(r.may.length)o.add("o:"+ad+"?")});
   return o;
 }

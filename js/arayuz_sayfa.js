@@ -229,7 +229,7 @@ function kirpOner(V){
     var K=mode==="gida"&&tam!==V.text&&BESIN_SOZ?besinKonumMetni(V,BESIN_SOZ):null;
     if(K&&tam!==K.metin)return;
     var plan=kirpPlan(V,DIL.kod,mode==="gida",K&&K.tablo);if(!plan)return;
-    var bul=function(tx){return kirpBulgu(degerlendir(mode,tx,degBaglam(),PROF,""),PROF,tx)};
+    var bul=function(tx){return kirpBulgu(degerlendir(mode,tx,degBaglam(),PROF,""))};
     if(!kirpGuvenli(plan,bul).ok)return;
     var O={B:plan.B,metin:plan.metin,tam:tam,n:n};KIRP_ONERI=O;
     var c=el("div","res u kirponer");c.setAttribute("role","status");
