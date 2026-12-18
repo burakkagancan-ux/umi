@@ -155,7 +155,7 @@ function comedoCard(res){
 }
 function renderK(res){
   var box=$("sonuc");box.textContent="";
-  if(!res.length){box.textContent=t("koz.liste_yok");return}
+  if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"));return}
   var S=summarizeK(res,KIDX);
   if(S.cancer.length){
     var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));
@@ -198,4 +198,5 @@ function renderK(res){
   box.appendChild(el("div","how it",t("koz.alt_not",{tr:ulkeOz("kozmetik_uyum")?t(ulkeOz("kozmetik_uyum")):""})));
   box.appendChild(yontemBag());
   payBar(box,{mode:"koz",res:res,S:S});
+  if(!S.found){var rb=box.querySelector(".resbar");box.insertBefore(ortakOkunanDugme(),rb?rb.nextSibling:box.firstChild)}   // hiçbir bileşen tanınmadı (bozma turu B3)
 }

@@ -4,14 +4,15 @@
 .sub,.mut{color:var(--mute);font-size:13px}
 .note{background:var(--ambbg);border-radius:12px;padding:8px 12px;font-size:12px;margin:10px 0}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--ok);background:var(--ok);color:var(--bg);cursor:pointer}
-button.alt{background:none;color:var(--ok)}button:disabled{opacity:.5}
+button.alt{background:none;color:var(--ok)}button:disabled{background:var(--sunk);border-color:var(--line);color:var(--mute);opacity:1;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 label.camera{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1.5px dashed var(--ok);border-radius:14px;background:var(--card);min-height:64px;color:var(--ink);font-weight:600;cursor:pointer}
 label.camera svg{flex:0 0 auto;width:40px;height:40px;padding:8px;border-radius:50%;background:var(--ok);fill:none;stroke:var(--bg);stroke-width:2;stroke-linejoin:round}
-#foto:focus-visible+img,label.camera:focus-within{outline:3px solid var(--ok)}
+/* Dosya girişleri etiketin içinde değil, ardından geliyor: odak halkası kardeş girişin odağından (:has; UI/UX U2, 17.12.2026) */
+.hero:has(+#foto:focus-visible) label.camera,label.dosya:has(+#dosya:focus-visible){outline:3px solid var(--ok);outline-offset:3px}
 label.dosya,button.dosya{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:10px 16px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ok);font-weight:600;font-size:14px;cursor:pointer}
-label.dosya svg,button.dosya svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}label.dosya:focus-within{outline:3px solid var(--ok)}
+label.dosya svg,button.dosya svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.dosya{font:inherit;font-weight:600}
 .bvid{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:12px;background:#000;margin:4px 0 8px}
 .bsheet .dosya{margin-top:10px}.belle input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
@@ -38,7 +39,7 @@ textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;paddin
 .chip.uret{background:#ECEDEB;border-color:#CBCCC7;color:#34454C;display:inline-flex;align-items:center;gap:4px}.chip .uic{width:11px;height:11px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 0h4v1H7.5v3.2l3.7 6.1A1.1 1.1 0 0 1 10.3 12H1.7a1.1 1.1 0 0 1-.9-1.7l3.7-6.1V1H4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 0h4v1H7.5v3.2l3.7 6.1A1.1 1.1 0 0 1 10.3 12H1.7a1.1 1.1 0 0 1-.9-1.7l3.7-6.1V1H4z'/%3E%3C/svg%3E") center/contain no-repeat}
 .sum{font-family:var(--hf);font-weight:700;margin:10px 0}#st{font-size:13px;color:var(--mute)}
 .ln{font-size:13px;margin-top:4px}.nt{color:var(--mute);font-style:italic;margin-bottom:14px}.upfnote{font-style:italic}
-details#okunan{margin:20px 0 8px}details#okunan summary{font-size:16.5px;font-weight:700;cursor:pointer}details.sec{margin:20px 0 8px}details.sec>summary{font-size:16.5px;font-weight:700;cursor:pointer}details#okunan textarea{margin-top:8px}
+details#okunan{margin:20px 0 8px}details#okunan summary{font-size:16.5px;font-weight:700;cursor:pointer;padding:10px 0}details.sec{margin:20px 0 8px}details.sec>summary{font-size:16.5px;font-weight:700;cursor:pointer;padding:10px 0}details#okunan textarea{margin-top:8px}
 .sumbox{border-inline-start-color:var(--ok)}/* Özet satırı (ozetSatir, 17.10.2026): telefonda ad üstte (küçük, soluk; düzeyi varsa önünde simge), değer altta; geniş ekranda iki sütun. Düzeyli değer kalın, yazı renginde
    (renk simgede; eskiden bütün değer turuncu/amber yazılıyordu, uzun listede okunmuyordu) */
 .srow{display:grid;grid-template-columns:1fr;gap:2px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}.srow:first-of-type{border-top:0}
@@ -109,7 +110,7 @@ body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
 .resbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px -16px 10px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.resbar{background:var(--camzemin);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}}
-.resbar .pay{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px}
+.resbar .pay{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 12px}
 .resbar .pay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .paypre{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:4px auto 12px}.paypre.uzun{width:auto;max-width:100%;max-height:62vh}.paywrap{max-height:62vh;overflow-y:auto;border-radius:12px;margin:0 0 12px}.paywrap .paypre{margin:0 auto}.paypre.cokuzun{width:100%;height:auto}.payseg{margin:0 0 10px}
 .paysheet>button{width:100%;margin-top:10px}.paychk{display:flex;align-items:center;gap:8px;font-weight:600}
@@ -151,7 +152,7 @@ body.mode-kayit .w>:not(#kayit){display:none!important}#kayit[hidden]{display:no
 .kayitac>svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:var(--ok);stroke-width:2;stroke-linejoin:round}.kayitac .kt{display:flex;flex-direction:column;gap:2px}.kayitac .mut{font-size:12px}
 .kseg button{flex:1 1 auto;font-size:13px;padding:8px 6px}
 .krow{display:flex;gap:8px;margin:4px 0 10px}.krow input{flex:1;min-width:0;min-height:44px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}.krow select{min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card)}
-button.kkayit{flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start}.kkayit .koz{font-size:12px;display:flex;align-items:center;flex-wrap:wrap}
+button.kkayit{flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start}.kkayit .koz{font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.kkayit .kon{font-size:12px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kform textarea{min-height:60px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
 .kyedek{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
 body.mode-ekle .w>:not(#ekle){display:none!important}#ekle[hidden]{display:none}body.mode-ekle .w>#ekle:not([hidden]){display:block!important}
@@ -188,7 +189,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .chip .pozsil{margin:0;min-height:32px;min-width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:16.5px;line-height:1;border-radius:999px}
 .plist details.pdrop[open]{padding-bottom:16px}
 .pdrop .pg{display:flex;flex-wrap:wrap;gap:8px}
-.pdrop .pc{min-height:40px;padding:0 14px 0 10px;border:1.5px solid var(--line);border-radius:999px;gap:6px;font-weight:500;cursor:pointer}
+.pdrop .pc{min-height:44px;padding:0 14px 0 10px;border:1.5px solid var(--line);border-radius:999px;gap:6px;font-weight:500;cursor:pointer}
 .pdrop .pc input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px solid #A1A39A;display:grid;place-content:center;margin:0}
 .pdrop .pc input:checked{border-color:var(--onok);background:var(--onok)}
 .pdrop .pc input:checked::after{content:"";width:9px;height:5px;border-left:2.4px solid var(--ok);border-bottom:2.4px solid var(--ok);transform:translateY(-1px) rotate(-45deg)}
@@ -263,7 +264,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 h1{font-size:27.5px;letter-spacing:-.01em}
 .hero{margin:10px 0 8px}
 label.camera{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;padding:14px;border:0;border-radius:20px;background:var(--ok);color:var(--onok);min-height:0}
-label.camera:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.hero:has(+#foto:focus-visible) label.camera{outline:3px solid var(--ink);outline-offset:3px}
 label.camera .camic{display:flex;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);align-items:center;justify-content:center}
 label.camera svg{width:22px;height:22px;padding:0;border-radius:0;background:none;stroke:var(--onok)}
 label.camera .camt{font-family:var(--hf);font-size:15.5px;line-height:1.25}
@@ -344,3 +345,7 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 .aynav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}.aynav button{min-width:44px;min-height:44px;font-size:20px;line-height:1;padding:0}
 .aynav .ayad{margin:0;font-size:15.5px;text-align:center;flex:1}
 .aykart{margin:0 0 10px}.aykart .aytur{display:flex;flex-wrap:wrap;gap:6px}.aykart .aydag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.aykart .aymad{display:flex;align-items:flex-start;gap:6px}.aykart .aymad>a,.aykart .aymad>span:not(.ic):not(.mut){flex:1;min-width:0;overflow-wrap:anywhere}.aykart .aymad .mut{font-size:12px;white-space:nowrap}.aynav .ayad:focus{outline:none}.aynav .ayad:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+/* UI/UX değerlendirmesi (17.12.2026): ana ekran açıklaması (U17), sonuca kaydırınca başlık kenara yapışmasın (U1), bulunamadı iletisi ve düzelt düğmesi (U11) */
+.sub.acik{margin:0 0 4px;font-size:13.5px}
+#sonuch{scroll-margin-top:8px}
+#sonuc .bosmsg{margin:0 0 10px}#sonuc .okduzelt{min-height:44px;padding:8px 14px}

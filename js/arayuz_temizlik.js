@@ -79,7 +79,7 @@ function tSummaryCard(S,A){
 function tProfileCards(S,A,metin){return profilKartTem(S,A,metin==null?$("metin").value:metin,PROF,TIDX).map(kartEl)}
 function renderT(A){
   var box=$("sonuc");box.textContent="";
-  if(!A.hazards.length&&!A.groups.length&&!A.inci.length&&!A.subs.length){box.textContent=t("tem.bos");return}
+  if(!A.hazards.length&&!A.groups.length&&!A.inci.length&&!A.subs.length){ortakBosSonuc(box,t("tem.bos"));return}
   var S=summarizeT(A),M=TIDX.meta;
   if(S.cancer.length){
     var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.tem_hakkinda"));
