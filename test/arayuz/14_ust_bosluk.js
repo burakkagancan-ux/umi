@@ -9,7 +9,7 @@
 // "Taklit/Tağşiş Listesi" ile açılıyor gördü; liste web sitesinin ana sayfası, uygulamanın değil.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const fs=require('fs'),path=require('path');
-const {R,newPage,watch,sample,ACILIS}=require('./ortak.js');
+const {R,newPage,watch,sample,scan,pairs,ACILIS,yerlesince}=require('./ortak.js');
 const UST=59;   // iPhone 15/16 Pro durum çubuğu yüksekliği (CSS px); Dynamic Island'lı modellerde 59, çentiklilerde 47
 
 // Kendi (boş olmayan) yazısı olan, görünen ve üst sınırın üstüne taşan öğeler; alt menü (sabit, ekranın altında) hariç
@@ -64,9 +64,30 @@ module.exports=async({br,B,opt,ok})=>{
         return {ust:r.top,dugme:d.length?Math.min(...d):null}});
       ok(bar&&bar.dugme!==null,dil+' sonuç: Kaydet/Paylaş çubuğu ya da düğmesi yok');
       if(bar&&bar.dugme!==null){
-        ok(Math.abs(bar.ust)<1,dil+' sonuç: çubuk aşağı kayınca üstte kalmıyor (üst='+bar.ust.toFixed(1)+')');
+        ok(Math.abs(bar.ust-UST)<1,dil+' sonuç: çubuk aşağı kayınca durum çubuğunun hemen altına yapışmıyor (üst='+bar.ust.toFixed(1)+', beklenen '+UST+')');
         ok(bar.dugme>=UST-.5,dil+' sonuç: Kaydet/Paylaş düğmesi durum çubuğunun altında (üst='+bar.dugme.toFixed(1)+')');
       }
+      // Kaydet/Paylaş çubuğu akıştayken (yapışmamış) üstünde durum çubuğu kadar boş bant kalmaz (bozma turu 18.12.2026, bulgu 2)
+      await p.evaluate(()=>window.scrollTo(0,0));
+      const akis=await p.evaluate(()=>{const b=document.querySelector('.resbar'),d=[...b.querySelectorAll('button,a')].find(x=>x.getBoundingClientRect().height>0);
+        return d?d.getBoundingClientRect().top-b.getBoundingClientRect().top:null});
+      ok(akis!==null&&akis<20,dil+' sonuç: çubuk akıştayken düğmenin üstünde '+akis+' px boşluk (en çok 20)');
+      // Karşılaştırma tablosunun yapışkan başlığı kaydırınca durum çubuğunun altında kalır (bozma turu 18.12.2026, bulgu 1)
+      await p.evaluate(()=>window.scrollTo(0,0));
+      await scan(p,'gida',pairs.gida[0]);await scan(p,'gida',pairs.gida[1]);
+      await p.click('#karsla');
+      for(const it of await p.$$('#sheet .kpick button.kitem'))if(await it.getAttribute('aria-pressed')!=='true')await it.click();
+      await p.click('#sheet .kpick button:not(.kitem):not(.kclr)');
+      await p.waitForSelector('#kars:not([hidden]) .kth');
+      await p.evaluate(()=>{const t=document.querySelector('#kars .ktab');window.scrollTo(0,t.getBoundingClientRect().top+scrollY+120)});
+      const kth=JSON.parse(await yerlesince(()=>p.evaluate(()=>{const h=document.querySelector('#kars .kth'),t=document.querySelector('#kars .ktab').getBoundingClientRect();
+        const y=[...h.querySelectorAll('*')].filter(x=>[...x.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(x=>x.getBoundingClientRect().top);
+        return JSON.stringify({ust:h.getBoundingClientRect().top,yazi:y.length?Math.min(...y):null,tabloUst:t.top})}),3000,100));
+      ok(kth.tabloUst<0,dil+' karşılaştırma: tablo kaydırılamadı (ölçer boş): '+JSON.stringify(kth));
+      ok(kth.yazi!==null&&kth.yazi>=UST-.5,dil+' karşılaştırma: kaydırınca tablo başlığı durum çubuğunun altına giriyor: '+JSON.stringify(kth));
+      // Sayfanın üstünde durum çubuğu kadar sabit zemin: kaydırılan içerik saatin arkasında okunmaz biçimde görünmez
+      const zemin=await p.evaluate(()=>{const s=getComputedStyle(document.body,'::before');return {pos:s.position,h:parseFloat(s.height),top:s.top,bg:s.backgroundColor}});
+      ok(zemin.pos==='fixed'&&Math.abs(zemin.h-UST)<1&&zemin.top==='0px'&&!/rgba\(0, 0, 0, 0\)|transparent/.test(zemin.bg),dil+' durum çubuğu zemini yok: '+JSON.stringify(zemin));
       ok(errs.length===0,dil+' sayfa hatası: '+errs.join(' | '));
     }finally{await ctx.close()}
   }

@@ -25,6 +25,9 @@
    Stiller env()'i doğrudan değil bu değişkenden okur: Chromium env(safe-area-inset-top) benzetemez, test/arayuz/14_ust_bosluk.js değişkeni 59 px'e çekip ölçer. */
 :root{--ust:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:var(--ust)}
+/* Durum çubuğu zemini: kaydırılan içerik saatin arkasında okunmaz biçimde görünmesin (bozma turu 18.12.2026); yapışkan öğeler (Kaydet/Paylaş, karşılaştırma başlığı) bunun altından başlar (top:var(--ust)). Web'de --ust 0, zemin görünmez. */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--ust);z-index:30;background:var(--bg);pointer-events:none}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){body::before{background:var(--camzemin);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}}
 /* Yazı boyu (22.10.2026, kullanıcı isteği: "okunabilir olsun ama ekranda çok yer kaplamasın"): gövde 16 → 15 px, sabit yazılmış bütün yazı boyları (tema.css, css/*.css) yaklaşık %8 küçüldü, en küçüğü 11 px.
    Form alanları 16 px'te kalır: iOS Safari 16 px'ten küçük alana dokununca sayfayı yakınlaştırır (aşağıdaki kural; kendi boyu yazılı alanlar dokunulmadı). */
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--bf)}

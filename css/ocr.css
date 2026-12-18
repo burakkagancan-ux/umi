@@ -107,7 +107,7 @@ body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 .ic.u{border:2px dashed var(--notr);border-radius:50%}
 .ic.n{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%238A8F8B'/%3E%3Cpath d='M7.5 12h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
-.resbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px -16px 10px;padding:calc(6px + var(--ust)) 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;background:var(--bg)}
+.resbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px -16px 10px;padding:6px 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:var(--ust);z-index:15;background:var(--bg)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.resbar{background:var(--camzemin);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}}
 .resbar .pay{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px}
 .resbar .pay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -138,7 +138,7 @@ button.kitem{display:flex;align-items:center;width:100%;min-height:44px;margin:0
 .kpers .kcol h3{color:var(--kc);border-inline-start:4px solid var(--kc);padding-inline-start:8px}
 .res.kdec.g{background:var(--yesilbg);border-color:#C7DACF}.res.kdec .t{font-size:16.5px}
 .ktab{padding:0 0 6px;overflow:visible;gap:0;column-gap:0}
-.kth{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;position:sticky;top:0;z-index:2;background:var(--card);border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
+.kth{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;position:sticky;top:var(--ust);z-index:2;background:var(--card);border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)}
 .khd{font:700 13px/1.25 var(--hf);color:var(--kc);padding:10px 14px 8px;border-top:4px solid var(--kc);overflow-wrap:anywhere}
 .khd.kc1{border-radius:14px 0 0 0}.khd.kc2{border-radius:0 14px 0 0}
 .ktab .kl{font-size:13px;font-weight:700;color:var(--ink);padding:10px 14px 4px;border-top:1px solid var(--line)}.ktab .kth+.kl{border-top:0}
