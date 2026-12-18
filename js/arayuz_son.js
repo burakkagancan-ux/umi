@@ -13,6 +13,7 @@ function sonCiz(){
     if(!x.oz){var o=kayitSimdi(m,x.text);if(o){x.oz=o;dz=!0}}   // eski kayıtlar: veri yüklüyse özet bir kez hesaplanıp saklanır
     var b=el("button","kitem kkayit");b.type="button";
     b.appendChild(el("span","kin",x.name||""));
+    var on=x.text.replace(/\s+/g," ").trim();b.appendChild(el("span","kon",on.length>70?on.slice(0,70)+"…":on));   // "Tarama N" adları ayırt edilmiyordu (U15)
     var s=el("span","kis"),tc=el("span","chip turr",t(KAYIT_TUR[m]||"kayit.tur.gida"));tc.setAttribute("data-tur",m);s.appendChild(tc);
     s.appendChild(document.createTextNode(" "+dilTarih(x.t,"gun")));b.appendChild(s);
     var oz=el("span","koz");

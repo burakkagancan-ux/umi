@@ -23,6 +23,7 @@
 <body>
 <div class="w">
 <h1 data-i18n="sayfa.baslik">Etiket Oku</h1>
+<p class="sub acik" data-i18n="sayfa.aciklama">Etiketteki içerikleri resmi kaynaklarla karşılaştırır; onay vermez.</p>
 
 <details id="pd"><summary id="profsum" data-i18n="profil.baslik">Profilim</summary><div class="kisayol"><div id="kayitbar"></div><div id="rozetbar"></div><div id="eklebar"></div><div id="toplulukbar"></div><div id="aylikbar"></div></div><div id="profil" class="mut" data-i18n="ortak.yukleniyor">Yükleniyor…</div></details>
 
@@ -36,7 +37,7 @@
 <div id="cropwrap"><img id="pre" alt="Seçilen fotoğraf" data-i18n-attr="alt:foto.secilen"><div id="crop" aria-hidden="true"><span class="h" data-h="nw"></span><span class="h" data-h="n"></span><span class="h" data-h="ne"></span><span class="h" data-h="e"></span><span class="h" data-h="se"></span><span class="h" data-h="s"></span><span class="h" data-h="sw"></span><span class="h" data-h="w"></span><span class="mv" data-h="move"></span></div></div>
 <div id="cropbar" class="row"><span data-i18n="foto.kirp">Köşeleri sürükleyerek yalnızca içerik listesini çerçeveye alın; bırakınca yeniden okunur.</span><button type="button" class="alt" id="cropreset" data-i18n="foto.tumunu">Tümünü seç</button></div>
 <div class="row baglar"><button type="button" class="alt" id="karsla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg><span data-i18n="kars.dugme">Karşılaştır</span></button><button class="alt" id="ornek" data-i18n="sayfa.ornek">Örnek metin dene</button></div>
-<div id="st"></div>
+<div id="st" role="status" aria-live="polite"></div>
 
 <div id="son" class="son" hidden></div>
 

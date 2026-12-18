@@ -78,7 +78,7 @@ function karsOpen(pre,ret){
   go.onclick=function(){if(sel.length!==2)return;var p=sel.slice();closeSheet();showCompare(p[0],p[1])};
   body.appendChild(go);
   var cl=el("button","alt kclr",t("kars.temizle"));cl.type="button";
-  cl.onclick=function(){histStore([]);HCUR=null;closeSheet();ST.textContent=t("kars.silindi");if(typeof sonCiz==="function")sonCiz()};
+  cl.onclick=function(){if(!confirm(t("kars.temizle_onay")))return;histStore([]);HCUR=null;closeSheet();ST.textContent=t("kars.silindi");if(typeof sonCiz==="function")sonCiz()};
   body.appendChild(cl);
   body.appendChild(el("div","how",t("kars.gizlilik",{n:KARS_AYAR.gecmisBoyut})));
   upd();
