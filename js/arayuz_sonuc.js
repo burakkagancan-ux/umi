@@ -257,4 +257,4 @@ var SONUC_KAYDIR=0;
 function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")}
 /* fotoTemizle sonraki betikte (arayuz_sayfa.js) tanımlı: defer betikleri arasında dokunulursa henüz yoktur, o anda temizlenecek fotoğraf da
    yoktur (18.12.2026: "fotoTemizle is not defined", örnek tarama hiç çalışmıyordu; test/arayuz/15_erken_tiklama.js) */
-$("ornek").onclick=function(){HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+$("ornek").onclick=function(){if(typeof faOlay==="function")faOlay("tarama",{tur:MODE,kaynak:"ornek"});HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};

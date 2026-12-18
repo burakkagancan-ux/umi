@@ -1,0 +1,37 @@
+{
+  "ad": "Umi",
+  "yigin": "capacitor",
+  "magazalar": [
+    "apple"
+  ],
+  "ios_paket": "com.burakkagancan.umi",
+  "ipad": true,
+  "ozellikler": {
+    "reklam": false,
+    "izleme": false,
+    "satin_alma": false,
+    "abonelik": false,
+    "hesap": false,
+    "mikrofon": false,
+    "cokme_raporu": false,
+    "kisisel_hesap": false,
+    "sdk": [
+      "Firebase Analytics"
+    ]
+  },
+  "yollar": {
+    "lib": "../js",
+    "info_plist": "ios/App/App/Info.plist",
+    "manifest": "ios-kaynak/PrivacyInfo.xcprivacy",
+    "uzanti": [
+      ".js"
+    ]
+  },
+  "web": {
+    "gizlilik": "https://littlehazelnut.com/umi/gizlilik/",
+    "gizlilik_kodda": "littlehazelnut.com/umi/gizlilik/",
+    "silme_basligi": "Delete Your Data",
+    "destek": "https://littlehazelnut.com/umi/destek/"
+  },
+  "elle": {}
+}

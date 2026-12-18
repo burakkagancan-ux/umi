@@ -126,3 +126,15 @@ details[open]>:not(summary){animation:ac .2s ease-out}
 @keyframes tkpatla{0%{opacity:1;transform:translate(-50%,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--r))}}
 @keyframes tkyuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}button,.btn,label.camera{transition:none}button:not(:disabled):active,.btn:active,label.camera:active{transform:none}.sekme-isaret.kay{transition:none}.rozetkut .rzs.buyuk::after{display:none}.tkkonfeti,.tkhal{display:none}@view-transition{navigation:none}}
+/* iOS uygulamasında Google Analytics izni (js/uygulama_olcum.js faSoru, 17.12.2026): alttan kutu, iki eşit düğme */
+.faonay{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.faonay-pn{display:flex;flex-direction:column;width:100%;max-width:560px;max-height:100vh;max-height:100dvh;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.faonay-g{flex:1 1 auto;min-height:0;overflow-y:auto}
+.faonay-pn h2{margin:0 0 8px;font:700 1.15rem/1.3 var(--hf)}
+.faonay-pn p{margin:0 0 10px;line-height:1.5}
+.faonay-not{color:var(--mute);font-size:.9rem}
+.faonay-b{flex:none;display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:12px}
+.faonay-d{flex:1 1 8em;min-width:0;min-height:44px;padding:6px 10px;overflow-wrap:anywhere;border-radius:12px;border:1.5px solid var(--ok);background:var(--card);color:var(--ok);font:600 1rem var(--bf);cursor:pointer}
+.faonay-d:last-child{background:var(--ok);color:var(--card)}
+.faonay-d:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media (max-height:420px),(max-width:300px){.faonay-pn{padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}.faonay-pn h2{font-size:1rem}}
