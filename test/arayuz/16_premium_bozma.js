@@ -83,6 +83,71 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!errs.length,'Y2b: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
+  // ---- 19.12.2026 bozma turu (aile yalnız Premium açıkken) B1-B5: koddan önce yazıldı, düştüğü görüldü
+  const TARAMA=[{id:'h1',mode:'gida',text:SUT,t:Date.now()-60000},{id:'h2',mode:'gida',text:'İçindekiler: buğday unu, su, tuz.',t:Date.now()-30000}];
+  // B1 (O1): Premium sayfa açıkken (Profilim, analiz yok) biter: hiçbir eylem olmadan Profilim kilitli duruma geçer (Ben seçili, not, Ayşe kilitli)
+  // B2 (O4): kilitli üye Premium olmadan da silinebilir (silme hakkı ücretli değil)
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+2500,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html#profil');await p.waitForSelector('#profil .aileseg');
+    let gecti=false;try{await p.waitForSelector('#profil .ailekilit',{timeout:8000});gecti=true}catch(e){}
+    ok(gecti,'B1: Premium sayfa açıkken bitti, Profilim kilitli duruma geçmedi (not yok)');
+    ok(await p.locator('#profil .aileseg [aria-checked=true]').textContent().catch(()=>'')==='Ben','B1: bitişten sonra seçili profil Ben değil');
+    ok(!/^Ayşe ·/.test(await p.locator('#profsum').textContent().catch(()=>'')),'B1: bitişten sonra profil özeti hâlâ Ayşe');
+    p.on('dialog',d=>d.accept());
+    const sil=p.getByRole('button',{name:/Ayşe.*sil|Sil.*Ayşe/i});
+    ok(await sil.count()>0,'B2: Premium yokken kilitli üye Ayşe için silme düğmesi yok');
+    if(await sil.count()){await sil.first().click();const ai=await depo(p,'aile');ok(ai&&ai.uyeler.length===0,'B2: silme onaylandı ama Ayşe depoda duruyor: '+JSON.stringify(ai))}
+    ok(!errs.length,'B1/B2: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // B3 (O2+O3): Premium bitmiş, depoda Ayşe seçili; karşılaştırma Ben'e göre yapılır ve kilit notu görünür
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:BITMIS,profil:{al:['allergen_gluten']},aile:AILE,taramalar:TARAMA});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof karsReady==='function'&&karsReady('gida'),null,{timeout:15000});
+    await p.evaluate(()=>showCompare('h1','h2'));
+    await p.waitForSelector('#kars h2',{state:'attached'});
+    const tx=await p.locator('#kars').textContent();
+    ok(/Aile profilleri Premium ile kullanılır/.test(tx),'B3: karşılaştırmada kilit notu yok');
+    ok(!/Süt içerir/.test(tx),'B3: karşılaştırma kilitli üyenin (Ayşe, süt) seçimlerine göre: '+tx.slice(0,300));
+    ok(/Gluten/.test(tx),'B3: karşılaştırmada Ben\'in gluten uyarısı yok');
+    ok(!errs.length,'B3: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // B4 (O2): Premium'dayken Ayşe yüklü, sayfa açıkken biter; karşılaştırma bitişten sonra Ben'e göre (yüklü PROF Ayşe'de kalmaz)
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+2000,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE,taramalar:TARAMA});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof karsReady==='function'&&karsReady('gida'),null,{timeout:15000});
+    await p.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('premium'));return Date.now()>d.bitis+300},null,{timeout:6000});
+    await p.evaluate(()=>showCompare('h1','h2'));
+    await p.waitForSelector('#kars h2',{state:'attached'});
+    const tx=await p.locator('#kars').textContent();
+    ok(!/Süt içerir/.test(tx),'B4: Premium bittikten sonra karşılaştırma hâlâ Ayşe\'ye göre: '+tx.slice(0,300));
+    ok(!errs.length,'B4: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // B5 (D1): sahte mağazadan satın alınca odak sayfada bir düğmede kalır (BODY'ye düşmez)
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:BITMIS,profil:{al:['allergen_gluten']},aile:AILE});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html?magaza=sahte#profil');await p.waitForSelector('#profil .aileseg');
+    await p.getByRole('radio',{name:'Ayşe',exact:true}).click();
+    const dlg=p.getByRole('dialog',{name:'Umi Premium'});await dlg.waitFor({timeout:4000});
+    await dlg.getByRole('button',{name:/Devam|Continue/}).first().click();
+    try{await p.waitForSelector('#profil .aileseg [aria-checked=true]:text-is("Ayşe")',{timeout:6000})}catch(e){}
+    await p.waitForTimeout(300);
+    const od=await p.evaluate(()=>document.activeElement&&document.activeElement.tagName);
+    ok(od&&od!=='BODY','B5: satın almadan sonra odak BODY\'ye düştü');
+    ok(!errs.length,'B5: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
   // ---- D1 + O1: "Ben" adıyla üye eklenmez; iki sekmede ekleme ve alerji değişikliği birbirini ezmez
   {
     const ctx=await br.newContext(opt);
