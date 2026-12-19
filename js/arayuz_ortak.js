@@ -101,7 +101,7 @@ function ortakOkunanDugme(){
 /* mod verilirse: başka hiçbir şey tanınmasa da metinde BULUNAN kişisel eşleşmeler (Profilim'de elle eklenen alerjen, Kaçındıklarım)
    iletinin altında gösterilir (zenginleştirme 19.12.2026: temizlikte tanınmayan metinde eklenen alerjen sessizce kayboluyordu) */
 function ortakBosSonuc(box,msg,mod){
-  box.textContent="";box.appendChild(el("p","bosmsg",msg));
+  box.textContent="";var kn=typeof aileKilitNot==="function"?aileKilitNot():null;if(kn)box.appendChild(kn);box.appendChild(el("p","bosmsg",msg));
   if(mod&&typeof PROF!=="undefined"){var m=$("metin").value;[ozelKartVeri(m,PROF),kacinKartVeri(m,PROF,mod)].forEach(function(v){if(v&&(v.cls==="r"||v.cls==="y"))box.appendChild(kartEl(v))})}
   box.appendChild(ortakOkunanDugme());
 }

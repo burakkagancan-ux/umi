@@ -1,6 +1,6 @@
 // Arayüz testi, 16. grup: Umi Premium bozma turu bulgularının gerileme testi (18.12.2026, Reality Checker; belgeler/mimari/etiket_oku.md "Umi Premium").
 // E1: Premium açıkken biterse seçili aile üyesinin profili "Ben"in kaydının üstüne yazılıyordu (Ben'in alerjisi siliniyordu).
-// Y1: Premium bitince aile üyesinin kişisel alerji uyarısı sessizce kayboluyordu (ilke: kişisel uyarılar ücretli katmana girmez).
+// Y1: Premium bitince aile üyesinin kişisel alerji uyarısı sessizce kayboluyordu. 19.12.2026 kuralı: aile profilleri yalnız Premium açıkken; geçiş görünür notla.
 //     Karar: Premium yalnız YENİ üye eklemek için; var olan üyeler hep seçilir, uyarıları çıkar.
 // Y2: satın alma ekranında birincil "Devam et" (ve seçili planın fiyatı) 320x568'de ve büyük yazıda kaydırmadan görünmüyordu.
 // O1: iki sekmede aile kaydı birbirini eziyordu. O3: fiyatlar gelmeden "Devam et" etkindi. D1: "Ben" adıyla ikinci "Ben" eklenebiliyordu.
@@ -38,27 +38,49 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!errs.length,'E1: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
-  // ---- Y1: Premium bitmiş; Ayşe hâlâ seçilebilir ve seçili, süt uyarısı çıkar, "Profil: Ayşe" yazar; ekleme Premium ister
+  // ---- Y1 (kural 19.12.2026, kullanıcı kararı: aile profilleri yalnız Premium açıkken): Premium bitmiş, Ayşe seçiliydi →
+  // kullanılan profil Ben, Ayşe kilitli ama silinmemiş, not görünür (sessiz değil: 18.12 Y1 bulgusu), sonuç Ben'e göre; Ayşe'ye dokunmak ve ekleme Premium ister
   {
     const ctx=await br.newContext(opt);
     await tohum(ctx,{premium:BITMIS,profil:{al:['allergen_gluten']},aile:AILE});
     const p=await ctx.newPage(),errs=watch(p);
     await p.goto(B+'ocr.html#profil');await p.waitForSelector('#profil .aileseg');
     const ad=await p.locator('#profil .aileseg [role=radio]').allTextContents();
-    ok(ad.join('|')==='Ben|Ayşe','Y1: Premium bitince aile üyeleri seçicide yok: '+ad.join('|'));
-    ok(await p.locator('#profil .aileseg [aria-checked=true]').textContent()==='Ayşe','Y1: Premium bitince seçili üye Ben\'e döndü');
-    ok(/^Ayşe ·/.test(await p.locator('#profsum').textContent().catch(()=>'')),'Y1: profil özetinde seçili üyenin adı yok');
+    ok(ad.join('|')==='Ben|Ayşe','Y1: Premium bitince aile üyesi seçiciden kalktı (silinmemeli, kilitli görünmeli): '+ad.join('|'));
+    ok(await p.locator('#profil .aileseg [aria-checked=true]').textContent()==='Ben','Y1: Premium bitince kullanılan profil Ben\'e dönmedi');
+    ok(!/^Ayşe ·/.test(await p.locator('#profsum').textContent().catch(()=>'')),'Y1: Premium bitmişken profil özetinde üyenin adı var');
+    ok(await p.locator('#profil .ailekilit').isVisible(),'Y1: Profilim\'de "Premium ile kullanılır" notu yok (sessiz geçiş)');
+    await p.getByRole('radio',{name:'Ayşe',exact:true}).click();
+    ok(await p.getByRole('dialog',{name:'Umi Premium'}).isVisible(),'Y1: kilitli üyeye dokunmak satın alma ekranını açmadı');
+    await p.keyboard.press('Escape');
     await p.getByRole('link',{name:'Etiket Oku',exact:true}).click();
     await p.getByRole('radio',{name:'Gıda'}).click();
     await p.evaluate(t=>{const m=document.getElementById('metin');m.value=t;m.dispatchEvent(new Event('input',{bubbles:true}));if(typeof run==='function')run()},SUT);
     await p.waitForSelector('#sonuc .ozet');
     const tx=await p.locator('#sonuc').innerText();
-    ok(/Seçtiğiniz alerjen var/.test(tx),'Y1: Premium bitince aile üyesinin süt alerjisi uyarısı çıkmadı');
-    ok(/Profil: Ayşe/.test(tx),'Y1: sonuçta "Profil: Ayşe" yok');
+    ok(!/Profil: Ayşe/.test(tx),'Y1: Premium bitmişken sonuçta "Profil: Ayşe" var');
+    ok(/Aile profilleri Premium ile kullanılır/.test(tx),'Y1: sonuçta "Premium ile kullanılır" notu yok');
+    const ai=await depo(p,'aile'),ay=ai&&ai.uyeler.find(u=>u.id==='u1');
+    ok(ay&&JSON.stringify(ay.p.al)==='["allergen_milk"]','Y1: Premium bitince Ayşe\'nin kaydı değişti/silindi: '+JSON.stringify(ay));
+    ok(JSON.stringify((await depo(p,'profil')).al)==='["allergen_gluten"]','Y1: Ben\'in kaydı değişti');
     await p.getByRole('link',{name:'Profilim',exact:true}).click();
     await p.getByRole('button',{name:/Aile üyesi ekle/}).click();
     ok(await p.getByRole('dialog',{name:'Umi Premium'}).isVisible(),'Y1: Premium değilken "Aile üyesi ekle" satın alma ekranını açmadı');
     ok(!errs.length,'Y1: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // ---- Y2b: Premium sayfa açıkken biter; sonraki analiz üyeye göre değil Ben'e göre yapılır ve not çıkar (run → aileGecerli)
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+2500,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html');await p.getByRole('radio',{name:'Gıda'}).click();
+    await p.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('premium'));return Date.now()>d.bitis},null,{timeout:6000});
+    await p.evaluate(t=>{const m=document.getElementById('metin');m.value=t;m.dispatchEvent(new Event('input',{bubbles:true}));if(typeof run==='function')run()},SUT);
+    await p.waitForSelector('#sonuc .ozet');
+    const tx=await p.locator('#sonuc').innerText();
+    ok(!/Profil: Ayşe/.test(tx)&&/Aile profilleri Premium ile kullanılır/.test(tx),'Y2b: Premium sayfa açıkken bitince analiz hâlâ üyeye göre ya da not yok: '+tx.slice(0,200));
+    ok(!errs.length,'Y2b: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
   // ---- D1 + O1: "Ben" adıyla üye eklenmez; iki sekmede ekleme ve alerji değişikliği birbirini ezmez

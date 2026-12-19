@@ -14,7 +14,11 @@ Kullanıcı isteği: "rakiplerden bir tık ucuz olsun; Intona'daki gibi ilk 100'
 
 Not: Aynı ürünün birden çok fiyatı mağazada eski/yeni ya da denemeli fiyat basamaklarıdır; sayfa hangisinin bugün satıldığını ayırmıyor (doğrulanmadı).
 
-## Öneri (seçildi; doğrulanmadı: satış verisi yok)
+## Onaylanan fiyatlar (kullanıcı kararı 19.12.2026)
+
+Aylık 2,49 $, yıllık 12,99 $ ve kurucu kademeleri 1–3 (9,99 / 19,99 / 24,99 $) aşağıdaki öneriyle aynen onaylandı. Normal ömür boyu fiyatı (umi_omur_t4, kurucu kademeleri dolduktan sonra) **49,99 $** oldu; önerilen 29,99 $ değil. Aynı karar: aile profilleri yalnızca Premium açıkken kullanılır (belgeler/mimari/etiket_oku.md, Aile).
+
+## Öneri (18.12.2026; seçildi; doğrulanmadı: satış verisi yok)
 
 | Ürün | Kimlik | ABD fiyatı | Gerekçe (türetildi: yukarıdaki tablodan) |
 |---|---|---|---|
@@ -23,7 +27,7 @@ Not: Aynı ürünün birden çok fiyatı mağazada eski/yeni ya da denemeli fiya
 | Ömür boyu, kurucu 1 (ilk 100) | umi_omur_t1 | 9,99 $ | Yıllıktan ucuz: ilk alıcıya güçlü neden (Intona t1 düzeni) |
 | Ömür boyu, kurucu 2 (sonraki 1000) | umi_omur_t2 | 19,99 $ | ~1,5 yıllık |
 | Ömür boyu, kurucu 3 (sonraki 5000) | umi_omur_t3 | 24,99 $ | ~2 yıllık |
-| Ömür boyu, normal (sonra) | umi_omur_t4 | 29,99 $ | ~2,3 yıllık (fiyat değerlendirmesi 25.11.2026: Intona'nın 1,33 katı düşük bulunmuştu); Think Dirty ömür boyu 199 $ |
+| Ömür boyu, normal (sonra) | umi_omur_t4 | 29,99 $ (onaylanan: 49,99 $) | ~2,3 yıllık (fiyat değerlendirmesi 25.11.2026: Intona'nın 1,33 katı düşük bulunmuştu); Think Dirty ömür boyu 199 $ |
 
 - Aile ayrı katman değil, Premium'un içinde (kullanıcı listesi 18.12.2026); FIYAT_DEGERLENDIRMESI_2026-11-25.md'deki "Aile yıllık 39,99 $ ayrı katman" önerisinin yerine.
 - Yıllıkta 7 gün ücretsiz deneme önerilir (Fig ve Think Dirty'de deneme var; Breathsail önerisiyle aynı).
