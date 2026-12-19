@@ -98,7 +98,7 @@ async function yokDene(br,B,opt,ok,dil,ad){
       await kartYok(p,'kayıtlı ürünün kendisi açıldı');await p.close();
     }
     // Kontrol: aynı bağlamda gerçekten tehlikeli bir karışım kartı çıkıyor (ör. klor kayıtlı değilse amonyak kaydedilip klor taranır)
-    await kaydet(ctx,B,d,'amonyak');
+    if(ad!=='tehlikesiz')await kaydet(ctx,B,d,'amonyak');   // "tehlikesiz"de amonyaklı zaten kayıtlı (düğmesi "Kaydedildi" olur)
     const {p}=await tara(ctx,B,d,d.metin.klor);
     const t=await metin(p,t=>norm(t,d).includes(norm(d.baslik,d)));
     ok(norm(t,d).includes(norm(d.baslik,d)),et+': kontrol: kayıtlı amonyaklı + taranan klorlu için kart çıkmadı (olumsuz denetim boşa geçerdi)');
