@@ -57,7 +57,9 @@ module.exports=async({br,B,opt,ok})=>{
     const IKI='Su, sodyum hipoklorit, amonyak.';
     await p.goto(B+'ocr.html');await p.click('[data-tur="tem"]');await p.waitForFunction(()=>typeof TIDX!=='undefined'&&TIDX);
     await yaz(p,IKI);await kaydet(p,'Iki Sinif');
-    await yaz(p,IKI+' ');await p.waitForSelector('#sonuc .resbar');
+    // Yeni sayfa, aynı metin yeniden taranır: kayıttan sonraki çizim (genel karıştırma kartı çizilince sonuç tamam)
+    await p.goto(B+'ocr.html');await p.click('[data-tur="tem"]');await p.waitForFunction(()=>typeof TIDX!=='undefined'&&TIDX);
+    await yaz(p,IKI);await p.waitForFunction(()=>document.querySelector('#sonuc .resbar')&&/klor/i.test(document.getElementById('sonuc').textContent));
     const kendi=await p.evaluate(()=>/Kaydettiğiniz Ürünlerle Karıştırmayın/i.test(document.getElementById('sonuc').textContent));
     ok(!kendi,'K3: ürünün kendisi (aynı metin) karışım kartı verdi');
     await yaz(p,"Su, sodyum hipoklorit (%5'ten az), sabun.");
