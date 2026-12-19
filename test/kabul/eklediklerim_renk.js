@@ -131,7 +131,7 @@ function png(w,h){
 
 // Gerçek ekleme akışı (Türkçe arayüz). Döner: gönderilen katkıcı kimliği ya da null
 async function urunEkle(ctx,B,ok){
-  const {p,urun,errs}=await sayfa(ctx,B+'ocr.html');
+  const {p,urun,errs}=await sayfa(ctx,B+'ocr.html?ornek=1');
   await p.getByRole('button',{name:'Barkod okut'}).click();
   const kutu=p.getByLabel('Barkod numarası');
   ok(await gorunur(kutu,3000),'ekleme akışı: "Barkod numarası" kutusu görünmüyor');
@@ -160,7 +160,7 @@ async function ekranMetni(p,d){
 }
 // Profilim'i açar, Eklediklerim düğmesini bulur
 async function profil(ctx,B,durum){
-  const r=await sayfa(ctx,B+'ocr.html#profil',durum);
+  const r=await sayfa(ctx,B+'ocr.html?ornek=1#profil',durum);
   await r.p.waitForTimeout(800);
   return r;
 }
@@ -173,7 +173,7 @@ async function ekleAc(r,d){
   return r;
 }
 async function dilSec(ctx,B,dil,ok){
-  const {p}=await ac(ctx,B+'ocr.html#profil');
+  const {p}=await ac(ctx,B+'ocr.html?ornek=1#profil');
   const s=p.getByLabel(/Dil · Language/);
   ok(await gorunur(s,5000),'"Dil · Language" seçimi görünmüyor');
   await s.first().selectOption({label:dil});
@@ -306,7 +306,7 @@ module.exports=async({br,B,opt,ok})=>{
                                ['Koyu',{zemin:'#111314',kart:'#1F272A',yazi:'#C2AE93',dz:'#363A39'}]]){
           const e=tema+' tema';
           {
-            const {p}=await ac(ctx,B+'ocr.html#profil');
+            const {p}=await ac(ctx,B+'ocr.html?ornek=1#profil');
             const g=p.getByLabel('Görünüm');
             ok(await gorunur(g,5000),e+': Profilim\'de "Görünüm" seçimi yok');
             await g.first().selectOption({label:tema});
@@ -315,7 +315,7 @@ module.exports=async({br,B,opt,ok})=>{
           }
           // Profilim
           {
-            const {p,errs}=await ac(ctx,B+'ocr.html#profil');
+            const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1#profil');
             await p.waitForTimeout(1000);
             const ay=p.getByRole('button',{name:/Aylık Özetim/}),ek=p.getByRole('button',{name:/Eklediklerim/});
             const al=p.getByText('Alerjenler',{exact:true});
@@ -347,7 +347,7 @@ module.exports=async({br,B,opt,ok})=>{
           }
           // Etiket Oku: sayfa zemini ve sonuç kartı
           {
-            const {p,errs}=await ac(ctx,B+'ocr.html');
+            const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
             await p.getByText('Örnek metin dene',{exact:true}).click();
             const oz=p.getByText('Özet',{exact:true});
             ok(await gorunur(oz,8000),e+': örnek metinden sonuç ("Özet" kartı) gelmedi');

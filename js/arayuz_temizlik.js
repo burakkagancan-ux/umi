@@ -60,7 +60,8 @@ function tSummaryCard(S,A){
   function row(label,val,cls){ozetSatir(d,label,val,cls)}
   function lst(a){return a.length?t("ortak.say_liste",{n:a.length,l:a.join(", ")}):t("ortak.bulunamadi")}
   var n=A.hazards.length;
-  row(t("tem.ozet.ifade"),n?t(S.info.length?"tem.ozet.ifade_say_bilgi":"tem.ozet.ifade_say",{n:n,r:S.red.length,y:S.yellow.length,i:S.info.length}):t("ortak.bulunamadi"),S.red.length?"r":S.yellow.length?"y":"");
+  // Uyarı/dikkat sayısı en üstteki özet kartında; yalnız bilgi ifadesi varsa (sayısı orada yok) burada yazılır (18.12.2026, tasarım)
+  if(!n)row(t("tem.ozet.ifade"),t("ortak.bulunamadi"));else if(S.info.length)row(t("tem.ozet.ifade"),t("tem.ozet.ifade_say_bilgi",{n:n,r:S.red.length,y:S.yellow.length,i:S.info.length}),S.red.length?"r":S.yellow.length?"y":"");
   row(t("tem.ozet.kelime"),A.signal==="tehlike"?t("tem.ozet.tehlike"):A.signal==="dikkat"?t("tem.ozet.dikkat_kelime"):t("tem.ozet.okunmadi"),A.signal==="tehlike"?"r":A.signal==="dikkat"?"y":"");
   var g=A.groups.filter(function(x){return !x.neg});
   row(t("tem.ozet.grup"),g.length?t("ortak.say_liste",{n:g.length,l:g.map(function(x){return tGrupAd(x.g)}).join(", ")}):t("ortak.bulunamadi"));

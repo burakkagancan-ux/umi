@@ -37,7 +37,7 @@ function png(w,h){
 
 // Sayfayı açar, Worker'ı taklit eder. Döner: {p, errs, istekler:[gövde]}
 async function sayfa(ctx,B,yanit){
-  const {p,errs}=await ac(ctx,B+'ocr.html');
+  const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
   const istekler=[];
   await p.route(/inapp-ocr-[^/]*\.workers\.dev/,r=>{
     const q=r.request();let g=null;

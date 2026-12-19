@@ -20,6 +20,14 @@ const gruplar=[
 (async()=>{
   const br=await chromium.launch();
   const opt={viewport:{width:390,height:844},serviceWorkers:'block',locale:'tr-TR'};
+  // Arayüz grupları (test/arayuz/; kabul testleri değil): "Örnek metin dene" kullanıcıdan gizli, testte ?ornek=1 bayrağıyla görünür
+  // (js/magaza.js testBayrak; 18.12.2026). Gruplar Premium açık koşar: günde 5 ücretsiz karşılaştırma/geçmiş sınırı eski grupların
+  // akışlarını keserdi; ücretsiz yol test/premium.js (birim) ve test/kabul/onyuz_premium.js'te sınanır. Grup kendi premium kaydını yazarsa o geçerli.
+  const TEST_INIT=()=>{try{sessionStorage.setItem('umi_ornek','1');if(!localStorage.getItem('premium'))localStorage.setItem('premium',JSON.stringify({plan:'omur',kaynak:'test'}))}catch(e){}};
+  const arayuzBr=new Proxy(br,{get(h,k){
+    if(k==='newContext')return async(...a)=>{const c=await h.newContext(...a);await c.addInitScript(TEST_INIT);return c};
+    if(k==='newPage')return async(...a)=>{const p=await h.newPage(...a);await p.addInitScript(TEST_INIT);return p};
+    const v=h[k];return typeof v==='function'?v.bind(h):v}});
   let n=0,fail=0;
   // Aynı anda en çok ESZAMAN grup koşar (varsayılan: işlemci sayısı, en az 2; ARAYUZ_ESZAMAN ile değişir).
   // Sınırsız koşuda 48 grup tek tarayıcıda birlikte açılıyor, 4 çekirdekli CI'da her koşuda başka bir zaman aşımı düşüyordu (gözlem 0276).
@@ -31,7 +39,7 @@ const gruplar=[
     await new Promise(r=>server.listen(0,r));
     const B='http://localhost:'+server.address().port+'/';
     const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA ['+ad+']',m)}};
-    try{await require(g)({br,B,opt,ok,server})}
+    try{await require(g)({br:g.startsWith(D)?arayuzBr:br,B,opt,ok,server})}
     catch(e){fail++;console.log('HATA ['+ad+'] durdu:',e.message,(e.stack||'').split('\n').filter(l=>/\/test\/(arayuz|kabul)\//.test(l)).join(' | '))}
     await new Promise(r=>{server.close(r);server.closeAllConnections()});
     return ad+' '+((Date.now()-bas)/1000).toFixed(1)+' sn';

@@ -23,15 +23,18 @@ function sonCiz(){
       if(!x.oz.u&&!x.oz.d){oz.appendChild(cmpIcon(0));oz.appendChild(document.createTextNode(t("risk.yok")))}
     }
     b.appendChild(oz);
-    b.onclick=function(){sonAc(x)};
+    b.onclick=function(){sonAc(x,b)};
     box.appendChild(b);
   });
   box.appendChild(el("div","how it",t("son.not",{n:SON_EN_FAZLA})));
   if(dz){var h=histLoad();h.forEach(function(y){a.forEach(function(x){if(x.id===y.id&&x.oz&&!y.oz)y.oz=x.oz})});histStore(h)}
 }
 /* Satır: metin kutuya konur, tür seçilir, analiz edilir. HMOD "gor": geçmişe yazılmaz; HCUR: sonra elle düzeltilirse aynı kayıt güncellenir */
-function sonAc(x){
+/* Geçmişi görme Premium değilken her tür için günde 5 (js/premium.js); hak yoksa satın alma ekranı, sonuç açılmaz (18.12.2026) */
+function sonAc(x,ret){premiumKapi("gecmis",x.mode||"gida",function(kalan){sonAcHak(x,kalan)},ret)}
+function sonAcHak(x,kalan){
   if(CMP_IDS)closeCompare();
+  if(kalan!=null&&typeof ST!=="undefined"&&ST)setTimeout(function(){ST.textContent=t("prem.kalan_gecmis",{n:kalan})},0);
   fotoTemizle();
   $("metin").value=x.text;HSCAN=false;HMOD="gor";HCUR=x.id;HGOR={mode:x.mode||"gida",text:x.text.trim()};
   if(MODE!==(x.mode||"gida"))setMode(x.mode||"gida",true);else run();

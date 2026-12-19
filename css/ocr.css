@@ -104,7 +104,7 @@ a.ans{display:flex;align-items:center;justify-content:center;min-height:44px;mar
 body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 .kback{margin:4px 0 0}
 .ic{display:inline-block;flex:0 0 auto;width:18px;height:18px;margin-inline-end:6px;vertical-align:-3px;background:no-repeat center/contain}
-.ic.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%231F4D3A'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.ic.y{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5L23 21.5H1z' fill='%238A5A00'/%3E%3Cpath d='M12 9v6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.2' r='1.4' fill='%23fff'/%3E%3C/svg%3E")}.ic.r{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23A4470B'/%3E%3Cpath d='M12 6.5v7' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.2' r='1.5' fill='%23fff'/%3E%3C/svg%3E")}
+.ic.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%231F4D3A'/%3E%3Cpath d='M7.5 16.5c0-5.2 3.4-8.6 9-9-.2 5.4-3.6 8.8-9 9z' fill='%23fff'/%3E%3Cpath d='M7.5 16.5l4.6-4.6' stroke='%231F4D3A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")}   /* doğal kaynaktan: yaprak (U6, 18.12.2026; onay işareti "güvenli" okunuyordu) */
 .ic.u{border:2px dashed var(--notr);border-radius:50%}
 .ic.n{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%238A8F8B'/%3E%3Cpath d='M7.5 12h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
@@ -172,8 +172,10 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
    (ekran okuyucu "Kaydedilen Ürünlerim, 3 ürün" okur) */
 .kisayol .kayitac{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:start;gap:8px;height:100%;margin:0;padding:11px 12px;border:0;border-radius:16px;background:var(--sunk);min-height:0}
 .kisayol .kayitac>svg,.kisayol .kayitac>.rzs{width:32px;height:32px;padding:7px;border-radius:10px;background:var(--card);box-sizing:border-box}
-.kisayol .kayitac .kt{display:contents}.kisayol .kayitac .kt>b{grid-column:1/-1;font-size:12.5px;line-height:1.25}
-.kisayol .kayitac .kt>.mut{grid-row:1;grid-column:2;font-size:11px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Başlık simgenin yanında, durum/adet altında (U14, 18.12.2026: durum başlığın üstündeydi, metin iki satırda kesiliyordu) */
+.kisayol .kayitac .kt{display:contents}.kisayol .kayitac .kt>b{grid-row:1;grid-column:2;font-size:12.5px;line-height:1.25}
+.kisayol .kayitac .kt>.mut,.kisayol .kayitac .kt>.say{grid-row:2;grid-column:1/-1}
+.kisayol .kayitac .kt>.mut{font-size:11px;line-height:1.3}
 .kisayol .kayitac .kt>.say{font-size:12px;font-weight:600;color:var(--c,var(--ink));font-variant-numeric:tabular-nums}
 .pbol{margin:24px 0 0}.pbol>h2{font-size:17.5px;margin:0 4px}.pbol>p.mut{margin:2px 4px 8px}.pbol>h2+div{margin-top:8px}
 .plist{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
@@ -213,7 +215,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 /* Profilim renkleri (14.10.2026, kullanıcı isteği: "biraz daha renkli"): her kısayol ve bölüm kendi renginde; risk renkleri (kırmızı, turuncu, sarı) kullanılmaz; Aylık Özetim kahve (22.10.2026, kullanıcı seçimi: Eklediklerim ile aynı camgöbeğiydi) */
 #pd{--c-kay:#004F46;--b-kay:#E6EDEC;--c-roz:#4F4086;--b-roz:#EDECF3;--c-ekl:#007190;--b-ekl:#E6F1F4;--c-top:#005B8D;--b-top:#E6EFF4;--c-uy:#8C4C62;--b-uy:#F4EDEF;--c-ki:#005B8D;--b-ki:#E6EFF4;--c-ay:#71502F;--b-ay:#F1EEEA;--c-hk:#525C64;--b-hk:#ECEDEB}
 #kayitbar{--c:var(--c-kay);--b:var(--b-kay)}#rozetbar{--c:var(--c-roz);--b:var(--b-roz)}#eklebar{--c:var(--c-ekl);--b:var(--b-ekl)}#toplulukbar{--c:var(--c-top);--b:var(--b-top)}#aylikbar{--c:var(--c-ay);--b:var(--b-ay);grid-column:1/-1}
-.kisayol .kayitac{background:var(--b,var(--sunk));box-shadow:inset 0 0 0 1px rgba(17,19,20,.04)}
+.kisayol .kayitac{background:var(--b,var(--sunk));box-shadow:inset 0 0 0 1px rgba(17,19,20,.04)}   /* kutular kendi renginde (14.10.2026 kullanıcı isteği; U14'ün zemin önerisi bu yüzden uygulanmadı) */
 .kisayol .kayitac>svg{stroke:var(--onok);background:var(--c,var(--ok));box-shadow:0 2px 6px rgba(17,19,20,.15)}
 .kisayol .kayitac>.rzs{background:var(--card);box-shadow:0 2px 6px rgba(17,19,20,.12)}
 /* Rozet simgesi kutunun içinde ortalı (17.10.2026): iç SVG kutuyu doldurur, satır boşluğu bırakmaz */
@@ -280,8 +282,6 @@ label.camera .cambtn{grid-column:1/-1;display:flex;align-items:center;justify-co
 .ipg>div{background:var(--sunk);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.25;font-weight:500;text-align:center;min-width:0;overflow-wrap:anywhere}
 .ipg svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.sonuclu .ipucu,body.sonuclu #son,#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
-.altbilgi{margin-top:32px;text-align:center}
-.altbilgi button.deneme{min-height:44px;margin:0;padding:0 12px;background:none;border:0;color:var(--mute);font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 .ozet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:6px 0 12px;box-shadow:0 1px 2px rgba(17,19,20,.04)}
 .ozet.r{background:var(--hibg);border-color:var(--hi)}.ozet.y{background:var(--ambbg);border-color:var(--amb)}.ozet.g{background:var(--yesilbg);border-color:var(--yesil)}   /* özet kartı en yüksek durumun açık tonunda (22.10.2026, kullanıcı seçimi); durum yazıda da var. Çerçeve durumun renginde: açık tonlar zemin C ile aynı parlaklıkta, kart çerçevesiz kayboluyordu (bozma turu) */
@@ -349,3 +349,60 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 .sub.acik{margin:0 0 4px;font-size:13.5px}
 #sonuch{scroll-margin-top:8px}
 #sonuc .bosmsg{margin:0 0 10px}#sonuc .okduzelt{min-height:44px;padding:8px 14px}
+
+/* Sonuç varken giriş bölümü tek satır "Yeni Tarama" çubuğu (18.12.2026, tasarım; UI/UX raporu "kapsam dışı": sonuç ekranı 3,2 ekran boyuydu,
+   fotoğraf kartı + ikinci satır + bağlantılar sonucu aşağı itiyordu). .hero/.ikinci/.baglar display:contents: dört eylem aynı ızgarada */
+body.sonuclu .sub.acik{display:none}
+body.sonuclu .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+body.sonuclu .giris>.hero,body.sonuclu .giris>.ikinci,body.sonuclu .giris>.row.baglar{display:contents}
+body.sonuclu .giris>#cropwrap,body.sonuclu .giris>#cropbar,body.sonuclu .giris #ornek{grid-column:1/-1}
+body.sonuclu .giris label.camera,body.sonuclu .giris label.dosya,body.sonuclu .giris button.dosya,body.sonuclu .giris #karsla{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+body.sonuclu .giris label.camera .camic{display:flex;width:auto;height:auto;background:none}
+body.sonuclu .giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
+body.sonuclu .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+body.sonuclu .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
+body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:22px;height:22px;margin:0}
+
+/* Umi Premium (18.12.2026): Profilim satırı, aile profilleri, satın alma ekranı. Güvenlik bilgisi hiçbir yerde kilitlenmez */
+.premkutu{margin:6px 0 12px}
+.premkutu .premac{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;border-radius:16px;border:0;background:var(--ok);color:var(--onok);text-align:start}
+.premkutu.acik{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.premkt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.premkt span{font-size:12.5px;font-weight:500;opacity:.92}
+.premkutu .ok{font-size:22px;line-height:1}
+.premic{display:inline-flex;flex:none;width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
+.premic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.premkutu.acik .premic{background:var(--okbg);color:var(--ok)}
+.aile .aileseg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.aile .ailep{min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.aile .ailep.on{background:var(--ok);color:var(--onok);border-color:var(--ok)}
+.aile .aileekle,.aile .ailesil{margin:4px 8px 0 0}
+.aile .ailesil{color:var(--red);border-color:var(--line)}
+.aileform{display:flex;flex-direction:column;gap:10px}.aileform input{font-size:16px;min-height:44px;width:100%}
+.rprof{margin-inline-end:auto;font-size:12.5px;font-weight:700;color:var(--ok)}
+.prem{display:flex;flex-direction:column;gap:10px}
+.premalt{margin:0;font-size:14px;color:var(--mute)}
+.premneden{margin:0;padding:10px 12px;border-radius:12px;background:var(--ambbg);color:var(--ink);font-weight:600;font-size:13.5px}
+.premlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.premlist li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.premlist .premic,.premhep .premic{background:var(--okbg);color:var(--ok)}
+.premhep{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--mute)}
+.premplan{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.premp{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 10px;width:100%;margin:0;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);text-align:start}
+.premp.on{border:2px solid var(--ok);background:var(--okbg)}
+.premad{font-weight:700;font-size:15px}.premek{grid-row:2;font-size:12px;font-weight:500;color:var(--mute)}.premfy{grid-row:1/3;grid-column:2;font-weight:700;font-size:15px}
+.premkurucu{margin:-2px 0 0;font-size:12.5px;font-weight:700;color:var(--hi)}
+.premnot{margin:0;font-size:13px;color:var(--mute)}
+.premcta{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));z-index:1;display:flex;flex-direction:column;gap:6px;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -1px 0 var(--line)}
+.premal{width:100%;min-height:50px;margin:0;border-radius:14px;font-size:15.5px}
+.premgy{width:100%}
+.premdur{margin:0;font-size:13px;color:var(--red)}.premdur:empty{display:none}
+.premkos{margin:0;font-size:11.5px;color:var(--mute)}
+.premlink{font-size:12px;color:var(--ok)}
+.premkalan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 10px;font-size:13px;color:var(--mute)}
+.premkalan .premkalanb{min-height:36px;padding:4px 10px;font-size:12.5px}
+.pb-ai{--c:var(--ok);--b:var(--okbg)}
+#ornek[hidden]{display:none!important}   /* .baglar button.alt display:inline-flex hidden özniteliğini eziyordu */
+#profil .aile .ailesil{background:none;color:var(--red);border:1.5px solid var(--line)}
+/* Dar ekranda (320 px, büyük yazı) dört sütunda sözcükler heceden bölünüyordu: iki sütun, sözcük bölünmez (bozma turu, 18.12.2026) */
+@media (max-width:360px){body.sonuclu .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body.sonuclu .giris label,body.sonuclu .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
+.kprof{margin:-4px 0 10px}

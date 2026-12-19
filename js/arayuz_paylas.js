@@ -5,6 +5,8 @@ var PAY_SRC=null,PAY_LOGO=null;
 function payBar(box,src){
   PAY_SRC=src;
   var bar=el("div","resbar");   // başlık sayfadaki "Sonuç" (h2); bar yalnızca düğmeleri taşır
+  var au=typeof aileSecili==="function"?aileSecili():null;   // aile üyesi seçiliyse kişisel uyarıların kimin için olduğu yazılır (Premium)
+  if(au)bar.appendChild(el("span","rprof",t("aile.sonuc",{ad:au.ad})));
   var acts=el("span","racts");bar.appendChild(acts);
   if(typeof kayitBtn==="function")acts.appendChild(kayitBtn(src.mode));   // Kaydet (js/arayuz_kayit.js)
   if(!PAYLAS_AYAR.acik){box.insertBefore(bar,box.firstChild);return}
@@ -53,7 +55,8 @@ function payOpen(ret){
   var chk=null;
   if(src.personal.length){
     var lb=el("label","pc paychk");chk=document.createElement("input");chk.type="checkbox";chk.checked=false;
-    lb.appendChild(chk);lb.appendChild(document.createTextNode(" "+t("pay.kisisel")));body.appendChild(lb);
+    var au=typeof aileSecili==="function"?aileSecili():null;   // aile üyesi seçiliyse kişisel satırların kime ait olduğu yazılır (bozma turu O2)
+    lb.appendChild(chk);lb.appendChild(document.createTextNode(" "+t("pay.kisisel")+(au?" · "+t("aile.sonuc",{ad:au.ad}):"")));body.appendChild(lb);
     body.appendChild(el("div","how",t("pay.kisisel_not")));
     chk.onchange=function(){opt.kisisel=chk.checked;draw()};
   }
