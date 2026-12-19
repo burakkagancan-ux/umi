@@ -63,7 +63,7 @@ async function kutuAc(p){
 }
 // Yeni sayfa açılışında bir tarama (metin yazılarak)
 async function tara(ctx,B,zaman,tur,metin,desen){
-  const {p}=await ac(ctx,B+'ocr.html',zaman);
+  const {p}=await ac(ctx,B+'ocr.html?ornek=1',zaman);
   await p.getByRole('radio',{name:tur}).click();
   await (await kutuAc(p)).fill(metin);
   const r=await sonucBekle(p,desen);
@@ -83,7 +83,7 @@ async function ozetMetni(p,baslik){
 }
 // Profilim'den özet ekranını açar; açılış sırasında dışarıya giden istek sayısını da döndürür
 async function ozetAc(ctx,B,zaman){
-  const r=await ac(ctx,B+'ocr.html#profil',zaman);
+  const r=await ac(ctx,B+'ocr.html?ornek=1#profil',zaman);
   await r.p.waitForTimeout(500);
   r.istek.length=0;
   const kisa=r.p.getByRole('button',{name:/Aylık Özetim/});
@@ -174,7 +174,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await tara(ctx,B,EKIM,'Gıda','İçindekiler: şeker, E102, E211, su.',/Tartrazin/),'A taraması sonuç vermedi');
     ok(await tara(ctx,B,EKIM,'Gıda','İçindekiler: şeker, E102, E211, su.',/Tartrazin/),'A (yeniden) taraması sonuç vermedi');
     {
-      const {p}=await ac(ctx,B+'ocr.html',EKIM);
+      const {p}=await ac(ctx,B+'ocr.html?ornek=1',EKIM);
       await p.getByRole('radio',{name:'Gıda'}).click();
       const kutu=await kutuAc(p);
       await kutu.fill('İçindekiler: un, E211');
@@ -189,7 +189,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await tara(ctx,B,EKIM,'Kozmetik','Ingredients: Aqua, Glycerin, Methylparaben.',/METHYLPARABEN/i),'K taraması sonuç vermedi');
     ok(await tara(ctx,B,EKIM,'Temizlik','İçindekiler: su, sabun. TEHLİKE. Ciddi göz hasarına yol açar.',/göz hasarı/i),'T taraması sonuç vermedi');
     {
-      const {p}=await ac(ctx,B+'ocr.html',EKIM);
+      const {p}=await ac(ctx,B+'ocr.html?ornek=1',EKIM);
       await p.getByRole('radio',{name:'Gıda'}).click();
       await p.getByRole('button',{name:'Örnek metin dene'}).click();
       ok(await sonucBekle(p,/Tartrazin/),'örnek metin sonuç vermedi');
@@ -220,7 +220,7 @@ module.exports=async({br,B,opt,ok})=>{
 
     // Ölçüt 8: "Geçmişi temizle" aylık özeti silmez
     {
-      const {p}=await ac(ctx,B+'ocr.html',EKIM);
+      const {p}=await ac(ctx,B+'ocr.html?ornek=1',EKIM);
       await p.getByRole('button',{name:'Karşılaştır'}).click();
       const tem=p.getByRole('button',{name:'Geçmişi temizle'});
       ok(await gorunur(tem,3000),'Karşılaştır\'da "Geçmişi temizle" düğmesi görünmüyor');
@@ -272,13 +272,13 @@ module.exports=async({br,B,opt,ok})=>{
   {
     const ctx2=await br.newContext(opt);
     try{
-      const {p:pp}=await ac(ctx2,B+'ocr.html#profil',EKIM);
+      const {p:pp}=await ac(ctx2,B+'ocr.html?ornek=1#profil',EKIM);
       const dil=pp.getByLabel(/Dil · Language/);
       ok(await gorunur(dil,5000),'İngilizce: "Dil · Language" seçimi görünmüyor');
       await dil.first().selectOption({label:'English'});
       await pp.waitForTimeout(1500);
       await pp.close();
-      const {p,errs}=await ac(ctx2,B+'ocr.html#profil',EKIM);
+      const {p,errs}=await ac(ctx2,B+'ocr.html?ornek=1#profil',EKIM);
       const kisa=p.getByRole('button',{name:/My Monthly Summary/});
       ok(await gorunur(kisa,5000),'İngilizce: "My Monthly Summary" kısayolu yok');
       if(await kisa.count()){

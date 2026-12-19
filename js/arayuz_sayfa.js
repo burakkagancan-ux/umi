@@ -5,11 +5,11 @@ getJson("data/e_aciklama.json").then(function(a){ABOUT=a.about||{}}).catch(funct
 getJson("data/tagsis.json").then(function(b){BRANDS=buildBrands(b)}).catch(function(){BRANDS=null});
 DIL_HAZIR.then(function(){
   // Sonuç gelene kadar "Sonuç" başlığı yerine fotoğraf ipuçları görünür (ocr.html .ipucu)
-  new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
+  new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView&&!sonucGorunur())sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
   if($("sonuc").firstElementChild)document.body.classList.add("sonuclu");   // gözlemciden önce çizilen sonuç gizli kalmasın
   // "Örnek metin dene" ocr.html'de disabled: işleyici (arayuz_sonuc.js) ve sonucu görünür kılan gözlemci kurulmadan dokunulursa dokunma kaybolur
   // ya da sonuç gizli çizilir (18.12.2026, CI kabul/firebase_analitik A4; test/arayuz/15_erken_tiklama.js 3-4)
-  $("ornek").disabled=false;
+  ORNEK_B.disabled=false;   // DOM'da yalnız ?ornek=1 ile (js/arayuz_sonuc.js)
   besinYukle();
   loadDb(0);
   setMode(MODE,false);
@@ -25,6 +25,13 @@ DIL_HAZIR.then(function(){
   aylikProfil();window.addEventListener("hashchange",aylikHash);aylikHash();   // Aylık Özetim (U-09, js/arayuz_aylik.js)
   olcumAc();   // A-03: günlük açan cihaz, yeni cihaz, geri dönüş (js/arayuz_olcum.js)
 });
+/* Sonucun özet kartı ilk ekranda, alt menünün üstünde görünüyor mu (18.12.2026): sonuç varken giriş bölümü tek satıra indiği için 390x844'te
+   kaydırma gerekmiyor, sayfa başı (başlık, tür seçici, Yeni Tarama) yerinde kalır; küçük ekranda (320x568) yine sonuca kaydırılır (U1) */
+function sonucGorunur(){
+  var oz=document.querySelector("#sonuc .ozet");if(!oz)return false;
+  var r=oz.getBoundingClientRect(),tb=document.querySelector(".tabbar"),alt=tb?tb.getBoundingClientRect().top:innerHeight;
+  return r.top>=0&&r.top+Math.min(r.height,90)<=alt;
+}
 /* Rozetler (js/arayuz_rozet.js): kutlama kartı sonucun üstüne */
 var ROZET_BEKLE=null;
 function rozetGoster(c){if($("sonuc").querySelector(".resbar"))sonucUst(c);else ROZET_BEKLE=c}
@@ -49,8 +56,6 @@ var CROP={x:0,y:0,w:1,h:1};   // görüntüye oranla (0-1)
 function drawCrop(){var c=$("crop");c.style.left=CROP.x*100+"%";c.style.top=CROP.y*100+"%";c.style.width=CROP.w*100+"%";c.style.height=CROP.h*100+"%"}
 function resetCrop(){CROP={x:0,y:0,w:1,h:1};drawCrop()}
 $("cropreset").onclick=function(){resetCrop();okuIste(0)};
-/* Deneme sürümü notu: sayfanın en altındaki bağlantı, metin alt sayfada */
-$("denemeb").onclick=function(){openSheet(t("sayfa.deneme"),null,el("p",null,t("sayfa.deneme_not")),$("denemeb"))};
 (function(){
   var drag=null,MIN=0.08;
   function clamp(v,a,b){return Math.max(a,Math.min(b,v))}

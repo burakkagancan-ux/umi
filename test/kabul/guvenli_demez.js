@@ -51,7 +51,7 @@ module.exports=async({br,B,opt,ok})=>{
   const ctx=await br.newContext(opt);
   try{
     for(const tur of TURLER){
-      const {p,errs}=await ac(ctx,B+'ocr.html');
+      const {p,errs}=await ac(ctx,B+'ocr.html?ornek=1');
       ok(await gorunur(p.getByRole('radio',{name:tur})),tur+': ürün türü seçeneği görünmüyor');
       await p.getByRole('radio',{name:tur}).click();
       let once=await sonucMetni(p);

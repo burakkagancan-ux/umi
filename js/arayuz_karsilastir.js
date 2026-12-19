@@ -75,7 +75,7 @@ function karsOpen(pre,ret){
     body.appendChild(b);
   });
   body.appendChild(cnt);
-  go.onclick=function(){if(sel.length!==2)return;var p=sel.slice();closeSheet();showCompare(p[0],p[1])};
+  go.onclick=function(){if(sel.length!==2)return;var p=sel.slice();closeSheet();karsGoster(p[0],p[1],ret)};   // go alt sayfayla kalkar: odak açan düğmeye (bozma turu D3)
   body.appendChild(go);
   var cl=el("button","alt kclr",t("kars.temizle"));cl.type="button";
   cl.onclick=function(){if(!confirm(t("kars.temizle_onay")))return;histStore([]);HCUR=null;closeSheet();ST.textContent=t("kars.silindi");if(typeof sonCiz==="function")sonCiz()};
@@ -88,6 +88,13 @@ function karsOpen(pre,ret){
 /* Simgeler sonuç ekranı ve ansiklopediyle aynı: yeşil onay yalnızca doğal kaynaklı uyarısız maddede (dogal), diğer uyarısızlar ve "özel uyarı yok" sayısı gri tire */
 var CMP_ICON=["n","u","y","r"];
 function cmpIcon(rank,dogal){var s=el("span","ic "+(rank===0&&dogal?"g":CMP_ICON[rank]));s.setAttribute("aria-hidden","true");return s}
+/* Kullanıcının yeni bir karşılaştırması: Premium değilken türün günlük hakkından düşer (js/arayuz_premium.js premiumKapi); hak yoksa satın alma
+   ekranı. Ekrandaki karşılaştırmanın yeniden çizilmesi (ad değişikliği) hak düşmez: showCompare doğrudan. */
+var KARS_KALAN=null;
+function karsGoster(ida,idb,ret){
+  var ea=histGet(ida),eb=histGet(idb);if(!ea||!eb||ea.mode!==eb.mode||!karsReady(ea.mode||"gida"))return;   // açılamayacaksa hak düşmez (bozma turu D4)
+  premiumKapi("kars",ea.mode||"gida",function(kalan){KARS_KALAN=kalan;showCompare(ida,idb)},ret);
+}
 function showCompare(ida,idb){
   var ea=histGet(ida),eb=histGet(idb);if(!ea||!eb||ea.mode!==eb.mode||!karsReady(ea.mode||"gida"))return;
   var mode=ea.mode||"gida";
@@ -97,6 +104,8 @@ function showCompare(ida,idb){
   var box=$("kars");box.textContent="";
   var bk=el("button","alt kback",t("kars.geri"));bk.type="button";bk.onclick=closeCompare;box.appendChild(bk);
   box.appendChild(el("h2",null,t("kars.baslik_"+KARS_TUR[mode])));
+  var kl=premiumKalanSatir("kars",KARS_KALAN);if(kl)box.appendChild(kl);
+  var au=typeof aileSecili==="function"?aileSecili():null;if(au)box.appendChild(el("p","rprof kprof",t("aile.sonuc",{ad:au.ad})));   // kişisel satırlar kimin profiline göre (bozma turu O2)
   // 1) İki sütun: ad + risk özeti
   var hd=el("div","kcols");
   [[A,ea],[B,eb]].forEach(function(pe,i){
@@ -226,7 +235,7 @@ function openItem(it,P,ret){
   if(!body.childNodes.length)body.appendChild(el("div","ln",t("kars.not_yok_bilesen")));
   openSheet(it.name,t("koz.ozet.bilesen"),body,ret);
 }
-function closeCompare(){
+function closeCompare(){KARS_KALAN=null;
   document.body.classList.remove("mode-kars");$("kars").hidden=true;CMP_IDS=null;
   var s=$("sonuc");if(s)s.scrollIntoView({block:"start"});
 }

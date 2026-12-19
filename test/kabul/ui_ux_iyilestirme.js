@@ -53,7 +53,7 @@ module.exports=async({br,B,opt,ok})=>{
   for(const [etiket,ek] of [['',{}],[' (hareketi azalt)',{reducedMotion:'reduce'}]]){
     await bolum('K1'+etiket,br,{...opt,viewport:{width:320,height:568},...ek},ok,async ctx=>{
       for(const tur of [TR.gida,TR.koz]){
-        const {p}=await ac(ctx,B+'ocr.html');
+        const {p}=await ac(ctx,B+'ocr.html?ornek=1');
         await p.getByRole('radio',{name:tur}).click();
         await p.getByRole('button',{name:TR.sample}).click();
         let son=null;
@@ -70,7 +70,7 @@ module.exports=async({br,B,opt,ok})=>{
 
   // ---------------- K2: klavye odağı görünür ----------------
   await bolum('K2',br,opt,ok,async ctx=>{
-    const {p}=await ac(ctx,B+'ocr.html');
+    const {p}=await ac(ctx,B+'ocr.html?ornek=1');
     const kart=ad=>p.getByText(ad,{exact:true}).locator('xpath=..');
     // Kart kutusu çevresine pay: komşu kartların (kart arası 8-10 px) kendi odak halkası bu kırpmaya sızmasın diye komşuya bakan
     // kenarda 2 px, öbür kenarlarda 6 px (halka dışarı taşabilir). [sol,üst,sağ,alt]
@@ -108,7 +108,7 @@ module.exports=async({br,B,opt,ok})=>{
     ['tr',TR,opt,/en az iki/,'Etiketteki içerikleri resmi kaynaklarla karşılaştırır; onay vermez.'],
     ['en',EN,OPT_EN,/at least two/,'Checks label ingredients against official sources; it never gives approval.']]){
     await bolum('K3/K6 '+dil,br,CT,ok,async ctx=>{
-      const {p}=await ac(ctx,B+'ocr.html');
+      const {p}=await ac(ctx,B+'ocr.html?ornek=1');
       // K6: başlığın hemen altında açıklama satırı
       const acik=p.getByText(ACIK,{exact:true});
       K('K6 '+dil,await gorunur(acik,4000),'Etiket Oku açılışında "'+ACIK+'" satırı görünmüyor');
@@ -133,7 +133,7 @@ module.exports=async({br,B,opt,ok})=>{
     await bolum('K4 '+dil,br,CT,ok,async ctx=>{
       const AD=dil==='tr'?'Geçmişi temizle':'Clear history';
       const KAPAT=dil==='tr'?'Kapat':'Close';
-      let {p}=await ac(ctx,B+'ocr.html');
+      let {p}=await ac(ctx,B+'ocr.html?ornek=1');
       K('K4 '+dil,await tara(p,T,T.gida,M1,D1),'1. tarama sonuç vermedi');
       await p.reload();await p.waitForLoadState('networkidle');
       K('K4 '+dil,await tara(p,T,T.gida,M2,D2),'2. tarama sonuç vermedi');
@@ -169,7 +169,7 @@ module.exports=async({br,B,opt,ok})=>{
   // ---------------- K5: okunan metni düzelt ----------------
   for(const [dil,T,CT,DUZ] of [['tr',TR,opt,'Okunan metni düzelt'],['en',EN,OPT_EN,'Edit the recognized text']]){
     await bolum('K5 '+dil,br,CT,ok,async ctx=>{
-      const {p}=await ac(ctx,B+'ocr.html');
+      const {p}=await ac(ctx,B+'ocr.html?ornek=1');
       await p.getByRole('radio',{name:T.gida}).click();
       await yaz(p,T,'qwzx plorb vintak');
       const duz=p.getByRole('button',{name:DUZ});
@@ -195,7 +195,7 @@ module.exports=async({br,B,opt,ok})=>{
 
   // ---------------- K7: dokunma hedefleri ≥44 px (390x844) ----------------
   await bolum('K7',br,opt,ok,async ctx=>{
-    const {p}=await ac(ctx,B+'ocr.html');
+    const {p}=await ac(ctx,B+'ocr.html?ornek=1');
     const yuk=async(ad,loc)=>{const b=await kutuOf(loc);K('K7',!!b&&b.height>=44,ad+' yüksekliği 44 px altında: '+(b&&b.height))};
     for(const t of [TR.gida,TR.koz,TR.tem])await yuk('tür seçici "'+t+'"',p.getByRole('radio',{name:t}));
     await p.getByRole('button',{name:TR.sample}).click();
@@ -259,7 +259,7 @@ module.exports=async({br,B,opt,ok})=>{
 
   // ---------------- K10: Son Okutulanlar önizlemesi ----------------
   await bolum('K10',br,opt,ok,async ctx=>{
-    const {p}=await ac(ctx,B+'ocr.html');
+    const {p}=await ac(ctx,B+'ocr.html?ornek=1');
     await p.getByRole('button',{name:TR.sample}).click();
     K('K10',await gorunur(p.getByText(TR.sonuc),8000),'örnek metin sonucu gelmedi');
     await p.getByText(TR.okunan,{exact:true}).click();

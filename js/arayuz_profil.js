@@ -1,16 +1,80 @@
 /* Arayüz: Profilim (seçimler, kişisel bilgiler, BKİ, elle eklenen alerjenler, ayarlar, hakkında). Klasik betik; arayuz_ortak.js'ten sonra.
    Profil kartlarının kuralları saf mantıkta (js/profil_kart.js); burada yalnızca Profilim ekranı ve PROF. */
-var PROF={al:[],alOzel:[],lactose:false,koku:false,astim:false,preg:false,emziriyorum:false,baby:false,child:false,vegan:false,veg:false,pku:false,pet:false,salt:false,cinsiyet:"",yas:null,boy:null,kilo:null};
-(function(){var sp=depoJson("profil",null);if(sp&&sp.al)Object.keys(sp).forEach(function(k){PROF[k]=sp[k]})})();
+function profBos(){return {al:[],alOzel:[],lactose:false,koku:false,astim:false,preg:false,emziriyorum:false,baby:false,child:false,vegan:false,veg:false,pku:false,pet:false,salt:false,cinsiyet:"",yas:null,boy:null,kilo:null}}
+var PROF=profBos();
+/* Aile profilleri (Premium, 18.12.2026): "Ben" depoda "profil" (eskisi gibi), üyeler "aile" {secili, uyeler:[{id, ad, p}]} (js/premium.js aileTemiz).
+   Premium yalnız yeni üye EKLEMEK için gerekir: var olan üyeler Premium bitse de seçilir, alerjileri düzenlenir ve uyarıları çıkar
+   (ilke: güvenlik ve kişisel uyarılar ücretli katmana girmez; bozma turu E1/Y1 18.12.2026: üyeyi Premium'a bağlamak bitişte üyenin
+   alerjilerini Ben'in kaydına yazıyor ve çocuğun uyarılarını sessizce kaldırıyordu). PROF her zaman seçili profilin alanlarıdır. */
+var AILE=aileTemiz(depoJson("aile",null));
+function aileSecili(){return AILE.secili!=="ben"?AILE.uyeler.filter(function(u){return u.id===AILE.secili})[0]||null:null}
+/* Yazmadan önce depodaki güncel aile kaydı okunur (iki sekme birbirinin değişikliğini ezmesin; bozma turu O1) */
+function aileTaze(){AILE=aileTemiz(depoJson("aile",null))}
+var PROF_KIM="ben";   // PROF'un hangi profile ait olduğu (profYukle yazar; ilk çağrıdan önce tanımlı olmalı); kayıt her zaman ona gider, o anki seçime değil (bozma turu E1)
+function profYukle(){
+  PROF=profBos();var u=aileSecili(),sp=u?u.p:depoJson("profil",null);PROF_KIM=u?u.id:"ben";
+  if(sp&&typeof sp==="object")Object.keys(PROF).forEach(function(k){if(sp[k]!==undefined)PROF[k]=sp[k]});
+  if(!Array.isArray(PROF.al))PROF.al=[];if(!Array.isArray(PROF.alOzel))PROF.alOzel=[];
+}
+profYukle();
 /* Seçenek: [profil alanı, çeviri anahtarı] */
 var LIFE=[["baby","profil.secenek.baby"],["child","profil.secenek.child"],["preg","profil.secenek.preg"],["emziriyorum","profil.secenek.emziriyorum"],["vegan","profil.secenek.vegan"],["veg","profil.secenek.veg"],["pet","profil.secenek.pet"]];
 var OTHER=[["lactose","profil.secenek.lactose"],["koku","profil.secenek.koku"],["astim","profil.secenek.astim"],["salt","profil.secenek.salt"],["pku","profil.secenek.pku"]];
 /* Profilim'in altındaki sorumluluk reddi beyanı (metin i18n dosyalarında profil.sorumluluk.1-4) */
 var SORUMLULUK=["profil.sorumluluk.1","profil.sorumluluk.2","profil.sorumluluk.3","profil.sorumluluk.4"];
-function saveProf(){depoYaz("profil",PROF)}
+function saveProf(){
+  if(PROF_KIM==="ben"){depoYaz("profil",PROF);return}
+  aileTaze();var u=AILE.uyeler.filter(function(x){return x.id===PROF_KIM})[0];if(!u)return;   // üye başka sekmede silinmişse yazılmaz
+  u.p=JSON.parse(JSON.stringify(PROF));depoYaz("aile",AILE);
+}
+/* Profil değişince (aile üyesi seçimi, Premium açılıp kapanması) Profilim yeniden çizilir, ekrandaki sonuç yeni profile göre yenilenir */
+function aileDegisti(){profYukle();if(BDB&&$("profil"))buildProfile();else updProfSum();if((typeof LAST!=="undefined"&&LAST.length)||$("metin").value.trim())run()}
+/* Profilim › Aile: profil seçici (Ben + üyeler), üye ekleme (Premium) ve silme */
+function aileBolum(){
+  var sc=el("section","pbol pb-ai aile"),h=el("h2");
+  h.innerHTML='<span class="pbic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 20c0-3.6 2.8-5.6 6-5.6s6 2 6 5.6M15 14.8c3 0 5.5 1.6 5.5 4.6"/></svg></span>';
+  h.appendChild(document.createTextNode(t("aile.baslik")));sc.appendChild(h);
+  sc.appendChild(el("p","mut",t("aile.not",{n:PREMIUM_AYAR.aileEnFazla})));
+  var pm=premiumMi(),secili=aileSecili(),grp=el("div","aileseg");grp.setAttribute("role","radiogroup");grp.setAttribute("aria-label",t("aile.secim_aria"));
+  [{id:"ben",ad:t("aile.ben")}].concat(AILE.uyeler).forEach(function(u){
+    var on=(secili?secili.id:"ben")===u.id,b=el("button","ailep"+(on?" on":""),u.ad);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on?"true":"false");
+    b.onclick=function(){if(on)return;aileTaze();AILE.secili=u.id;depoYaz("aile",AILE);aileDegisti();aileOdak()};
+    grp.appendChild(b)});
+  sc.appendChild(grp);
+  if(secili){
+    var sl=el("button","alt ailesil",t("aile.sil",{ad:secili.ad}));sl.type="button";
+    sl.onclick=function(){if(!confirm(t("aile.sil_onay",{ad:secili.ad})))return;aileTaze();AILE.uyeler=AILE.uyeler.filter(function(u){return u.id!==secili.id});AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak()};
+    sc.appendChild(sl);
+  }
+  if(AILE.uyeler.length<PREMIUM_AYAR.aileEnFazla){
+    var ek=el("button","alt aileekle","+ "+t("aile.ekle"));ek.type="button";
+    ek.onclick=function(){if(!premiumMi()){premiumAc("aile",ek);return}aileEkleForm(ek)};
+    sc.appendChild(ek);
+  }
+  return sc;
+}
+/* Profilim yeniden çizilince odak seçili profil düğmesine (eski düğme DOM'dan çıkıyor; bozma turu D2) */
+function aileOdak(){setTimeout(function(){var y=document.querySelector('.aileseg [aria-checked="true"]');if(y)y.focus()},0)}
+/* Başka sekmede profil, aile ya da Premium değişirse bu sekme de güncellenir (bozma turu O1) */
+window.addEventListener("storage",function(e){if(e.key==="aile"||e.key==="profil"||e.key==="premium"){aileTaze();aileDegisti()}});
+function aileEkleForm(ret){
+  var f=document.createElement("form");f.className="aileform";
+  var l=el("label","pn"),i=document.createElement("input");l.appendChild(el("span",null,t("aile.ad")));i.type="text";i.maxLength=PREMIUM_AYAR.aileAdEnUzun;i.autocomplete="off";l.appendChild(i);f.appendChild(l);
+  var uy=el("p","mut");uy.setAttribute("role","status");f.appendChild(uy);
+  var b=el("button","premal",t("aile.ekle_dugme"));b.type="submit";f.appendChild(b);
+  f.onsubmit=function(e){
+    e.preventDefault();aileTaze();var ad=i.value.replace(/\s+/g," ").trim(),h=aileEkleHata(AILE,ad);
+    if(!h&&ad.toLocaleLowerCase()===t("aile.ben").toLocaleLowerCase())h="ayni";   // "Ben" adıyla ikinci bir "Ben" olmasın (bozma turu D1)
+    if(h){uy.textContent=t("aile.hata."+h,{n:PREMIUM_AYAR.aileEnFazla});return}
+    var id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    AILE.uyeler.push({id:id,ad:ad,p:profBos()});AILE.secili=id;depoYaz("aile",AILE);closeSheet();aileDegisti();aileOdak();
+  };
+  openSheet(t("aile.ekle"),t("aile.ekle_not"),f,ret,"yuzen");setTimeout(function(){i.focus()},0);
+}
 function buildProfile(){
   var box=$("profil");box.textContent="";
   if(!BDB){box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));return}
+  box.appendChild(premiumKutusu());box.appendChild(aileBolum());   // Umi Premium ve aile profilleri (18.12.2026)
   function degisti(){saveProf();updProfSum();[b1,b2,b3].forEach(function(b){if(b)b._upd()});if(LAST.length||$("metin").value.trim())run()}
   function cb(label,checked,on){var l=el("label","pc");var i=document.createElement("input");i.type="checkbox";i.checked=checked;i.onchange=function(){on(i.checked);degisti()};l.appendChild(i);l.appendChild(document.createTextNode(" "+label));return l}
   // Bölüm: başlık, isteğe bağlı kısa açıklama ve içerik kutusu (liste ya da kart)
@@ -148,6 +212,7 @@ function alAbc(a){return a.map(function(x){return [x[0],veriS(x[1],"alerjen."+x[
 function alName(f){var a=(BDB&&BDB.meta.allergens)||[];for(var i=0;i<a.length;i++)if(a[i][0]===f)return veriS(a[i][1],"alerjen."+f);return f}
 function updProfSum(){
   var n=(PROF.cinsiyet?1:0)+(PROF.kilo!=null?1:0)+(PROF.yas!=null?1:0)+(PROF.boy!=null?1:0)+PROF.al.length+PROF.alOzel.length+LIFE.filter(function(x){return PROF[x[0]]}).length+OTHER.filter(function(x){return PROF[x[0]]}).length;
-  $("profsum").textContent=n?t("profil.ozet_secim",{n:n}):t("profil.baslik");
+  var u=aileSecili();
+  $("profsum").textContent=(u?u.ad+" · ":"")+(n?t("profil.ozet_secim",{n:n}):t("profil.baslik"));
 }
 
