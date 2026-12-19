@@ -18,7 +18,7 @@ const VAR=[
   ['palm','gida','İçindekiler: su, şeker, palm yağı, tuz.',['palm yağı']],
   ['palm','gida','Bitkisel yağlar (palm çekirdek yağı, ayçiçek yağı).',['palm çekirdek yağı']],
   ['palm','gida','Ingredients: sugar, palm oil, cocoa.',['palm oil']],
-  ['palm','koz','Ingredients: Aqua, Elaeis Guineensis Oil, Glycerin.',['Elaeis Guineensis']],
+  ['palm','koz','Ingredients: Aqua, Elaeis Guineensis Oil, Glycerin.',['Elaeis Guineensis Oil']],
   ['silikon','koz','Ingredients: Aqua, Dimethicone, Cyclopentasiloxane, Amodimethicone.',['Dimethicone','Cyclopentasiloxane','Amodimethicone']],
   ['silikon','tem','Su, silikon, parfüm.',['silikon']],
   ['paraben','koz','Aqua, Methylparaben, Propylparaben.',['Methylparaben','Propylparaben']],
@@ -38,6 +38,30 @@ const VAR=[
   ['alkol','koz','Aqua, Ethanol.',['Ethanol']],
   ['kafein','gida','Su, şeker, kafein, aroma.',['kafein']],
   ['kafein','koz','Aqua, Caffeine.',['Caffeine']],
+  // Bozma turu (Reality Checker, 19.12.2026). Y1: "ilave edilmiştir" olumlu
+  ['folik','gida','Un, vitamin. Folik asit ilave edilmiştir.',['Folik asit']],
+  ['kafein','gida','Su, aroma. Kafein ilave edilmiştir.',['Kafein']],
+  // Y2: palm yazımları (karışık bitkisel yağ beyanı, OCR satır kırılması, bitişik okuma, kozmetik türevleri, öteki diller)
+  ['palm','gida','İçindekiler: şeker, bitkisel yağ (palm), kakao.',['palm']],
+  ['palm','gida','Bitkisel yağlar (palm, ayçiçek), şeker.',['palm']],
+  ['palm','gida','Ingredients: sugar, vegetable oils (palm, rapeseed).',['palm']],
+  ['palm','gida','Vegetable fats (palm kernel, coconut).',['palm kernel']],
+  ['palm','gida','Şeker, palm\nyağı, kakao.',['palm yağı']],
+  ['palm','gida','Şeker, palm-\nyağı, kakao.',['palm yağı']],
+  ['palm','gida','Şeker, palmyağı, kakao.',['palmyağı']],
+  ['palm','koz','Sodium Palmate, Sodium Palm Kernelate, Aqua.',['Sodium Palmate','Sodium Palm Kernelate']],
+  ['palm','koz','Aqua, Palm Kernel Acid, Hydrogenated Palm Glycerides.',['Palm Kernel Acid','Hydrogenated Palm Glycerides']],
+  ['palm','gida','Zucker, Palmöl, Kakao.',['Palmöl']],
+  ['palm','koz','Aqua, Elaeis Oleifera Kernel Oil, Palmamidopropyl Betaine, Dipalmoylethyl Hydroxyethylmonium Methosulfate.',['Elaeis Oleifera Kernel Oil','Palmamidopropyl Betaine','Dipalmoylethyl Hydroxyethylmonium Methosulfate']],
+  ['palm','gida','Sucre, huile de palme, cacao.',['huile de palme']],
+  // O2/O3/O4/D4
+  ['sulfat','tem','Su, sodyum lauret sülfat, tuz.',['sodyum lauret sülfat']],
+  ['sulfat','koz','Aqua, Sodium Lauryl\nSulfate, Parfum.',['Sodium Lauryl Sulfate']],
+  ['sulfat','koz','Aqua, Sodium Cetearyl Sulfate.',['Sodium Cetearyl Sulfate']],
+  ['silikon','koz','Aqua, Trimethylsiloxysilicate, Polymethylsilsesquioxane, Polysilicone-11.',['Trimethylsiloxysilicate','Polymethylsilsesquioxane','Polysilicone-11']],
+  ['alkol','gida','Wasser, Zucker, Alkohol.',['Alkohol']],
+  ['kafein','gida','Wasser, Koffein.',['Koffein']],
+  ['folik','gida','Mehl, Folsäure.',['Folsäure']],
 ];
 VAR.forEach(([g,mod,metin,bek])=>{
   const r=kacinAra(metin,P([g]),mod),b=r&&r.bulunan.filter(x=>x.id===g)[0];
@@ -60,6 +84,29 @@ const YOK=[
   ['silikon','koz','Aqua, Glycerin, Silica.'],
   ['sulfat','koz','Aqua, Sodium Chloride, Magnesium Sulfate.'],
   ['folik','gida','Un, folat, demir.'],
+  // Bozma turu. O1: ana motordaki olumsuzluklar; virgülle sıralanan olumsuz iddia
+  ['palm','gida','Su, şeker. Palm yağı yok.'],
+  ['palm','gida','Palm yağı içermiyor. Su, şeker.'],
+  ['alkol','gida','Alkol kullanılmamaktadır. Su, şeker.'],
+  ['paraben','koz','Paraben/Alkol içermeyen formül. Aqua.'],
+  ['paraben','koz','%0 paraben. Aqua, Glycerin.'],
+  ['alkol','koz','%0 alkol. Aqua, Glycerin.'],
+  ['paraben','koz','Paraben, silikon ve SLS içermez. Aqua.'],
+  ['silikon','koz','Paraben, silikon ve SLS içermez. Aqua.'],
+  ['silikon','koz','No parabens, silicones or sulfates. Aqua.'],
+  ['palm','gida','Free from gluten, palm oil and preservatives. Sugar.'],
+  ['folik','gida','Folik asit eklenmemiştir. Un.'],
+  ['folik','gida','Folik asit ilave edilmemiştir. Un.'],
+  // O2: alkol olmayan "alcohol" adları (koku alerjenleri, yün, kaprilil)
+  ['alkol','koz','Aqua, Cinnamyl Alcohol, Anise Alcohol, Caprylyl Alcohol.'],
+  ['alkol','koz','Aqua, Dichlorobenzyl Alcohol, Wool Alcohol.'],
+  ['alkol','koz','Su, setostearil alkol, setearil alkol.'],
+  ['alkol','koz','Eau, alcool cétylique, glycérine.'],
+  // palm şekeri / palm kalbi palm yağı değildir; palmitat kaynağı belirsiz (sayılmaz)
+  ['palm','gida','Hindistan cevizi, palm şekeri, palm kalbi.'],
+  ['palm','gida','Palm sugar, hearts of palm.'],
+  ['palm','koz','Aqua, Ascorbyl Palmitate, Isopropyl Palmitate.'],
+  ['palm','koz','Aqua, Acer Palmatum Leaf Extract, Palmaria Palmata Extract, Euterpe Oleracea Palm Heart Extract.'],
 ];
 YOK.forEach(([g,mod,metin])=>{
   const r=kacinAra(metin,P([g]),mod);
