@@ -147,6 +147,33 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!errs.length,'B5: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
+  // B6 (yeniden sınama N1): Premium öbür sekmede alınıp bitince bu sekme de kilitli duruma geçer (storage olayı bitiş izlemesini kurar)
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:BITMIS,profil:{al:['allergen_gluten']},aile:AILE});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html#profil');await p.waitForSelector('#profil .ailekilit');
+    const q=await ctx.newPage();await q.goto(B+'ocr.html');
+    await q.evaluate(()=>localStorage.setItem('premium',JSON.stringify({plan:'aylik',bitis:Date.now()+2500,kaynak:'test'})));
+    await p.waitForSelector('#profil .aileseg [aria-checked=true]:text-is("Ayşe")',{timeout:5000}).catch(()=>{});
+    let gecti=false;try{await p.waitForSelector('#profil .ailekilit',{timeout:8000});gecti=true}catch(e){}
+    ok(gecti&&await p.locator('#profil .aileseg [aria-checked=true]').textContent().catch(()=>'')==='Ben','B6: öbür sekmede alınan Premium bitince bu sekme Ayşe\'de kaldı (kilit/Ben yok)');
+    ok(!errs.length,'B6: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // B7 (yeniden sınama N2): karşılaştırma açıkken Premium biterse karşılaştırma Ben'e göre yeniden çizilir
+  {
+    const ctx=await br.newContext(opt);
+    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+4000,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE,taramalar:TARAMA});
+    const p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof karsReady==='function'&&karsReady('gida'),null,{timeout:15000});
+    await p.evaluate(()=>{showCompare('h1','h2');document.getElementById('kars').hidden=false});
+    let gecti=false;try{await p.waitForFunction(()=>/Aile profilleri Premium ile kullanılır/.test(document.getElementById('kars').textContent),null,{timeout:9000});gecti=true}catch(e){}
+    const tx=await p.locator('#kars').textContent();
+    ok(gecti&&!/Süt içerir/.test(tx),'B7: karşılaştırma açıkken Premium bitti, ekran Ayşe\'ye göre kaldı: '+tx.slice(0,200));
+    ok(!errs.length,'B7: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
   // ---- D1 + O1: "Ben" adıyla üye eklenmez; iki sekmede ekleme ve alerji değişikliği birbirini ezmez
   {
     const ctx=await br.newContext(opt);
