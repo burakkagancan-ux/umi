@@ -28,6 +28,7 @@ const VAR=[
   ['sulfat','koz','Aqua, SLES, Parfum.',['SLES']],
   ['palm','gida','Gluten free, palm oil, sugar.',['palm oil']],
   ['alkol','gida','Su, şeker, etil alkol.',['etil alkol']],
+  ['alkol','gida','Su şeker etil alkol aroma',['etil alkol']],   // virgülsüz okuma: "şeker" (şeker alkolü istisnası) etil alkolün önünde kalır; istisna yalnız tek sözcüklü kalıba
   ['folik','gida','Un, vitaminler (folik asit, demir).',['folik asit']],
   ['folik','gida','Flour, folic acid, iron.',['folic acid']],
   ['alkol','gida','İçindekiler: su, şeker, etil alkol, aroma.',['etil alkol']],
