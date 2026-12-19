@@ -13,6 +13,7 @@
  "aile.not": "Separate profiles for up to {n} family members, each with their own allergens and sensitivities. Family profiles need Premium.",
  "aile.secim_aria": "Profile in use",
  "aile.sil": "Delete",
+ "aile.sil_ad": "Delete {ad}'s profile",
  "aile.sil_onay": "Delete the profile of {ad}?",
  "aile.sonuc": "Profile: {ad}",
  "ans.aciklama": "What food additives do, where they are used and how authorities have assessed them, with sources.",

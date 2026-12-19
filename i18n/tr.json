@@ -13,6 +13,7 @@
  "aile.not": "Ailenizden {n} kişiye kadar ayrı profil: her birinin alerjen ve hassasiyetleri ayrı saklanır. Aile profilleri Premium ile kullanılır.",
  "aile.secim_aria": "Kullanılan profil",
  "aile.sil": "Sil",
+ "aile.sil_ad": "{ad} profilini sil",
  "aile.sil_onay": "{ad} profili silinsin mi?",
  "aile.sonuc": "Profil: {ad}",
  "ans.aciklama": "Katkı maddelerinin ne işe yaradığı, nerede kullanıldığı ve kurumların değerlendirmesi, kaynaklarıyla.",

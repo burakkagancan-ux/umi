@@ -142,9 +142,8 @@ module.exports=async({br,B,opt,ok})=>{
     const dlg=p.getByRole('dialog',{name:'Umi Premium'});await dlg.waitFor({timeout:4000});
     await dlg.getByRole('button',{name:/Devam|Continue/}).first().click();
     try{await p.waitForSelector('#profil .aileseg [aria-checked=true]:text-is("Ayşe")',{timeout:6000})}catch(e){}
-    await p.waitForTimeout(300);
-    const od=await p.evaluate(()=>document.activeElement&&document.activeElement.tagName);
-    ok(od&&od!=='BODY','B5: satın almadan sonra odak BODY\'ye düştü');
+    let od='BODY';try{await p.waitForFunction(()=>document.activeElement&&document.activeElement!==document.body,null,{timeout:3000});od='ok'}catch(e){}
+    ok(od!=='BODY','B5: satın almadan sonra odak BODY\'ye düştü');
     ok(!errs.length,'B5: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }

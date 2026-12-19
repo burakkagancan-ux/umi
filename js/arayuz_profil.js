@@ -14,7 +14,7 @@ function aileDepoSecili(){return AILE.secili!=="ben"?AILE.uyeler.filter(function
 function aileSecili(){return premiumMi()?aileDepoSecili():null}
 /* Üye seçiliyken Premium yok: sonuçlar Ben'e göre; kullanıcıya söylenir */
 function aileKilitli(){return !premiumMi()&&!!aileDepoSecili()}
-function aileKilitNot(){if(!aileKilitli())return null;var n=el("p","ailekilit",t("aile.kilit"));n.setAttribute("role","status");return n}
+function aileKilitNot(){return aileKilitli()?el("p","ailekilit",t("aile.kilit")):null}   // canlı bölge değil: her çizimde yeniden oluşur, okuma sırasında okunur (bozma turu D3)
 /* Premium sayfa açıkken bittiyse: yüklü PROF hâlâ üyenin; analizden önce Ben'e dönülür (run, js/arayuz_sonuc.js) */
 function aileGecerli(){if(PROF_KIM!=="ben"&&!aileSecili()){profYukle();if(BDB&&$("profil")&&$("profil").childNodes.length)buildProfile();else updProfSum()}}
 /* Yazmadan önce depodaki güncel aile kaydı okunur (iki sekme birbirinin değişikliğini ezmesin; bozma turu O1) */
@@ -55,6 +55,11 @@ function aileBolum(){
     grp.appendChild(b)});
   sc.appendChild(grp);
   var kn=aileKilitNot();if(kn)sc.appendChild(kn);
+  // Premium yokken kilitli üyeler de silinebilir: silme hakkı ücretli değil (bozma turu 19.12 O4)
+  if(!pm)AILE.uyeler.forEach(function(u){
+    var ks=el("button","alt ailesil",t("aile.sil_ad",{ad:u.ad}));ks.type="button";
+    ks.onclick=function(){if(!confirm(t("aile.sil_onay",{ad:u.ad})))return;aileTaze();AILE.uyeler=AILE.uyeler.filter(function(x){return x.id!==u.id});if(AILE.secili===u.id)AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak()};
+    sc.appendChild(ks)});
   if(secili){
     var sl=el("button","alt ailesil",t("aile.sil",{ad:secili.ad}));sl.type="button";
     sl.onclick=function(){if(!confirm(t("aile.sil_onay",{ad:secili.ad})))return;aileTaze();AILE.uyeler=AILE.uyeler.filter(function(u){return u.id!==secili.id});AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak()};
