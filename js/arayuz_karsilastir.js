@@ -50,7 +50,7 @@ function histOrnek(tx){for(var k in DIL.sozluk){var s=DIL.sozluk[k]||{};if(["gid
 /* Türe göre karşılaştırma özeti; liste yüklenmemişse null */
 var KARS_TUR={gida:"gida",koz:"koz",tem:"tem"};   // çeviri anahtarı ekleri (kars.az_*, kars.yukleniyor_*, kars.baslik_*)
 function karsReady(mode){return degHazir(mode,degBaglam())}
-function karsProduct(e){return degerlendir(e.mode,e.text,degBaglam(),PROF,e.name)}
+function karsProduct(e){var c=degBaglam();if(e.pt!=null)c.ptype=e.pt;return degerlendir(e.mode,e.text,c,PROF,e.name)}   // e.pt: kaydın kendi ürün tipi (kozmetik; kayıtlı ürün izleme)
 /* Fotoğraf düğmelerinin altındaki düğme: ekrandaki türün son taramalarından iki ürün seçtirir */
 function karsOpen(pre,ret){
   if(!KARS_AYAR.acik)return;

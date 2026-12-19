@@ -80,7 +80,7 @@ function tSummaryCard(S,A){
 function tProfileCards(S,A,metin){return profilKartTem(S,A,metin==null?$("metin").value:metin,PROF,TIDX).map(kartEl)}
 /* Kaydettiğiniz temizlik ürünleriyle karıştırma kartı (js/temizlik.js evKarisim). Ücretsiz: güvenlik uyarısıdır. Ekrandaki ürünün
    kendisi (aynı metin) sayılmaz; kayıtların sınıfları metinleri değişmedikçe bir kez hesaplanır. */
-var EV_ONB={};
+var EV_ONB={},EV_EN_COK=5;
 function evKayitSinif(k){var a=k.id+"|"+k.text;if(!EV_ONB[a])EV_ONB[a]=tSiniflar(analyzeT(k.text,TIDX,KIDX));return EV_ONB[a]}
 function evKarisimKart(A){
   var bu=tSiniflar(A);if(!bu.length)return null;
@@ -88,7 +88,9 @@ function evKarisimKart(A){
   if(!L.length)return null;
   var kn=el("div","ln"),src=TIDX.mix&&TIDX.mix.sources&&TIDX.mix.sources[0];kn.appendChild(document.createTextNode(t("tem.ev.kaynak")+" "));
   if(src){var a=document.createElement("a");a.href=src;a.target="_blank";a.rel="noopener";a.textContent=t("tem.ev.kaynak_ad");kn.appendChild(a)}else kn.appendChild(document.createTextNode(t("tem.ev.kaynak_ad")));
-  return card("r",t("tem.ev.baslik"),L.map(function(x){return t("tem.ev.satir",{ad:x.ad,bu:t("tem.ev.sinif."+x.bu),o:t("tem.ev.sinif."+x.o),gaz:t("tem.ev.gaz."+x.gaz)})}).concat([kn]));
+  var ad={};L.forEach(function(x){ad[x.ad]=1});var fazla=Object.keys(ad).length-EV_EN_COK;   // çok kayıtta kart uzamasın (bozma turu D3): ilk 5 ürün + "ve N ürün daha"
+  if(fazla>0){var tut={};L=L.filter(function(x){if(!tut[x.ad]&&Object.keys(tut).length>=EV_EN_COK)return false;tut[x.ad]=1;return true})}
+  return card("r",t("tem.ev.baslik"),L.map(function(x){return t("tem.ev.satir",{ad:x.ad,bu:t("tem.ev.sinif."+x.bu),o:t("tem.ev.sinif."+x.o),gaz:t("tem.ev.gaz."+x.gaz)})}).concat(fazla>0?[t("tem.ev.daha",{n:fazla})]:[],[kn]));
 }
 function renderT(A){
   var box=$("sonuc");box.textContent="";

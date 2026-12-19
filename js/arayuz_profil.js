@@ -257,7 +257,8 @@ function updProfSum(){
 var KIMIN_SEC=[["preg","profil.secenek.preg"],["emziriyorum","profil.secenek.emziriyorum"],["baby","profil.secenek.baby"],["child","profil.secenek.child"],["vegan","profil.secenek.vegan"],["veg","profil.secenek.veg"]];
 var KIMIN_ACIK=null;
 function profilBosMu(p){var b=profBos();return Object.keys(b).every(function(k){var v=p[k];return Array.isArray(v)?!v.length:!v})}
-function kiminKapat(){depoYazMetin("kimin_icin","1");KIMIN_ACIK=false;var box=$("kimin");if(box){box.textContent="";box.hidden=true}}
+function kiminKapat(odak){depoYazMetin("kimin_icin","1");KIMIN_ACIK=false;var box=$("kimin");if(box){box.textContent="";box.hidden=true}
+  if(odak){var h=document.querySelector("h1");if(h){h.tabIndex=-1;h.focus()}}}   // kaldırılan düğmeden odak BODY'ye düşmesin (bozma turu D2)
 function kiminCiz(){
   var box=$("kimin");if(!box)return;
   if(KIMIN_ACIK===null){aileTaze();KIMIN_ACIK=!depoMetin("kimin_icin")&&profilBosMu(PROF)&&!AILE.uyeler.length&&!histLoad().length&&!depoDizi("kayitli").length}
@@ -275,8 +276,8 @@ function kiminCiz(){
     g.appendChild(b);
   });
   var al=el("button","kiminal",t("kimin.alerji"));al.type="button";
-  al.onclick=function(){kiminKapat();location.hash="#profil";setTimeout(function(){var d=$("pd-alerjen");if(d){d.open=true;if(d.scrollIntoView)d.scrollIntoView({block:"start"})}},0)};
+  al.onclick=function(){kiminKapat();location.hash="#profil";setTimeout(function(){var d=$("pd-alerjen");if(d){d.open=true;var sm=d.querySelector("summary");if(sm)sm.focus();if(d.scrollIntoView)d.scrollIntoView({block:"start"})}},0)};
   g.appendChild(al);c.appendChild(g);
-  var tm=el("button","alt kimintm",t("kimin.tamam"));tm.type="button";tm.onclick=kiminKapat;c.appendChild(tm);
+  var tm=el("button","alt kimintm",t("kimin.tamam"));tm.type="button";tm.onclick=function(){kiminKapat(true)};c.appendChild(tm);
   box.appendChild(c);box.hidden=false;
 }
