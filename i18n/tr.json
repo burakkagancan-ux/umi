@@ -10,7 +10,7 @@
  "aile.hata.dolu": "En çok {n} aile üyesi eklenebilir.",
  "aile.kilit": "Aile profilleri Premium ile kullanılır; sonuçlar şu an Ben profiline göre.",
  "aile.kilit_aria": "Premium ile açılır",
- "aile.not": "Ailenizden {n} kişiye kadar ayrı profil: her birinin alerjen ve hassasiyetleri ayrı saklanır. Aile profilleri Premium ile kullanılır; Premium biterse eklenen profiller silinmez, yenileyince geri gelir.",
+ "aile.not": "Ailenizden {n} kişiye kadar ayrı profil: her birinin alerjen ve hassasiyetleri ayrı saklanır. Aile profilleri Premium ile kullanılır.",
  "aile.secim_aria": "Kullanılan profil",
  "aile.sil": "Sil",
  "aile.sil_onay": "{ad} profili silinsin mi?",
