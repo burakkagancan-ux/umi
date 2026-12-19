@@ -3,6 +3,8 @@
    Neden: sonuçtan başka sayfaya (yöntem, alt menü, Geri) gidip dönünce sonuç kayboluyordu. Kayıtlar yalnızca cihazda; istek gitmez. */
 var SON_EN_FAZLA=10;
 function sonCiz(){
+  if(typeof kiminCiz==="function")kiminCiz();   // ilk açılış kartı (js/arayuz_profil.js)
+  if(typeof izleCiz==="function")izleCiz();   // kayıtlı ürün izleme bildirimi (js/arayuz_kayit.js) de sonuç yokken, veri yüklenince
   var box=$("son");if(!box)return;box.textContent="";
   var a=histLoad().filter(function(x){return x.text.trim()}).slice(0,SON_EN_FAZLA);   // en yeni başta (histAdd)
   box.hidden=!a.length;if(!a.length)return;

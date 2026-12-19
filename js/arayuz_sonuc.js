@@ -192,7 +192,7 @@ function render(res,br){
   var box=$("sonuc");box.textContent="";LAST=res;LASTBR=br||[];
   var S=summarize(res,IDX);LASTSUM=S;
   if(!res.length&&!LASTBR.length){
-    ortakBosSonuc(box,t("gida.eslesme_yok"));
+    ortakBosSonuc(box,t("gida.eslesme_yok"),"gida");
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
     var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
     return;

@@ -98,4 +98,17 @@ function ortakOkunanDugme(){
   b.onclick=function(){var d=$("okunan");if(d)d.open=true;var m=$("metin");if(m){m.focus();if(m.scrollIntoView)m.scrollIntoView({block:"center"})}};
   return b;
 }
-function ortakBosSonuc(box,msg){box.textContent="";box.appendChild(el("p","bosmsg",msg));box.appendChild(ortakOkunanDugme())}
+/* mod verilirse: başka hiçbir şey tanınmasa da metinde BULUNAN kişisel eşleşmeler (Profilim'de elle eklenen alerjen, Kaçındıklarım)
+   iletinin altında gösterilir (zenginleştirme 19.12.2026: temizlikte tanınmayan metinde eklenen alerjen sessizce kayboluyordu) */
+function ortakBosSonuc(box,msg,mod){
+  box.textContent="";box.appendChild(el("p","bosmsg",msg));
+  if(mod&&typeof PROF!=="undefined"){var m=$("metin").value;[ozelKartVeri(m,PROF),kacinKartVeri(m,PROF,mod)].forEach(function(v){if(v&&(v.cls==="r"||v.cls==="y"))box.appendChild(kartEl(v))})}
+  box.appendChild(ortakOkunanDugme());
+}
+/* "Metin yapıştır" (zenginleştirme 19.12.2026; rakip yorumlarında "internetten alırken ürünü okutamıyorum"): sonuç yokken Okunan Metin'i
+   açar, odağı kutuya verir, durum satırında yönlendirir. Pano kendiliğinden okunmaz (navigator.clipboard izin sorar, panodaki ilgisiz
+   metni yapıştırabilir): kullanıcı kendi yapıştırır, kutunun "input" dinleyicisi sonucu getirir (js/arayuz_sonuc.js). */
+$("yapistir").onclick=function(){
+  var d=$("okunan"),m=$("metin");if(d)d.open=true;ST.textContent=t("giris.yapistir_ipucu");
+  if(m){m.focus();if(m.scrollIntoView)m.scrollIntoView({block:"center"})}
+};

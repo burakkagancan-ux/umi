@@ -12,10 +12,11 @@ const {chromium}=require('playwright');
 const {sunucu}=require('./arayuz/ortak.js');
 const D=path.join(__dirname,'arayuz'),KD=path.join(__dirname,'kabul');
 const secili=process.argv.slice(2);
-// Kabul testleri (test/kabul/*.js, _ ile başlayan yardımcılar hariç) de birer grup: "kabul" seçimiyle yalnızca onlar çalışır
+// Kabul testleri (test/kabul/*.js, _ ile başlayan yardımcılar hariç) de birer grup: "kabul" seçimiyle yalnızca onlar, "kabul:<ad>" ile tek dosya çalışır
 const gruplar=[
   ...fs.readdirSync(D).filter(f=>/^\d+_.*\.js$/.test(f)&&(!secili.length||secili.includes(f.split('_')[0]))).sort().map(f=>path.join(D,f)),
-  ...(fs.existsSync(KD)?fs.readdirSync(KD):[]).filter(f=>/^[^_].*\.js$/.test(f)&&(!secili.length||secili.includes('kabul'))).sort().map(f=>path.join(KD,f))];
+  ...(fs.existsSync(KD)?fs.readdirSync(KD):[]).filter(f=>/^[^_].*\.js$/.test(f)&&(!secili.length||secili.includes('kabul')||secili.includes('kabul:'+f.replace(/\.js$/,'')))).sort().map(f=>path.join(KD,f))];
+if(!gruplar.length){console.log('HATA: seçimle eşleşen grup yok: '+secili.join(' '));process.exit(1)}
 
 (async()=>{
   const br=await chromium.launch();

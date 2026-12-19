@@ -231,6 +231,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .pb-uy .pdrop>summary{border-inline-start:4px solid transparent;margin-inline-start:-16px;padding-inline-start:12px}
 .pb-uy .pdrop[open]>summary{border-inline-start-color:var(--c)}
 .pdrop .pcnt{background:var(--b-uy);color:var(--c-uy);border-radius:999px;padding:2px 10px}.pdrop .pcnt:empty{display:none}
+.pdrop>summary>.pad{flex:1;min-width:0}   /* ad satırın boş alanını doldurur; "N seçili" oka yakın sağda (js/arayuz_profil.js pdrop) */
 .pb-uy .pdrop .pc:has(input:checked){background:var(--c-uy);border-color:var(--c-uy)}.pb-uy .pdrop .pc input:checked::after{border-color:var(--c-uy)}
 .pkart .pnum .pn{background:var(--b-ki)}.pkart .pnum .pn>span:first-child{color:var(--c-ki)}
 .pkart .bmi{background:var(--b-ki)}
@@ -281,7 +282,7 @@ label.camera .cambtn{grid-column:1/-1;display:flex;align-items:center;justify-co
 .ipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ipg>div{background:var(--sunk);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.25;font-weight:500;text-align:center;min-width:0;overflow-wrap:anywhere}
 .ipg svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.sonuclu .ipucu,body.sonuclu #son,#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
+body.sonuclu .ipucu,body.sonuclu #son,body.sonuclu #yapistir,body.sonuclu #izle,#izle[hidden],body.sonuclu #kimin,#kimin[hidden],#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
 
 .ozet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:6px 0 12px;box-shadow:0 1px 2px rgba(17,19,20,.04)}
 .ozet.r{background:var(--hibg);border-color:var(--hi)}.ozet.y{background:var(--ambbg);border-color:var(--amb)}.ozet.g{background:var(--yesilbg);border-color:var(--yesil)}   /* özet kartı en yüksek durumun açık tonunda (22.10.2026, kullanıcı seçimi); durum yazıda da var. Çerçeve durumun renginde: açık tonlar zemin C ile aynı parlaklıkta, kart çerçevesiz kayboluyordu (bozma turu) */
@@ -406,3 +407,19 @@ body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:2
 /* Dar ekranda (320 px, büyük yazı) dört sütunda sözcükler heceden bölünüyordu: iki sütun, sözcük bölünmez (bozma turu, 18.12.2026) */
 @media (max-width:360px){body.sonuclu .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body.sonuclu .giris label,body.sonuclu .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
 .kprof{margin:-4px 0 10px}
+/* İlk açılış kartı "Kimin İçin Bakıyorsunuz?" (js/arayuz_profil.js kiminCiz): seçim dolgu + işaretle görünür, yalnız renkle değil */
+.kimin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.kimin h2{margin:0 0 4px;font-size:16px}
+.kimin p{margin:0}
+.kiming{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.kiming button{font-size:13px;font-weight:600;min-height:44px;padding:5px 14px;border-radius:999px;background:var(--card);color:var(--ok);border:1.5px solid var(--line)}
+.kiming button[aria-pressed="true"]{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.kiming button[aria-pressed="false"] .kimok{display:none}
+.kimin .kimintm{min-height:44px}
+/* Profilim › Kaçındıklarım (js/arayuz_profil.js kacinKutusu): elle alerjen kutusunun düzeni; yazı alanı görünür etiketli */
+.pkacin>p.mut{margin:0 0 10px}
+.pkacinf{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pkacinl{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.pkacinl input{min-width:0;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.pkacinf button{margin:0;flex:none;min-height:44px}
+.pkacin p.mut:empty{display:none}.pkacin p[role=status]{margin:6px 0 0}
