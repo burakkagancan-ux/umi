@@ -75,7 +75,8 @@ function aileBolum(){
 /* Profilim yeniden çizilince odak seçili profil düğmesine (eski düğme DOM'dan çıkıyor; bozma turu D2) */
 function aileOdak(){setTimeout(function(){var y=document.querySelector('.aileseg [aria-checked="true"]');if(y)y.focus()},0)}
 /* Başka sekmede profil, aile ya da Premium değişirse bu sekme de güncellenir (bozma turu O1) */
-window.addEventListener("storage",function(e){if(e.key==="aile"||e.key==="profil"||e.key==="premium"){aileTaze();aileDegisti()}});
+window.addEventListener("storage",function(e){if(e.key==="premium"&&typeof premiumDegisti==="function"){aileTaze();premiumDegisti();return}   // bitiş izlemesi de kurulur (yeniden sınama N1)
+  if(e.key==="aile"||e.key==="profil"){aileTaze();aileDegisti()}});
 function aileEkleForm(ret){
   var f=document.createElement("form");f.className="aileform";
   var l=el("label","pn"),i=document.createElement("input");l.appendChild(el("span",null,t("aile.ad")));i.type="text";i.maxLength=PREMIUM_AYAR.aileAdEnUzun;i.autocomplete="off";l.appendChild(i);f.appendChild(l);

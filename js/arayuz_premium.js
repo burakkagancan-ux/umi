@@ -11,6 +11,8 @@ function premiumDegisti(){
   var k=document.querySelector(".premkutu");if(k&&k.parentNode)k.parentNode.replaceChild(premiumKutusu(),k);
   if(typeof aileDegisti==="function")aileDegisti();
   premiumIzle();
+  // Açık karşılaştırma da yeni profile göre yeniden çizilir; showCompare hak düşürmez (yeniden sınama N2)
+  var ks=$("kars");if(ks&&!ks.hidden&&typeof CMP_IDS!=="undefined"&&CMP_IDS&&CMP_IDS.length===2&&typeof showCompare==="function")showCompare(CMP_IDS[0],CMP_IDS[1]);
   // Profilim yeniden çizilince satın alma ekranının dönüş düğmesi DOM'dan çıkar; odak sayfada kalsın (bozma turu 19.12 D1). Odak bir yerdeyse dokunulmaz
   var a=document.activeElement;if((!a||a===document.body)&&typeof aileOdak==="function")aileOdak();
 }
