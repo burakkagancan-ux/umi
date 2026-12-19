@@ -7,7 +7,7 @@ function loadK(){
   if(KLOAD)return KLOAD;
   setSt("koz",t("koz.yukleniyor"));
   KLOAD=Promise.all([getJson("data/kozmetik.json"),getJson("data/kozmetik_inci.json").catch(function(){return null})]).then(function(a){
-    KDB=a[0];KINCI=a[1];KIDX=buildKIndex(KDB,KINCI);
+    KDB=a[0];KINCI=a[1];KIDX=buildKIndex(KDB,KINCI);if(typeof izleCiz==="function")setTimeout(izleCiz,0);   // kayıtlı kozmetik ürünler de denetlenir (js/arayuz_kayit.js)
     setSt("koz",KINCI?t("koz.yuklendi",{n:KDB.entries.length,i:KINCI.items.length}):t("koz.yuklendi_incisiz",{n:KDB.entries.length}),true);
     return KIDX;
   }).catch(function(e){KLOAD=null;setSt("koz",t("koz.yuklenemedi_st"));throw e});
@@ -156,7 +156,7 @@ function comedoCard(res){
 }
 function renderK(res){
   var box=$("sonuc");box.textContent="";
-  if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"));return}
+  if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"),"koz");return}
   var S=summarizeK(res,KIDX);
   if(S.cancer.length){
     var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));

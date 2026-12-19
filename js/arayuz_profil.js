@@ -1,6 +1,6 @@
 /* Arayüz: Profilim (seçimler, kişisel bilgiler, BKİ, elle eklenen alerjenler, ayarlar, hakkında). Klasik betik; arayuz_ortak.js'ten sonra.
    Profil kartlarının kuralları saf mantıkta (js/profil_kart.js); burada yalnızca Profilim ekranı ve PROF. */
-function profBos(){return {al:[],alOzel:[],lactose:false,koku:false,astim:false,preg:false,emziriyorum:false,baby:false,child:false,vegan:false,veg:false,pku:false,pet:false,salt:false,cinsiyet:"",yas:null,boy:null,kilo:null}}
+function profBos(){return {al:[],alOzel:[],kacin:[],kacinOzel:[],lactose:false,koku:false,astim:false,preg:false,emziriyorum:false,baby:false,child:false,vegan:false,veg:false,pku:false,pet:false,salt:false,cinsiyet:"",yas:null,boy:null,kilo:null}}
 var PROF=profBos();
 /* Aile profilleri (Premium, 18.12.2026): "Ben" depoda "profil" (eskisi gibi), üyeler "aile" {secili, uyeler:[{id, ad, p}]} (js/premium.js aileTemiz).
    Premium yalnız yeni üye EKLEMEK için gerekir: var olan üyeler Premium bitse de seçilir, alerjileri düzenlenir ve uyarıları çıkar
@@ -15,6 +15,7 @@ function profYukle(){
   PROF=profBos();var u=aileSecili(),sp=u?u.p:depoJson("profil",null);PROF_KIM=u?u.id:"ben";
   if(sp&&typeof sp==="object")Object.keys(PROF).forEach(function(k){if(sp[k]!==undefined)PROF[k]=sp[k]});
   if(!Array.isArray(PROF.al))PROF.al=[];if(!Array.isArray(PROF.alOzel))PROF.alOzel=[];
+  ["kacin","kacinOzel"].forEach(function(k){PROF[k]=Array.isArray(PROF[k])?PROF[k].filter(function(x){return typeof x==="string"&&x}):[]});   // Kaçındıklarım (js/kacin.js); eski profilde yok
 }
 profYukle();
 /* Seçenek: [profil alanı, çeviri anahtarı] */
@@ -75,7 +76,7 @@ function buildProfile(){
   var box=$("profil");box.textContent="";
   if(!BDB){box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));return}
   box.appendChild(premiumKutusu());box.appendChild(aileBolum());   // Umi Premium ve aile profilleri (18.12.2026)
-  function degisti(){saveProf();updProfSum();[b1,b2,b3].forEach(function(b){if(b)b._upd()});if(LAST.length||$("metin").value.trim())run()}
+  function degisti(){saveProf();updProfSum();[b1,b4,b2,b3].forEach(function(b){if(b)b._upd()});if(LAST.length||$("metin").value.trim())run()}
   function cb(label,checked,on){var l=el("label","pc");var i=document.createElement("input");i.type="checkbox";i.checked=checked;i.onchange=function(){on(i.checked);degisti()};l.appendChild(i);l.appendChild(document.createTextNode(" "+label));return l}
   // Bölüm: başlık, isteğe bağlı kısa açıklama ve içerik kutusu (liste ya da kart)
   // Her bölümün kendi renkli simgesi (14.10.2026, kullanıcı isteği: profil daha renkli); renkler risk renklerinden ayrı
@@ -85,7 +86,8 @@ function buildProfile(){
     hk:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>'};
   function bolum(ad,not,cls,ik){var sc=el("section","pbol pb-"+ik),h=el("h2");h.innerHTML='<span class="pbic"><svg viewBox="0 0 24 24" aria-hidden="true">'+PBIC[ik]+'</svg></span>';h.appendChild(document.createTextNode(ad));sc.appendChild(h);if(not)sc.appendChild(el("p","mut",not));var k=el("div",cls);sc.appendChild(k);box.appendChild(sc);return k}
   // Açılır satır (kapalı başlar); başlıkta seçili sayısı görünür. n(): o satırdaki seçim sayısı
-  function pdrop(ust,ad,n){var d=document.createElement("details");d.className="pdrop";var sm=el("summary","pt",ad),c=el("span","pcnt");sm.appendChild(c);d.appendChild(sm);ust.appendChild(d);
+  function pdrop(ust,ad,n){var d=document.createElement("details");d.className="pdrop";var sm=el("summary","pt"),c=el("span","pcnt");sm.appendChild(el("span","pad",ad));sm.appendChild(c);   // ad kendi öğesinde: "1 seçili" sayısı adına yapışmasın
+   d.appendChild(sm);ust.appendChild(d);
     d._upd=function(){var k=n();c.textContent=k?t("profil.secili",{n:k}):""};d._upd();return d}
   function abc(a){return a.map(function(x){return [x[0],t(x[1])]}).sort(function(x,y){return dilKarsilastir(x[1],y[1])})}
   var uy=bolum(t("profil.uyarilar"),t("profil.uyarilar_not"),"plist","uy"),
@@ -93,11 +95,12 @@ function buildProfile(){
       ay=bolum(t("profil.ayarlar"),null,"plist pset","ay"),
       hk=bolum(t("profil.hakkinda"),null,"plist","hk");
   // Sizin için uyarılar: Alerjenler, Yaşam Evresi, Diğer (seçimler düğme gibi görünen onay kutuları)
-  var b1=null,b2=null,b3=null;
-  b1=pdrop(uy,t("profil.alerjenler"),function(){return PROF.al.length+PROF.alOzel.length});var g=el("div","pg");
+  var b1=null,b2=null,b3=null,b4=null;
+  b1=pdrop(uy,t("profil.alerjenler"),function(){return PROF.al.length+PROF.alOzel.length});b1.id="pd-alerjen";var g=el("div","pg");
   alAbc(BDB.meta.allergens).forEach(function(a){g.appendChild(cb(a[1],PROF.al.indexOf(a[0])>-1,function(v){PROF.al=PROF.al.filter(function(x){return x!==a[0]});if(v)PROF.al.push(a[0])}))});
   b1.appendChild(g);
   b1.appendChild(ozelAlerjenKutusu(degisti));
+  b4=pdrop(uy,t("kacin.baslik"),function(){return PROF.kacin.length+PROF.kacinOzel.length});b4.appendChild(kacinKutusu(degisti));   // Kaçındıklarım
   b2=pdrop(uy,t("profil.yasam"),function(){return LIFE.filter(function(x){return PROF[x[0]]}).length});var g2=el("div","pg");
   abc(LIFE).forEach(function(x){g2.appendChild(cb(x[1],!!PROF[x[0]],function(v){PROF[x[0]]=v}))});
   b2.appendChild(g2);
@@ -207,12 +210,74 @@ function ozelAlerjenKutusu(degisti){
   };
   ciz();return k;
 }
+/* Profilim › Kaçındıklarım: hazır gruplar (js/kacin.js KACIN_GRUP) ve kendi eklenen adlar. Uyarı değildir; sonuçta yalnızca gösterilir. */
+function kacinKutusu(degisti){
+  var k=el("div","pkacin");k.appendChild(el("p","mut",t("kacin.not")));
+  var g=el("div","pg");
+  KACIN_GRUP.map(function(x){return [x.id,t("kacin.grup."+x.id)]}).forEach(function(x){
+    var l=el("label","pc"),i=document.createElement("input");i.type="checkbox";i.checked=PROF.kacin.indexOf(x[0])>-1;
+    i.onchange=function(){PROF.kacin=PROF.kacin.filter(function(y){return y!==x[0]});if(i.checked)PROF.kacin.push(x[0]);degisti()};
+    l.appendChild(i);l.appendChild(document.createTextNode(" "+x[1]));g.appendChild(l);
+  });
+  k.appendChild(g);
+  var f=document.createElement("form"),lb=el("label","pkacinl"),i=document.createElement("input"),b=el("button",null,t("kacin.ekle")),ls=el("div","pozl"),uy=el("p","mut");
+  uy.setAttribute("role","status");
+  i.type="text";i.maxLength=40;i.autocomplete="off";lb.appendChild(el("span",null,t("kacin.alan")));lb.appendChild(i);b.type="submit";
+  f.className="pkacinf";f.appendChild(lb);f.appendChild(b);k.appendChild(f);k.appendChild(uy);k.appendChild(ls);
+  function ciz(){
+    ls.textContent="";
+    PROF.kacinOzel.forEach(function(ad){
+      var c=el("span","chip pozc",ad),x=el("button","pozsil","×");x.type="button";x.setAttribute("aria-label",t("kacin.sil",{ad:ad}));
+      x.onclick=function(){PROF.kacinOzel=PROF.kacinOzel.filter(function(y){return y!==ad});degisti();if(typeof hareketCik==="function")hareketCik(c,ciz);else ciz()};
+      c.appendChild(x);ls.appendChild(c)});
+    var dolu=PROF.kacinOzel.length>=KACIN_OZEL_EN_COK;i.disabled=b.disabled=dolu;if(dolu)uy.textContent=t("kacin.cok",{n:KACIN_OZEL_EN_COK});
+  }
+  f.onsubmit=function(e){
+    e.preventDefault();var ad=i.value.replace(/\s+/g," ").trim();i.value="";uy.textContent="";if(!ad)return;
+    if(ozelNorm(ad).replace(/ /g,"").length<2){uy.textContent=t("profil.ozel.kisa");return}
+    if(PROF.kacinOzel.some(function(y){return ozelAyni(y,ad)})){uy.textContent=t("kacin.zaten",{ad:ad});return}
+    if(PROF.kacinOzel.length>=KACIN_OZEL_EN_COK)return;
+    PROF.kacinOzel.push(ad);ciz();degisti();i.focus();
+  };
+  ciz();return k;
+}
 /* Alerjen adları veriden (bilesenler.json meta.allergens; çevirisi i18n/veri "alerjen.<kimlik>"); sıralama dilin alfabesine göre */
 function alAbc(a){return a.map(function(x){return [x[0],veriS(x[1],"alerjen."+x[0])]}).sort(function(x,y){return dilKarsilastir(x[1],y[1])})}
 function alName(f){var a=(BDB&&BDB.meta.allergens)||[];for(var i=0;i<a.length;i++)if(a[i][0]===f)return veriS(a[i][1],"alerjen."+f);return f}
 function updProfSum(){
-  var n=(PROF.cinsiyet?1:0)+(PROF.kilo!=null?1:0)+(PROF.yas!=null?1:0)+(PROF.boy!=null?1:0)+PROF.al.length+PROF.alOzel.length+LIFE.filter(function(x){return PROF[x[0]]}).length+OTHER.filter(function(x){return PROF[x[0]]}).length;
+  var n=(PROF.cinsiyet?1:0)+(PROF.kilo!=null?1:0)+(PROF.yas!=null?1:0)+(PROF.boy!=null?1:0)+PROF.al.length+PROF.alOzel.length+PROF.kacin.length+PROF.kacinOzel.length+LIFE.filter(function(x){return PROF[x[0]]}).length+OTHER.filter(function(x){return PROF[x[0]]}).length;
   var u=aileSecili();
   $("profsum").textContent=(u?u.ad+" · ":"")+(n?t("profil.ozet_secim",{n:n}):t("profil.baslik"));
 }
 
+/* İlk açılışta "Kimin İçin Bakıyorsunuz?" (zenginleştirme 19.12.2026; rakiplerde karşılama sorusu kişisel uyarıyı ilk taramadan açıyor).
+   Yalnız yeni cihazda: profilde hiçbir seçim, aile üyesi, tarama geçmişi ve kayıt yokken ve kart daha önce kapatılmadıysa ("kimin_icin").
+   Koşul sayfa açılışında bir kez okunur: karttan bir seçenek seçilince kart açık kalır (birden çok seçim). Düğmeler PROF'a hemen yazar
+   (Profilim'deki onay kutularıyla aynı alanlar). Sonuç gelince gizlenir (css/ocr.css body.sonuclu #kimin). */
+var KIMIN_SEC=[["preg","profil.secenek.preg"],["emziriyorum","profil.secenek.emziriyorum"],["baby","profil.secenek.baby"],["child","profil.secenek.child"],["vegan","profil.secenek.vegan"],["veg","profil.secenek.veg"]];
+var KIMIN_ACIK=null;
+function profilBosMu(p){var b=profBos();return Object.keys(b).every(function(k){var v=p[k];return Array.isArray(v)?!v.length:!v})}
+function kiminKapat(odak){depoYazMetin("kimin_icin","1");KIMIN_ACIK=false;var box=$("kimin");if(box){box.textContent="";box.hidden=true}
+  if(odak){var h=document.querySelector("h1");if(h){h.tabIndex=-1;h.focus()}}}   // kaldırılan düğmeden odak BODY'ye düşmesin (bozma turu D2)
+function kiminCiz(){
+  var box=$("kimin");if(!box)return;
+  if(KIMIN_ACIK===null){aileTaze();KIMIN_ACIK=!depoMetin("kimin_icin")&&profilBosMu(PROF)&&!AILE.uyeler.length&&!histLoad().length&&!depoDizi("kayitli").length}
+  if(!KIMIN_ACIK||box.firstChild){box.hidden=!KIMIN_ACIK;return}
+  var c=el("div","kimin");c.appendChild(el("h2",null,t("kimin.baslik")));c.appendChild(el("p","mut",t("kimin.not")));
+  var g=el("div","kiming");
+  KIMIN_SEC.forEach(function(x){
+    var b=el("button");b.type="button";var ok=el("span","kimok","✓ ");ok.setAttribute("aria-hidden","true");b.appendChild(ok);b.appendChild(document.createTextNode(t(x[1])));   // işaret adın parçası değil
+    b.setAttribute("aria-pressed",String(!!PROF[x[0]]));
+    b.onclick=function(){
+      PROF[x[0]]=!PROF[x[0]];saveProf();b.setAttribute("aria-pressed",String(PROF[x[0]]));
+      if(BDB&&$("profil"))buildProfile();else updProfSum();
+      if($("metin").value.trim())run();
+    };
+    g.appendChild(b);
+  });
+  var al=el("button","kiminal",t("kimin.alerji"));al.type="button";
+  al.onclick=function(){kiminKapat();location.hash="#profil";setTimeout(function(){var d=$("pd-alerjen");if(d){d.open=true;var sm=d.querySelector("summary");if(sm)sm.focus();if(d.scrollIntoView)d.scrollIntoView({block:"start"})}},0)};
+  g.appendChild(al);c.appendChild(g);
+  var tm=el("button","alt kimintm",t("kimin.tamam"));tm.type="button";tm.onclick=function(){kiminKapat(true)};c.appendChild(tm);
+  box.appendChild(c);box.hidden=false;
+}

@@ -9,7 +9,7 @@ function loadT(){
   setSt("tem",t("tem.yukleniyor"));
   // Koku alerjenleri ve koruyucular kozmetik INCI listesinden tanınır
   TLOAD=Promise.all([getJson("data/temizlik.json"),loadK()]).then(function(a){
-    TDB=a[0];TIDX=buildTIndex(TDB);
+    TDB=a[0];TIDX=buildTIndex(TDB);if(typeof izleCiz==="function")setTimeout(izleCiz,0);   // kayıtlı temizlik ürünleri de denetlenir (js/arayuz_kayit.js)
     setSt("tem",t("tem.yuklendi",{n:TDB.hazards.length,g:TDB.groups.length}),true);
     return TIDX;
   }).catch(function(e){TLOAD=null;setSt("tem",t("tem.yuklenemedi_st"));throw e});
@@ -78,9 +78,23 @@ function tSummaryCard(S,A){
   return d;
 }
 function tProfileCards(S,A,metin){return profilKartTem(S,A,metin==null?$("metin").value:metin,PROF,TIDX).map(kartEl)}
+/* Kaydettiğiniz temizlik ürünleriyle karıştırma kartı (js/temizlik.js evKarisim). Ücretsiz: güvenlik uyarısıdır. Ekrandaki ürünün
+   kendisi (aynı metin) sayılmaz; kayıtların sınıfları metinleri değişmedikçe bir kez hesaplanır. */
+var EV_ONB={},EV_EN_COK=5;
+function evKayitSinif(k){var a=k.id+"|"+k.text;if(!EV_ONB[a])EV_ONB[a]=tSiniflar(analyzeT(k.text,TIDX,KIDX));return EV_ONB[a]}
+function evKarisimKart(A){
+  var bu=tSiniflar(A);if(!bu.length)return null;
+  var m=$("metin").value.trim(),L=evKarisim(bu,kayitLoad().filter(function(k){return k.mode==="tem"&&(k.text||"").trim()&&(k.text||"").trim()!==m}).map(function(k){return {ad:k.name,siniflar:evKayitSinif(k)}}));
+  if(!L.length)return null;
+  var kn=el("div","ln"),src=TIDX.mix&&TIDX.mix.sources&&TIDX.mix.sources[0];kn.appendChild(document.createTextNode(t("tem.ev.kaynak")+" "));
+  if(src){var a=document.createElement("a");a.href=src;a.target="_blank";a.rel="noopener";a.textContent=t("tem.ev.kaynak_ad");kn.appendChild(a)}else kn.appendChild(document.createTextNode(t("tem.ev.kaynak_ad")));
+  var ad={};L.forEach(function(x){ad[x.ad]=1});var fazla=Object.keys(ad).length-EV_EN_COK;   // çok kayıtta kart uzamasın (bozma turu D3): ilk 5 ürün + "ve N ürün daha"
+  if(fazla>0){var tut={};L=L.filter(function(x){if(!tut[x.ad]&&Object.keys(tut).length>=EV_EN_COK)return false;tut[x.ad]=1;return true})}
+  return card("r",t("tem.ev.baslik"),L.map(function(x){return t("tem.ev.satir",{ad:x.ad,bu:t("tem.ev.sinif."+x.bu),o:t("tem.ev.sinif."+x.o),gaz:t("tem.ev.gaz."+x.gaz)})}).concat(fazla>0?[t("tem.ev.daha",{n:fazla})]:[],[kn]));
+}
 function renderT(A){
   var box=$("sonuc");box.textContent="";
-  if(!A.hazards.length&&!A.groups.length&&!A.inci.length&&!A.subs.length){ortakBosSonuc(box,t("tem.bos"));return}
+  if(!A.hazards.length&&!A.groups.length&&!A.inci.length&&!A.subs.length){ortakBosSonuc(box,t("tem.bos"),"tem");return}
   var S=summarizeT(A),M=TIDX.meta;
   if(S.cancer.length){
     var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.tem_hakkinda"));
@@ -92,6 +106,7 @@ function renderT(A){
     box.appendChild(cd);
   }
   box.insertBefore(ozetKart("tem",A.hazards.map(function(x){return CMP_TRANK[x.h.level]||0}).concat(A.subs.filter(function(x){return !x.s.mix}).map(function(x){return CMP_TRANK[x.s.level]||0}))),box.firstChild);
+  var ev=evKarisimKart(A);if(ev)box.appendChild(ev);   // kaydedilen ürünlerle karıştırma: kişisel kartlardan önce
   tProfileCards(S,A).forEach(function(c){box.appendChild(c)});
   box.appendChild(tSummaryCard(S,A));
   // Kozmetik ve gıda ekranlarındaki düzen: dikkat gerektirenler kart olarak, listeler kapalı açılır bölümlerde

@@ -237,3 +237,26 @@ export function looksCleaning(text){
   [/yuzey\s(?:aktif|etken)/,/surfactant/,/(?:^|[^a-z])euh\s?\d{3}/,/(?:^|[^a-z])h\s?3[0-9]{2}(?![0-9])/,/deterjan/,/agartici/,/zeolit/,/fosfonat/,/polikarboksilat/,/optik\s(?:parlatici|beyazlatici|agartici)/,/camasir/,/bulasik/,/yumusatici/,/tehlike/,/cocuklarin\sulasamayacagi/].forEach(function(r){if(r.test(N))n++});
   return n>=2;
 }
+/* Evdeki ürünler arası karıştırma (zenginleştirme 19.12.2026): kaydedilen temizlik ürünleriyle birlikte tehlikeli gaz çıkaran sınıflar.
+   Sınıf yalnızca veriden okunur (kaynak/temizlik_gruplar.json madde kind: klor/asit/amonyak; grup "klor"); kural Sağlık Bakanlığı
+   Sağlıklı Temizlik Rehberi'nden (data/temizlik.json mix_rule): klor + asit → klor gazı, klor + amonyak → zehirli gaz.
+   Veride bulunmayan asit (sitrik, fosforik…) sınıf sayılmaz: kart yoksa "karıştırılabilir" anlamına gelmez, genel kural kartı yine çıkar. */
+export var EV_KARISIM=[["klor","asit","klor"],["klor","amonyak","zehir"]];   // [sınıf, sınıf, gaz anahtarı]
+export function tSiniflar(A){
+  var o={};
+  (A.subs||[]).forEach(function(x){var k=x.s&&x.s.kind;if(k==="klor"||k==="asit"||k==="amonyak")o[k]=1});
+  (A.groups||[]).forEach(function(g){if(!g.neg&&g.id==="klor")o.klor=1});
+  return Object.keys(o).sort();
+}
+/* bu: taranan ürünün sınıfları; kayitlar: [{ad, siniflar}]. Döner: [{ad, bu, o, gaz}] (ürün başına tehlikeli her çift bir kez) */
+export function evKarisim(bu,kayitlar){
+  var out=[];
+  (kayitlar||[]).forEach(function(k){
+    EV_KARISIM.forEach(function(r){
+      [[r[0],r[1]],[r[1],r[0]]].forEach(function(p){
+        if(bu.indexOf(p[0])>-1&&k.siniflar.indexOf(p[1])>-1&&!out.some(function(x){return x.ad===k.ad&&x.gaz===r[2]}))out.push({ad:k.ad,bu:p[0],o:p[1],gaz:r[2]});
+      });
+    });
+  });
+  return out;
+}

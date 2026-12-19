@@ -6,8 +6,8 @@ function kayitStore(a){return depoYaz("kayitli",a)}
 function kayitGet(id){return kayitLoad().filter(function(x){return x.id===id})[0]||null}
 function kayitTarih(ms){return dilTarih(ms,"gun")}
 /* Ekrandaki sonucun özeti (veri yüklüyse) */
-function kayitSimdi(mode,text){
-  try{if(!karsReady(mode))return null;return kayitOzet(karsProduct({mode:mode,text:text,name:""}))}catch(e){return null}
+function kayitSimdi(mode,text,pt){
+  try{if(!karsReady(mode))return null;return kayitOzet(karsProduct({mode:mode,text:text,name:"",pt:pt}))}catch(e){return null}
 }
 /* Gıdada ekranda gösterilen besin tablosunun kaynağıyla kopyası (js/arayuz_besin.js); tablo yoksa undefined (eski kayıttaki korunur) */
 function kayitBesin(mode,text){
@@ -32,12 +32,37 @@ function kayitDegisti(mode,text){
   if(!k||k.mode!==mode||k.text!==text)return;
   var oz=kayitSimdi(mode,text);if(!oz)return;
   var f=kayitFark(k.oz,oz);
-  k.oz=oz;kayitStore(a);
+  k.oz=oz;if(mode==="koz")k.pt=PTYPE;kayitStore(a);izleUnut(k.id);   // özet hangi tiple hesaplandıysa o saklanır (izleme)
   if(!f)return;
   var c=el("div","res "+(f.kotu?"y":"u"));c.appendChild(el("div","t",t("kayit.degisti.baslik")));
   c.appendChild(el("div","ln",t("kayit.degisti.satir",{once:f.once,simdi:f.simdi})));
   c.appendChild(el("div","how",t("kayit.degisti.not")));
   setTimeout(function(){sonucUst(c)},0);
+}
+/* Kayıtlı ürün izleme (zenginleştirme 19.12.2026): veri güncellenince kaydedilen ürünlerin değerlendirmesi (kayitFark) yeniden hesaplanır.
+   Tür başına sayfa açılışında bir kez, o türün verisi yüklenince (gıda açılışta; kozmetik/temizlik o tür açılınca). Kayıttaki özet burada
+   DEĞİŞMEZ: ürün açılınca kayitDegisti eski/yeni farkını gösterir ve özeti günceller, ürün o zaman sayılmaz (izleUnut).
+   Sayım yalnızca madde renklerinden (kayitOzet: u/d), profilden değil: profil değişince yanlış "değişti" çıkmaz. */
+var IZLE={};   // tür → {kayıt kimliği: 1} (değişenler); hesaplanmamış tür yok
+function izleHesapla(){
+  var a=kayitLoad();
+  Object.keys(KAYIT_TUR).forEach(function(m){
+    if(IZLE[m]||!karsReady(m))return;var o={};
+    a.forEach(function(k){if(k.mode!==m||!k.oz||(m==="koz"&&typeof k.pt!=="string"))return;var s=kayitSimdi(m,k.text,m==="koz"?k.pt:undefined);if(s&&kayitFark(k.oz,s))o[k.id]=1});   // eski kozmetik kaydının tipi bilinmez: izlenmez (bozma turu Y3)
+    IZLE[m]=o;
+  });
+}
+function izleUnut(id){Object.keys(IZLE).forEach(function(m){delete IZLE[m][id]})}
+function izleDegisti(k){return !!(IZLE[k.mode]&&IZLE[k.mode][k.id])}
+/* Etiket Oku'da sonuç yokken bildirim: "Kaydettiğiniz N üründe değerlendirme değişti · Göster" (silinen kayıt sayılmaz) */
+function izleCiz(){
+  var box=$("izle");if(!box||document.body.classList.contains("sonuclu"))return;
+  izleHesapla();
+  var n=kayitLoad().filter(izleDegisti).length;box.textContent="";box.hidden=!n;if(!n)return;
+  var c=el("div","res u");c.appendChild(el("div","t",t("kayit.izle.baslik",{n:n})));
+  c.appendChild(el("div","how",t("kayit.izle.not")));
+  var b=el("button","alt",t("kayit.izle.goster"));b.type="button";b.onclick=function(){kayitAc()};c.appendChild(b);
+  box.appendChild(c);
 }
 /* Kaydet / düzenle formu: ad (zorunlu), not (isteğe bağlı) */
 function kayitForm(mode,text,ret){
@@ -55,7 +80,7 @@ function kayitForm(mode,text,ret){
     var name=inp.value.trim();if(!name){msg.textContent=t("kayit.form.ad_ver");inp.focus();return}
     var list=kayitLoad();
     if(!kayitFind(list,mode,text)&&list.length>=KAYIT_AYAR.enFazla){msg.textContent=t("kayit.form.sinir",{n:KAYIT_AYAR.enFazla});return}
-    list=kayitAdd(list,{id:"k"+Date.now(),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text)},KAYIT_AYAR.enFazla);
+    list=kayitAdd(list,{id:"k"+Date.now(),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text),pt:mode==="koz"?PTYPE:undefined},KAYIT_AYAR.enFazla);
     if(!kayitStore(list)){msg.textContent=t("kayit.form.yer_yok");return}
     if(h&&h.name!==name)histRename(h.id,name);   // karşılaştırma ve paylaşım kartı da bu adı kullanır
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();
@@ -83,7 +108,8 @@ var KAYIT_SUZ={mode:"",q:"",sira:"yeni"};
 (function(){var ks=depoJson("kayit_suz",null);if(ks&&typeof ks==="object"){KAYIT_SUZ.mode=KAYIT_TUR[ks.mode]?ks.mode:"";KAYIT_SUZ.sira=["yeni","ad","risk"].indexOf(ks.sira)>-1?ks.sira:"yeni"}})();
 function kayitAc(){
   var box=$("kayit");box.textContent="";
-  var bk=el("button","alt kback",t("kayit.geri"));bk.type="button";bk.onclick=kayitKapat;box.appendChild(bk);
+  var bk=el("button","alt kback",t(document.body.classList.contains("mode-profil")?"kayit.geri":"kayit.geri_oku"));bk.type="button";bk.onclick=kayitKapat;   // Etiket Oku'dan da açılır (izleCiz)
+  box.appendChild(bk);
   box.appendChild(el("h2",null,t("kayit.baslik")));
   var all=kayitLoad(),say=kayitSay(all);
   // Tür süzgeci
@@ -138,12 +164,14 @@ function kayitAc(){
   document.body.classList.add("mode-kayit");box.hidden=false;window.scrollTo(0,0);bk.focus();
 }
 function kayitSuzKaydet(){depoYaz("kayit_suz",{mode:KAYIT_SUZ.mode,sira:KAYIT_SUZ.sira})}
-function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0)}
+function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0);if(typeof izleCiz==="function")izleCiz()}   // silinen kayıt bildirimden düşer (bozma turu O5)
 /* Liste satırı: ad, tür, tarih, özet; dokununca işlemler */
 function kayitSatir(k){
   var b=el("button","kitem kkayit");b.type="button";b.setAttribute("data-k",k.id);
   b.appendChild(el("span","kin",k.name));
-  var m=el("span","kis");var tc=el("span","chip turr",t(KAYIT_TUR[k.mode]));tc.setAttribute("data-tur",k.mode);m.appendChild(tc);m.appendChild(document.createTextNode(" "+kayitTarih(k.u||k.t)));b.appendChild(m);
+  var m=el("span","kis");var tc=el("span","chip turr",t(KAYIT_TUR[k.mode]));tc.setAttribute("data-tur",k.mode);m.appendChild(tc);m.appendChild(document.createTextNode(" "+kayitTarih(k.u||k.t)));
+  if(izleDegisti(k)){m.appendChild(document.createTextNode(" "));m.appendChild(el("span","chip",t("kayit.izle.degisti")))}   // kayıtlı ürün izleme (izleCiz)
+  b.appendChild(m);
   var oz=el("span","koz");
   if(k.oz){
     if(k.oz.u){oz.appendChild(cmpIcon(3));oz.appendChild(document.createTextNode(t("kars.say.uyari",{n:k.oz.u})+"  "))}

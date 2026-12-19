@@ -16,7 +16,8 @@ export function kayitAdd(list,e,max){
   var tx=(e.text||"").trim();if(!tx||!KAYIT_TUR[e.mode])return (list||[]).slice();
   var old=(list||[]).filter(function(x){return x.mode===e.mode&&(x.text||"").trim()===tx})[0];
   var n={id:old?old.id:e.id,t:old?old.t:e.t,u:e.t,mode:e.mode,name:(e.name||"").trim()||(old&&old.name)||t("kayit.adsiz"),note:(e.note||"").trim(),text:tx,oz:e.oz||(old&&old.oz)||null};
-  var bs=e.besin!==undefined?e.besin:old&&old.besin;if(bs&&e.mode==="gida")n.besin=bs;   // undefined: eskisi korunur, null: silinir
+  var bs=e.besin!==undefined?e.besin:old&&old.besin;if(bs&&e.mode==="gida")n.besin=bs;
+  var pt=e.pt!==undefined?e.pt:old&&old.pt;if(e.mode==="koz"&&typeof pt==="string")n.pt=pt;   // kozmetik: özetin hesaplandığı ürün tipi (kayıtlı ürün izleme)   // undefined: eskisi korunur, null: silinir
   var out=(list||[]).filter(function(x){return x!==old});out.unshift(n);
   return out.slice(0,max||KAYIT_AYAR.enFazla);
 }

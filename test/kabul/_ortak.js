@@ -29,4 +29,14 @@ async function yerlesince(oku,ms,aralik){
   for(;;){await new Promise(r=>setTimeout(r,aralik||250));const simdi=await oku();if((simdi===once&&!ARA_DURUM.test(typeof simdi==='string'?simdi:''))||Date.now()>son)return simdi;once=simdi}
 }
 
-module.exports={ac,gorunur,yerlesince};
+// Açılır bölümü (details) açık bırakır: içerik görünmüyorsa başlığa tıklar. Başlığa tıklamak bölümü aç/kapa yapar; yük altında
+// açık bölümün içeriği kısa beklemede "görünür" çıkmayabilir ve tıklama bölümü KAPATIR (19.12.2026 CI, PR #251: metin kutusu
+// 358x140 görünürken 500 ms'lik bekleme doldu, sonraki fill 30 sn bekleyip düştü). Tıklamadan sonra içerik görünmezse bir kez daha tıklanır.
+async function bolumAc(baslik,icerik,ms){
+  if(await gorunur(icerik,ms||500))return true;
+  await baslik.first().click();
+  if(await gorunur(icerik,8000))return true;
+  await baslik.first().click();
+  return gorunur(icerik,8000);
+}
+module.exports={ac,gorunur,yerlesince,bolumAc};

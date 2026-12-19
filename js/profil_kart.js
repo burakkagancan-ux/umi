@@ -5,6 +5,14 @@
 import {DIL, t} from "./ceviri.js";
 import {ozelAraHepsi, ozelGoster} from "./ortak.js";
 import {hzKisa} from "./temizlik.js";
+import {kacinAra} from "./kacin.js";
+/* Kaçındıklarım (js/kacin.js): sağlık uyarısı değil, kullanıcının kendi listesi; bulunursa sarı (dikkat), bulunmazsa "onay değildir" notu.
+   Bu türde aranacak bir şey yoksa (ör. yalnız silikon seçili, gıda) kart yok. Ad: hazır grup çeviriden, kendi yazdığı ad yazıldığı gibi */
+export function kacinKartVeri(metin,prof,mod){
+  var r=kacinAra(metin,prof,mod);if(!r)return null;
+  if(!r.bulunan.length)return kartVeri("g",t("kacin.yok"),[t("kacin.yok_not")]);
+  return kartVeri("y",t("kacin.var"),r.bulunan.map(function(b){return (b.id?t("kacin.grup."+b.id):ozelGoster(b.ad,DIL.kod))+": "+b.l.join(", ")}).concat([t("kacin.siz")]));
+}
 export function kartVeri(cls,title,lines){return {cls:cls,title:title,lines:lines||[]}}
 /* Paylaşım kartının kişisel satırları: yalnızca kırmızı/sarı kartlar, başlık + ilk dolu satır (satır başlıkla başlıyorsa yalnızca satır) */
 export function kisiselSatirlar(kartlar){
@@ -55,6 +63,7 @@ export function profilKartGida(S,metin,prof,alAd){
     else if(G.unsure.length)out.push(kartVeri("y",t("gida.prof.vejetaryen_belirsiz"),[t("gida.prof.kaynak_belirsiz",{l:G.unsure.join(", ")})]));
     else out.push(kartVeri("g",t("gida.prof.et_yok"),[t("ortak.onay_degil_etiket")]));
   }
+  var kc=kacinKartVeri(metin,prof,"gida");if(kc)out.push(kc);
   return out.concat(yasamKartlari(S.life,S.sodium,prof));
 }
 /* Yaşam evresi, PKU ve evcil hayvan kartları. Satır: [seviye "r"/"y", metin]. */
@@ -132,6 +141,7 @@ export function profilKartKoz(S,res,metin,prof,ptype){
     if(rows.length)out.push(kartVeri("y",t("koz.prof.cocuk"),rows.concat([t("koz.prof.cocuk_not")])));
     else out.push(kartVeri("g",t("koz.prof.cocuk_yok"),[t("ortak.onay_degil_etiket")]));
   }
+  var kc=kacinKartVeri(metin,prof,"koz");if(kc)out.push(kc);
   return out;
 }
 /* Temizlik. T: temizlik dizini (H/EUH kodunun kısa adı) */
@@ -166,5 +176,6 @@ export function profilKartTem(S,A,metin,prof,T){
     var who=prof.preg?"hamile":prof.baby?"bebek":"cocuk";
     out.push(yasamKart(t("tem.prof."+who),r2,t("tem.prof."+who+"_yok"),t("tem.prof.onay_sakla"),r2.length?{ozel:"zehir"}:null));
   }
+  var kc=kacinKartVeri(metin,prof,"tem");if(kc)out.push(kc);
   return out;
 }

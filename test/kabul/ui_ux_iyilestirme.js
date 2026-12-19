@@ -10,7 +10,7 @@
 // Varsayımlar (istekte yazmayanlar): K8'de "ana başlık" madde adını taşıyan başlıktır (düzeyi sınanmaz; sayfanın "Ansiklopedi"
 // h1'i değil); yeni rozet kartı hiç görünmezse sıralama koşulu kendiliğinden sağlanmış sayılır, yalnızca başlığın ilk
 // ekranda olması aranır. K9 yalnızca kategori başlığı (özet satırı) içindeki görünür metne bakar; üstteki süzgeç düğmeleri sayılmaz.
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,bolumAc}=require('./_ortak.js');
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // Koşul doğru olana dek (en çok ms) yoklar; son sonucu döndürür
@@ -36,7 +36,7 @@ async function bolum(ad,br,opt,ok,fn){
 // Okunan Metin kutusunu açar (kapalıysa), metni yazar
 async function yaz(p,T,metin){
   const kutu=p.getByPlaceholder(T.ph);
-  if(!await gorunur(kutu,400))await p.getByText(T.okunan,{exact:true}).click();
+  await bolumAc(p.getByText(T.okunan,{exact:true}),kutu,400);
   await kutu.first().fill(metin);
 }
 async function tara(p,T,tur,metin,desen){

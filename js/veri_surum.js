@@ -24,6 +24,7 @@ var VERI_ANAHTAR={
   premium:"nesne",  // Umi Premium durumu {plan, bitis, kaynak} (js/magaza.js; uygulamada her açılışta mağazadan yenilenir)
   hak:"nesne",      // Premium değilken günlük ücretsiz haklar {g, kars:{tür:n}, gecmis:{tür:n}} (js/premium.js)
   aile:"nesne",     // aile profilleri {secili, uyeler:[{id, ad, p}]} (js/premium.js aileTemiz, js/arayuz_profil.js)
+  kimin_icin:"yazi",   // ilk açılıştaki "Kimin İçin Bakıyorsunuz?" kartı kapatıldı: "1" (js/arayuz_profil.js kiminCiz)
   kurucu:"nesne",   // son okunan kurucu sayacı {satilan} (js/magaza.js); çevrimdışıyken
   magaza_sahte:"nesne",   // yalnız testte (localhost ?magaza=sahte): sahte satın alma, geri yükleme için
   olcum:"nesne"     // ölçüm durumu: ilk kullanım günü, son sayılan gün, kapalı mı (A-03, js/olcum.js); yedeğe girmez

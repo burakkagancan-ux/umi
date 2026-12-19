@@ -10,7 +10,7 @@
 // ({text, boyut, kutu_surum:1, kutu:[[sözcük, x0,y0, x1,y1, x2,y2, x3,y3, blok, satır_sonu], …]}); kutu dizisi text'teki
 // sözcüklerle aynı sırada. Durumlar ayrı bağlamlarda paralel koşar.
 const zlib=require('zlib');
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,bolumAc}=require('./_ortak.js');
 
 // Metinler i18n/tr.json ve i18n/en.json'dan
 const DIL={
@@ -202,7 +202,7 @@ module.exports=async({br,B,opt,ok})=>{
     // 7: elle düzeltilen metin aynen kalır, sonuç ona göre güncellenir
     durum(br,B,opt,ok,'elle_duzeltme','tr',karisik(DOGRU,true),async(p,t,d)=>{
       const kutu=p.getByPlaceholder(d.metin);
-      if(!await gorunur(kutu,1000))await p.getByText(d.okunan,{exact:true}).first().click();
+      await bolumAc(p.getByText(d.okunan,{exact:true}),kutu,1000);
       ok(await gorunur(kutu,3000),'elle_duzeltme: Okunan Metin kutusu görünmüyor');
       const once=await kutu.inputValue();
       ok(/Buğday unu/.test(once),'elle_duzeltme: okunan metinde "Buğday unu" yok (test önkoşulu)');
