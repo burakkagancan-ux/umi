@@ -14,7 +14,7 @@
 //    satırından sonraki ilk "E<sayı> ·" satırına kadar okunur.
 //  - Aile üyesi seçici ve alerjen kutuları rolüyle: radio ("Ben", "Ayşe"), checkbox ("Süt"); "Sil" bir düğmedir ve seçili
 //    üyeyi siler (onay penceresi kabul edilir).
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const KURUCU=/inapp-ocr-3a8f\.burakkagancan\.workers\.dev\/kurucu/;
 const dis=u=>!/^http:\/\/localhost:/.test(u);
@@ -91,7 +91,7 @@ async function bolum(id,br,opt,ok,fn){
 // Okunan Metin kutusunu açar (kapalıysa), metni yazar
 async function yaz(p,D,metin){
   const k=p.getByPlaceholder(D.ph);
-  if(!await gorunur(k,400))await p.getByText(D.okunan,{exact:true}).click();
+  await bolumAc(p.getByText(D.okunan,{exact:true}),k,400);
   await k.first().fill(metin);
 }
 async function tara(p,D,tur,metin){
@@ -506,7 +506,7 @@ module.exports=async({br,B,opt,ok})=>{
         // Ben'in seçimi: Yumurta
         const alerjen=async ad=>{
           const c=p.getByRole('checkbox',{name:ad,exact:true});
-          if(!await gorunur(c,1200))await p.getByText(new RegExp('^'+A.alerjen)).first().click();
+          await bolumAc(p.getByText(new RegExp('^'+A.alerjen)),c,1200);
           return c;
         };
         await (await alerjen('Yumurta')).check();
@@ -558,7 +558,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.waitForTimeout(500);
     await p.getByRole('radio',{name:'Ayşe',exact:true}).click();
     const sut=p.getByRole('checkbox',{name:'Süt',exact:true});
-    if(!await gorunur(sut,300))await p.getByText(new RegExp('^'+A.alerjen)).first().click();
+    await bolumAc(p.getByText(new RegExp('^'+A.alerjen)),sut,300);
     await sut.check();
     await p.waitForTimeout(400);
     // Ayşe profilinde süt içeren gıda
@@ -586,7 +586,7 @@ module.exports=async({br,B,opt,ok})=>{
     const D=TR,A=D.aile,q='?magaza=sahte';
     const alerjen=async(p,ad)=>{
       const c=p.getByRole('checkbox',{name:ad,exact:true});
-      if(!await gorunur(c,1200))await p.getByText(new RegExp('^'+A.alerjen)).first().click();
+      await bolumAc(p.getByText(new RegExp('^'+A.alerjen)),c,1200);
       return c;
     };
     const {p,errs}=await ac2(ctx,B+'ocr.html'+q+'#profil');

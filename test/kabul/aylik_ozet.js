@@ -29,7 +29,7 @@
 // Kasım 2026: B'nin aynısı yeniden okutulur → Kasım'da Gıda 1, toplam 1; Ekim değişmez.
 //
 // Sayılar ekranın görünen metninden okunur: etiketin (ör. "Gıda") bulunduğu satırda ya da hemen komşu satırda o sayı.
-const {gorunur}=require('./_ortak.js');
+const {gorunur,bolumAc}=require('./_ortak.js');
 
 const EKIM='2026-10-15T10:00:00',KASIM='2026-11-12T10:00:00';
 const dis=u=>!/^http:\/\/localhost:/.test(u);
@@ -58,7 +58,7 @@ async function sonucBekle(p,desen){
 }
 async function kutuAc(p){
   const kutu=p.getByPlaceholder(/Okunan metin burada görünür/);
-  if(!await gorunur(kutu,500))await p.getByText('Okunan Metin',{exact:true}).click();
+  await bolumAc(p.getByText('Okunan Metin',{exact:true}),kutu,500);
   return kutu.first();
 }
 // Yeni sayfa açılışında bir tarama (metin yazılarak)

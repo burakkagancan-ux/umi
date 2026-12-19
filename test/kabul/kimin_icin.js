@@ -12,7 +12,7 @@
 // Her durum kendi yeni bağlamında (temiz cihaz) ve paralel koşar; TR ve EN.
 // Belirsiz yorumlar (sınayan seçti, doğrulanmadı): sonuç ekrandayken kartın görünüp görünmediği sınanmaz; "Alerjenler satırı
 // açık" = o satırdaki bir alerjen onay kutusu (Süt / Milk) görünür; "kayıtlı" = Profilim'de onay kutusu işaretli (checked).
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const DIL={
   tr:{locale:'tr-TR',baslik:'Kimin İçin Bakıyorsunuz?',aciklama:"Seçerseniz uyarılar o kişiye göre çıkar. Sonra Profilim'den değiştirebilirsiniz.",
@@ -33,7 +33,7 @@ const onay=(p,ad,ek)=>p.getByRole('checkbox',{name:ad,exact:true,...(ek||{})});
 // Profilim'de "Yaşam Evresi" satırını (kapalıysa) açar; onay kutusu görününce döner
 async function yasamAc(p,d,ad){
   const cb=onay(p,ad);
-  if(!await gorunur(cb,800))await p.getByText(d.yasam,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.yasam,{exact:true}),cb,800);
   return gorunur(cb,4000);
 }
 async function yeni(br,B,opt,dil,adres,boyut){
@@ -83,7 +83,7 @@ async function etki(br,B,opt,ok,dil){
     await dugme(p,d.sec[0]).click();
     ok(await gorunur(dugme(p,d.sec[0],{pressed:true}),3000),et+': "'+d.sec[0]+'" basılı olmadı');
     const kutu=p.getByPlaceholder(d.ph);
-    if(!await gorunur(kutu,500))await p.getByText(d.metinBaslik,{exact:true}).first().click();
+    await bolumAc(p.getByText(d.metinBaslik,{exact:true}),kutu,500);
     await kutu.first().fill(d.metin);
     ok(await gorunur(p.getByText(d.hamile,{exact:true}),8000),et+': alkollü metinde "'+d.hamile+'" kartı çıkmadı (kart seçimi profile yazmadı)');
     ok(errs.length===0,et+': sayfa hatası: '+errs.join(' | '));

@@ -6,7 +6,7 @@
 // Her durum kendi bağlamında (cihaz deposu); her taramada sayfa yeniden açılır. Bölüm içi "kontrol" taramaları kartın o bağlamda
 // çalıştığını gösterir (olumsuz sonuçlar boşa geçmesin). Büyük/küçük harf ve boşluk normalleştirilerek karşılaştırılır.
 // EN'de ürün metinleri İngilizce yazılır (INCI adları; EN arayüzde Türkçe metin sınanmadı): doğrulanmadı.
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const DIL={
   tr:{locale:'tr-TR',loc:'tr',tem:'Temizlik',ph:/Okunan metin burada görünür/,metinBaslik:'Okunan Metin',paylas:/Sonucu görsel olarak paylaş/,
@@ -33,7 +33,7 @@ async function tara(ctx,B,d,metin){
   const {p,errs}=await ac(ctx,B+'ocr.html');
   await p.getByRole('radio',{name:d.tem}).click();
   const kutu=p.getByPlaceholder(d.ph);
-  if(!await gorunur(kutu,500))await p.getByText(d.metinBaslik,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.metinBaslik,{exact:true}),kutu,500);
   await kutu.first().fill(metin);
   await gorunur(p.getByRole('button',{name:d.paylas}),10000);
   return {p,errs};

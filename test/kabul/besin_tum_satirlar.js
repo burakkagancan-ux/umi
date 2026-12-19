@@ -11,7 +11,7 @@
 //
 // Kullanıcı yolu: Etiket Oku > Gıda > (a) "Okunan Metin" kutusuna etiket metni yazılır; (b) "Galeriden" ile fotoğraf
 // verilir, Worker'ın (inapp-ocr-…workers.dev, dış servis) OCR yanıtı p.route ile taklit edilir. Metinler i18n/*.json'dan.
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const DIL={
   tr:{locale:'tr-TR',mod:'Gıda',kart:'Besin Değerleri (100 g başına)',okunan:'Okunan Metin',metin:/Okunan metin burada görünür/,
@@ -94,7 +94,7 @@ async function metinYaz(p,d,metin){
   const mod=p.getByRole('radio',{name:d.mod,exact:true});
   if(await gorunur(mod,2000))await mod.click();
   const kutu=p.getByPlaceholder(d.metin);
-  if(!await gorunur(kutu,500))await p.getByText(d.okunan,{exact:true}).click();
+  await bolumAc(p.getByText(d.okunan,{exact:true}),kutu,500);
   await kutu.first().fill(metin);
 }
 const govde=p=>yerlesince(()=>p.locator('body').innerText(),8000,400);

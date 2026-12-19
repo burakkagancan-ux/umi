@@ -7,7 +7,7 @@
 // Başlıklar CSS ile büyük harfe çevrilebilir: karşılaştırma boşluk ve büyük/küçük harf (dile göre) normalleştirilerek yapılır.
 // Belirsizler (doğrulanmadı): kart satırı "Grup: yazım" tek metin parçası sayılır; "Bu bir onay değildir" notu başlıktan sonraki
 // 400 karakterde aranır (EN karşılığı verilmedi: /not an? (approval|confirmation)/ kabul edilir); "N seçili" yalnız onay kutularını sayar.
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const DIL={
   tr:{locale:'tr-TR',loc:'tr',profil:'Profilim',oku:'Etiket Oku',satir:'Kaçındıklarım',
@@ -49,7 +49,7 @@ async function yeni(br,B,opt,dil,adres){
 }
 // Profilim'de "Kaçındıklarım" satırını açar
 async function satirAc(p,d){
-  if(!await gorunur(onay(p,d.sec[0]),600))await p.getByText(d.satir,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.satir,{exact:true}),onay(p,d.sec[0]),600);
   return gorunur(onay(p,d.sec[0]),4000);
 }
 async function sec(p,d,adlar){for(const a of adlar)await onay(p,a).check()}
@@ -58,7 +58,7 @@ async function tara(ctx,B,d,tur,metin){
   const {p,errs}=await ac(ctx,B+'ocr.html');
   await p.getByRole('radio',{name:tur}).click();
   const kutu=p.getByPlaceholder(d.ph);
-  if(!await gorunur(kutu,500))await p.getByText(d.metinBaslik,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.metinBaslik,{exact:true}),kutu,500);
   await kutu.first().fill(metin);
   return {p,errs};
 }

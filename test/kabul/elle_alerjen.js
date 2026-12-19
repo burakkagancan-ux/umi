@@ -17,7 +17,7 @@
 // dış servistir: test/veri/foto_sentetik.json'daki gerçek Google Vision yanıtı taklit edilir; yalnızca üretici adresi
 // satırındaki "Sütçü" sözcüğü "Kivi" yapılır (adres liste dışıdır; öneri o satırı atar). Durumlar ayrı bağlamlarda paralel koşar.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const VERI=JSON.parse(fs.readFileSync(path.join(__dirname,'..','veri','foto_sentetik.json'),'utf8')).etiketler;
 const TEK=VERI.find(k=>k.ad==='tek_sutun_cevreli__duz').vision;
@@ -73,7 +73,7 @@ async function ekle(p,d,adlar,ok,ad){
 // Okunan Metin kutusuna yazar (kapalıysa bölümü açar)
 async function yaz(p,d,metin){
   const kutu=p.getByPlaceholder(d.metin);
-  if(!await gorunur(kutu,500))await p.getByText(d.metinBaslik,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.metinBaslik,{exact:true}),kutu,500);
   await kutu.first().fill(metin);
 }
 

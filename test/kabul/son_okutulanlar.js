@@ -18,7 +18,7 @@
 // Kullanıcı yolu: Etiket Oku > tür seçilir > "Okunan Metin" açılır, kutuya içerik listesi yazılır (sonuç kendiliğinden gelir).
 // Her tarama sayfa yeniden açılarak yapılır (aynı açılışta metni düzeltmek aynı ürünün düzeltmesidir, yeni tarama değildir).
 // Ürünler, sonuçta görünen tek bir maddeyle tanınır ("E100 · Kurkumin" gibi); "Tarama N" numarasına dayanılmaz.
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,bolumAc}=require('./_ortak.js');
 
 const BASLIK='Son Okutulanlar',BASLIK_EN='Recently Scanned';
 const SATIR=/Tarama \d+/;
@@ -53,7 +53,7 @@ async function sonucBekle(p,desen,ms){
 async function tara(p,tur,metin,desen,en){
   await p.getByRole('radio',{name:tur}).click();
   const kutu=p.getByPlaceholder(en?/The text that was read appears here/:/Okunan metin burada görünür/);
-  if(!await gorunur(kutu,500))await p.getByText(en?'Text Read':'Okunan Metin',{exact:true}).click();
+  await bolumAc(p.getByText(en?'Text Read':'Okunan Metin',{exact:true}),kutu,500);
   await kutu.first().fill(metin);
   return sonucBekle(p,desen);
 }

@@ -20,7 +20,7 @@
 // Renk ekran görüntüsünden piksel okunarak ölçülür (evaluate yok): özet kartının sağ iç kenarında yukarıdan aşağı bir
 // sütun örneklenir, en sık görülen renk kartın zeminidir (yazı ve çubuklar o sütuna ulaşmaz ya da azınlıkta kalır).
 const zlib=require('zlib');
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,bolumAc}=require('./_ortak.js');
 
 // --- PNG (ekran görüntüsü) çözücü: 8 bit RGB/RGBA, taramasız (eklediklerim_renk.js ile aynı) ---
 function pngCoz(buf){
@@ -97,7 +97,7 @@ async function durumDenetle(ctx,B,d,R,e,ok,en){
   try{
     await p.getByRole('radio',{name:d.tur,exact:true}).click();
     const kutu=p.getByPlaceholder(en?/The text that was read appears here/:/Okunan metin burada görünür/);
-    if(!await gorunur(kutu,500))await p.getByText(en?'Text Read':'Okunan Metin',{exact:true}).click();
+    await bolumAc(p.getByText(en?'Text Read':'Okunan Metin',{exact:true}),kutu,500);
     await kutu.first().fill(d.metin);
     const oz=p.getByRole('region',{name:en?'Summary':'Özet',exact:true});
     if(!await gorunur(oz,8000)){ok(false,e+': "'+(en?'Summary':'Özet')+'" etiketli özet bölgesi görünmedi');return}

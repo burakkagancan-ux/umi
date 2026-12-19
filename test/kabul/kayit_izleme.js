@@ -6,7 +6,7 @@
 // Değişiklik üretimi: ürünler kaydedildikten sonra, yeni sayfa yüklemesinde data/e_kodlari.json yanıtı p.route ile değiştirilir
 // (E100 Kurkumin: yeşil → kırmızı). Hizmet çalışanı kabul bağlamında kapalı (opt.serviceWorkers='block'): engel çıkmadı.
 // Belirsiz (doğrulanmadı): "Değişti" etiketi satır düğmesinin görünen metninde aranır.
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
 const dis=u=>!/^http:\/\/localhost:/.test(u);
 const DIL={
@@ -37,7 +37,7 @@ async function ac2(ctx,adres,degis){
 async function kaydet(ctx,B,d,ad,metin){
   const {p}=await ac2(ctx,B+'ocr.html',false);
   const kutu=p.getByPlaceholder(d.ph);
-  if(!await gorunur(kutu,500))await p.getByText(d.metinBaslik,{exact:true}).first().click();
+  await bolumAc(p.getByText(d.metinBaslik,{exact:true}),kutu,500);
   await kutu.first().fill(metin);
   await gorunur(p.getByRole('button',{name:d.paylas}),10000);
   await p.getByRole('button',{name:d.kaydet}).click();
