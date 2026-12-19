@@ -74,7 +74,8 @@ async function tara(p,D,metin){
 // Bu bağlamdaki sonraki bütün açılışlarda Premium bitmiş sayılır (yalnız ilk açılışta yazar; sonradan satın alma ezilmez)
 const bitir=ctx=>ctx.addInitScript(()=>{if(!localStorage.getItem('__aile_bitti')){localStorage.setItem('__aile_bitti','1');localStorage.setItem('premium',JSON.stringify({plan:'aylik',bitis:Date.now()-86400000}))}});
 const oku=p=>yerlesince(()=>p.locator('body').innerText(),5000);
-const notVar=(p,D,ms)=>gorunur(p.getByText(D.not),ms||4000);
+// Profilim bölümü DOM'da sonuçtan önce gelir ve Etiket Oku'dayken gizlidir: gizli ilk eşleşmeyi değil, görünür olanı bekler
+const notVar=(p,D,ms)=>yokla(async()=>{const l=p.getByText(D.not),n=await l.count();for(let i=0;i<n;i++)if(await l.nth(i).isVisible())return true;return false},ms||4000);
 
 // Premium açıkken Ayşe (ve tr'de seçimler) kurulur; sonra Premium biter. Döner: {p,errs} ya da null (ön koşul düştü)
 async function kur(ctx,B,D){
