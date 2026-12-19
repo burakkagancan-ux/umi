@@ -63,7 +63,8 @@ async function degisen(br,B,opt,ok,dil){
     const goster=p.getByRole('button',{name:d.goster,exact:true});
     ok(await gorunur(goster,2000),et+': "'+d.goster+'" düğmesi yok');
     await goster.click();
-    ok(await gorunur(p.getByText(d.kayitlar,{exact:true}),4000),et+': "'+d.goster+'" Kaydedilenler ekranını açmadı');
+    // Ekranın başlığı (heading): aynı metin Profilim'deki "Kaydedilen Ürünlerim" düğmesinde de var ve o ekran açılınca gizlenir
+    ok(await gorunur(p.getByRole('heading',{name:d.kayitlar,exact:true}),4000),et+': "'+d.goster+'" Kaydedilenler ekranını açmadı');
     const satirA=p.getByRole('button',{name:new RegExp(d.a)}).first(),satirB=p.getByRole('button',{name:new RegExp(d.b)}).first();
     ok(await gorunur(satirA,3000)&&await gorunur(satirB,3000),et+': ön koşul: iki kayıt satırı görünmüyor');
     ok((await yerlesince(()=>satirA.innerText(),3000)).includes(d.degisti),et+': değişen ürün satırında "'+d.degisti+'" etiketi yok');
