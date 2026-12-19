@@ -10,7 +10,25 @@ function premiumMi(){return premiumAcik(premiumDurum(),Date.now())}
 function premiumDegisti(){
   var k=document.querySelector(".premkutu");if(k&&k.parentNode)k.parentNode.replaceChild(premiumKutusu(),k);
   if(typeof aileDegisti==="function")aileDegisti();
+  premiumIzle();
+  // Açık karşılaştırma da yeni profile göre yeniden çizilir; showCompare hak düşürmez (yeniden sınama N2)
+  var ks=$("kars");if(ks&&!ks.hidden&&typeof CMP_IDS!=="undefined"&&CMP_IDS&&CMP_IDS.length===2&&typeof showCompare==="function")showCompare(CMP_IDS[0],CMP_IDS[1]);
+  // Profilim yeniden çizilince satın alma ekranının dönüş düğmesi DOM'dan çıkar; odak sayfada kalsın (bozma turu 19.12 D1). Odak bir yerdeyse dokunulmaz
+  var a=document.activeElement;if((!a||a===document.body)&&typeof aileOdak==="function")aileOdak();
 }
+/* Süre dolunca olay yok (premiumMi her çağrıda yeniden hesaplanır): bitiş anına zamanlayıcı kurulur, sekme geri gelince de bakılır.
+   Değişince premiumDegisti: kullanılan profil Ben'e döner, Profilim ve sonuç yenilenir (bozma turu 19.12.2026 O1, O2: sayfa açıkken
+   biten Premium'da ekran ve karşılaştırma eski üyeye göre kalıyordu). */
+var PREM_SON=null,PREM_ZAM=null;
+function premiumIzle(){
+  PREM_SON=premiumMi();clearTimeout(PREM_ZAM);
+  var d=premiumDurum();
+  if(PREM_SON&&d&&typeof d.bitis==="number"&&d.plan!=="omur")PREM_ZAM=setTimeout(premiumBak,Math.min(2147483647,Math.max(0,d.bitis-Date.now()+50)));
+}
+function premiumBak(){if(premiumMi()!==PREM_SON)premiumDegisti();else premiumIzle()}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)premiumBak()});
+window.addEventListener("focus",premiumBak);
+premiumIzle();
 function premiumKapi(oz,tur,devam,ret){
   if(premiumMi()){devam(null);return}
   var r=hakKullan(depoJson("hak",null),oz,tur,Date.now());

@@ -376,6 +376,8 @@ body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:2
 .aile .aileseg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
 .aile .ailep{min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .aile .ailep.on{background:var(--ok);color:var(--onok);border-color:var(--ok)}
+.aile .ailep.kilit{display:inline-flex;align-items:center;gap:6px;color:var(--mute);border-style:dashed}.ailekilitic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.ailekilit{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--yel,var(--line));font-size:13.5px;font-weight:600;color:var(--ink)}
 .aile .aileekle,.aile .ailesil{margin:4px 8px 0 0}
 .aile .ailesil{color:var(--red);border-color:var(--line)}
 .aileform{display:flex;flex-direction:column;gap:10px}.aileform input{font-size:16px;min-height:44px;width:100%}

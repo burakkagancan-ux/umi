@@ -92,7 +92,8 @@ function cmpIcon(rank,dogal){var s=el("span","ic "+(rank===0&&dogal?"g":CMP_ICON
    ekranı. Ekrandaki karşılaştırmanın yeniden çizilmesi (ad değişikliği) hak düşmez: showCompare doğrudan. */
 var KARS_KALAN=null;
 function karsGoster(ida,idb,ret){
-  var ea=histGet(ida),eb=histGet(idb);if(!ea||!eb||ea.mode!==eb.mode||!karsReady(ea.mode||"gida"))return;   // açılamayacaksa hak düşmez (bozma turu D4)
+  var ea=histGet(ida),eb=histGet(idb);if(!ea||!eb||ea.mode!==eb.mode||!karsReady(ea.mode||"gida"))return;
+  if(typeof aileGecerli==="function")aileGecerli();   // Premium bittiyse yüklü üye profili değil Ben (bozma turu 19.12 O2)   // açılamayacaksa hak düşmez (bozma turu D4)
   premiumKapi("kars",ea.mode||"gida",function(kalan){KARS_KALAN=kalan;showCompare(ida,idb)},ret);
 }
 function showCompare(ida,idb){
@@ -105,7 +106,8 @@ function showCompare(ida,idb){
   var bk=el("button","alt kback",t("kars.geri"));bk.type="button";bk.onclick=closeCompare;box.appendChild(bk);
   box.appendChild(el("h2",null,t("kars.baslik_"+KARS_TUR[mode])));
   var kl=premiumKalanSatir("kars",KARS_KALAN);if(kl)box.appendChild(kl);
-  var au=typeof aileSecili==="function"?aileSecili():null;if(au)box.appendChild(el("p","rprof kprof",t("aile.sonuc",{ad:au.ad})));   // kişisel satırlar kimin profiline göre (bozma turu O2)
+  var au=typeof aileSecili==="function"?aileSecili():null;if(au)box.appendChild(el("p","rprof kprof",t("aile.sonuc",{ad:au.ad})));
+  var akn=typeof aileKilitNot==="function"?aileKilitNot():null;if(akn)box.appendChild(akn);   // kilitli üye: karşılaştırma Ben'e göre (bozma turu O3)   // kişisel satırlar kimin profiline göre (bozma turu O2)
   // 1) İki sütun: ad + risk özeti
   var hd=el("div","kcols");
   [[A,ea],[B,eb]].forEach(function(pe,i){

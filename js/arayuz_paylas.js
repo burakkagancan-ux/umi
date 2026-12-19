@@ -7,6 +7,7 @@ function payBar(box,src){
   var bar=el("div","resbar");   // başlık sayfadaki "Sonuç" (h2); bar yalnızca düğmeleri taşır
   var au=typeof aileSecili==="function"?aileSecili():null;   // aile üyesi seçiliyse kişisel uyarıların kimin için olduğu yazılır (Premium)
   if(au)bar.appendChild(el("span","rprof",t("aile.sonuc",{ad:au.ad})));
+  var kn=typeof aileKilitNot==="function"?aileKilitNot():null;if(kn)box.insertBefore(kn,box.firstChild);   // Premium bitti, üye seçiliydi: sonuç Ben'e göre (bar bunun üstüne girer)
   var acts=el("span","racts");bar.appendChild(acts);
   if(typeof kayitBtn==="function")acts.appendChild(kayitBtn(src.mode));   // Kaydet (js/arayuz_kayit.js)
   if(!PAYLAS_AYAR.acik){box.insertBefore(bar,box.firstChild);return}

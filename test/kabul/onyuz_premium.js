@@ -581,47 +581,6 @@ module.exports=async({br,B,opt,ok})=>{
     await q2.p.close();
   });
 
-  // ================= C5b: Premium bitince var olan üyeler kalır (yalnız YENİ üye eklemek Premium ister) =================
-  await bolum('C5b',br,opt,ok,async ctx=>{
-    const D=TR,A=D.aile,q='?magaza=sahte';
-    const alerjen=async(p,ad)=>{
-      const c=p.getByRole('checkbox',{name:ad,exact:true});
-      await bolumAc(p.getByText(new RegExp('^'+A.alerjen)),c,1200);
-      return c;
-    };
-    const {p,errs}=await ac2(ctx,B+'ocr.html'+q+'#profil');
-    K('C5b',await satinAl(p,D),'Premium satın alınamadı (ön koşul)');
-    await (await alerjen(p,'Gluten içeren tahıllar')).check();
-    await p.getByRole('button',{name:A.ekle}).first().click();
-    await p.getByLabel(A.ad,{exact:true}).fill('Ayşe');
-    await p.getByRole('button',{name:A.ekleDugme,exact:true}).click();
-    const ayse=p.getByRole('radio',{name:'Ayşe',exact:true});
-    K('C5b',await gorunur(ayse,3000),'Ayşe eklenemedi (ön koşul)');
-    await ayse.click();
-    await (await alerjen(p,'Süt')).check();
-    await p.close();
-    // Premium kaydı geçmiş bitişli aylık yapılır (bütün sonraki açılışlarda)
-    await ctx.addInitScript(()=>{localStorage.setItem('premium',JSON.stringify({plan:'aylik',bitis:Date.now()-86400000}))});
-    const r=await ac2(ctx,B+'ocr.html'+q+'#profil');
-    K('C5b',await gorunur(r.p.getByRole('radio',{name:'Ayşe',exact:true}),5000),'Premium bitince Ayşe Profilim\'de görünmüyor');
-    K('C5b',await r.p.getByText(D.p.acik).count()===0,'ön koşul: Premium hâlâ açık görünüyor (bitiş geçmişe alınamadı)');
-    K('C5b',await r.p.getByRole('radio',{name:'Ayşe',exact:true}).isChecked().catch(()=>false),'Premium bitince Ayşe seçili kalmadı');
-    K('C5b',await (await alerjen(r.p,'Süt')).isChecked(),'Premium bitince Ayşe\'nin Süt seçimi (düzenlenebilir) görünmüyor');
-    // Ayşe profiliyle tarama
-    await r.p.getByRole('link',{name:D.oku,exact:true}).click();
-    await r.p.waitForLoadState('networkidle');
-    await tara(r.p,D,'gida',D.sutMetni);
-    K('C5b',await gorunur(r.p.getByText(A.profilSatiri('Ayşe'),{exact:true}),5000),'Premium bitince sonuçta "Profil: Ayşe" yazmıyor');
-    K('C5b',await gorunur(r.p.getByText(D.sutUyari),3000),'Premium bitince Ayşe için kişisel süt uyarısı çıkmıyor');
-    // Ben'e geç: Ben'in gluten seçimi duruyor, Ayşe'nin sütü Ben'e geçmemiş
-    await r.p.getByRole('link',{name:D.profil,exact:true}).click();
-    await r.p.getByRole('radio',{name:A.ben,exact:true}).click();
-    K('C5b',await (await alerjen(r.p,'Gluten içeren tahıllar')).isChecked(),'Ben\'in gluten seçimi kayboldu');
-    K('C5b',!await (await alerjen(r.p,'Süt')).isChecked(),'Ayşe\'nin Süt seçimi Ben\'e geçmiş');
-    // (b) Premium yokken yeni üye eklemek satın alma ekranını açar
-    await r.p.getByRole('button',{name:A.ekle}).first().click();
-    K('C5b',await gorunur(premiumPencere(r.p,D),4000),'Premium yokken "'+A.ekle+'" satın alma ekranını açmadı');
-    K('C5b',errs.length===0&&r.errs.length===0,'sayfa hatası: '+errs.concat(r.errs).join(' | '));
-    await r.p.close();
-  });
+  // C5b (Premium bitince Ayşe seçili kalır, uyarısı çıkar) 19.12.2026 kararıyla kaldırıldı: yeni kural (aile profilleri yalnız Premium
+  // açıkken kullanılır; bitince "Ben"e dönülür, üyeler seçilemez, veri silinmez) test/kabul/aile_premium.js içinde P1–P7 olarak sınanır.
 };

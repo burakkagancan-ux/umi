@@ -3,11 +3,20 @@
 function profBos(){return {al:[],alOzel:[],kacin:[],kacinOzel:[],lactose:false,koku:false,astim:false,preg:false,emziriyorum:false,baby:false,child:false,vegan:false,veg:false,pku:false,pet:false,salt:false,cinsiyet:"",yas:null,boy:null,kilo:null}}
 var PROF=profBos();
 /* Aile profilleri (Premium, 18.12.2026): "Ben" depoda "profil" (eskisi gibi), üyeler "aile" {secili, uyeler:[{id, ad, p}]} (js/premium.js aileTemiz).
-   Premium yalnız yeni üye EKLEMEK için gerekir: var olan üyeler Premium bitse de seçilir, alerjileri düzenlenir ve uyarıları çıkar
-   (ilke: güvenlik ve kişisel uyarılar ücretli katmana girmez; bozma turu E1/Y1 18.12.2026: üyeyi Premium'a bağlamak bitişte üyenin
-   alerjilerini Ben'in kaydına yazıyor ve çocuğun uyarılarını sessizce kaldırıyordu). PROF her zaman seçili profilin alanlarıdır. */
+   Aile profilleri yalnız Premium açıkken kullanılır (kullanıcı kararı 19.12.2026; 18.12'deki "Premium yalnız yeni üye eklemek için"
+   kuralının yerine). Premium yokken üyeler silinmez ve seçicide kilitli görünür; dokunmak satın alma ekranını açar; kullanılan profil
+   "Ben"dir. Seçili üye depoda kalır (Premium dönünce geri gelir) ama aileSecili() onu döndürmez. Sessiz değil (bozma turu Y1
+   18.12.2026: çocuğun uyarıları sessizce kayboluyordu): üye seçiliyken Premium bitmişse Profilim'de ve sonuçta "aile.kilit" notu
+   (aileKilitNot). Güvenlik uyarıları ücretsiz kalır: her kişinin seçimleri "Ben" profilinde ücretsiz denetlenir; Premium aynı anda
+   birden çok profil tutmaktır. Üyenin seçimleri Ben'e yazılmaz (E1: kayıt her zaman PROF_KIM'e). PROF her zaman kullanılan profilin alanlarıdır. */
 var AILE=aileTemiz(depoJson("aile",null));
-function aileSecili(){return AILE.secili!=="ben"?AILE.uyeler.filter(function(u){return u.id===AILE.secili})[0]||null:null}
+function aileDepoSecili(){return AILE.secili!=="ben"?AILE.uyeler.filter(function(u){return u.id===AILE.secili})[0]||null:null}
+function aileSecili(){return premiumMi()?aileDepoSecili():null}
+/* Üye seçiliyken Premium yok: sonuçlar Ben'e göre; kullanıcıya söylenir */
+function aileKilitli(){return !premiumMi()&&!!aileDepoSecili()}
+function aileKilitNot(){return aileKilitli()?el("p","ailekilit",t("aile.kilit")):null}   // canlı bölge değil: her çizimde yeniden oluşur, okuma sırasında okunur (bozma turu D3)
+/* Premium sayfa açıkken bittiyse: yüklü PROF hâlâ üyenin; analizden önce Ben'e dönülür (run, js/arayuz_sonuc.js) */
+function aileGecerli(){if(PROF_KIM!=="ben"&&!aileSecili()){profYukle();if(BDB&&$("profil")&&$("profil").childNodes.length)buildProfile();else updProfSum()}}
 /* Yazmadan önce depodaki güncel aile kaydı okunur (iki sekme birbirinin değişikliğini ezmesin; bozma turu O1) */
 function aileTaze(){AILE=aileTemiz(depoJson("aile",null))}
 var PROF_KIM="ben";   // PROF'un hangi profile ait olduğu (profYukle yazar; ilk çağrıdan önce tanımlı olmalı); kayıt her zaman ona gider, o anki seçime değil (bozma turu E1)
@@ -38,10 +47,19 @@ function aileBolum(){
   sc.appendChild(el("p","mut",t("aile.not",{n:PREMIUM_AYAR.aileEnFazla})));
   var pm=premiumMi(),secili=aileSecili(),grp=el("div","aileseg");grp.setAttribute("role","radiogroup");grp.setAttribute("aria-label",t("aile.secim_aria"));
   [{id:"ben",ad:t("aile.ben")}].concat(AILE.uyeler).forEach(function(u){
-    var on=(secili?secili.id:"ben")===u.id,b=el("button","ailep"+(on?" on":""),u.ad);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on?"true":"false");
-    b.onclick=function(){if(on)return;aileTaze();AILE.secili=u.id;depoYaz("aile",AILE);aileDegisti();aileOdak()};
+    var on=(secili?secili.id:"ben")===u.id,kilit=!pm&&u.id!=="ben",b=el("button","ailep"+(on?" on":"")+(kilit?" kilit":""),u.ad);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on?"true":"false");
+    if(kilit){var ki=el("span","ailekilitic");ki.setAttribute("aria-hidden","true");ki.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';b.appendChild(ki);
+      b.setAttribute("aria-description",t("aile.kilit_aria"))}   // ad (erişilebilir ad) değişmez: "Ayşe"; kilit ek açıklama
+    b.onclick=function(){if(!premiumMi()){if(u.id!=="ben"){premiumAc("aile",b);return}if(!aileDepoSecili())return;aileTaze();AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak();return}
+      if(on)return;aileTaze();AILE.secili=u.id;depoYaz("aile",AILE);aileDegisti();aileOdak()};
     grp.appendChild(b)});
   sc.appendChild(grp);
+  var kn=aileKilitNot();if(kn)sc.appendChild(kn);
+  // Premium yokken kilitli üyeler de silinebilir: silme hakkı ücretli değil (bozma turu 19.12 O4)
+  if(!pm)AILE.uyeler.forEach(function(u){
+    var ks=el("button","alt ailesil",t("aile.sil_ad",{ad:u.ad}));ks.type="button";
+    ks.onclick=function(){if(!confirm(t("aile.sil_onay",{ad:u.ad})))return;aileTaze();AILE.uyeler=AILE.uyeler.filter(function(x){return x.id!==u.id});if(AILE.secili===u.id)AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak()};
+    sc.appendChild(ks)});
   if(secili){
     var sl=el("button","alt ailesil",t("aile.sil",{ad:secili.ad}));sl.type="button";
     sl.onclick=function(){if(!confirm(t("aile.sil_onay",{ad:secili.ad})))return;aileTaze();AILE.uyeler=AILE.uyeler.filter(function(u){return u.id!==secili.id});AILE.secili="ben";depoYaz("aile",AILE);aileDegisti();aileOdak()};
@@ -57,7 +75,8 @@ function aileBolum(){
 /* Profilim yeniden çizilince odak seçili profil düğmesine (eski düğme DOM'dan çıkıyor; bozma turu D2) */
 function aileOdak(){setTimeout(function(){var y=document.querySelector('.aileseg [aria-checked="true"]');if(y)y.focus()},0)}
 /* Başka sekmede profil, aile ya da Premium değişirse bu sekme de güncellenir (bozma turu O1) */
-window.addEventListener("storage",function(e){if(e.key==="aile"||e.key==="profil"||e.key==="premium"){aileTaze();aileDegisti()}});
+window.addEventListener("storage",function(e){if(e.key==="premium"&&typeof premiumDegisti==="function"){aileTaze();premiumDegisti();return}   // bitiş izlemesi de kurulur (yeniden sınama N1)
+  if(e.key==="aile"||e.key==="profil"){aileTaze();aileDegisti()}});
 function aileEkleForm(ret){
   var f=document.createElement("form");f.className="aileform";
   var l=el("label","pn"),i=document.createElement("input");l.appendChild(el("span",null,t("aile.ad")));i.type="text";i.maxLength=PREMIUM_AYAR.aileAdEnUzun;i.autocomplete="off";l.appendChild(i);f.appendChild(l);
