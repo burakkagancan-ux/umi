@@ -36,8 +36,8 @@ def kur():
     return t, b, os.path.join(t, "is")
 
 
-def gonder(d):
-    r = subprocess.run(["bash", BETIK, "Veri güncellendi", "veri.json"], cwd=d, env=ORTAM, capture_output=True, text=True)
+def gonder(d, yol=""):
+    r = subprocess.run(["bash", BETIK, "Veri güncellendi", "veri.json"], cwd=d, env=dict(ORTAM, PATH=yol + ORTAM["PATH"]), capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -71,6 +71,24 @@ kod, m = gonder(d)
 n = len(open(os.path.join(t, "sayac")).read().split()) if os.path.exists(os.path.join(t, "sayac")) else 0
 bekle("sürekli ret: 3 deneme ve sıfır olmayan çıkış", kod != 0 and n == 3, "kod %s, deneme %s\n%s" % (kod, n, m))
 shutil.rmtree(t)
+
+# 3b. Çekme (pull) sırasında geçici ağ hatası da yeniden denenir; sürerse 3 denemede durur ve nedeni "birleştirilemedi" diye yazılmaz
+for dusus, beklenen in ((1, 0), (99, 1)):
+    t, b, d = kur()
+    os.mkdir(os.path.join(t, "bin"))
+    yaz(t, "bin/git", """#!/bin/bash
+if [ "$1" = pull ]; then echo x >> "%s/cek"; if [ $(wc -l < "%s/cek") -le %d ]; then echo "fatal: Could not resolve host" >&2; exit 1; fi; fi
+exec "%s" "$@"
+""" % (t, t, dusus, shutil.which("git")))
+    os.chmod(os.path.join(t, "bin", "git"), 0o755)
+    yaz(d, "veri.json", "yeni\n")
+    kod, m = gonder(d, os.path.join(t, "bin") + os.pathsep)
+    n = len(open(os.path.join(t, "cek")).read().split())
+    if beklenen:
+        bekle("çekme hep düşerse 3 denemede durur, çakışma demez", kod == 1 and n == 3 and "birleştirilemedi" not in m, (kod, n, m))
+    else:
+        bekle("çekme bir kez düşerse yeniden dener ve gönderir", kod == 0 and uzakta(t, "veri.json") == "yeni", (kod, n, m))
+    shutil.rmtree(t)
 
 # 4. Değişiklik yok: commit yok, çıkış 0
 t, b, d = kur()
