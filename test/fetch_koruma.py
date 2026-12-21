@@ -121,6 +121,7 @@ bekle("--zorla arşiv korumasını da atlar", kod == 0 and len(j["arsiv.json"]["
 kod, m, ayni, _ = kos(dict(TAM, saglik=[kayit("s", 1, FirmaAdi="")]), "--zorla")
 bekle("--zorla geçersiz kaydı kabul etmez", kod == 1 and ayni, m)
 
+
 # 6. Olağan koşu: büyüyen liste, değişmeyen liste
 kod, m, _, j = kos(listeler(saglik=120, _304=335, _305=166))
 bekle("büyüyen liste yazılır", kod == 0 and j["durum.json"]["kayit"]["saglik"] == 120 and not j["arsiv.json"]["kayitlar"], m)
@@ -175,6 +176,11 @@ bekle("JSON olmayan yanıtta durum ve gövde", "200" in m and "Request Rejected"
 bekle("gövdenin yalnız ilk 200 karakteri", "x" * 163 in m and "x" * 164 not in m, m)
 m = cek_hatasi(lambda *a, **k: Yanit(b""))
 bekle("boş gövde açıkça yazılır", "boş" in m, m)
+
+for ad, g in (("null", b"null"), ("dizi", b"[]"), ("hata nesnesi", b'{"Message": "Bir hata olustu"}'), ("data null", b'{"data": null, "recordsTotal": 0}')):
+    m = cek_hatasi(lambda *a, **k: Yanit(g))
+    bekle("liste içermeyen JSON (%s) boş liste sayılmaz, gövdesi yazılır" % ad, "data" in m and g.decode()[:10] in m, m)
+bekle("boş liste geçerli yanıttır (kullanılmayan yıl)", cek_hatasi(lambda *a, **k: Yanit(b'{"data": [], "recordsTotal": 0}')) == "")
 
 
 def http403(*a, **k):

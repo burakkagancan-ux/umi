@@ -56,9 +56,12 @@ def fetch(list_id):
     except urllib.error.HTTPError as e:
         raise YanitHatasi(f"HTTP {e.code}; gövde: {govde_basi(e.read())}") from e
     try:
-        return json.loads(ham.decode("utf-8"))
+        j = json.loads(ham.decode("utf-8"))
     except ValueError as e:
         raise YanitHatasi(f"HTTP {durum}, yanıt JSON değil ({tur}); gövde: {govde_basi(ham)}") from e
+    if not isinstance(j, dict) or not isinstance(j.get("data"), list):   # {"Message": "hata"} boş liste sayılmasın
+        raise YanitHatasi(f"HTTP {durum}, yanıtta 'data' dizisi yok; gövde: {govde_basi(ham)}")
+    return j
 
 
 def main(zorla=False, denetle=None):
