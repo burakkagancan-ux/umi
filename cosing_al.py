@@ -7,12 +7,16 @@ sayfasının kullandığı api.tech.ec.europa.eu search-api, veri tabanı GROWTH
 Kullanım:
   python3 cosing_al.py                  # servisten indirir, kaynak/cosing/ altına yazar
   python3 cosing_al.py --ham <klasör>   # ham yanıtları (JSON) ayrıca bu klasöre kaydeder
-  python3 cosing_al.py --zorla          # ad düşüşü korumasını atlar (bilinçli büyük değişiklik için)
+  python3 cosing_al.py --zorla          # ad düşüşü ve ek satırı korumasını atlar (bilinçli büyük değişiklik için)
 
 İndirme koruması (19.10.2026): servis bazen INCI kayıtlarının bir kısmını döndürmüyor (16.10.2026: 33.656 yerine
 33.240). Mevcut ingredients.csv'deki adların %0,5'inden fazlası indirmede yoksa INCI listesi bir kez daha indirilir ve
 iki indirmenin birleşimi kullanılır (aynı ad iki indirmede farklıysa ikincisi). Birleşimde de düşüş eşiği aşıyorsa
 hiçbir dosya yazılmadan 3 çıkış koduyla durulur ve düşen adlardan örnekler basılır.
+
+Ekler (INC-7): aynı servis "substance" kayıtlarını da eksik döndürebilir. Bir ekin satır sayısı mevcut annex.<ek>.csv'nin
+%95'inin altına inerse (ve 2'den çok satır kaybolursa) ek kayıtları bir kez daha indirilip birleştirilir; yine eksikse hiçbir
+dosya yazılmadan 3 koduyla durulur. --zorla bunu da atlar.
 
 Yazılanlar:
   kaynak/cosing/annex.II.csv ... annex.VI.csv  AB 1223/2009 Ek II-VI (gen_kozmetik.py'nin HEADERS sütunları)
@@ -34,6 +38,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "kaynak", "cosing")
 ANNEXES = ["II", "III", "IV", "V", "VI"]
 DUSUS_ESIGI = 0.005   # mevcut listedeki adların en çok bu oranı bir indirmede düşebilir (fazlası: yeniden indir / dur)
+EK_ORANI = 0.95   # seçildi (doğrulanmadı): bir ekin yeni satır sayısı mevcudun bu oranından azsa yanıt eksik sayılır
+EK_FARKI = 2      # seçildi (doğrulanmadı): bu kadar ya da daha az satır kaybı oran ne olursa olsun kabul (Ek VI 34 satır)
 DUR_KODU = 3
 ING_COLS = ["inci_name", "restriction", "functions", "substance_id"]   # substance_id: CosIng madde sayfası (cosing/details/<id>)
 # gen_kozmetik.py HEADERS ile aynı sıra
@@ -178,15 +184,53 @@ def korumali_ingredient(onceki, zorla=False):
     return None
 
 
+def ek_eksikleri(sub):
+    """Mevcut annex CSV'lerine göre çok kısalan ekler: ["Ek II: 1758 -> 1", …] (dosya yoksa o ek karşılaştırılmaz)."""
+    out = []
+    csv.field_size_limit(10 ** 9)
+    for annex in ANNEXES:
+        p = os.path.join(OUT, "annex.%s.csv" % annex)
+        if not os.path.exists(p):
+            continue
+        with open(p, encoding="utf-8") as f:
+            eski = max(sum(1 for _ in csv.reader(f)) - 1, 0)
+        yeni = sum(v(m, "annexNo") == annex for m in sub)
+        if yeni < eski:
+            print("UYARI: Ek %s satır sayısı azaldı: %d -> %d" % (annex, eski, yeni))
+        if yeni < eski * EK_ORANI and eski - yeni > EK_FARKI:
+            out.append("Ek %s: %d -> %d" % (annex, eski, yeni))
+    return out
+
+
+def korumali_substance(zorla=False):
+    """Ek kayıtlarını indirir; bir ek çok kısaldıysa bir kez daha indirip birleştirir. Yine kısaysa (--zorla yoksa) None."""
+    sub = fetch("substance")
+    if not ek_eksikleri(sub):
+        return sub
+    print("Ek kayıtları eksik görünüyor, bir kez daha indiriliyor")
+    sub = list({m["reference"][0]: m for m in sub + fetch("substance")}.values())
+    eksik = ek_eksikleri(sub)
+    if not eksik:
+        return sub
+    print("DUR: iki indirmenin birleşiminde de ekler eksik (%s). Hiçbir dosya yazılmadı.\n"
+          "Kayıtlar CosIng'den gerçekten çıkarıldıysa: python3 cosing_al.py --zorla" % "; ".join(eksik), file=sys.stderr)
+    if zorla:
+        print("--zorla verildi: azalma kabul ediliyor", file=sys.stderr)
+        return sub
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--ham", help="ham JSON yanıtlarının kaydedileceği klasör")
-    ap.add_argument("--zorla", action="store_true", help="ad düşüşü korumasını atla (bilinçli büyük değişiklik)")
+    ap.add_argument("--zorla", action="store_true", help="ad düşüşü ve ek satırı korumasını atla (bilinçli büyük değişiklik)")
     a = ap.parse_args(argv)
     ing = korumali_ingredient(mevcut_adlar(), a.zorla)
     if ing is None:
         return DUR_KODU
-    sub = fetch("substance")
+    sub = korumali_substance(a.zorla)
+    if sub is None:
+        return DUR_KODU
     if a.ham:
         os.makedirs(a.ham, exist_ok=True)
         json.dump(ing, open(os.path.join(a.ham, "ingredient.json"), "w"))

@@ -109,5 +109,53 @@ kod, n, _ = calistir([eksik10])
 bekle("önceki dosya yoksa koruma devreye girmez", kod == 0 and n == 1 and len(adlar(d, "ingredients.csv")) == N - 10)
 shutil.rmtree(d)
 
+# 7. Ek (yasak/sınırlı madde) satırları: "substance" yanıtı eksikse (INC-7: Ek II 1758 -> 1, III-VI -> 0 oluyordu)
+def ek_sub(**n):
+    return [{"annexNo": [ek], "refNo": [str(i + 1)], "inciName": ["%s %d" % (ek, i)], "publicationDate": ["2026-10-01T00:00:00"],
+             "reference": ["%s-%d" % (ek, i)]} for ek, s in n.items() for i in range(s)]
+
+
+def ek_calistir(subs, argv=()):
+    sira, sayac = list(subs), [0]
+
+    def sahte(tur):
+        if tur == "ingredient":
+            return tam
+        sayac[0] += 1
+        return sira.pop(0)
+    cosing_al.fetch = sahte
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        kod = cosing_al.main(list(argv))
+    return kod or 0, sayac[0], err.getvalue()
+
+
+def dosyalar(d):
+    return {f: open(os.path.join(d, f), encoding="utf-8").read() for f in sorted(os.listdir(d))}
+
+
+def satir(d, ek):
+    return len(list(csv.reader(open(os.path.join(d, "annex.%s.csv" % ek), encoding="utf-8")))) - 1
+
+
+SAY = dict(II=400, III=100, IV=50, V=40, VI=34)
+TAMSUB = ek_sub(**SAY)
+d = kur(None)
+ek_calistir([TAMSUB])   # önceki indirme: bütün ekler dolu
+once = dosyalar(d)
+kod, n, err = ek_calistir([TAMSUB[:1], TAMSUB[:1]])
+bekle("eksik ek yanıtı: bir kez daha indirilir, sıfır olmayan çıkış", kod == cosing_al.DUR_KODU and n == 2)
+bekle("eksik ek yanıtı: hiçbir dosya değişmez", dosyalar(d) == once)
+bekle("ileti eki ve sayıları söyler", "Ek II: 400 -> 1" in err and "Ek VI: 34 -> 0" in err and "--zorla" in err)
+kod, n, _ = ek_calistir([TAMSUB[:300], TAMSUB[250:]])
+bekle("iki eksik indirmenin birleşimi yeterse yazılır", kod == 0 and n == 2 and all(satir(d, e) == s for e, s in SAY.items()))
+kod, n, err = ek_calistir([ek_sub(**dict(SAY, VI=31))] * 2)
+bekle("yalnız küçük ek eksikse de durur (34 -> 31)", kod == cosing_al.DUR_KODU and "Ek VI" in err and "Ek II:" not in err)
+kod, n, _ = ek_calistir([ek_sub(**dict(SAY, II=380, VI=32))])   # II tam eşikte (%95), VI'da 2 satır
+bekle("eşik altında kalan azalma tek indirmeyle yazılır", kod == 0 and n == 1 and satir(d, "II") == 380 and satir(d, "VI") == 32)
+kod, n, _ = ek_calistir([ek_sub(II=5)] * 2, ["--zorla"])
+bekle("--zorla ile ekler yazılır", kod == 0 and satir(d, "II") == 5)
+shutil.rmtree(d)
+
 print("cosing indirme koruması: %d hata" % hata)
 sys.exit(1 if hata else 0)
