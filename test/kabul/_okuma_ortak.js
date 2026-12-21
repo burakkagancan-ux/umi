@@ -1,6 +1,7 @@
 // Okuma ölçümü kabul testlerinin ortak parçaları (okuma_olcum.js, barkod_paralel.js). Uygulamanın içine bakılmaz:
 // öğeler rolüyle ve görünen metniyle bulunur; Worker (inapp-ocr-…workers.dev) dış yüzdür, p.route ile taklit edilir.
 // Metinler i18n/tr.json ve i18n/en.json'dan (barkod.*, foto.*, profil.*, olcum.*, nav.*).
+const zlib=require('zlib');
 const {ac,gorunur,yerlesince}=require('./_ortak.js');
 
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,6 +30,15 @@ const GOMULU='8699118059905';        // gömülü veride içeriği var (data/bar
 const KISITLI='2012345001503';       // mağaza içi (2… öneki): ürünü tanımlamaz
 
 function png(){return Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64')}
+// Verilen boyutta beyaz, gri tonlu PNG (gerçekçi boyda fotoğraf; okunan metni köprü ya da Worker taklidi verir)
+function pngBoyut(w,h){
+  const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xffffffff;for(const x of b)c=T[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0};
+  const parca=(tur,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(tur),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
+  const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=0;
+  const ham=Buffer.alloc((w+1)*h,255);for(let y=0;y<h;y++)ham[y*(w+1)]=0;
+  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),parca('IHDR',ih),parca('IDAT',zlib.deflateSync(ham)),parca('IEND',Buffer.alloc(0))]);
+}
 const json=(q,o)=>q.fulfill({status:200,contentType:'application/json',headers:CORS,body:JSON.stringify(o)}).catch(()=>{});
 
 // Worker taklidi. cfg: {urun:{ms,govde}, off:{ms,govde}, ocr:{ms,govde}}; verilmeyen yol "bulunamadı" döner.
@@ -50,7 +60,9 @@ async function workerKur(p,cfg){
     if(m==='POST'&&/"image"/.test(rq.postData()||'')){r.ocr++;let c=cfg.ocr||{};
       if(c.sira)c=c.sira[Math.min(r.ocr,c.sira.length)-1];   // sıralı yanıtlar: [{durum:500},{govde:…}]
       if(c.ms)await bekle(c.ms);
-      if(c.durum)return q.fulfill({status:c.durum,contentType:'application/json',headers:CORS,body:'{"error":"x"}'}).catch(()=>{});
+      if(c.kapi)await c.kapi;   // yanıt, test kapıyı açana dek bekler (okuma_karari.js)
+      if(c.mod==='abort')return q.abort().catch(()=>{});
+      if(c.durum)return q.fulfill({status:c.durum,contentType:'application/json',headers:CORS,body:JSON.stringify(c.hataGovde||{error:'x'})}).catch(()=>{});
       return json(q,c.govde||{text:''})}
     if(m==='GET'&&/^\/topluluk/.test(yol)&&cfg.topluluk)return json(q,cfg.topluluk);
     if(m==='GET')return json(q,{});
@@ -112,4 +124,4 @@ async function bekleKosul(f,ms){const son=Date.now()+(ms||8000);while(Date.now()
 const yerles=(oku,ms)=>yerlesince(oku,ms||4000,500);
 
 module.exports={ac,gorunur,yerlesince,bekle,CORS,ean,DIL,YOK,ADLI,GOMULU,KISITLI,png,json,workerKur,olayU,olayS,anahtar,kova,
-  ayarla,barkodAra,dosyaVerGaleri,dosyaVerKamera,bekleKosul,yerles};
+  pngBoyut,ayarla,barkodAra,dosyaVerGaleri,dosyaVerKamera,bekleKosul,yerles};
