@@ -54,8 +54,17 @@ def renk(kod, yeni):
     yaz_json(GIDA, j)
 
 
+# 0. Başlangıç depodaki anlık dosya değil, kopyanın kendi verisidir: aylık cosing.yml bu testi PR açmadan önce koşar; AB bir rengi
+# değiştirdiyse kayıt satırı henüz yoktur, bunu PR açıklaması söyler. Depodaki hâli test.yml'in kendi adımı denetler.
 kod, m = kos()
-bekle("depodaki hâl temiz", kod == 0, m)
+bekle("denetim çalışır (temiz ya da KAYIT YOK)", kod == 0 or kod == 1 and "KAYIT YOK" in m, m)
+j = json.loads(KAYNAK_KOZ)
+madde = next(e for e in j["entries"] if e["level"] != "red")
+madde["level"] = "red"
+KAYNAK_KOZ = json.dumps(j, ensure_ascii=False)
+yaz_json(KOZ, j)
+os.remove(os.path.join(d, "kaynak", "renk_anlik.tsv"))
+bekle("anlık dosya veriden kurulur", kos("--guncelle")[0] == 0 and kos()[0] == 0, kos()[1])
 
 # 1. K3 listesine kazara eklenen ad (gen_kozmetik.py'nin kozmetik_k3.tsv'den ürettiği "watch" alanı): ALLANTOIN bilgi -> turuncu
 koz = json.loads(KAYNAK_KOZ)
