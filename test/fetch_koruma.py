@@ -121,6 +121,12 @@ bekle("--zorla arşiv korumasını da atlar", kod == 0 and len(j["arsiv.json"]["
 kod, m, ayni, _ = kos(dict(TAM, saglik=[kayit("s", 1, FirmaAdi="")]), "--zorla")
 bekle("--zorla geçersiz kaydı kabul etmez", kod == 1 and ayni, m)
 
+kod, m, _, _ = kos(dict(kisa, **{"304": TAM["304"][:200]}), "--zorla")   # biri bilinçli, öteki eksik yanıt olabilir: ikisi de yazılmalı
+bekle("--zorla neyi kabul ettiğini listeler", kod == 0 and "saglik: 107 -> 3" in m and "304: 335 -> 200" in m, m)
+kod, m, _, _ = kos(baska, "--zorla")
+bekle("--zorla devir korumasında da neyi kabul ettiğini yazar", kod == 0 and "saglik: 107 kaydın 107" in m, m)
+kod, m, _, _ = kos(TAM, "--zorla")
+bekle("itiraz yoksa --zorla uyarı yazmaz", kod == 0 and "zorla" not in m, m)
 
 # 6. Olağan koşu: büyüyen liste, değişmeyen liste
 kod, m, _, j = kos(listeler(saglik=120, _304=335, _305=166))

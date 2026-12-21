@@ -98,8 +98,12 @@ def main(zorla=False, denetle=None):
         with open(OUT, encoding="utf-8") as f:
             onceki = json.load(f)
     try:
-        if not zorla:
+        try:
             dogrula_kuculme(onceki["listeler"], listeler)
+        except Gecersiz as e:
+            if not zorla:
+                raise
+            print(f"UYARI: --zorla ile kabul edildi: {e}")   # hangi listeler: biri bilinçli, öteki eksik yanıt olabilir
         if denetle:
             denetle(onceki["listeler"], listeler)
     except Gecersiz as e:

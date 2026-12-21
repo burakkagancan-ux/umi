@@ -88,8 +88,12 @@ def main(argv=None):
 
     def denetle(onceki, yeni):             # fetch_data yazmadan önce çağırır: arşiv sorunluysa tagsis.json da değişmez
         yeni_arsiv, ozet = arsivi_guncelle(onceki, yeni, arsiv, bugun)
-        if not zorla:
+        try:
             dogrula_devir(onceki, ozet["giden"])
+        except Gecersiz as e:
+            if not zorla:
+                raise
+            print(f"UYARI: --zorla ile kabul edildi: {e}")
         dogrula_arsiv(yeni_arsiv)
         sonuc[:] = [yeni_arsiv, ozet]
 
