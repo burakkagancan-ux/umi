@@ -55,8 +55,12 @@ for (const [n, s] of [[BOY, 200], [BOY + 1, 413]]) {
 // /urun gövde sınırı 20.000 karakter (okundu, src/index.js); çok baytlı metinde bayt değil karakter sayılır.
 for (const [n, s] of [[20000, 400], [20001, 413]]) for (const h of ["a", "ş"]) {
   const r = await cagir(env(), "/urun", "1.1.1.1", { method: "POST", body: '{"x":"' + h.repeat(n - 8) + '"}', headers: { "Content-Type": "application/json" } });
-  ok("S /urun " + n + " karakter ('" + h + "'): " + s, r.s === s, r);
+  ok("S /urun " + n + " karakter ('" + h + "'): " + s, r.s === s && (s !== 413 || r.j.error === "Metin çok uzun."), r);
 }
+// Beklenmeyen hatada yanıt, isteğin kendi kökenine CORS başlığı taşır; yoksa istemci hata iletisini okuyamaz.
+{ const iki = "https://b.example", e = env({ ALLOWED_ORIGIN: ORIGIN + "," + iki, BARKOD_LIMIT: { limit: async () => { throw new Error("patladı"); } } });
+  const r = await w.fetch(new Request("https://x.workers.dev/off/4005900036650", { headers: { Origin: iki, "CF-Connecting-IP": "1.1.1.1" } }), e);
+  ok("S beklenmeyen hata: 500, ikinci izinli kökende de CORS başlığı, iç hata iletisi sızmaz", r.status === 500 && r.headers.get("Access-Control-Allow-Origin") === iki && !/patladı/.test(await r.text()), r.status); }
 
 // ---- E ----
 temizle(); GOOGLE = 0;
