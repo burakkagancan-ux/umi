@@ -7,7 +7,10 @@
    - Yalnız PRODUCTION olayı sayılır: App Review, TestFlight ve geliştirici denemeleri (SANDBOX) kurucu koltuğu düşürmez (bozma turu Y3).
    Tablo: kurucu (olay TEXT PRIMARY KEY, urun TEXT, t INTEGER) + kurucu_say (k=1, n): GET tek satır okur (her istekte COUNT(*) yerine;
    D1 okunan satırı faturalar, bozma turu O4) ve yanıt 60 sn önbelleğe alınır. D1 bağlı değilse GET {satilan:null}, POST 503. */
+import { jsonOku } from "./govde.js";
+
 const ONBELLEK_SN = 60;
+const RC_GOVDE_EN_COK = 60_000;   // webhook gövdesinin karakter sınırı (seçildi, doğrulanmadı)
 const SAYILAN = new Set(["NON_RENEWING_PURCHASE", "INITIAL_PURCHASE"]);
 const OMUR = /^umi_omur_t[1-4]$/;
 
@@ -38,10 +41,10 @@ export async function kurucu(request, env, R, yol, d1) {
     const yetki = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!esit(yetki, env.RC_WEBHOOK)) return R(401, { error: "Yetkisiz." });
     if (!env.URUNLER) return R(503, { error: "Veritabanı yok." });
-    let g;
-    try { g = JSON.parse(await request.text()); } catch { return R(400, { error: "Geçersiz istek." }); }
+    const { j: g, durum } = await jsonOku(request, RC_GOVDE_EN_COK);
+    if (durum) return R(durum, { error: "Geçersiz istek." });
     const o = (g && g.event) || {};
-    if (o.environment !== "PRODUCTION" || !SAYILAN.has(o.type) || !OMUR.test(String(o.product_id || "")) || typeof o.id !== "string" || !o.id || o.id.length > 100)
+    if (o.environment !== "PRODUCTION" || !SAYILAN.has(o.type) || typeof o.product_id !== "string" || !OMUR.test(o.product_id) || typeof o.id !== "string" || !o.id || o.id.length > 100)
       return R(200, { sayildi: false });
     const db = await d1(env);
     const r = await db.prepare("INSERT OR IGNORE INTO kurucu (olay, urun, t) VALUES (?, ?, ?)").bind(o.id, o.product_id, Date.now()).run();
