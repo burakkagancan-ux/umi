@@ -1,0 +1,43 @@
+name: Veri bayatlık nöbetçisi
+# Her gün, günlük veri işinden (update.yml, 05:00 UTC) sonra data/durum.json'un son kontrol tarihine bakar (veri_bayat.py).
+# 3 günden eskiyse (ya da okunamıyorsa) tek bir depo sorunu açar; sorun zaten açıksa ona yorum yazar. İş kırmızı biter.
+# Bakanlığa istek atmaz, veriyi değiştirmez. Veri yenilenince sorunu elle kapatın.
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: veri-bayat
+  cancel-in-progress: false
+jobs:
+  bayat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Denetle
+        id: denetim
+        run: |
+          kod=0; python veri_bayat.py --rapor rapor.md || kod=$?
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"
+      - name: Sorun aç ya da yorumla
+        if: steps.denetim.outputs.kod != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          baslik="Bakanlık verisi bayat"
+          printf '\nGünlük iş: %s/actions/workflows/update.yml\nNe yapmalı: belgeler/mimari/veri_uretimi.md, "Bayatlık nöbetçisi".\n' "$DEPO" >> rapor.md
+          no=$(gh issue list --state open --limit 500 --json number,title --jq "[.[] | select(.title == \"$baslik\") | .number][0] // empty")
+          if [ -n "$no" ]; then
+            gh issue comment "$no" --body-file rapor.md
+          else
+            gh issue create --title "$baslik" --body-file rapor.md
+          fi
+          exit 1
