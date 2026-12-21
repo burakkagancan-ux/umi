@@ -2,11 +2,13 @@
 # Veride bir maddenin rengi değişince, yeni madde eklenince ya da madde çıkınca buraya satır yazılır; yazılmazsa
 # kaynak/renk_anlik.tsv güncellenemez ve CI (Testler) düşer.
 # Sütunlar: tarih (GG.AA.YYYY, PR'ın birleştiği gün) | tür (gida, kozmetik, temizlik) | kimlikler (boşlukla) | eski | yeni |
-#   gerekçe | kaynak | PR ('#123' ya da '-'). Renkler verideki değerlerdir: green (özel uyarı yok), yellow (dikkat),
+#   gerekçe | kaynak | PR ('#123' ya da '-'). Yeni satır SONA yazılır. Renkler verideki değerlerdir: green (özel uyarı yok), yellow (dikkat),
 #   orange (kozmetik: başka pazarda yasak ya da CMR 2), red (uyarı), info (bilgi), unrated (eski veride derecelendirilmemiş);
-#   '-' listede yok demektir. Temizlikte grup ve madde kimlikleri 'grup:' ve 'madde:' önekli.
+#   '-' listede yok demektir. Temizlikte grup ve madde kimlikleri 'grup:' ve 'madde:' önekli; kozmetikte 'inci:<ad>' (boşluk '_') ekranda AB kaydından yüksek görünen renktir.
 # Geçmiş (13.10.2026'da git geçmişinden çıkarıldı): 03.10.2026'daki ilk kurulum PR'ları (#3, #8, #23, #24: gıda, kozmetik
 #   ve temizlik verisinin ilk değerlendirmesi) bu kayda girmez; ilk yeniden değerlendirme PR #18'dir.
+# 22.12.2026 (INC-11): anlık dosyaya 'inci:' kimlikleri eklendi: ekrandaki rengi INCI bayrağı ya da K3 listesiyle AB kaydından
+#   yüksek olan 249 madde, bugünkü hâliyle başlangıç olarak. Hiçbir maddenin rengi değişmedi; bu yüzden tek tek satır yazılmadı.
 03.10.2026	gida	E154 E160f	green	red	AB izinli katkı listesinde değil (K1): artık kullanılmadığı için 1129/2011 ile listeye alınmadı	Tüzük (AB) 1129/2011	#18
 03.10.2026	gida	E230	unrated	red	AB izinli katkı listesinden çıkarıldı (K1)	Direktif 2003/114/AT	#18
 03.10.2026	gida	E407 E407a	green	yellow	EFSA yeniden değerlendirmesinde bazı gruplarda tahmini alım günlük sınırı (ADI) aşıyor (K6)	EFSA 2018, karagenan (E 407) ve işlenmiş Eucheuma yosunu (E 407a) yeniden değerlendirmesi	#18
