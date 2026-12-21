@@ -242,6 +242,8 @@ const KATKICI_RE = /^[0-9a-f]{32}$/;   // js/barkod.js katkiciGecerli ile aynı
 export function agOnek(ip) {
   ip = String(ip || "").trim().toLowerCase();
   if (!ip.includes(":")) return ip;
+  const v4 = ip.match(/^(?:::|(?:0{1,4}:){5})ffff:(?:(\d{1,3}(?:\.\d{1,3}){3})|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/);   // IPv4 eşlemeli (::ffff:1.2.3.4): ağ IPv4 adresidir, /64'te hepsi tek anahtar olurdu
+  if (v4) return v4[1] || [v4[2], v4[3]].map((x) => parseInt(x, 16)).map((n) => (n >> 8) + "." + (n & 255)).join(".");
   const [bas, son = ""] = ip.split("::"), b = bas ? bas.split(":") : [], s2 = ip.includes("::") && son ? son.split(":") : [];
   const tam = ip.includes("::") ? [...b, ...Array(Math.max(0, 8 - b.length - s2.length)).fill("0"), ...s2] : b;
   return tam.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
