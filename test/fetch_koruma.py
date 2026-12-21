@@ -91,6 +91,27 @@ for ad, n, beklenen in (("304", 67, 0), ("304", 68, 1), ("saglik", 21, 0), ("sag
     kod, m, ayni, _ = kos(yazimi_degis(n, ad))
     bekle("%s: arşive %d kayıt: çıkış %d" % (ad, n, beklenen), kod == beklenen and ayni == bool(beklenen), m)
 
+# 4b. Bakanlık kaydı düzeltti (firma adı ve saat): kayıt hâlâ listede, "listeden çıktı" görünmemeli. Gerçek örnek, 22.12.2026:
+# "ADANA TUYAP FUAR … STANDI-…" adı "FUAR ALANI … STANDI-…" oldu, eski adıyla arşive yazılmıştı.
+ilk = kayit("304", 0, DuyuruTarihi="/Date(1796396323583)/", FirmaIl="ADANA", FirmaIlce="ÇUKUROVA")
+onceki = dict(TAM, **{"304": [ilk] + TAM["304"][1:]})
+
+
+def arsive(*yeni_kayitlar, onceki=onceki):
+    kod, m, _, j = kos(dict(TAM, **{"304": list(yeni_kayitlar) + TAM["304"][1:]}), onceki=onceki)
+    return [a["kayit"]["FirmaAdi"] for a in j["arsiv.json"]["kayitlar"]] if kod == 0 else m
+
+
+yeni_ad = dict(ilk, FirmaAdi="DÜZELTİLMİŞ AD", DuyuruTarihi="/Date(1796331600000)/")   # aynı gün (Türkiye saatiyle 04.12.2026)
+bekle("adı düzeltilen kayıt arşive gitmez", arsive(yeni_ad) == [], arsive(yeni_ad))
+for ad, fark in (("parti", {"PartiSeriNo": "x"}), ("ürün", {"UrunAdi": "x"}), ("uygunsuzluk", {"Uygunsuzluk": "x"}), ("marka", {"Marka": "x"}),
+                 ("ilçe", {"FirmaIlce": "x"}), ("gün", {"DuyuruTarihi": "/Date(1796418000000)/"})):
+    bekle("%s farklıysa düzeltme sayılmaz, eskisi arşivde" % ad, arsive(dict(yeni_ad, **fark)) == [ilk["FirmaAdi"]], arsive(dict(yeni_ad, **fark)))
+iki = dict(ilk, FirmaAdi="İKİNCİ FİRMA")
+o2 = dict(TAM, **{"304": [ilk, iki] + TAM["304"][1:]})
+bekle("zaten listede olan başka firma düzeltme sayılmaz", arsive(iki, onceki=o2) == [ilk["FirmaAdi"]], arsive(iki, onceki=o2))
+bekle("bir yeni kayıt iki eskiyi birden karşılamaz", len(arsive(yeni_ad, onceki=o2)) == 1, arsive(yeni_ad, onceki=o2))
+
 # 5. --zorla ikisini de atlar; geçersiz veriyi atlamaz
 kod, m, _, j = kos(kisa, "--zorla")
 bekle("--zorla ile kısalmış liste yazılır, kalkanlar arşivde", kod == 0 and len(j["tagsis.json"]["listeler"]["saglik"]) == 3
