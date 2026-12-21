@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "0 7 2 * *"
   workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Azalma korumasını atla (OFF ürünleri gerçekten azaldıysa; off_al.py --zorla)"
+        type: boolean
+        default: false
 permissions:
   contents: write
   pull-requests: write
@@ -24,7 +29,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: python off_al.py
+      # Çıkış 1: bir veritabanı alınamadı ya da çok azaldı, eskisi korundu. Alınabilenler yine PR olur (02.11.2026'da 2.861 gıda
+      # ürünü yalnızca kozmetik 401 verdiği için atılmıştı); iş en sonda kırmızı biter.
+      - name: OFF indir
+        id: al
+        run: |
+          kod=0; python off_al.py ${{ inputs.zorla && '--zorla' || '' }} || kod=$?
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"
       - name: Değişiklik var mı
         id: fark
         run: git diff --quiet -I '"surum":' -- kaynak/off/ && echo "var=0" >> "$GITHUB_OUTPUT" || echo "var=1" >> "$GITHUB_OUTPUT"
@@ -45,6 +56,10 @@ jobs:
           git add kaynak/off data/barkod_off.json
           git commit -m "Open Food Facts Türkiye verisi güncellendi ($(date +%Y-%m-%d))"
           git push -f origin "$dal"
+          hata=$(python3 -c "import json; print('; '.join(k + ': ' + v['hata'] for k, v in json.load(open('kaynak/off/urunler.json', encoding='utf-8'))['sayim'].items() if v.get('hata')))")
           gh pr create --base main --head "$dal" --title "Open Food Facts güncellemesi $(date +%Y-%m)" \
-            --body "Open Food Facts ailesinden aylık indirme (Türkiye'de satılan ürünler). Barkod testi bu iş içinde çalıştı." \
+            --body "Open Food Facts ailesinden aylık indirme (Türkiye'de satılan ürünler). Barkod testi bu iş içinde çalıştı. ${hata:+EKSİK, önceki veri korundu: $hata}" \
             || echo "Bu ay için PR zaten açık"
+      - name: Alınamayan veritabanı varsa iş kırmızı
+        if: always() && steps.al.outputs.kod != '0'
+        run: echo "::error::OFF verisi eksik alındı; ayrıntı 'OFF indir' adımının günlüğünde"; exit 1
