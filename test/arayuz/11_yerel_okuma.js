@@ -113,11 +113,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await olunca(async()=>/fındık/.test((await durum(r.p)).metin),6000),'Y4: doğrulanan metin geldi');
     await r.ctx.close();}
 
-  // Y5: doğrulanamayan cihaz metni katkıya gitmez; doğrulanmış (yüksek güven) okumada gider (testin yolu gerçekten katkıya ulaşıyor)
+  // Y5: doğrulanmamış cihaz metni katkıya gitmez: orta güvende (0,50–0,80; Google'a gidilmez, "okuma net değil" notu) ve Google'ın yanıt
+  // veremediği düşük güvende ("doğrulanamadı"); doğrulanmış (yüksek güven) okumada gider (testin yolu gerçekten katkıya ulaşıyor)
   const ean=b=>{let s=0;[...b].forEach((c,i)=>s+=+c*(i%2?3:1));return b+((10-s%10)%10)};
   const TAB='Besin değerleri 100 g\nEnerji 1850 kJ / 442 kcal\nYağ 21 g\nDoymuş yağ 12 g\nKarbonhidrat 56 g\nŞekerler 45 g\nProtein 6,4 g\nTuz 0,35 g';
   const ICERIK='İçindekiler: Buğday unu, şeker, palm yağı, tuz, E322.';
-  for(const [guven,ad,beklenen] of [[0.55,'doğrulanamadı',0],[0.95,'kontrol: güvenli cihaz okuması',1]]){
+  for(const [guven,ad,beklenen] of [[0.55,'orta güven (okuma net değil)',0],[0.30,'doğrulanamadı',0],[0.95,'kontrol: güvenli cihaz okuması',1]]){
     const r=await kur(br,B,opt,{init:"try{localStorage.setItem('barkod_katki','evet')}catch(e){}",
       cevaplar:[{sonuc:{text:ICERIK+'\n'+TAB,guven}}],worker:{mod:'503'}});
     await r.p.getByRole('button',{name:'Barkod okut'}).click();
@@ -130,7 +131,11 @@ module.exports=async({br,B,opt,ok})=>{
     const govde=await r.p.locator('body').innerText();
     ok(r.log.urun.length===beklenen&&/Teşekkürler/.test(govde)===!!beklenen,'Y5 '+ad+': veritabanına giden katkı '+r.log.urun.length+' (beklenen '+beklenen+')');
     ok(r.log.besin.length===beklenen,'Y5 '+ad+': giden besin tablosu '+r.log.besin.length+' (beklenen '+beklenen+')');
-    if(!beklenen)ok(/doğrulanamadı/.test((await durum(r.p)).st),'Y5: doğrulanamadı notu görünüyor');
+    if(!beklenen&&guven<0.5)ok(/doğrulanamadı/.test((await durum(r.p)).st)&&r.log.worker===1,'Y5: doğrulanamadı notu görünüyor, Google bir kez denendi (Worker '+r.log.worker+')');
+    if(!beklenen&&guven>=0.5){
+      ok(/Okuma net değil; sonuç eksik olabilir\./.test(govde)&&/telefonda/.test((await durum(r.p)).st),'Y5 '+ad+': sonuç "okuma net değil" notuyla gösterildi: '+(await durum(r.p)).st);
+      ok(r.log.worker===0,'Y5 '+ad+': Google\'a gidilmedi (Worker '+r.log.worker+')');
+    }
     if(!beklenen){   // ortak çıkış noktası: ileride eklenecek her katkı POST'u barkodWorker'dan geçer, doğrulanmamışken hiçbiri gitmez
       const once=r.log.urun.length+r.log.besin.length;
       await r.p.evaluate(()=>Promise.all([barkodWorker('/urun',{method:'POST',body:'{}'}),barkodWorker('/besin',{method:'POST',body:'{}'})]));

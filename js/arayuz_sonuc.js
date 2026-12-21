@@ -227,7 +227,7 @@ function render(res,br){
   payBar(box,{mode:"gida",text:$("metin").value});
 }
 /* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js) */
-function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra()}
+function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
 function runIc(){
   var tx=$("metin").value;
   if(MODE==="koz"){
@@ -250,7 +250,8 @@ function runIc(){
   else if(looksCosmetic(tx))sonucUst(suggestCard());
 }
 // Metin elle düzeltildiğinde sonuç kendiliğinden güncellenir (yazmayı bitirmesi beklenir)
-var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=null;clearTimeout(RUN_T);RUN_T=setTimeout(run,600)});
+// Elle düzeltilen metin artık cihazın okuması değildir: "okuma net değil" notu kalkar (OKU js/arayuz_sayfa.js'te, sonraki betikte)
+var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);RUN_T=setTimeout(run,600)});
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
    "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */

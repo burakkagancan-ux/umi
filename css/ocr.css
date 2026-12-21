@@ -31,6 +31,16 @@ img#pre{display:block;max-width:100%;max-height:60vh;-webkit-user-drag:none;poin
 #crop .mv::after{content:"✥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111314}
 #cropbar{display:none;font-size:12px;color:var(--mute);margin:6px 0 0;gap:8px;align-items:center;flex-wrap:wrap}
 #cropbar button{font-size:12px;padding:4px 12px}
+/* Okuma sürerken fotoğrafın üstünde durum şeridi (21.12.2026; denetim RF-01): #st fotoğrafın altında, görünür alanın dışında kalıyordu.
+   Konumunu js/arayuz_sayfa.js mesgulYaz verir (kırpma alanının başı); ekran okuyucu #st'yi duyar, şerit aria-hidden. */
+.giris{position:relative}
+#okudur{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;max-width:calc(100% - 12px);padding:7px 14px 7px 10px;border-radius:999px;background:rgba(17,19,20,.86);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#okudur[hidden]{display:none}
+#okudur .don{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:okudon .8s linear infinite}
+#okudurm{overflow:hidden;text-overflow:ellipsis}
+@keyframes okudon{to{transform:rotate(360deg)}}
+/* Durum satırının eylem düğmesi ("Yeniden dene", "Ayarları aç"; js/arayuz_sayfa.js durumEylem) */
+.steylem{margin:8px 0 0}.steylem button{min-height:44px}
 textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .res{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .res.r{border-inline-start-color:var(--hi);background:var(--hibg)}.res.r.prof{border-inline-start-color:var(--red);background:var(--redbg)}.res.y{border-inline-start-color:var(--amb);background:var(--ambbg)}.res.u{border-inline-start-color:var(--notr)}.res.g{border-inline-start-color:var(--yesil)}
@@ -282,7 +292,7 @@ label.camera .cambtn{grid-column:1/-1;display:flex;align-items:center;justify-co
 .ipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ipg>div{background:var(--sunk);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.25;font-weight:500;text-align:center;min-width:0;overflow-wrap:anywhere}
 .ipg svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.sonuclu .ipucu,body.sonuclu #son,body.sonuclu #yapistir,body.sonuclu #izle,#izle[hidden],body.sonuclu #kimin,#kimin[hidden],#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
+body:is(.sonuclu,.fotolu) .ipucu,body:is(.sonuclu,.fotolu) #son,body:is(.sonuclu,.fotolu) #yapistir,body:is(.sonuclu,.fotolu) #izle,#izle[hidden],body:is(.sonuclu,.fotolu) #kimin,#kimin[hidden],#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
 
 .ozet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:6px 0 12px;box-shadow:0 1px 2px rgba(17,19,20,.04)}
 .ozet.r{background:var(--hibg);border-color:var(--hi)}.ozet.y{background:var(--ambbg);border-color:var(--amb)}.ozet.g{background:var(--yesilbg);border-color:var(--yesil)}   /* özet kartı en yüksek durumun açık tonunda (22.10.2026, kullanıcı seçimi); durum yazıda da var. Çerçeve durumun renginde: açık tonlar zemin C ile aynı parlaklıkta, kart çerçevesiz kayboluyordu (bozma turu) */
@@ -304,7 +314,7 @@ h3.grp{font:700 12px/1.3 var(--bf);text-transform:uppercase;letter-spacing:.06em
 a.kilonot{display:block;padding:12px 14px;margin:10px 0;border-radius:14px;background:var(--sunk);color:var(--ink);font-weight:500;font-size:13px;text-decoration:none}
 a.kilonot::after{content:" ›";color:var(--ok);font-weight:700}
 #st.bilgi{display:none}
-body.sonuclu label.camera{padding:10px;border-radius:20px}body.sonuclu label.camera{display:block}body.sonuclu label.camera .camic,body.sonuclu label.camera .camt{display:none}body.sonuclu label.camera .cambtn{min-height:44px;background:transparent;color:var(--onok)}
+body:is(.sonuclu,.fotolu) label.camera{padding:10px;border-radius:20px}body:is(.sonuclu,.fotolu) label.camera{display:block}body:is(.sonuclu,.fotolu) label.camera .camic,body:is(.sonuclu,.fotolu) label.camera .camt{display:none}body:is(.sonuclu,.fotolu) label.camera .cambtn{min-height:44px;background:transparent;color:var(--onok)}
 .res.sumbox{border-inline-start-color:var(--line)}
 .ptype button{min-height:40px;padding:4px 12px;font-size:12px}
 .sheet-pn{border-radius:24px 24px 0 0}.sheet-pn .chip{margin-bottom:6px}
@@ -353,16 +363,16 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 
 /* Sonuç varken giriş bölümü tek satır "Yeni Tarama" çubuğu (18.12.2026, tasarım; UI/UX raporu "kapsam dışı": sonuç ekranı 3,2 ekran boyuydu,
    fotoğraf kartı + ikinci satır + bağlantılar sonucu aşağı itiyordu). .hero/.ikinci/.baglar display:contents: dört eylem aynı ızgarada */
-body.sonuclu .sub.acik{display:none}
-body.sonuclu .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
-body.sonuclu .giris>.hero,body.sonuclu .giris>.ikinci,body.sonuclu .giris>.row.baglar{display:contents}
-body.sonuclu .giris>#cropwrap,body.sonuclu .giris>#cropbar,body.sonuclu .giris #ornek{grid-column:1/-1}
-body.sonuclu .giris label.camera,body.sonuclu .giris label.dosya,body.sonuclu .giris button.dosya,body.sonuclu .giris #karsla{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-body.sonuclu .giris label.camera .camic{display:flex;width:auto;height:auto;background:none}
-body.sonuclu .giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
-body.sonuclu .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-body.sonuclu .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
-body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:22px;height:22px;margin:0}
+body:is(.sonuclu,.fotolu) .sub.acik{display:none}
+body:is(.sonuclu,.fotolu) .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+body:is(.sonuclu,.fotolu) .giris>.hero,body:is(.sonuclu,.fotolu) .giris>.ikinci,body:is(.sonuclu,.fotolu) .giris>.row.baglar{display:contents}
+body:is(.sonuclu,.fotolu) .giris>#cropwrap,body:is(.sonuclu,.fotolu) .giris>#cropbar,body:is(.sonuclu,.fotolu) .giris #ornek{grid-column:1/-1}
+body:is(.sonuclu,.fotolu) .giris label.camera,body:is(.sonuclu,.fotolu) .giris label.dosya,body:is(.sonuclu,.fotolu) .giris button.dosya,body:is(.sonuclu,.fotolu) .giris #karsla{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+body:is(.sonuclu,.fotolu) .giris label.camera .camic{display:flex;width:auto;height:auto;background:none}
+body:is(.sonuclu,.fotolu) .giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
+body:is(.sonuclu,.fotolu) .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+body:is(.sonuclu,.fotolu) .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
+body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giris button.dosya svg{width:22px;height:22px;margin:0}
 
 /* Umi Premium (18.12.2026): Profilim satırı, aile profilleri, satın alma ekranı. Güvenlik bilgisi hiçbir yerde kilitlenmez */
 .premkutu{margin:6px 0 12px}
@@ -407,7 +417,7 @@ body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:2
 #ornek[hidden]{display:none!important}   /* .baglar button.alt display:inline-flex hidden özniteliğini eziyordu */
 #profil .aile .ailesil{background:none;color:var(--red);border:1.5px solid var(--line)}
 /* Dar ekranda (320 px, büyük yazı) dört sütunda sözcükler heceden bölünüyordu: iki sütun, sözcük bölünmez (bozma turu, 18.12.2026) */
-@media (max-width:360px){body.sonuclu .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body.sonuclu .giris label,body.sonuclu .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
+@media (max-width:360px){body:is(.sonuclu,.fotolu) .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.sonuclu,.fotolu) .giris label,body:is(.sonuclu,.fotolu) .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
 .kprof{margin:-4px 0 10px}
 /* İlk açılış kartı "Kimin İçin Bakıyorsunuz?" (js/arayuz_profil.js kiminCiz): seçim dolgu + işaretle görünür, yalnız renkle değil */
 .kimin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}

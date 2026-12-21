@@ -139,7 +139,8 @@ function besinIkonDugme(cls,ad,yol){
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+yol+'</svg>';
   b.setAttribute("aria-label",t(ad));b.title=t(ad);return b;
 }
-function besinFotoIste(tx,inp,yeniden){BESIN_EKLE={taban:tx,n:null,t:Date.now(),son:null,yeniden:!!yeniden};$(inp).click()}
+function besinFotoIste(tx,inp,yeniden){BESIN_EKLE={taban:tx,n:null,t:Date.now(),son:null,yeniden:!!yeniden};
+  if(typeof fotoIste==="function")fotoIste(inp,{barkod:false,ipucu:t(yeniden?"besin.foto_yeniden":"besin.foto_ekle")});else $(inp).click()}   // uygulamada yerel tarayıcı/seçici (js/arayuz_sayfa.js)
 /* Fotoğraf seçildi (fotoSec, OKU.n arttıktan sonra): bekleyen istek bu fotoğrafa bağlanır; başka bir fotoğraf istek biter */
 function besinFotoSecildi(){
   if(!BESIN_EKLE)return;
