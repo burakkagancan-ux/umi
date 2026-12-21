@@ -3,6 +3,16 @@
 Bilerek ertelenen işler. Yayına (mağaza/duyuru) çıkmadan önce kapatılmalı.
 Kapanan maddeler aynı başlıklarla belgeler/arsiv/teknik_borc_kapanan.md'de (15.10.2026'dan beri; madde kapanınca oraya taşınır, silinmez).
 
+## Günlük Bakanlık verisi GitHub koşucusundan alınamıyor (VERI-GUNCELLEME, 22.12.2026) — kullanıcı kararı bekliyor
+- update.yml 10.12.2026'dan beri her gün düşüyor (12/12; son başarı 09.12.2026, run 48375499037; okundu: gh run list). Hata: 10–14.12 TLS el sıkışması zaman aşımı (5 koşu), 16–21.12 JSON olmayan ya da boş yanıt (7 koşu, "Expecting value: line 1 column 1"; ör. run 50800617149). Aynı istek 22.12.2026'da Mac'ten 0,4 saniyede çalıştı; veri elle yenilendi (606 kayıt).
+- Yorum: site GitHub koşucusunun ağını engelliyor ya da süzüyor olabilir (olası; kesin değil: yanıt gövdesi eski kodda günlüğe yazılmıyordu, artık ilk 200 karakteri yazılıyor; birleştikten sonraki ilk koşunun günlüğü okunmalı). Mac'ten de bir istek bir kez zaman aşımına uğradı, yani sitenin kendi kararsızlığı da var.
+- O zamana kadar: veri kendiliğinden yenilenmez. Bayatlık nöbetçisi 3 gün sonra depo sorunu açar; elle yenileme belgeler/mimari/veri_uretimi.md'de.
+- Seçenekler (karar kullanıcının): (a) Mac'te zamanlanmış koşu: ücretsiz, erişim denendi; Mac'in açık ve ağda olması ve git gönderme yetkisi gerekir. (b) Cloudflare Worker cron: Mac'e bağlı değil; Cloudflare çıkışının engellenmediği denenmedi, depoya yazan bir GitHub anahtarının Worker'da saklanması gerekir. (c) Türkiye çıkışlı vekil sunucu: iş akışı aynı kalır; aylık ücret (fiyat bakılmadı) ve üçüncü tarafa güven.
+
+## Open Food Facts aylık indirmesi gıdada çalışmıyor (22.12.2026)
+- off.yml'in son iki koşusu düştü (02.11.2026 run 41412595264, 03.12.2026 run 47069887050). 22.12.2026'da Mac'ten bakıldı: gıdanın klasik araması 503 ve "Page accessible to users with an Open Food Facts account" sayfası, yedek arama servisi 400 "Search field 'countries_tags' not found in index config"; Open Beauty Facts araması çalışıyor. Yani gıda bugünkü kodla hiç alınamaz, yeniden denemek çözmez; eski kayıtlar korunur, kozmetik ve temizlik PR olur, iş kırmızı biter.
+- Kalıcı çözüm: OFF'un toplu dökümü (CSV/Parquet, C-16); 22.12.2026 işinin dışında bırakıldı.
+
 ## Kararsız kabul testleri CI'da: barkod_foto_eslesme, tesekkur_karti (17.12.2026)
 - `test/kabul/barkod_foto_eslesme.js` bütün arayüz testi paralel koşarken her koşuda 1–3 denetimde düşüyor (kart çıkmadı: 2a/2b/3a/3b, koşudan koşuya değişiyor); tek başına koşunca 48/48 geçiyor (17.12.2026'da üç ayrı koşuda görüldü: iki ajan ve ana oturum). Neden doğrulanmadı (testin yorumu: kart data/barkod_off.json inince çiziliyor, yük altında geç kalıyor). Yapılacak: bekleme süresi yerine kartın çizildiği sözü beklenmeli.
 - CI'da da düşüyor, öncelik: ana dalın son CI koşusu (03.12.2026, run 47060862629) barkod_foto_eslesme'de 4 denetimle düştü; PR #237'nin CI'ı (17.12.2026, run 50017573705) `kabul/tesekkur_karti` "TR sormadan: Worker'a kayıt (POST /urun) gitmedi" ile düştü, aynı test yerelde tek başına 3/3 koşuda 144/144 geçti. İkisi de paralel yük altında geç kalan bir sonucu sabit sürede bekliyor olabilir (doğrulanmadı). Kabul testine yazan dokunmaz (testler.md): düzeltmeyi sınayan ajan yapar, `Kabul-degisikligi:` satırıyla.
@@ -52,7 +62,6 @@ Ansiklopedi yalnızca E kodlarını kapsıyor (333 sayfa). Temizlik ve kozmetikt
 - Veride olmayan yıkama talimatı yazımında (ör. "Sabun ve bol suyla yıkayınız.", "Wash your hands with soap and water.") "Sabun" içerik grubu (bilgi düzeyi) görünür (21.10.2026). Komşu sözcüğe bakan dışlama kuralı içerik listesindeki sabunu da sildiği için bırakıldı (arşivde "içerik grubu yanlış pozitifinin kalanı"). Gerçek etikette yeni bir yazım görülünce kaynak/temizlik_onlemler.tsv'nin 6. sütununa ("yalnızca maske") eklenir. Kalıcı çözüm adayı: tPrep'in virgül, iki nokta ve satır sonunu sınır olarak koruması; o zaman talimat ile içerik listesi ayrılabilir.
 
 ## Yöntem sayfası bozma turundan kalanlar (21.10.2026, E-01)
-- Değişiklik kaydı (O-05) kozmetikte yalnızca AB eki düzeyini kaydediyor; K3 listeleri (watch, kozmetik_listeler.json düzeyleri) ve inci_flag_levels (PFAS) kartın rengini değiştirdiğinde satır istenmiyor. Yöntem sayfası bu yüzden "AB kozmetik ekleri" diye daraltıldı; kalıcı çözüm renk_anlik'e INCI başına etkin rengi yazmak.
 - Özet kartı (Etiket Oku'nun en üstü) uyarısız maddelerde, doğal olmasalar da yeşil; madde kartları ise gri (ortak simge kuralı, urun.md). Kural özet kartına da uygulanacak mı, kullanıcı kararı; yöntem sayfası "madde kartlarında" diye yazıyor.
 - Yöntem metni kuralı tutan veriyle (kozmetik_listeler.json düzeyleri, gen_kozmetik compute_level, KLBL/TLBL) eşleme testine bağlı değil; yalnızca kart etiketlerinin tırnak içindeki adları denetleniyor (test/yontem.js). Yeni K3 listesi ya da düzey kuralı eklenince yontem.* metni elle güncellenir.
 

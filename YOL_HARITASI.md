@@ -207,6 +207,7 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 
 ## 6. Kullanıcıdan beklenen kararlar ve işler
 
+- 👤 **Günlük Bakanlık verisi nereden çekilsin** (22.12.2026, VERI-GUNCELLEME; 10.12.2026'dan beri GitHub koşucusu alamıyor): Mac'te zamanlanmış koşu, Cloudflare Worker cron ya da vekil sunucu. Kanıt, bedeller: TEKNIK_BORC.md. Karara kadar veri elle yenilenir, nöbetçi 3 günde uyarır.
 - 👤 Telefon testleri (A-01, sürekli)
 - 👤 Geliştirici hesapları (C-01)
 - ~~👤 Gelir modeli kararı (D-01)~~ ✅ 02.11.2026 (Premium: karşılaştırma, geçmiş, ürün kaydetme, aile paketi, beslenme stili uyarıları; aylık + yıllık; liste açık)
