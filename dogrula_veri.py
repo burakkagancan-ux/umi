@@ -4,8 +4,9 @@
   - fetch_data.py yeni listeyi yazmadan önce dogrula_listeler() çağırır; geçersizse dosyaya dokunmaz.
   - .github/workflows/update.yml commit'ten önce `python dogrula_veri.py` çalıştırır; hata varsa iş durur, hiçbir şey gönderilmez.
 Geçersiz veri sessizce düzeltilmez; hata mesajı yazılır ve çıkış kodu 1 olur.
+Küçülme (INC-5): bir liste son commit'teki hâline göre çok kısalmışsa da geçersizdir; `--zorla` yalnızca bu denetimi atlar.
 """
-import json, re, sys, datetime
+import json, re, subprocess, sys, datetime
 
 TAGSIS = "data/tagsis.json"
 ARSIV = "data/arsiv.json"
@@ -17,6 +18,8 @@ DOLU_OLMALI = ("FirmaAdi", "UrunAdi", "Uygunsuzluk")
 EN_UZUN = 2000                     # tek alan için üst sınır (bugün en uzunu ~200 karakter)
 TARIH = re.compile(r"^/Date\((\d{10,13})\)/$")
 EN_ESKI = datetime.datetime(2010, 1, 1, tzinfo=datetime.timezone.utc)
+KUCULME_ORANI = 0.8                # seçildi (doğrulanmadı): yeni < eski x 0,8 ise liste eksik gelmiş sayılır
+KUCULME_FARKI = 5                  # seçildi (doğrulanmadı): bu kadar ya da daha az kayıt kaybı oran ne olursa olsun kabul (küçük liste)
 ISO_GUN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -64,6 +67,21 @@ def dogrula_listeler(listeler, simdi=None):
             raise Gecersiz(f"beklenen liste yok: {z}")
 
 
+def dogrula_kuculme(eski, yeni):
+    """Liste başına kayıt sayısı: kaynak bir listeyi eksik döndürürse kalan kayıtlar "kaldırıldı" diye arşive gitmesin."""
+    dusen = [f"{ad}: {len(v)} -> {len(yeni.get(ad, []))} kayıt" for ad, v in eski.items()
+             if len(yeni.get(ad, [])) < len(v) * KUCULME_ORANI and len(v) - len(yeni.get(ad, [])) > KUCULME_FARKI]
+    if dusen:
+        raise Gecersiz(f"liste çok kısaldı ({'; '.join(dusen)}; eşik: eskinin %{KUCULME_ORANI * 100:.0f}'i). "
+                       "Bakanlık kayıtları gerçekten kaldırdıysa --zorla ile yeniden çalıştırın")
+
+
+def son_commit():
+    """Son commit'teki data/tagsis.json listeleri; git ya da dosya yoksa None."""
+    r = subprocess.run(["git", "show", "HEAD:./" + TAGSIS], capture_output=True)
+    return json.loads(r.stdout.decode("utf-8"))["listeler"] if r.returncode == 0 else None
+
+
 def dogrula_tagsis(j):
     if not isinstance(j, dict) or not isinstance(j.get("guncelleme"), str):
         raise Gecersiz("tagsis.json: 'guncelleme' yok")
@@ -104,6 +122,11 @@ def main():
         dogrula_tagsis(t)
         dogrula_arsiv(oku(ARSIV))
         dogrula_durum(oku(DURUM), t)
+        eski = son_commit()
+        if eski is None:
+            print("Not: son commit okunamadı, küçülme denetimi yapılmadı")
+        elif "--zorla" not in sys.argv[1:]:
+            dogrula_kuculme(eski, t["listeler"])
     except (Gecersiz, OSError, ValueError) as e:
         sys.exit(f"HATA: veri doğrulanamadı: {e}")
     print(f"Veri geçerli: {sum(len(v) for v in t['listeler'].values())} kayıt")
