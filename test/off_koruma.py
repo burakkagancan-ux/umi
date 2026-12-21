@@ -89,6 +89,9 @@ bekle("6 ürün ve %20'den çok azalma kabul edilmez", kod == 1 and v and say(v,
 kod, v, m, _ = kos(dict(TAM, food=liste("food", 10)), ["--zorla"])
 bekle("--zorla ile azalma yazılır", kod == 0 and v and say(v, "food") == 10, kod)
 
+kod, v, m, _ = kos(dict(TAM, food=[], beauty=liste("beauty", 10)), ["--zorla"])   # zorla kozmetik için verildi, gıda o gün boş döndü
+bekle("--zorla boş yanıtı kabul etmez: gıda korunur, çıkış 1", kod == 1 and v and say(v, "food") == 1000 and say(v, "beauty") == 10, kod)
+
 kod, v, m, _ = kos(dict(TAM, food=OSError("503")))
 bekle("alınamayan veritabanı: eskisi korunur, çıkış 1", kod == 1 and v and say(v, "food") == 1000 and say(v, "beauty") == 50, m)
 

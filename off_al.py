@@ -10,7 +10,7 @@ Kaynaklar (lisans: Open Database License (ODbL) 1.0, içerik: Database Contents 
 
 Kullanım:
   python3 off_al.py            # indirir, kaynak/off/urunler.json yazar
-  python3 off_al.py --zorla    # azalma korumasını atlar (OFF ürünleri gerçekten azaldıysa)
+  python3 off_al.py --zorla    # azalma korumasını atlar (OFF ürünleri gerçekten azaldıysa); boş yanıtı yine kabul etmez
   python3 off_al.py --kategori # yalnızca gıda kategorilerini yeniler (A-08 ürün tipi; birkaç dakika)
 Sonra: python3 gen_barkod.py
 
@@ -294,8 +294,8 @@ def main(argv=None):
         korunan = [dict(u) for u in eski if u.get("db") == db]
         try:
             liste = [u for u in indir(db, alan) if gecerli(u)]
-            az = None if zorla else azalma(korunan, liste)
-            if az:
+            az = azalma(korunan, liste)
+            if az and not (zorla and liste):   # boş yanıtı --zorla da kabul etmez: başka bir veritabanı için verilmiş olabilir
                 raise RuntimeError(az)
             listeler[db] = liste
         except Exception as e:

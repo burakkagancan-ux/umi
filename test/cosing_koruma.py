@@ -153,7 +153,14 @@ kod, n, err = ek_calistir([ek_sub(**dict(SAY, VI=31))] * 2)
 bekle("yalnız küçük ek eksikse de durur (34 -> 31)", kod == cosing_al.DUR_KODU and "Ek VI" in err and "Ek II:" not in err)
 kod, n, _ = ek_calistir([ek_sub(**dict(SAY, II=380, VI=32))])   # II tam eşikte (%95), VI'da 2 satır
 bekle("eşik altında kalan azalma tek indirmeyle yazılır", kod == 0 and n == 1 and satir(d, "II") == 380 and satir(d, "VI") == 32)
-kod, n, _ = ek_calistir([ek_sub(II=5)] * 2, ["--zorla"])
+once = dosyalar(d)
+for ad, sub in (("bütün ekler boş", []), ("Ek IV boş", ek_sub(**dict(SAY, IV=0)))):
+    try:
+        kod, n, err = ek_calistir([sub] * 2, ["--zorla"])
+    except ValueError as e:   # max() boş listede
+        kod, err = str(e), ""
+    bekle("--zorla boş eki kabul etmez (%s): dosya değişmez" % ad, kod == cosing_al.DUR_KODU and dosyalar(d) == once)
+kod, n, _ = ek_calistir([ek_sub(**dict(SAY, II=5))] * 2, ["--zorla"])
 bekle("--zorla ile ekler yazılır", kod == 0 and satir(d, "II") == 5)
 shutil.rmtree(d)
 

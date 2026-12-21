@@ -16,7 +16,7 @@ hiçbir dosya yazılmadan 3 çıkış koduyla durulur ve düşen adlardan örnek
 
 Ekler (INC-7): aynı servis "substance" kayıtlarını da eksik döndürebilir. Bir ekin satır sayısı mevcut annex.<ek>.csv'nin
 %95'inin altına inerse (ve 2'den çok satır kaybolursa) ek kayıtları bir kez daha indirilip birleştirilir; yine eksikse hiçbir
-dosya yazılmadan 3 koduyla durulur. --zorla bunu da atlar.
+dosya yazılmadan 3 koduyla durulur. --zorla bunu da atlar (tümüyle boş bir eki yine kabul etmez).
 
 Yazılanlar:
   kaynak/cosing/annex.II.csv ... annex.VI.csv  AB 1223/2009 Ek II-VI (gen_kozmetik.py'nin HEADERS sütunları)
@@ -214,7 +214,9 @@ def korumali_substance(zorla=False):
         return sub
     print("DUR: iki indirmenin birleşiminde de ekler eksik (%s). Hiçbir dosya yazılmadı.\n"
           "Kayıtlar CosIng'den gerçekten çıkarıldıysa: python3 cosing_al.py --zorla" % "; ".join(eksik), file=sys.stderr)
-    if zorla:
+    if zorla and any(e.endswith("-> 0") for e in eksik):
+        print("--zorla boş bir eki kabul etmez: AB 1223/2009 Ek II-VI hiçbir zaman boş değil", file=sys.stderr)
+    elif zorla:
         print("--zorla verildi: azalma kabul ediliyor", file=sys.stderr)
         return sub
     return None
