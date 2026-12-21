@@ -59,7 +59,8 @@ await t("çok büyük", req(JSON.stringify({ image: "/9j/" + "A".repeat(4_100_00
 visionReply = () => ({ status: 429, body: { error: { status: "RESOURCE_EXHAUSTED" } } });
 await t("Vision kotası doldu", req(JSON.stringify({ image: img })), env(), 429);
 visionReply = () => ({ status: 400, body: { responses: [{ error: { message: "API key not valid" } }] } });
-await t("Vision hatası mesajı iletilir", req(JSON.stringify({ image: img })), env(), 502, j => j.error === "OCR hatası: API key not valid");
+KAYIT.length = 0;
+await t("Vision hatasının ham iletisi yanıta girmez, günlüğe yazılır (W-12)", req(JSON.stringify({ image: img })), env(), 502, j => j.kod === "gecici" && !/API key/.test(j.error) && KAYIT.some((k) => k.includes("API key not valid")));
 { const e = env(); e.ALLOWED_ORIGIN = "http://localhost:8765, " + ORIGIN; visionReply = () => ({ status: 200, body: { responses: [{ fullTextAnnotation: { text: "x" } }] } });
   await t("birden çok köken", req(JSON.stringify({ image: img }), { origin: "http://localhost:8765" }), e, 200, (j, r) => r.headers.get("Access-Control-Allow-Origin") === "http://localhost:8765"); }
 { const e = env(); delete e.VISION_KEY; visionReply = () => ({ status: 200, body: {} }); await t("anahtar yok", req(JSON.stringify({ image: img })), e, 500); }
@@ -69,7 +70,9 @@ const sreq = (q, o = {}) => new Request("https://x.workers.dev/sayac" + q, { met
 { const e = env(); const before = calls; await t("sayaç bağlı değil: 204", sreq("?t=s"), e, 204); if (calls !== before) { fail++; console.log("HATA sayaç Vision'a gitti"); } }
 { const e = env(); e.SAYAC = kv(); await w.fetch(sreq("?t=s"), e); await w.fetch(sreq("?t=s"), e); await w.fetch(sreq("?t=d"), e);
   const gun = new Date().toISOString().slice(0, 10);
-  await t("sayaç artar (2 paylaşım, 1 indirme)", sreq("", { method: "GET" }), e, 200, (j) => j.gunler[gun].s === 2 && j.gunler[gun].d === 1);
+  await t("sayaç: GET anahtarsız kapalı (W-11)", sreq("", { method: "GET" }), e, 401, (j) => !j.gunler);
+  e.YONETIM_ANAHTARI = "k".repeat(40);
+  await t("sayaç artar (2 paylaşım, 1 indirme; yönetim anahtarıyla okunur)", new Request("https://x.workers.dev/sayac", { headers: { Authorization: "Bearer " + e.YONETIM_ANAHTARI } }), e, 200, (j) => j.gunler[gun].s === 2 && j.gunler[gun].d === 1);
   if ([...e.SAYAC.m.keys()].some((k) => !/^g:\d{4}-\d{2}-\d{2}:[sd]$/.test(k))) { fail++; console.log("HATA sayaç anahtarı yalnızca gün + tür olmalı"); }
   await t("sayaç: yabancı köken sayılmaz", sreq("?t=s", { origin: "https://evil.example" }), e, 403);
   await t("sayaç: bilinmeyen tür s sayılır", sreq("?t=<x>"), e, 204, () => e.SAYAC.m.get("g:" + gun + ":s") === "3"); }
@@ -107,7 +110,15 @@ const metinA = "İçindekiler: buğday unu, şeker, palm yağı, kakao tozu, tuz
   await t("off: geçersiz barkod biçimi", breq("/off/12ab"), env(), 400);
   await t("off: yabancı köken", breq("/off/8690504025207", { origin: "https://evil.example" }), env(), 403);
   visionReply = () => { throw new Error("ağ yok"); };
-  await t("off: ağ hatası sessizce bulunamadı", breq("/off/8690504025207"), env(), 200, (j) => j.bulundu === false);
+  await t("off: ağ hatası bulunamadı sayılmaz (W-01)", breq("/off/8690504025207"), env(), 503, (j) => j.kod === "off_hata" && !("bulundu" in j));
+  // Önbellek süresi: kesin ürün 1 gün; gıda yanıt veremediyken kozmetikte bulunan ürün 6 saat (gıda düzelince öne geçebilsin)
+  { const sure = []; globalThis.caches = { default: { match: async () => undefined, put: async (k, r) => { sure.push(r.headers.get("Cache-Control")); } } };
+    const urun = { status: 200, body: { status: 1, product: { product_name: "Krem" } } }, yok = { status: 200, body: { status: 0 } };
+    visionReply = (u) => (/beauty/.test(u) ? urun : yok); await t("off: kozmetik, gıda yok dedi", breq("/off/4005900036650"), env(), 200, (j) => j.db === "beauty" && !("kesin" in j));
+    visionReply = (u) => (/beauty/.test(u) ? urun : /food/.test(u) ? { status: 503, body: {} } : yok); await t("off: kozmetik, gıda 503", breq("/off/4005900036650"), env(), 200, (j) => j.db === "beauty");
+    delete globalThis.caches;
+    if (sure.join() !== "max-age=86400,max-age=21600") { fail++; console.log("HATA off önbellek süreleri", sure); } else console.log("ok   off önbellek süreleri"); }
+  visionReply = () => { throw new Error("ağ yok"); };
   const e = env(); e.BARKOD_LIMIT = lim(30); for (let i = 0; i < 30; i++) await w.fetch(breq("/off/12345670"), e);
   await t("barkod IP sınırı (31. istek)", breq("/off/12345670"), e, 429); }
 { const e = env();
@@ -116,6 +127,11 @@ const metinA = "İçindekiler: buğday unu, şeker, palm yağı, kakao tozu, tuz
 { const e = env(); e.URUNLER = d1(); const post = (b) => breq("/urun", { method: "POST", body: JSON.stringify(b) });
   await t("urun: geçersiz kontrol hanesi", post({ kod: "8690504025208", tur: "gida", dil: "tr", metin: metinA }), e, 400);
   await t("urun: geçersiz tür", post({ kod: "8690504025207", tur: "x", dil: "tr", metin: metinA }), e, 400);
+  // Metin beklenen alanda nesne ya da dizi: 500 değil 400 (TB-kod-500 ile aynı sınıf)
+  for (const [ad, o] of [["kim", { kim: { toString: 1 } }], ["dil", { dil: { toString: 1 } }], ["metin", { metin: { toString: 1 } }], ["metin dizi", { metin: [metinA] }]])
+    await t("urun: " + ad + " nesne", post({ kod: "8690504025207", tur: "gida", dil: "tr", metin: metinA, ...o }), e, 400);
+  await t("besin: kim nesne", breq("/besin", { method: "POST", body: JSON.stringify({ kod: "8690504025207", besin: {}, kim: { toString: 1 } }) }), e, 400);
+  await t("katki: kim nesne", breq("/katki", { method: "POST", body: JSON.stringify({ kim: { toString: 1 } }) }), e, 400);
   await t("urun: kısa metin", post({ kod: "8690504025207", tur: "gida", dil: "tr", metin: "su" }), e, 400);
   await t("urun: katkı kaydedildi", post({ kod: "8690504025207", tur: "gida", dil: "tr", metin: metinA }), e, 201);
   const r = e.URUNLER.rows[0];
