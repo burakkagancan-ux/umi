@@ -1,5 +1,5 @@
 """Bakanlık listesi korumaları (fetch_data.py, fetch_data_arsivli.py, dogrula_veri.py; INC-5), ağsız: kısalmış liste ya da
-tek koşuda çok sayıda arşivlenecek kayıt gelirse hiçbir dosya yazılmadan çıkış 1; --zorla atlar. Çekme hatası HTTP durumunu ve
+bir listenin kayıtları toptan değişmiş görünürse hiçbir dosya yazılmadan çıkış 1; --zorla atlar. Çekme hatası HTTP durumunu ve
 gövdenin başını yazar. İndirme (fetch_data.fetch) taklit edilir, geçici klasörde çalışılır; depodaki data/ değişmez."""
 import contextlib, copy, io, json, os, shutil, subprocess, sys, tempfile, urllib.error
 KOK = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -76,22 +76,27 @@ bekle("4 kayıtlık listenin kalkması kabul edilir", kod == 0 and len(j["arsiv.
 kod, m, ayni, _ = kos(TAM, onceki=dict(TAM, **listeler(_316=6)))
 bekle("6 kayıtlık listenin tümden kalkması durdurur", kod == 1 and ayni, m)
 
-# 4. Sayılar aynı ama kayıtların içeriği toptan değişmiş (ör. firma adı biçimi): arşiv tavanı
-baska = {ad: [dict(k, FirmaAdi=k["FirmaAdi"] + " A.Ş.") for k in v] for ad, v in TAM.items()}
+# 4. Sayılar aynı ama kayıtların içeriği değişmiş (ör. uygunsuzluk yazımı): eski kayıtların kaçının kaldığına liste başına bakılır
+def yazimi_degis(n, ad):
+    return dict(TAM, **{ad: [dict(k, Uygunsuzluk="Yeni yazım") if i < n else k for i, k in enumerate(TAM[ad])]})
+
+
+baska = {ad: [dict(k, Uygunsuzluk="Yeni yazım") for k in v] for ad, v in TAM.items()}
 kod, m, ayni, _ = kos(baska)
-bekle("tek koşuda 608 kaydın arşive gitmesi: çıkış 1", kod == 1, m)
-bekle("arşiv tavanında dosyalar değişmez", ayni)
-for n, beklenen in ((150, 0), (151, 1)):
-    yeni = dict(TAM, **{"304": [dict(k, Marka="YENİ") if i < n else k for i, k in enumerate(TAM["304"])]})
-    kod, m, ayni, _ = kos(yeni)
-    bekle("arşive %d kayıt: çıkış %d" % (n, beklenen), kod == beklenen and ayni == bool(beklenen), m)
+bekle("tek koşuda 608 kaydın arşive gitmesi: çıkış 1", kod == 1 and "--zorla" in m, m)
+bekle("arşiv korumasında dosyalar değişmez", ayni)
+kod, m, ayni, _ = kos(yazimi_degis(107, "saglik"))   # bozma turu, 22.12.2026: eski toplam tavan (150) bunu geçiriyordu
+bekle("sağlık listesinin 107 kaydının hepsi değişmişse durur", kod == 1 and ayni and "saglik" in m and "107" in m, m)
+for ad, n, beklenen in (("304", 67, 0), ("304", 68, 1), ("saglik", 21, 0), ("saglik", 22, 1)):   # sınır: eskinin %80'i kalmalı
+    kod, m, ayni, _ = kos(yazimi_degis(n, ad))
+    bekle("%s: arşive %d kayıt: çıkış %d" % (ad, n, beklenen), kod == beklenen and ayni == bool(beklenen), m)
 
 # 5. --zorla ikisini de atlar; geçersiz veriyi atlamaz
 kod, m, _, j = kos(kisa, "--zorla")
 bekle("--zorla ile kısalmış liste yazılır, kalkanlar arşivde", kod == 0 and len(j["tagsis.json"]["listeler"]["saglik"]) == 3
       and len(j["arsiv.json"]["kayitlar"]) == 104 and j["durum.json"]["kayit"]["saglik"] == 3, m)
 kod, m, _, j = kos(baska, "--zorla")
-bekle("--zorla arşiv tavanını da atlar", kod == 0 and len(j["arsiv.json"]["kayitlar"]) == 608, m)
+bekle("--zorla arşiv korumasını da atlar", kod == 0 and len(j["arsiv.json"]["kayitlar"]) == 608, m)
 kod, m, ayni, _ = kos(dict(TAM, saglik=[kayit("s", 1, FirmaAdi="")]), "--zorla")
 bekle("--zorla geçersiz kaydı kabul etmez", kod == 1 and ayni, m)
 

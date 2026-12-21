@@ -76,6 +76,16 @@ def dogrula_kuculme(eski, yeni):
                        "Bakanlık kayıtları gerçekten kaldırdıysa --zorla ile yeniden çalıştırın")
 
 
+def dogrula_devir(eski, giden):
+    """giden: {liste: eski kayıtlardan yenide bulunmayanların sayısı}. Sayı aynı kalıp kayıtların yazımı toptan değişirse eskilerin hepsi
+    "kaldırıldı" görünür. Eşikler küçülmeyle aynı ve liste başına: toplam bir sınır, en küçük listenin (sağlık) tümünü geçirebiliyordu."""
+    cok = [f"{ad}: {len(eski[ad])} kaydın {n}'i" for ad, n in giden.items()
+           if len(eski[ad]) - n < len(eski[ad]) * KUCULME_ORANI and n > KUCULME_FARKI]
+    if cok:
+        raise Gecersiz(f"eski kayıtların çoğu yeni listede yok, arşive gidecekti ({'; '.join(cok)}; eskinin en az "
+                       f"%{KUCULME_ORANI * 100:.0f}'i kalmalı). Bakanlık kayıtları gerçekten kaldırdıysa --zorla ile yeniden çalıştırın")
+
+
 def son_commit():
     """Son commit'teki data/tagsis.json listeleri; git ya da dosya yoksa None."""
     r = subprocess.run(["git", "show", "HEAD:./" + TAGSIS], capture_output=True)

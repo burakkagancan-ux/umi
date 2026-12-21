@@ -7,20 +7,17 @@ Bakanlık, bir kaydı belli bir süre sonra listeden kaldırıyor. Bu betik her 
 data/tagsis.json'un biçimi değişmez; arşiv ayrı bir dosyadır.
 
 Kullanım:  python3 fetch_data_arsivli.py [--zorla]
-Koruma (INC-5): bir liste çok kısalmışsa (fetch_data.py) ya da tek koşuda ARSIV_TAVANI'ndan çok kayıt arşive gidecekse
+Koruma (INC-5): bir liste çok kısalmışsa (fetch_data.py) ya da eski kayıtlarının %20'sinden çoğu birden arşive gidecekse
 hiçbir dosya yazılmadan çıkış 1. Değişiklik gerçekse --zorla ikisini de atlar (geçersiz veriyi atlamaz).
 Arşiv yalnızca betik çalışmaya başladığı günden itibaren dolar; daha önce kalkan kayıtlar bilinemez.
 """
 import json, os, sys, hashlib, datetime
 
 import fetch_data
-from dogrula_veri import dogrula_arsiv, Gecersiz
+from dogrula_veri import dogrula_arsiv, dogrula_devir, Gecersiz
 
 OUT = fetch_data.OUT
 ARSIV = "data/arsiv.json"
-# Seçildi (doğrulanmadı): geçmişte tek commit'te en çok 69 kayıt arşivlendi (okundu: git geçmişi, 31f0f9d, 01.12.2026), kabaca iki katı.
-# Sayılar aynı kalıp alan biçimi toptan değişirse (firma adı yazımı gibi) bütün kayıtlar "kalktı" görünür; bunu tavan yakalar.
-ARSIV_TAVANI = 150
 ANAHTAR_ALANLAR = ["DuyuruTarihi", "FirmaAdi", "Marka", "UrunAdi", "PartiSeriNo", "Uygunsuzluk"]
 
 
@@ -49,17 +46,21 @@ def arsivi_guncelle(onceki, yeni, arsiv, bugun):
             kayitlar.append(a)
     arsivdekiler = {a["anahtar"] for a in kayitlar}
     eklenen = 0
+    giden = {}                       # liste başına, eski listede olup yenide olmayan kayıt sayısı (devir koruması)
     for liste, v in onceki.items():
         for k in v:
             h = anahtar(liste, k)
-            if h in yeni_anahtarlar or h in arsivdekiler:
+            if h in yeni_anahtarlar:
+                continue
+            giden[liste] = giden.get(liste, 0) + 1
+            if h in arsivdekiler:
                 continue
             kayitlar.append({"anahtar": h, "liste": liste, "kaldirilma": bugun, "kayit": k})
             arsivdekiler.add(h)
             eklenen += 1
     kayitlar.sort(key=lambda a: (a["kaldirilma"], a["anahtar"]), reverse=True)
     return {"guncelleme": bugun, "aciklama": "Bakanlık listesinden kaldırılan kayıtlar. 'kaldirilma', kaydın listede görülmediği ilk gündür.",
-            "kayitlar": kayitlar}, {"eklenen": eklenen, "geri_donen": geri_donen, "toplam": len(kayitlar)}
+            "kayitlar": kayitlar}, {"eklenen": eklenen, "geri_donen": geri_donen, "toplam": len(kayitlar), "giden": giden}
 
 
 def main(argv=None):
@@ -70,9 +71,8 @@ def main(argv=None):
 
     def denetle(onceki, yeni):             # fetch_data yazmadan önce çağırır: arşiv sorunluysa tagsis.json da değişmez
         yeni_arsiv, ozet = arsivi_guncelle(onceki, yeni, arsiv, bugun)
-        if ozet["eklenen"] > ARSIV_TAVANI and not zorla:
-            raise Gecersiz(f"tek koşuda {ozet['eklenen']} kayıt arşive gidecekti (tavan {ARSIV_TAVANI}). "
-                           "Bakanlık kayıtları gerçekten kaldırdıysa --zorla ile yeniden çalıştırın")
+        if not zorla:
+            dogrula_devir(onceki, ozet["giden"])
         dogrula_arsiv(yeni_arsiv)
         sonuc[:] = [yeni_arsiv, ozet]
 

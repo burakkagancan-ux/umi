@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       zorla:
-        description: "Küçülme ve arşiv tavanı korumasını atla (Bakanlık kayıtları gerçekten kaldırdıysa; --zorla)"
+        description: "Küçülme ve devir korumasını atla (Bakanlık kayıtları gerçekten kaldırdıysa; --zorla)"
         type: boolean
         default: false
 permissions:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # fetch_data.py + kaldırılan kayıtları data/arsiv.json'a yazar. Bir liste çok kısalmışsa ya da çok sayıda kayıt birden
+      # fetch_data.py + kaldırılan kayıtları data/arsiv.json'a yazar. Bir liste çok kısalmışsa ya da eski kayıtların çoğu birden
       # arşive gidecekse dosya yazmadan düşer (INC-5); gerçek bir değişiklikse iş elle "zorla" seçilerek çalıştırılır.
       - run: python fetch_data_arsivli.py ${{ inputs.zorla && '--zorla' || '' }}
       - name: Veriyi doğrula
