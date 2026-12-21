@@ -22,6 +22,7 @@
 		14963530B2A0F5571D54E104 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */; };
 		8EC7D1C2BE60E5278ABBDB15 /* FirebaseIzinEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */; };
 		FE6AC4729493E4DB2B9B95CB /* FirebaseUmi.plist in Resources */ = {isa = PBXBuildFile; fileRef = D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */; };
+		DC689FAE3A8431C7EB7BF653 /* UmiTarayici.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +43,7 @@
 		C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = ../../ios-kaynak/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
 		11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/FirebaseIzinEklentisi.swift; sourceTree = SOURCE_ROOT; };
 		D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ../../ios-kaynak/FirebaseUmi.plist; sourceTree = SOURCE_ROOT; };
+		D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/UmiTarayici.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +78,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */,
 				D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */,
 				11F4B01B5EE70198C2961C89 /* FirebaseIzinEklentisi.swift */,
 				C80018591035B4E161998EEC /* PrivacyInfo.xcprivacy */,
@@ -178,6 +181,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DC689FAE3A8431C7EB7BF653 /* UmiTarayici.swift in Sources */,
 				8EC7D1C2BE60E5278ABBDB15 /* FirebaseIzinEklentisi.swift in Sources */,
 				0EDEC225BA70CC489815FB2C /* YerelOkuma.swift in Sources */,
 				F63D402C7851193666A5E854 /* YerelOkuEklentisi.swift in Sources */,
