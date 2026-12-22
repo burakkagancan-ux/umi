@@ -25,6 +25,17 @@ module.exports=async a=>{
     // T1 doğrulanmışsa "her zaman kaydet"te ilk okumada kendisi olarak gitmiştir: yalnız sonrası denetlenir
     ok(!(guven<.9?w.gov:w.gov.slice(once)).some(x=>/palm/.test(x.govde.metin||'')),m('eski içerik katkıya gitti'));
   });
+  // B2. Tablo olarak okunamayan ekin çerçevesi değişti, okuma dönmeden yeniden tablo fotoğrafı istendi: süren okuma içeriğin yerine yazılmaz
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('B2 süren ek okuması '+guven+ek(izin),{izin,kopru:{tara:[FOTOLAR[0],FOTOLAR[1],asili(FOTOLAR[2])],metinOku:[oku(IC,.95),oku(EK,.65),asili(oku(EK,guven)),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(izin?await nodeda(()=>giden(w,'/urun').length===1):await yazili(p,SORU),m('ön koşul: doğrulanmış içerik açık değil'));
+    await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Zortbulus');ok(/palm/.test(await kutu(p)),m('ön koşul: içerik kutuda değil'));
+    await p.click('#cropreset');await bekliyor(p,'metinOku');await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'tara');
+    await p.evaluate(()=>__birak.metinOku());
+    ok(!await gorulur(p,()=>!/palm/.test(document.getElementById('metin').value),null,1500),m('süren tablo okuması içeriğin yerine yazıldı: '+(await kutu(p)).slice(0,60)));
+    await p.evaluate(()=>__birak.tara());await okunan(p,'450 kcal');ok(/palm/.test(await kutu(p)),m('içerik kutuda değil'));
+    if(!izin&&await yazili(p,SORU,1500))await kart(p,'Kaydet').first().click();
+    ok(!await nodeda(()=>w.gov.some(x=>/zortbulus/i.test(JSON.stringify(x.govde))),1500),m('tablo eki katkıya gitti'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
