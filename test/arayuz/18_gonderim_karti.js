@@ -256,5 +256,39 @@ module.exports=async a=>{
     const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('/urun metni yalnız içerik değil: '+JSON.stringify(g).slice(0,220)));
   });
 
+  // T2 (koruyucu). Eş öğe aynı sınıflı olmalıdır: aynı adlı, başka sınıflı tek görünür düğme odak almaz
+  const gorunurEs=(p,f)=>p.evaluate(f=>{const a=window.__acan;return [...document.querySelectorAll('button')].filter(e=>e!==a&&e.getClientRects().length&&(f==='ad'?e.getAttribute('aria-label')===a.getAttribute('aria-label')&&e.textContent===a.textContent:e.className===a.className&&e.getAttribute('aria-label')===a.getAttribute('aria-label'))).map(e=>e.className+'|'+e.textContent)},f);
+  const gizle=p=>p.evaluate(()=>{const a=window.__acan;a.hidden=true;a.style.display='none';return a.isConnected&&!a.getClientRects().length});
+  await durum('T2 başka sınıflı eş',{},async(p,m)=>{
+    await cizim(p,()=>gir(p,NITRIT));await bilgiAc(p,m);await p.evaluate(()=>{const k=window.__acan.cloneNode(true);k.className+=' sm';document.getElementById('sonuc').append(k)});
+    ok(await gizle(p),m('ön koşul: açan öğe gizlenmedi'));const e=await gorunurEs(p,'ad');ok(e.length===1&&e[0]==='info sm|i',m('ön koşul: aynı adlı, başka sınıflı tek görünür düğme yok: '+JSON.stringify(e)));await basligaGitti(p,m);
+  });
+
+  // T3 (koruyucu). Eşin adı yazısını da kapsar: aria-label'sız, yazısı farklı tek görünür düğme odak almaz. Açan: "Barkod okut"
+  await durum('T3 yazısı farklı eş',{},async(p,m)=>{
+    await cizim(p,()=>gir(p,NITRIT));const b=p.locator('#barkodb');await b.evaluate(e=>{window.__acan=e});await b.click();ok(await p.isVisible('#sheet .sheet-pn')&&await b.getAttribute('aria-label')===null,m('ön koşul: alt sayfa açılmadı ya da açanın aria-label\'ı var'));
+    await p.evaluate(()=>{const k=window.__acan.cloneNode(true);k.id='baskayazi';k.textContent='Zortbulus';document.getElementById('sonuc').append(k)});
+    ok(await gizle(p),m('ön koşul: açan öğe gizlenmedi'));const e=await gorunurEs(p,'sinif');ok(e.length===1&&/\|Zortbulus$/.test(e[0]),m('ön koşul: aynı sınıflı, yazısı farklı tek görünür düğme yok: '+JSON.stringify(e)));await basligaGitti(p,m);
+  });
+
+  // T4 (koruyucu). Başlığa odak verilirken sayfa kaymaz
+  await durum('T4 sayfa kaymaz',{},async(p,m)=>{
+    await p.setViewportSize({width:375,height:500});await cizim(p,()=>gir(p,NITRIT));await bilgi(p).evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await bilgiAc(p,m);ok(await gizle(p),m('ön koşul: açan öğe gizlenmedi'));
+    const y=await p.evaluate(()=>[window.scrollY,document.getElementById('sonuch').getBoundingClientRect().bottom]);ok(y[0]>0&&y[1]<0,m('ön koşul: başlık ekranın üstünde değil: '+y));
+    await basligaGitti(p,m);ok(!await gorulur(p,y=>Math.abs(window.scrollY-y)>1,y[0],600),m('sayfa kaydı: '+y[0]+' → '+await p.evaluate(()=>window.scrollY)));
+  });
+
+  // T5 (koruyucu). "Sonuç" başlığı görünmüyorsa odak sayfa başlığına (h1) gider
+  await durum('T5 sonuç yokken',{},async(p,m)=>{
+    ok(await p.evaluate(()=>!document.getElementById('sonuch').getClientRects().length),m('ön koşul: "Sonuç" başlığı görünüyor'));const b=p.locator('#barkodb');await b.evaluate(e=>{window.__acan=e});await b.click();ok(await p.isVisible('#sheet .sheet-pn'),m('ön koşul: alt sayfa açılmadı'));
+    ok(await gizle(p),m('ön koşul: açan öğe gizlenmedi'));await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);const o=await odak(p);ok(/^H1\b/.test(o),m('odak sayfa başlığında değil: '+o));
+  });
+
+  // T6 (koruyucu). Açan öğe görünüyorsa odak ona döner, aynı sınıflı ve adlı görünür eşleri olsa da (biri önünde, biri ardında)
+  await durum('T6 açan görünüyor, eşi var',{},async(p,m)=>{
+    await cizim(p,()=>gir(p,NITRIT));await bilgiAc(p,m);ok(await p.evaluate(()=>{const a=window.__acan,s=document.getElementById('sonuc'),l=[a.cloneNode(true),a.cloneNode(true)];s.prepend(l[0]);s.append(l[1]);return [a,...l].every(e=>e.getClientRects().length)}),m('ön koşul: açan ve kopyaları görünür değil'));
+    await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);ok(await p.evaluate(()=>document.activeElement===window.__acan),m('odak açanın kendisinde değil: '+await odak(p)));
+  });
+
   suzgecDenetle();
 };
