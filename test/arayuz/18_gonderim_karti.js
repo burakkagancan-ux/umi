@@ -359,5 +359,16 @@ module.exports=async a=>{
     await tekrarBekle(p);ok(giden(w,'/besin').length===1,m('ön koşul: tablo bir kez denenmedi: '+istekler(w)));const ilk=JSON.stringify(giden(w,'/besin')[0].govde);if(!once)await ekle();await kozmetik(p);
     ok(/\n$/.test(await kutu(p))&&await tekrar(p).count()===1,m('ön koşul: satır sonu ya da kart yok'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
   });
+
+  // F7 (koruyucu). Barkodla BULUNAN üründe tablo(450) gidemedi; aynı fotoğraf net olmayan okumayla yeniden okununca (ürün katkıya kapanır) kart yerine konmaz, istek gitmez.
+  // İkizi (devamı): üçüncü okuma net, ürün açılır: kart geri gelir, "Yeniden dene" tabloyu ilk gövdesiyle bir kez yollar
+  await durum('F7 bulunan ürün kapandı, açıldı',{izin:'evet',besin:[503,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95),oku(tablo(450),.65),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    const net=()=>!/Okuma net değil/.test(document.body.innerText),netDegil=()=>/Okuma net değil/.test(document.body.innerText);
+    await bulunanGitmedi(p,w);const ilk=JSON.stringify(giden(w,'/besin')[0].govde),k=await kutu(p);ok(giden(w).length===1&&await p.evaluate(net),m('ön koşul: tek istek değil ya da "Okuma net değil" baştan ekranda: '+istekler(w)));dilim(w);
+    await cizim(p,()=>p.click('#cropreset'));ok(await gorulur(p,netDegil),m('ön koşul: net olmayan okuma bitmedi'));ok(await kutu(p)===k&&await p.locator('#sonuc .res.besin').count()===1,m('ön koşul: kutu değişti ya da tablo ekranda değil'));
+    ok(!await gorulur(p,()=>!!document.querySelector('#sonuc .gonder'),null,1200)&&!await tekrar(p).count(),m('kapalı üründe gönderim kartı ekranda'));ok(!await yazili(p,SORU,300),m('kapalı üründe katkı sorusu ekranda'));ok(!giden(w).length,m('kapalı üründe istek gitti: '+istekler(w)));
+    await cizim(p,()=>p.click('#cropreset'));ok(await gorulur(p,net),m('ön koşul: net okuma bitmedi'));await tekrarBekle(p);ok(await kutu(p)===k&&!giden(w).length,m('ön koşul: kutu değişti ya da basılmadan istek gitti: '+istekler(w)));
+    await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
+  });
   suzgecDenetle();
 };
