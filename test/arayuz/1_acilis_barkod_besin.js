@@ -113,9 +113,14 @@ module.exports=async({br,B,opt,ok,server})=>{
     await p.waitForSelector('#sonuc .rozetkut',{timeout:5000}).catch(()=>{});
     ok(/Yeni rozet/.test(await p.textContent('#sonuc .rozetkut').catch(()=>''))&&/Gözlemci/.test(await p.textContent('#sonuc .rozetkut').catch(()=>'')),'ilk barkod: "Gözlemci" kutlama kartı');
     ok(!(await p.$('#rozetsimge')),'Etiket Oku üstünde rozet simgesi yok (16.10.2026, kullanıcı kararı)');
+    // Bulunamayan barkod: iki kaynak da yanıt verip "yok" der. Kesilen sorgu (bu testlerin varsayılanı) 22.12.2026'dan beri "Şu an aranamadı"
+    // kartıdır (test/arayuz/18_aranamadi.js); "yok" kartı yalnız gerçek "bulunamadı" yanıtıyla çıkar
+    const yokYanit=r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"bulundu":false}'});
+    await p.route(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
     await p.click('#barkodb');await p.waitForSelector('#sheet:not([hidden]) .belle input');
     await p.fill('#sheet .belle input',yok);await p.click('#sheet .belle button');
     await p.waitForFunction(()=>/henüz veritabanında yok/.test((document.querySelector('#sonuc .bkaynak')||{}).textContent||''),null,{timeout:15000});
+    await p.unroute(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
     ok(await p.evaluate(()=>document.getElementById('metin').value==='')&&await p.isVisible('#sonuc .bkaynak button'),'bulunamadı: kutu boş, "İçerik listesini fotoğrafla" düğmesi');
     ok(await p.evaluate(()=>{const s=document.querySelector('#profil .pbark select');return !!s&&s.value===''&&[...s.options].map(o=>o.value).join()===',evet,hayir'}),'Hassasiyetlerim: katkı tercihi, varsayılan "her seferinde sor"');
     // Bulunamayan ürünün etiketi okununca katkı önerisi; "Kaydet" yalnızca barkod, tür, dil ve içerik metnini gönderir

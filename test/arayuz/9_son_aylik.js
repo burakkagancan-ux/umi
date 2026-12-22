@@ -2,7 +2,7 @@
 // H1: veri yüklenmeden satıra dokunma (tek ve çift) geçmiş sırasını değiştirmez, aylık özete yazmaz. H2: öneri kartıyla taşımada hedef türde aynı metin
 // varsa aylıkta tek ürün. H3: geçmişte tek bozuk kayıt açılışı durdurmaz. H4: İngilizce tekil. H5: ay seçicide son aya gelince odak Geri'ye atlamaz.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
-const {newPage,watch,scan,ACILIS}=require('./ortak.js');
+const {newPage,watch,scan,ACILIS,yerlesince}=require('./ortak.js');
 const KOZ=['Ingredients: Aqua, Glycerin, Methylparaben, Parfum.','Ingredients: Aqua, Sodium Laureth Sulfate, Linalool.'];
 const ayOzet=p=>p.evaluate(()=>aylikOzet(aylikLoad(),ayAnahtar(Date.now())));
 const sira=p=>p.evaluate(()=>histLoad().map(x=>x.name).join(','));
@@ -18,13 +18,27 @@ module.exports=async({br,B,opt,ok})=>{
     for(const [ad,cift] of [['tek',false],['çift',true]]){
       let birak;const bekle=new Promise(r=>birak=r);
       await p.route('**/data/kozmetik*.json',async r=>{await bekle;r.continue()});
-      await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS);await p.waitForSelector('#son button');
+      // yenileme: aynı sekmede adrese yeniden gidilince ekrandaki son sonuç geri gelir (UX-02, 22.12.2026), Son Okutulanlar yenilemede görünür
+      await p.reload();await p.waitForFunction(ACILIS);await p.waitForSelector('#son button');
       const satir=p.locator('#son button').nth(1);
       if(cift)await satir.dblclick();else await satir.click();
       birak();await p.waitForFunction(()=>/Methylparaben|Linalool|METHYLPARABEN|LINALOOL/i.test(document.getElementById('sonuc').textContent),null,{timeout:10000}).catch(()=>{});
       await p.waitForTimeout(400);await p.unroute('**/data/kozmetik*.json');
       ok(await sira(p)===once,'H1 '+ad+' dokunuş: geçmiş sırası değişmez ('+once+' → '+await sira(p)+')');
       ok((await ayOzet(p)).toplam===0,'H1 '+ad+' dokunuş: aylık özete yazılmaz');
+    }
+    // H1b (22.12.2026): aynı sekmede Etiket Oku'ya yeniden gidilince geri gelen sonuç (UX-02) da veri geç gelirken geçmiş sırasını değiştirmez,
+    // aylık özete yazmaz (açılan eski kayıt HGOR ile geri gelir)
+    {let birak;const bekle=new Promise(r=>birak=r);
+      await p.route('**/data/kozmetik*.json',async r=>{await bekle;r.continue()});
+      await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS);
+      ok(await p.evaluate(()=>MODE==='koz'&&document.getElementById('metin').value.trim().length>0),'H1b ön koşul: yeniden gidilince son sonucun metni kutuya geri geldi');
+      birak();await p.waitForFunction(()=>/Methylparaben|Linalool|METHYLPARABEN|LINALOOL/i.test(document.getElementById('sonuc').textContent),null,{timeout:10000}).catch(()=>{});
+      await p.unroute('**/data/kozmetik*.json');
+      const s=await yerlesince(()=>sira(p),1200,300),a=await ayOzet(p);
+      ok(/Methylparaben|Linalool/i.test(await p.textContent('#sonuc')),'H1b ön koşul: veri gelince sonuç çizildi');
+      ok(s===once,'H1b dönüş: geçmiş sırası değişmez ('+once+' → '+s+')');
+      ok(a.toplam===0,'H1b dönüş: aylık özete yazılmaz ('+a.toplam+')');
     }
     // Açılan kaydın metni elle değiştirilince aynı kayıt güncellenir ve bu ay sayılır (HGOR sıfırlanır)
     await p.locator('#metin').evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input'))},KOZ[0]+' Limonene.');
