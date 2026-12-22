@@ -241,5 +241,11 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>1,500),m('düzeltilmiş tablo bir kez gitmedi: '+istekler(w)));
   })}
 
+  // G4b. Ekrandaki tablo gönderilemez olmuşsa (şüpheli değer) başka türde "Yeniden dene" eski gövdeyi yollamaz
+  {const s=soz();await durum('G4b şüpheli tablo, Kozmetik',{besin:[s.s,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await supheliDustu(p,m,w,s);await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te kart yok'));dilim(w);await yerTut(p);await tekrar(p).first().click();
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('gönderilemez tablonun eski gövdesi gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+  })}
+
   suzgecDenetle();
 };
