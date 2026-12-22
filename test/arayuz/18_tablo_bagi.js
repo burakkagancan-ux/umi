@@ -52,5 +52,34 @@ module.exports=async a=>{
       ok(await p.evaluate(()=>document.getElementById('sheet').hidden),m('form açıldı'));
     });
 
+  // R4. Yazma beklemesi dolunca sonuç yeniden çizilmez, yalnız ertelenen katkı sorusu kurulur: o arada gelen kart, not ve formun döneceği düğme yerinde kalır
+  // Ortak adım: tablo fotoğrafı istendi, okuması asılı; kutuda tek harf değişti, 600 ms dolmadan okuma bitti
+  const yazarkenTablo=async(p,x,y,dugme)=>{await tabloDugme(p,dugme||'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await dondur(p);await yaz(p,x,y);await birak(p,'metinOku')};
+  await durum('R4a gidemeyen tablonun kartı',{izin:'evet',besin:[503],kopru:{metinOku:[oku(UYGUNSUZ,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await yazili(p,UYGUNDEGIL)&&!giden(w).length,m('ön koşul: içerik "uygun değil" sayılmadı'));
+    await yazarkenTablo(p,'hattı','hatti');ok(await yokla(p,tekrarVar),m('ön koşul: "Yeniden dene" kartı çıkmadı'));
+    await doldur(p);ok(!await gorulur(p,()=>![...document.querySelectorAll('#sonuc .bkaynak button')].some(b=>b.textContent==='Yeniden dene'),null,800),m('bekleme dolunca "Yeniden dene" kartı kayboldu'));
+  });
+  await durum('R4b tablo eklendi notu',{kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);if(!await acik(p,m,w,''))return;await p.waitForSelector('#sonuc .tesekkur');
+    await yazarkenTablo(p,'palm','palmm');ok(await yokla(p,yazan,R(EKLENDI)),m('ön koşul: tablo kaydedildi notu çıkmadı'));
+    await doldur(p);ok(!await gorulur(p,([s,f])=>!new RegExp(s,f).test(document.getElementById('sonuc').textContent),R(EKLENDI),800),m('bekleme dolunca "tablo kaydedildi" notu kayboldu'));
+  });
+  for(const yol of ['×','Escape'])await durum('R4c odak, '+yol,{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),asili(oku(tablo(451),.95))]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await yazarkenTablo(p,'palm','palmm','Tablonun fotoğrafını yeniden çek');
+    ok(await yokla(p,()=>{const i=document.querySelector('.bform input[data-alan=kcal]');return !!i&&i.value==='451'}),m('ön koşul: değerler formda gelmedi'));
+    await doldur(p);if(yol==='×')await p.click('#sheet-x');else await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);
+    const o=await p.evaluate(()=>{const e=document.activeElement;return {kartta:!!e.closest('#sonuc .res.besin')&&e.tagName==='BUTTON',ne:e.tagName+' '+(e.textContent||'').slice(0,40)}});ok(o.kartta,m('odak besin kartındaki düğmede değil: '+(/^BODY/.test(o.ne)?'BODY':o.ne)));
+  });
+  // e: bekleme sürerken hem tablo okundu hem ad araması yanıtlandı: bekleme dolunca "eşleştirildi" notu sonuçta, içerik sorusu tek
+  {let b;const s=new Promise(r=>{b=r});await durum('R4e ikiz yazarken tablo ve eşleştirme yanıtı',{urunBekle:s,kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');
+    await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);await Promise.all([p.waitForRequest(r=>/\/urun\//.test(r.url())),p.locator('form.belle button').click()]);
+    await dondur(p);await yaz(p,'palm','palmm');await birak(p,'metinOku');ok(await yokla(p,()=>/450 kcal/.test(document.getElementById('metin').value)),m('ön koşul: tablo kutuya eklenmedi'));
+    await Promise.all([p.waitForResponse(r=>/\/urun\//.test(r.url())),b()]);ok(await yokla(p,()=>/eşleştirildi/.test(ST.textContent)),m('ön koşul: eşleştirme yanıtı işlenmedi'));await doldur(p);
+    ok(await yazili(p,/barkoduyla eşleştirildi/),m('"eşleştirildi" notu sonuçta yok'));ok(await yazili(p,SORU),m('içerik sorusu kurulmadı'));
+    const n=await p.evaluate(([s,f])=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,R(SORU));ok(n===1,m('katkı sorusu '+n+' tane'));
+  })}
+
   suzgecDenetle();
 };
