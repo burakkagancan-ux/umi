@@ -226,19 +226,17 @@ function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_
   barkodYokKart(b.kod,MODE,false);
 }
 /* Sonuca dönüş (js/arayuz_sonuc.js): kaynak kartı ve eşleşme de geri gelir. Soru kartları DOM öğesi: saklanmaz, yanıtlanmamışsa yeniden kurulur.
-   dogrulanmadi: doğrulanamayan metin dönüşten sonra da veritabanına önerilmez (okuma.md §6). */
+   Okumanın işaretleri de saklanır (okuSakla): doğrulanamayan metin dönüşten sonra da veritabanına önerilmez (okuma.md §6). */
 function barkodSakla(tx){
   var B=BARKOD,b=null;
   if(barkodEkranda(tx))b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil,soru:null,besinSoru:null,uygunDegil:null,kart:false});
   if(!b&&tx.trim()!==BARKOD_FOTO_METIN)return null;
-  return {b:b,foto:BARKOD_FOTO_METIN,dogrulanmadi:barkodSupheli(),not:typeof OKU!=="undefined"&&OKU.not};
+  return Object.assign({b:b,foto:BARKOD_FOTO_METIN},typeof okuSakla==="function"?okuSakla():{});
 }
 function barkodGeriYukle(o){
-  var b=o.b,tx=$("metin").value.trim();
+  var b=o.b;
   if(typeof o.foto==="string")BARKOD_FOTO_METIN=o.foto;
-  // İşaret metne bağlanır (OKU.suphe), son okumaya değil: dönüşten sonra eklenen tablo fotoğrafı engeli kaldırmasın
-  if(o.dogrulanmadi===true&&tx&&typeof OKU!=="undefined")OKU.suphe.push({n:OKU.n,tx:tx});
-  if(o.not===true&&tx&&typeof OKU!=="undefined")OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
+  if(typeof okuGeriYukle==="function")okuGeriYukle(o);
   if(!BARKOD_AYAR.acik||!b||typeof b!=="object"||!barkodGecerli(b.kod)||barkodKisitli(b.kod))return;
   if(b.foto?typeof b.icerik!=="string":!(b.r&&typeof b.r==="object"&&typeof b.metin==="string"))return;
   BARKOD=b;

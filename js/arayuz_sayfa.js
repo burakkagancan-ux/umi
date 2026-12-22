@@ -272,6 +272,17 @@ function okuDuzeltildi(){
   var m=$("metin").value.trim();
   OKU.suphe=OKU.suphe.filter(function(s){return s.n!==-1});if(m)OKU.suphe.push({n:-1,tx:m});
 }
+/* Sonuca dönüş (js/arayuz_barkod.js barkodSakla/barkodGeriYukle): işaretlerin tamamı saklanır, yalnız ekrandaki metninki değil. Metin düzeltildikten
+   sonra dönülüp düzeltilmemiş kayıt açılınca ilk okuma doğrulanmış sayılıp barkodla katkıya gidiyordu (22.12.2026). n: 0 = önceki sayfanın
+   fotoğrafı (yeni fotoğraflar 1'den başlar, işareti silemez), -1 = elle düzeltilmiş metin. */
+function okuIsaret(l){return (Array.isArray(l)?l:[]).filter(function(s){return s&&typeof s.tx==="string"&&s.tx.trim()}).map(function(s){return {n:s.n===-1?-1:0,tx:s.tx}})}
+function okuSakla(){return {dogrulanmadi:okuDogrulanmadi(),suphe:okuIsaret(OKU.suphe),not:OKU.not}}
+function okuGeriYukle(o){
+  var tx=$("metin").value.trim();
+  OKU.suphe=OKU.suphe.concat(okuIsaret(o.suphe));
+  if(o.dogrulanmadi===true&&tx&&!okuDogrulanmadi())OKU.suphe.push({n:0,tx:tx});   // işaret metne bağlanır, son okumaya değil: dönüşten sonra eklenen tablo fotoğrafı engeli kaldırmasın
+  if(o.not===true&&tx)OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
+}
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){

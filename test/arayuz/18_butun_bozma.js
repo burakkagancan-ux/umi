@@ -12,7 +12,7 @@ const foto=n=>({ver:{yol:'/f'+n+'.png',kaynak:'f'+n,boyut:[1200,1600],sure:200}}
 const kapi=()=>{let ac;const soz=new Promise(r=>{ac=r});return {soz,ac}};
 
 module.exports=async({br,B,opt,ok})=>{
-  // o.urun / o.off: sırayla verilen yanıtlar (son yanıt yinelenir; kapi: söz çözülünce); o.kopru: yerel köprü taklidi; o.eksik: 503 verilen dosya ve kaç kez
+  // o.urun / o.off: sırayla verilen yanıtlar (son yanıt yinelenir; kapi: söz çözülünce); o.kopru: yerel köprü taklidi; o.eksik: 503 verilen dosya ve kaç kez; o.tut: söz çözülünce inen dosya
   const durum=async(ad,o,fn)=>{
     const ctx=await br.newContext({...opt,serviceWorkers:'block',reducedMotion:'reduce'}),errs=[],w={urun:0,off:0,posts:[],eksik:0};
     if(o.init)await ctx.addInitScript(o.init);
@@ -25,6 +25,7 @@ module.exports=async({br,B,opt,ok})=>{
     const p=await newPage(ctx);watch(p,errs);
     await p.route(/\/__yerel__\//,r=>r.fulfill({status:200,contentType:'image/png',body:FOTO}));
     if(o.eksik)await p.route('**/data/'+o.eksik[0]+'*',r=>++w.eksik<=o.eksik[1]?r.fulfill({status:503,body:'x'}):r.continue());
+    if(o.tut)await p.route('**/data/'+o.tut[0]+'*',async r=>{await o.tut[1];return r.continue().catch(()=>{})});
     await p.route('**/*workers.dev/**',async r=>{const q=r.request(),y=new URL(q.url()).pathname,m=q.method();
       if(m==='OPTIONS')return r.fulfill({status:204,headers:CORS});
       const k=m==='GET'&&(y.match(/^\/(urun|off)\//)||[])[1];let v={govde:y==='/'?{text:IC}:{ok:true,n:1}};
@@ -139,5 +140,33 @@ module.exports=async({br,B,opt,ok})=>{
     await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:10000}).catch(()=>{});
     ok(await p.evaluate(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent)),m('E211 + E300 uyarısı yok (istek '+w.eksik+')'));
   });
+
+  // ---------- İkinci tur (22.12.2026): bağımsız kod incelemesinin iddiaları ----------
+  const fotoCek=async p=>{await p.evaluate(()=>fotoIste('foto'));await sonuc(p)};
+  const kayitlar=p=>p.evaluate(([a,b])=>kayitStore([{id:'a',t:1,u:1,mode:'gida',name:'Ürün A',text:a},{id:'b',t:2,u:2,mode:'gida',name:'Ürün B',text:b}]),[IC,METIN]);
+  const kayitAcUI=async(p,ad,metin)=>{await p.evaluate(()=>kayitAc());await p.locator('.kkayit',{hasText:ad}).click();await p.getByRole('button',{name:'Sonucu aç',exact:true}).click();
+    await p.waitForFunction(x=>document.getElementById('metin').value===x&&!!document.querySelector('#sonuc .resbar'),metin)};
+  const eslestir=async p=>{await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);await p.locator('form.belle button').click();
+    await p.waitForFunction(k=>!!BARKOD&&BARKOD.kod===k&&BARKOD.icerik===document.getElementById('metin').value.trim()&&!/aranıyor/.test(document.getElementById('st').textContent),KOD)};
+  const katkiSoru=p=>oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru')));
+  const duzelt=async p=>{await gir(p,(await p.inputValue('#metin')).replace('şeker','şekerr'),'insertText');await p.waitForFunction(()=>histLoad().some(x=>/şekerr/.test(x.text)))};
+  const katkisiz=async(p,m,w,izin)=>{
+    if(izin)await yerlesince(()=>w.posts.length,2500,1000);
+    ok(!await katkiSoru(p),m('doğrulanmamış okuma katkıya soruldu'));ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('doğrulanmamış okuma gönderildi: '+w.posts))};
+
+  // 10. Orta güvenli okuma, elle düzeltme, sonuca dönüş, düzeltilmemiş kaydı açma, barkodla eşleştirme: ilk okumanın işareti de dönüşte durur (okuma.md §6)
+  for(const [ad,yol] of [
+    ['düzelt, dönüş',async(p,hazir)=>{await duzelt(p);await adim['dönüş'](p,hazir)}],
+    ['düzelt, iki dönüş',async(p,hazir)=>{await duzelt(p);await adim['dönüş'](p,hazir);await adim['dönüş'](p,hazir)}],
+    ['başka ürün, dönüş',async(p,hazir)=>{await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForFunction(x=>document.getElementById('metin').value===x,URUN.govde.metin);await sonuc(p);await adim['dönüş'](p,hazir)}]])
+    for(const [izin,guven] of [['',.65],['evet',.65],['evet',.95]])await durum('10 '+ad+(izin?', her zaman kaydet':'')+' '+guven,{urun:ad[0]==='b'?[URUN]:[HATA],off:[HATA],
+      kopru:{tara:[foto(1)],metinOku:[oku(IC,guven)]}},async(p,m,w,hazir)=>{
+      if(izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+      await kayitlar(p);
+      if(ad[0]==='b')await fotoCek(p);else{await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p)}
+      await yol(p,hazir);w.posts.length=0;await kayitAcUI(p,'Ürün A',IC);await eslestir(p);
+      if(guven<.9)return katkisiz(p,m,w,izin);
+      ok(await yerlesince(()=>w.posts.includes('/urun'),4000,300),m('kontrol: doğrulanmış okuma katkıya gitmedi '+w.posts));
+    });
 
 };
