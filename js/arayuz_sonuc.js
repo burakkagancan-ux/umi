@@ -302,7 +302,9 @@ function sonucGeriAl(){
 /* fotoTemizle sonraki betikte (arayuz_sayfa.js) tanımlı: defer betikleri arasında dokunulursa henüz yoktur, o anda temizlenecek fotoğraf da
    yoktur (18.12.2026: "fotoTemizle is not defined", örnek tarama hiç çalışmıyordu; test/arayuz/15_erken_tiklama.js) */
 /* "Örnek metin dene" kullanıcıya hiç gösterilmez (18.12.2026, kullanıcı isteği: test izleri kaldırıldı): bayrak yoksa düğme DOM'dan kaldırılır
-   (gizli öğe de metin aramasında bulunuyordu); testler ?ornek=1 ile açar (js/magaza.js testBayrak) */
+   (gizli öğe de metin aramasında bulunuyordu); testler ?ornek=1 ile açar (js/magaza.js testBayrak). Uygulamada bayrak kapalıdır (yerelTest,
+   denetim IOS-07): düğme orada hiç yoktur, bu yüzden Firebase'e "örnek" taraması da gitmez (22.12.2026: ulaşılamayan olay silindi;
+   sayfa düzeyi test/arayuz/18_test_bayragi.js) */
 var ORNEK_B=$("ornek");
 if(yerelTest()&&testBayrak("ornek")==="1")ORNEK_B.hidden=false;else ORNEK_B.remove();
-ORNEK_B.onclick=function(){if(typeof faOlay==="function")faOlay("tarama",{tur:MODE,kaynak:"ornek"});HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+ORNEK_B.onclick=function(){HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
