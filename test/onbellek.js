@@ -28,7 +28,11 @@ const ISTEKLE=new Set(['data/barkod_off.json']);ISTEKLE.forEach(f=>want.delete(f
 want.forEach(f=>{ok(core.has(f),'sw.js CORE listesinde yok: '+f);ok(fs.existsSync(path.join(R,f)),'dosya yok: '+f)});
 core.forEach(f=>{if(f!=='./')ok(fs.existsSync(path.join(R,f)),'CORE listesindeki dosya yok: '+f)});
 // Boyut bütçesi: kurulumda inen toplam. Aşılırsa önce dosyayı bölmeyi düşünün (YOL_HARITASI.md O-10); bütçe bilerek artırılır.
-const BUTCE=4.5*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
+// 22.12.2026: 4,5 → 4,6 MB. Altı hattın düzeltmeleri birleşince toplam 4 750 390 bayt oldu (ana dalda 4 693 730; türetildi: sw.js CORE
+// listesindeki dosyaların boyu; artışın 48 520 baytı js/). Toplamın %58'i iki kozmetik dosyası (kozmetik_inci.json 1 730 632,
+// kozmetik.json 1 014 085; okundu: dosya boyu): asıl çözüm onları kurulumdan çıkarmak (TEKNIK_BORC.md O-10); çevrimdışı davranışı
+// değiştirdiği için ayrı iş. Yorum kısaltarak bayt kazanmak (bir hat 452 baytı böyle kapattı) kodu okunmaz kılar, yapılmaz.
+const BUTCE=4.6*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
 ok(top<=BUTCE,'kurulumda inen toplam '+(top/1048576).toFixed(2)+' MB, bütçe '+(BUTCE/1048576)+' MB');
 console.log('kurulumda inen: '+(top/1048576).toFixed(2)+' MB / '+(BUTCE/1048576)+' MB');
 console.log(n+' önbellek denetimi, '+fail+' hata');process.exit(fail?1:0);
