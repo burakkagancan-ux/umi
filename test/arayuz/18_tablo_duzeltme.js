@@ -5,6 +5,8 @@ const O=require('./koken_ortak.js');
 const {KOD,IC,BASKA,COK,tablo,oku,FOTOLAR,SORU,IZIN,ek}=O;
 const URUNSORU=/Bu ürünün içeriğini başka kullanıcılar için kaydedelim mi\?/,TABLOSORU=/Bu ürünün besin tablosunu başka kullanıcılar için kaydedelim mi\?/;
 const OKUNAMADI=/okunamadı/i,IPUCU=/tablonun fotoğrafını da ekleyin/;
+const EK='Kampanya kodu Zortbulus hediye çekilişi';   // tablo olarak ayrıştırılamayan okuma
+const IC2='İçindekiler: Buğday unu, şeker, palm yağı, emülgatör (E322).';   // sütsüz: elle yazılan sütün uyarısı ayırt edilsin
 
 module.exports=async a=>{
   const {ok}=a,{suzgecDenetle,durum,kutu,gorulur,nodeda,yazili,giden,dilim,kcal,kart,cizim,gir,duzelt,okunan,icerik,tabloDugme,tabloEkle,formKaydet,kaydet,kayitAcUI,kapali,acik}=O.kur(a);
@@ -142,6 +144,25 @@ module.exports=async a=>{
     w.okuma++;await cizim(p,()=>birak(p,'metinOku'));await formKaydet(p,460);
     if(!izin){const s=await yazili(p,SORU);ok(s,m('katkı sorulmadı'));if(s)await kart(p,'Kaydet').first().click()}
     await tabloGitti(w,m,460);
+  });
+  // G1. İçerik katkısının metni tablo fotoğraflarının metnini taşımaz: ikinci tablo fotoğrafı eklenip yeniden okununca da (farklı ya da aynı metinle)
+  for(const son of [451,450])for(const izin of IZIN)await durum('G1 iki tablo fotoğrafı, yeniden okuma '+son+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(EK,.95),oku(tablo(450),.95),oku(tablo(son),.95)]}},async(p,m,w)=>{
+    await ilkIcerik(p,m,w,izin);await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Zortbulus');await tabloEkle(p,450);
+    ok(await kutu(p)===[IC,EK,tablo(450)].join('\n\n'),m('ön koşul: kutu içerik + ek + tablo değil'));await cizim(p,()=>p.click('#cropreset'));await okunan(p,son+' kcal');
+    if(!izin){if(!await acik(p,m,w,izin))return;ok(giden(w,'/urun')[0].govde.metin===IC,m('/urun metni yalnız içerik değil: '+giden(w,'/urun')[0].govde.metin.slice(0,160)))}
+    await tabloGitti(w,m,son);if(izin)ok(!await nodeda(()=>giden(w,'/urun').length>0,800),m('içerik ikinci kez gitti'));
+  });
+  // Z2 ikizleri: tablonun bir kısmı silinmişse yeni okuma yerine geçer; içerikle tablo arasına yazılan satır içeriktir, korunur. İkisinde de form gelmez
+  const ikiz=(ad,yap,bekle)=>durum('Z2 ikiz '+ad,{kopru:{metinOku:[oku(IC2,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+      await icerik(p,'palm',w);await tabloEkle(p,450);const o=await kutu(p),k=yap(o);ok(k!==o,m('ön koşul: metin değişmedi'));await cizim(p,()=>gir(p,k));await cizim(p,()=>p.click('#cropreset'));
+      const y=(await kutu(p)).split('\n').map(x=>x.trim()).filter(Boolean);ok(JSON.stringify(y)===JSON.stringify(bekle),m('kutu beklenen değil: '+JSON.stringify(y).slice(0,260)));
+      ok(await p.evaluate(()=>document.getElementById('sheet').hidden),m('form açıldı'));if(bekle.length===3)ok(/süt/i.test(await p.textContent('#sonuc')),m('süt uyarısı kalktı'));
+    });
+  await ikiz('tablonun sonu silindi',k=>k.replace(', Protein 6 g, Tuz 0,5 g',''),[IC2,tablo(451)]);
+  // Z2-katkı: tablo kısmına sözcük yazılmışsa içerik katkısının metni kutunun tamamıdır, yazılan madde katkıdan düşmez
+  await durum('Z2-katkı sözcük yazıldı',{kopru:{metinOku:[oku(IC2,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);const k=await kutu(p)+'\nsüt';await cizim(p,()=>gir(p,k));
+    if(await acik(p,m,w,''))ok(giden(w,'/urun')[0].govde.metin.trim()===k,m('/urun metni kutunun tamamı değil: '+giden(w,'/urun')[0].govde.metin.slice(-120)));
   });
 
   suzgecDenetle();
