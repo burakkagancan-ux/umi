@@ -142,5 +142,11 @@ module.exports=async a=>{
     if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===IC2.replace('palm','palmm'),m('/urun metni düzeltilmiş içerik değil: '+g.slice(0,200)))}
   });
 
+  // E6. Tablo satır başında başlamıyorsa ayrılmaz: metin kutunun tamamıdır, içeriğin son satırı düşmez
+  await durum('E6 tablo son satıra bitişik',{kopru:{metinOku:[oku(IC.replace('şeker, ','şeker,\n'),.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);const k=await cevir(p,k=>k.replace('\n\nBesin',' Besin'));ok(k.split('\n').length===2,m('ön koşul: kutu iki satır değil'));
+    if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===k.trim(),m('/urun metni kutunun tamamı değil: '+g.slice(0,200)));ok(/palm/.test(g),m('içeriğin son satırı düştü'))}
+  });
+
   suzgecDenetle();
 };
