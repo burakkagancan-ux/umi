@@ -132,5 +132,19 @@ module.exports=async a=>{
     await icerik(p,'palm',w);await tekrarBekle(p);ok(giden(w,'/urun').length===1&&!giden(w,'/besin').length,m('ön koşul: yalnız içerik denenmedi: '+istekler(w)));await yeniAra(p,m,w);
   });
 
+  // F5. Alt sayfayı açan düğme sayfa açıkken yeniden çizilmişse, sayfa kapanınca odak aynı yazılı yeni düğmeye döner
+  const formKapat=async(ad,yol,gizli)=>{const s=soz();
+    await durum(ad,{urunBekle:s.s,off:{bulundu:true,db:'food',ad:'Zortbulus',marka:'',metin:{},kat:['en:coffees']},kopru:{metinOku:[oku(IC+'\n\n'+tablo(450),.95)]}},async(p,m)=>{
+      await p.evaluate(()=>fotoIste('foto'));await okunan(p,'450 kcal');await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);
+      await Promise.all([p.waitForResponse(r=>r.url().endsWith('/off/'+KOD)),p.locator('form.belle button').click()]);
+      const b=p.locator('#sonuc .res.besin').getByRole('button',{name:FORM,exact:true});await b.evaluate(e=>{window.__acan=e});await b.click();await p.waitForSelector('.bform');
+      if(gizli)await p.evaluate(()=>{const g=window.__acan.cloneNode(true);g.hidden=true;g.style.display='none';g.id='gizlies';document.body.prepend(g)});
+      s.b();ok(await gorulur(p,()=>!window.__acan.isConnected&&/eşleştirildi/.test(document.getElementById('sonuc').textContent)),m('ön koşul: açan düğme yeniden çizilmedi'));ok(await p.isVisible('.bform'),m('ön koşul: form açık kalmadı'));
+      if(yol==='×')await p.click('#sheet-x');else await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);
+      if(gizli)ok(await p.evaluate(()=>{const g=document.getElementById('gizlies');return document.activeElement!==g&&!g.getClientRects().length}),m('odak gizli düğmede ya da düğme gizli değil'));
+      ok(await p.evaluate(f=>{const e=document.activeElement;return e.isConnected&&e.tagName==='BUTTON'&&(e.getAttribute('aria-label')||e.textContent).trim()===f&&!!e.closest('#sonuc .res.besin')},FORM),m('odak besin kartındaki yeni düğmede değil: '+await odak(p)));
+    })};
+  for(const yol of ['Escape','×'])await formKapat('F5 form kapandı, '+yol,yol);
+
   suzgecDenetle();
 };
