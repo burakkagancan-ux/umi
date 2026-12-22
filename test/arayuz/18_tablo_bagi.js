@@ -96,5 +96,12 @@ module.exports=async a=>{
     ok(await nodeda(()=>giden(w,'/besin').length===1),m('tablo yeniden gitmedi'));ok(giden(w).every(x=>JSON.stringify(x.govde)===ilk),m('aynı gövde gitmedi'));
   });
 
+  // R6. Gidemeyen tablonun kartı, içeriği "uygun değil" olan üründe metin yeniden düzeltilince de yerinde kalır
+  await durum('R6 uygun olmayan içerik düzeltildi',{izin:'evet',besin:[503],kopru:{metinOku:[oku(UYGUNSUZ,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await yazili(p,UYGUNDEGIL)&&!giden(w).length,m('ön koşul: içerik "uygun değil" sayılmadı'));await tabloEkle(p,450);
+    ok(await gorulur(p,tekrarVar),m('ön koşul: "Yeniden dene" kartı çıkmadı'));await duzelt(p,'hattı','hatti');
+    ok(await gorulur(p,tekrarVar,null,1000),m('düzeltmeden sonra "Yeniden dene" kartı kayboldu'));ok(giden(w,'/besin').length===1,m('tablo kendiliğinden yeniden gitti'));
+  });
+
   suzgecDenetle();
 };
