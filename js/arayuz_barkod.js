@@ -190,6 +190,22 @@ function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_
   if(b.tur&&b.tur!==MODE&&["gida","koz","tem"].indexOf(b.tur)>-1)setMode(b.tur,true);
   barkodYokKart(b.kod,MODE,false);
 }
+/* Sonuca dönüş (js/arayuz_sonuc.js): kaynak kartı ve eşleşme de geri gelir. Soru kartları DOM öğesi: saklanmaz, yanıtlanmamışsa yeniden kurulur.
+   dogrulanmadi: doğrulanamayan metin dönüşten sonra da veritabanına önerilmez (okuma.md §6). */
+function barkodSakla(tx){
+  var B=BARKOD,b=null;
+  if(barkodEkranda(tx))b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil,soru:null,besinSoru:null,uygunDegil:null,kart:false});
+  if(!b&&tx.trim()!==BARKOD_FOTO_METIN)return null;
+  return {b:b,foto:BARKOD_FOTO_METIN,dogrulanmadi:typeof OKU!=="undefined"&&!!OKU.dogrulanmadi};
+}
+function barkodGeriYukle(o){
+  var b=o.b;
+  if(typeof o.foto==="string")BARKOD_FOTO_METIN=o.foto;
+  if(typeof OKU!=="undefined")OKU.dogrulanmadi=o.dogrulanmadi===true;
+  if(!BARKOD_AYAR.acik||!b||typeof b!=="object"||!barkodGecerli(b.kod)||barkodKisitli(b.kod))return;
+  if(b.foto?typeof b.icerik!=="string":!(b.r&&typeof b.r==="object"&&typeof b.metin==="string"))return;
+  BARKOD=b;
+}
 /* Metin barkodun ekranındaki metin mi: bulunan içerik (fotoğrafsız), fotoğraftan okunan içerik ya da tablosu eklenmiş hali */
 function barkodEkranda(tx){
   if(!BARKOD)return false;tx=String(tx||"").trim();

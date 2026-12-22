@@ -12,6 +12,7 @@ DIL_HAZIR.then(function(){
   ORNEK_B.disabled=false;   // DOM'da yalnız ?ornek=1 ile (js/arayuz_sonuc.js)
   besinYukle();
   loadDb();
+  sonucGeriAl();
   setMode(MODE,false);
   sonCiz();   // Son Okutulanlar (js/arayuz_son.js); sonuç gelince gizlenir (css/ocr.css body.sonuclu)
   if(typeof barkodGeriAl==="function")barkodGeriAl();   // kamera açılırken sayfa yeniden yüklendiyse bulunamayan barkod geri gelir

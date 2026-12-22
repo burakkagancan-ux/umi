@@ -254,13 +254,50 @@ function runIc(){
 }
 // Metin elle düzeltildiğinde sonuç kendiliğinden güncellenir (yazmayı bitirmesi beklenir)
 // Elle düzeltilen metin artık cihazın okuması değildir: "okuma net değil" notu kalkar (OKU js/arayuz_sayfa.js'te, sonraki betikte)
-var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);RUN_T=setTimeout(run,600)});
+// Yapıştırınca (UX-06) sonuç hemen çizilir, odak kutudan çıkar, sonuç görünür alana gelir; elle yazarken bekleyen kaydırma iptal olur
+var RUN_T=null,YAPISTI=false;
+$("metin").addEventListener("paste",function(){YAPISTI=true;setTimeout(function(){YAPISTI=false},0)});
+$("metin").addEventListener("input",function(e){
+  var yap=(e.inputType==="insertFromPaste"||YAPISTI)&&!!this.value.trim();YAPISTI=false;
+  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);
+  SONUC_KAYDIR=yap?Date.now():0;
+  if(!yap){RUN_T=setTimeout(run,600);return}
+  this.blur();ST.textContent="";run();
+});
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
    "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */
 /* Veri geç yüklenirken önce "yükleniyor" yazılır: bayrak o ara yazıda inmez, gerçek sonuç çizilince iner (bozma turu B1); takılı kalmasın diye 20 sn sınırı. */
 var SONUC_KAYDIR=0;
 function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")||s===t("gida.yukleniyor")}
+/* Sonuca dönüş (UX-02; belgeler/mimari/etiket_oku.md): çıkarken ekrandaki sonucun girdisi oturum deposuna yazılır, dönünce yeniden analiz edilir;
+   HGOR: geçmiş, sayımlar ve hak değişmez. Tek yazma yeri çıkıştır, metni boşaltan yollar ayrıca izlenmez. Bağlantı: js/sonuca_don.js.
+   SONUC_GERI: geri yükleme adımı bitmeden çıkılırsa saklanan silinmesin. */
+var SONUC_SAKLI="umi_son_sonuc",SONUC_GERI=false;
+function sonucSakla(){
+  if(!SONUC_GERI)return;
+  try{
+    var tx=$("metin").value,s=$("sonuc");
+    if(tx.trim()&&(s.querySelector(".resbar")||sonucAraMesaj(s.textContent)))
+      sessionStorage.setItem(SONUC_SAKLI,JSON.stringify({mode:MODE,text:tx,id:HCUR,barkod:typeof barkodSakla==="function"?barkodSakla(tx):null}));
+    else sessionStorage.removeItem(SONUC_SAKLI);
+  }catch(e){}
+}
+window.addEventListener("pagehide",sonucSakla);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")sonucSakla()});   // arka plandaki sayfa olaysız kapatılabilir
+/* Açılışta setMode'dan önce (js/arayuz_sayfa.js). Yalnız bağlantıyla gelince: yenileme ve tarayıcının Geri'si Son Okutulanlar'ı gösterir
+   (test/kabul/son_okutulanlar.js ölçüt 6) */
+function sonucGeriAl(){
+  SONUC_GERI=true;
+  var g=performance.getEntriesByType("navigation")[0];if(g&&g.type!=="navigate")return;
+  var o=null;try{o=JSON.parse(sessionStorage.getItem(SONUC_SAKLI)||"null")}catch(e){}
+  if(!o||["gida","koz","tem"].indexOf(o.mode)<0||typeof o.text!=="string"||!o.text.trim())return;
+  if($("metin").value.trim()||document.body.classList.contains("fotolu"))return;   // betikler yüklenirken yeni bir tarama başladı
+  MODE=o.mode;$("metin").value=o.text;
+  HSCAN=false;HMOD="gor";HCUR=typeof o.id==="string"?o.id:null;HGOR={mode:o.mode,text:o.text.trim()};
+  if(o.barkod&&typeof barkodGeriYukle==="function")barkodGeriYukle(o.barkod);
+  if(!location.hash)SONUC_KAYDIR=Date.now();
+}
 /* fotoTemizle sonraki betikte (arayuz_sayfa.js) tanımlı: defer betikleri arasında dokunulursa henüz yoktur, o anda temizlenecek fotoğraf da
    yoktur (18.12.2026: "fotoTemizle is not defined", örnek tarama hiç çalışmıyordu; test/arayuz/15_erken_tiklama.js) */
 /* "Örnek metin dene" kullanıcıya hiç gösterilmez (18.12.2026, kullanıcı isteği: test izleri kaldırıldı): bayrak yoksa düğme DOM'dan kaldırılır
