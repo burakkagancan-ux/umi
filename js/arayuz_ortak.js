@@ -110,24 +110,26 @@ function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister
   if(BRANDS_YOK)markaYukle();
 }
-/* Bakanlık marka listesi (ONYUZ-07): geç gelirse ve metinde marka varsa sonuç yeniden çizilir; gelmezse "yapılamadı" satırı.
-   SONUC_METIN: ekrandaki gıda sonucunun metni. */
-var BRANDS_YOK=false,MARKA_YUK=false,SONUC_METIN=null;
+/* Bakanlık marka listesi (ONYUZ-07): geç gelirse yalnız .markayer dolar (açık besin formu, rozet kartı bozulmasın); gelmezse "yapılamadı" */
+var BRANDS_YOK=false,MARKA_YUK=false;
 function markaYukle(){
   if(BRANDS||MARKA_YUK)return;
   MARKA_YUK=true;
   getJsonDene("data/tagsis.json").then(buildBrands).then(function(b){BRANDS=b;BRANDS_YOK=false},function(){BRANDS_YOK=true}).then(function(){
-    MARKA_YUK=false;var tx=$("metin").value;
-    if(MODE!=="gida"||!tx.trim()||tx!==SONUC_METIN||!$("sonuc").firstElementChild||!ulkeOz("marka_listesi"))return;
-    if(BRANDS_YOK?!$("sonuc").querySelector(".markayok"):$("sonuc").querySelector(".markayok")||findBrands(tx,BRANDS).length)run();
+    MARKA_YUK=false;var y=$("sonuc").querySelector(".markayer");
+    if(y&&markaDoldur(y)&&y._m===$("metin").value&&!$("sonuc").querySelector(".ozet,.verieksik"))run();   // "eşleşme yok" yazısı kalkar
   });
 }
-/* Liste hâlâ yükleniyorsa bir şey yazılmaz */
-function markaCiz(box,br){
+function markaCiz(box){
   if(!ulkeOz("marka_listesi"))return;
-  br=br||(BRANDS?findBrands($("metin").value,BRANDS):[]);
-  if(br.length)box.appendChild(brandCard(br));
-  else if(BRANDS_YOK)box.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
+  var y=el("div","markayer");y._m=$("metin").value;box.appendChild(y);markaDoldur(y);
+}
+/* Liste yükleniyorsa boş. y._m: sonucun metni */
+function markaDoldur(y){
+  var br=BRANDS?findBrands(y._m,BRANDS):[];y.textContent="";
+  if(br.length)y.appendChild(brandCard(br));
+  else if(BRANDS_YOK)y.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
+  return br.length;
 }
 /* Bağlantı geri geldi: alınamayan listeler kendiliğinden yeniden istenir */
 window.addEventListener("online",function(){

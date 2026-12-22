@@ -196,7 +196,7 @@ function render(res,br){
     ortakBosSonuc(box,t("gida.eslesme_yok"),"gida");
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
     var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
-    markaCiz(box,LASTBR);return;
+    markaCiz(box);return;
   }
   if(S.cancer.length){
     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
@@ -215,7 +215,7 @@ function render(res,br){
   if(PROF.kilo==null&&E.some(function(r){return r.ids.some(function(id){var a=IDX.byId[id].adi;return a&&a.st==="set"})}))box.appendChild(kiloNotu());
   box.appendChild(summaryCard(S,res));
   box.appendChild(besinKart($("metin").value));   // besin değeri tablosu (js/arayuz_besin.js)
-  markaCiz(box,LASTBR);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
+  markaCiz(box);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
   comboSection(box,findCombos(COMBO,"gida",comboItemsFood(res,IDX)));
   if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));gruplu(box,E,function(r){return r.rank},additiveCard)}
   var B=res.filter(function(r){return r.isB&&!r.neg}),notes=B.map(function(r){return IDX.byId[r.ids[0]]}).filter(function(it){return it.note});
@@ -244,10 +244,9 @@ function runIc(){
     try{renderT(analyzeT(tx,TIDX,KIDX));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
-  if(!IDX&&BILESEN_YOK&&tx.trim()){SONUC_METIN=tx;veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
+  if(!IDX&&BILESEN_YOK&&tx.trim()){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
   if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-  SONUC_METIN=tx;
   try{render(analyze(tx,IDX),BRANDS?findBrands(tx,BRANDS):[]);histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
   if(looksCleaning(tx))sonucUst(suggestCardT());
   else if(looksCosmetic(tx))sonucUst(suggestCard());
