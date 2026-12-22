@@ -3,8 +3,8 @@
 // eklenti çağrıları context.exposeBinding ile Node tarafına yazılır (sayfanın içine evaluate ile bakılmaz).
 //  A1. Boş depoyla ilk açılışta (her sayfa) iletişim kutusu (dialog): "Google Analytics" geçer; tr "İzin ver"/"İzin verme",
 //      en "Allow"/"Don't allow". Yanıt verilmeden setEnabled(true), logEvent, setCurrentScreen hiç yok.
-//  A2. "İzin ver": kutu kapanır, setEnabled(true) ve sayfa adıyla setCurrentScreen bir kez; örnek taramada logEvent "tarama"
-//      {tur, kaynak:"ornek"}; yeniden yüklemede kutu yok, açılışta setEnabled(true) + setCurrentScreen.
+//  A2. "İzin ver": kutu kapanır, setEnabled(true) ve sayfa adıyla setCurrentScreen bir kez; fotoğraf taramasında logEvent "tarama"
+//      {tur, kaynak:"foto"} (uygulamada örnek düğmesi yok: tarama "Galeriden" + Worker okuma taklidiyle yapılır); yeniden yüklemede kutu yok, açılışta setEnabled(true) + setCurrentScreen.
 //  A3. "İzin verme": kutu kapanır; setEnabled(true)/logEvent/setCurrentScreen yok; yeniden yüklemede kutu yok; tarama logEvent yok.
 //  A4. Profilim > Ayarlar'da yalnız uygulamada "Google Analytics" seçicisi (Açık/Kapalı) verilen yanıtı gösterir; Kapalı:
 //      setEnabled(false)+resetAnalyticsData, tarama logEvent yok, yenilemede Kapalı kalır, setEnabled(true) yok; Açık:
@@ -21,11 +21,11 @@
 const {ac,gorunur,yerlesince}=require('./_ortak.js');
 
 const DIL={
-  tr:{loc:'tr-TR',profil:'Profilim',etiketOku:'Etiket Oku',anonim:'Anonim Kullanım Sayımı',acik:'Açık',kapali:'Kapalı',ornek:'Örnek metin dene',
+  tr:{loc:'tr-TR',profil:'Profilim',etiketOku:'Etiket Oku',anonim:'Anonim Kullanım Sayımı',acik:'Açık',kapali:'Kapalı',ornek:'Örnek metin dene',galeri:'Galeriden',
     izin:'İzin ver',verme:'İzin verme',ga:'Google Analytics',gaBilgi:'Google Analytics hakkında bilgi',anonimBilgi:'Anonim Kullanım Sayımı hakkında bilgi',
     reklam:/reklam kimliğ/i,gizBaslik:'Gizlilik: Fotoğrafınıza ne oluyor?',gizPar:/Uygulama üyelik istemez/,gizEski:/izleme aracı kullanmaz/,
     tur:{gida:'Gıda',koz:'Kozmetik',tem:'Temizlik'}},
-  en:{loc:'en-US',profil:'My Profile',etiketOku:'Read Label',anonim:'Anonymous Usage Count',acik:'On',kapali:'Off',ornek:'Try sample text',
+  en:{loc:'en-US',profil:'My Profile',etiketOku:'Read Label',anonim:'Anonymous Usage Count',acik:'On',kapali:'Off',ornek:'Try sample text',galeri:'From gallery',
     izin:'Allow',verme:"Don't allow",ga:'Google Analytics',gaBilgi:'About Google Analytics',anonimBilgi:'About Anonymous Usage Count',
     reklam:/advertising ID/i,gizBaslik:'Privacy: What happens to your photo?',gizPar:/does not require an account/,gizEski:/uses no advertising or tracking tools/,
     tur:{gida:'Food',koz:'Cosmetics',tem:'Cleaning'}},
@@ -33,6 +33,10 @@ const DIL={
 const OLAYLAR=['tarama','okuma_suresi','barkod_sonuc','screen_view'];
 const SAYFA={'ocr.html':'etiket_oku','index.html':'liste','ansiklopedi.html':'ansiklopedi','yontem.html':'yontem'};
 const YASAK_DEGER=/DMDM|HYDANTOIN|şeker|buğday|wheat|sugar|tartrazin|\d{8,}/i;
+// Fotoğraf taramasının Worker'dan dönen metni (tür başına); YASAK_DEGER'deki parçaları taşır ki olaya sızma görülsün
+const METIN={gida:'İçindekiler: Buğday unu, şeker, E102 (tartrazin), tuz.',koz:'Ingredients: Aqua, Glycerin, DMDM Hydantoin, Parfum.',
+  tem:'İçindekiler: %5-15 anyonik yüzey aktif madde, parfüm, DMDM Hydantoin.'};
+const png=()=>Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 async function bekleKosul(f,ms){const son=Date.now()+(ms||8000);while(Date.now()<son){if(await f())return true;await bekle(100)}return false}
 
@@ -55,7 +59,14 @@ async function kur(br,B,opt,d,mod,s){
   }
   const sf=s.sayfa||'ocr.html';
   const r=await ac(ctx,B+sf+(sf==='ocr.html'?'?ornek=1':''));
-  return {ctx,p:r.p,errs:r.errs,kayit,d};
+  const o={ctx,p:r.p,errs:r.errs,kayit,d,uygulama:mod!=='yok',ocr:0,metin:''};
+  if(o.uygulama)await o.p.route(/inapp-ocr-[^/]*\.workers\.dev/,q=>{
+    const rq=q.request();
+    if(rq.method()==='POST'&&/"image"/.test(rq.postData()||'')){o.ocr++;
+      return q.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({text:o.metin})})}
+    return q.abort();
+  });
+  return o;
 }
 const say=(r,ad)=>r.kayit.filter(x=>x.ad===ad);
 const acikSay=r=>say(r,'setEnabled').filter(x=>x.arg&&x.arg.enabled===true).length;
@@ -98,9 +109,12 @@ async function secici(r,ok,ad,adi,exact){
 async function sec(r,ok,ad,adi,etiket,exact){const c=await secici(r,ok,ad,adi,exact);await c.selectOption({label:etiket})}
 async function tara(r,ok,ad,tur){
   await r.p.getByRole('radio',{name:r.d.tur[tur],exact:true}).click();
-  await r.p.getByRole('button',{name:r.d.ornek}).click();
-  const g=await gorunur(r.p.getByText('Özet',{exact:true}),10000);
-  ok(g,ad+': örnek tarama sonucu ("Özet") görünmedi');return g;
+  r.metin=METIN[tur];const once=r.ocr;
+  const fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});
+  await r.p.getByText(r.d.galeri,{exact:true}).first().click();
+  await (await fc).setFiles({name:'icerik.png',mimeType:'image/png',buffer:png()});
+  const g=await bekleKosul(()=>r.ocr>once,10000)&&await gorunur(r.p.getByText('Özet',{exact:true}),10000);
+  ok(g,ad+': fotoğraf taraması sonucu ("Özet") görünmedi (okuma isteği '+(r.ocr-once)+')');return g;
 }
 async function bilgiMetni(r,ok,ad,dugme){
   await profilAc(r);
@@ -122,7 +136,7 @@ function olayDenetle(r,ok,ad){
   });
   ok(say(r,'setUserId').length===0,ad+': setUserId çağrıldı');
 }
-// Üç türde örnek tarama: her biri logEvent "tarama" {tur, kaynak:"ornek"}
+// Üç türde fotoğraf taraması: her biri logEvent "tarama" {tur, kaynak:"foto"}
 async function taramaOlaylari(r,ok,ad){
   let n=0;
   for(const tur of ['gida','koz','tem']){
@@ -130,7 +144,7 @@ async function taramaOlaylari(r,ok,ad){
     ok(await bekleKosul(()=>taramalar(r).length>=n,8000),ad+' '+tur+': tarama sonuçlandı ama logEvent "tarama" çağrılmadı');
     const son=taramalar(r)[n-1];
     if(son){const pr=olayPr(son);
-      ok(pr.tur===tur&&pr.kaynak==='ornek',ad+': tur "'+tur+'", kaynak "ornek" bekleniyordu: '+JSON.stringify(pr));
+      ok(pr.tur===tur&&pr.kaynak==='foto',ad+': tur "'+tur+'", kaynak "foto" bekleniyordu: '+JSON.stringify(pr));
       ok(Object.keys(pr).every(a=>['tur','kaynak'].includes(a)),ad+': parametreler yalnız tur ve kaynak: '+Object.keys(pr).join(','));}
   }
 }
@@ -239,7 +253,7 @@ module.exports=async({br,B,opt,ok})=>{
           if(await tara(r,ok,ad+' açık','tem')){
             ok(await bekleKosul(()=>taramalar(r).length>l0&&taramalar(r).length>=1,8000),ad+': Açıkken tarama logEvent üretmedi');
             const son=taramalar(r).pop(),pr=son?olayPr(son):{};
-            ok(pr.tur==='tem'&&pr.kaynak==='ornek',ad+': tur "tem", kaynak "ornek" bekleniyordu: '+JSON.stringify(pr));
+            ok(pr.tur==='tem'&&pr.kaynak==='foto',ad+': tur "tem", kaynak "foto" bekleniyordu: '+JSON.stringify(pr));
           }
           olayDenetle(r,ok,ad);
         }
@@ -278,7 +292,7 @@ module.exports=async({br,B,opt,ok})=>{
   {
     const d=DIL.tr,ad='A6 GPC',r=await kur(br,B,opt,d,'ok',{gpc:true});
     try{
-      ok(await gorunur(r.p.getByRole('button',{name:d.ornek}),8000),ad+': sayfa açılmadı');
+      ok(await gorunur(r.p.getByText(d.galeri,{exact:true}),8000),ad+': sayfa açılmadı');
       await kutuYok(r,ok,ad);
       await tara(r,ok,ad,'gida');
       const t=await yerlesince(()=>acikSay(r)+say(r,'logEvent').length+say(r,'setCurrentScreen').length,3500,500);
