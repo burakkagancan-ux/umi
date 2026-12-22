@@ -118,18 +118,27 @@ module.exports=async a=>{
     const o=await p.evaluate(()=>[window.__not,window.__bekle]);ok(!o[0],m('içerik giderken "yeniden gönderilmedi" yazıldı'));ok(o[1],m('"Gönderiliyor…" yazılmadı'));
   });
 
-  // F4c. Yeni barkod aranırken eski üründen kalan "Yeniden dene" istek yollamaz; kartın yerine aynı not yazılır. Gidemeyen parça tablo
-  const yeniAra=async(p,m,w)=>{const s=soz();await p.route('**/urun/'+KOD2,async r=>{await s.s;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"bulundu":false}'}).catch(()=>{})});
+  // F4c (koruyucu). Yeni barkod aranırken (yanıt gelmeden) ekranda hâlâ eski ürün durur: "Yeniden dene" onun katkısını KENDİ barkoduna, ilk gövdesiyle yollar; not yazılmaz.
+  // (22.12.2026'da düzeltildi: önceki kural "yollamaz" diyordu; ürün değişmemişken katkıyı engellemek onu geri getirilemeden kaybettirirdi.) Gidemeyen parça tablo
+  const yeniAra=async(p,m,w,yol,bitti)=>{const s=soz(),ilk=JSON.stringify(giden(w,yol)[0].govde);
+    await p.route('**/urun/'+KOD2,async r=>{await s.s;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"bulundu":false}'}).catch(()=>{})});
     await p.click('#barkodb');await p.locator('form.belle input').fill(KOD2);await Promise.all([p.waitForRequest(r=>r.url().endsWith('/urun/'+KOD2)),p.locator('form.belle button').click()]);
     ok(await tekrar(p).count()===1&&await p.evaluate(()=>!!document.querySelector('#sonuc .resbar')),m('ön koşul: arama sürerken eski sonuç ve kart ekranda değil'));
-    dilim(w);await yerTut(p);await tekrar(p).first().click({timeout:8000});ok(!await nodeda(()=>giden(w).length>0,1200),m('eski ürünün katkısı gitti: '+istekler(w)));await notDenetle(p,m,NOT);s.b()};
+    dilim(w);await tekrar(p).first().click({timeout:8000});ok(await gorulur(p,bitti[0],bitti[1],8000),m('katkının kaydedildiği yazılmadı'));
+    ok(giden(w,yol).length===1&&!await nodeda(()=>giden(w).length>1,800),m('eski ürünün katkısı tam bir kez gitmedi: '+istekler(w)));
+    const g=giden(w).map(x=>x.govde);ok(g.length>0&&g.every(x=>x.kod===KOD)&&JSON.stringify(g[0])===ilk,m('katkı eski barkoda ilk gövdesiyle gitmedi: '+JSON.stringify(g).slice(0,300)));
+    ok(!await adet(p,NOT),m('ürün değişmediği halde "yeniden gönderilmedi" yazıldı'));ok(!await adet(p,'gönderilemedi'),m('katkı gittikten sonra "gönderilemedi" yazısı kaldı'));
+    dilim(w);s.b();ok(await gorulur(p,k=>{const e=document.getElementById('sonuc').textContent;return /henüz veritabanında yok/.test(e)&&e.includes(k)},KOD2,8000),m('ön koşul: ekran yeni barkodun "veritabanında yok" kartına geçmedi'));
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('yeni ürün çizilince katkı gitti: '+JSON.stringify(giden(w).map(x=>[x.yol,x.govde.kod]))));return g[0]};
   await durum('F4c yeni barkod aranıyor, tablo',{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
-    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);await yeniAra(p,m,w);
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);
+    const g=await yeniAra(p,m,w,'/besin',[k=>document.getElementById('sonuc').textContent.includes('Besin tablosu barkodla ('+k+') kaydedildi'),KOD]);ok(!!g&&kcal({govde:g})===450,m('giden tablo 450 değil'));
   });
 
-  // F4d. Aynısı, gidemeyen parça içerik
+  // F4d (koruyucu). Aynısı, gidemeyen parça içerik
   await durum('F4d yeni barkod aranıyor, içerik',{izin:'evet',post:[503,201],kopru:{metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
-    await icerik(p,'palm',w);await tekrarBekle(p);ok(giden(w,'/urun').length===1&&!giden(w,'/besin').length,m('ön koşul: yalnız içerik denenmedi: '+istekler(w)));await yeniAra(p,m,w);
+    await icerik(p,'palm',w);await tekrarBekle(p);ok(giden(w,'/urun').length===1&&!giden(w,'/besin').length,m('ön koşul: yalnız içerik denenmedi: '+istekler(w)));
+    const g=await yeniAra(p,m,w,'/urun',[()=>/Teşekkürler!/.test(document.getElementById('sonuc').textContent),null]);ok(!!g&&g.metin===IC,m('giden metin içerik değil'));
   });
 
   // F5. Alt sayfayı açan düğme sayfa açıkken yeniden çizilmişse, sayfa kapanınca odak aynı yazılı yeni düğmeye döner
