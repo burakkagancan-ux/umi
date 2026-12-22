@@ -137,4 +137,11 @@ module.exports=async({br,B,opt,ok})=>{
     await p.locator('.bform .brad button').first().click();await p.locator('.bform > button').first().click();
     ok(await p.waitForFunction(()=>/250 kcal/.test(document.querySelector('#sonuc .besin').textContent),null,{timeout:4000}).then(()=>true,()=>false),ad+': o sırada girilen besin değeri ekrana gelir');
     ok(await gecmis(p)===1&&!errs.length,ad+': tek geçmiş kaydı, sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
+
+  // 10) Alerjen sözlüğü sonradan gelirse (bağlantı geri gelince) "tam denetlenemedi" kartı sayfa yenilenmeden kalkar (bozma turu)
+  {const bozuk={alerjen_sozluk:true},{ctx,p,yaz}=await ac(bozuk,'gida',{alOzel:['kiwi']});
+    await yaz('İçindekiler: şeker, E330.');await gor(p,'#sonuc .resbar');
+    ok(/tam denetlenemedi/.test(await p.textContent('#sonuc')),'sözlük yok: gri kart');
+    bozuk.alerjen_sozluk=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    ok(await p.waitForFunction(()=>!/tam denetlenemedi/.test(document.getElementById('sonuc').textContent),null,{timeout:8000}).then(()=>true,()=>false)&&await gecmis(p)===1,'bağlantı gelince sözlük yeniden istenir, kart kalkar, tek kayıt');await ctx.close()}
 };

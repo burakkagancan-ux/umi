@@ -136,6 +136,7 @@ window.addEventListener("online",function(){
   if(BRANDS_YOK)markaYukle();
   if(BILESEN_YOK)loadDb();
   if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();
+  if(ozelSozlukYok())sozlukYukle().then(function(){if(!ozelSozlukYok()&&(PROF.alOzel.length||PROF.kacinOzel.length)&&$("sonuc").querySelector(".resbar"))run()});
 });
 
 /* ---------- Alt sayfa ---------- */
