@@ -10,6 +10,7 @@ Kaynaklar (lisans: Open Database License (ODbL) 1.0, içerik: Database Contents 
 
 Kullanım:
   python3 off_al.py            # indirir, kaynak/off/urunler.json yazar
+  python3 off_al.py --zorla    # azalma korumasını atlar (OFF ürünleri gerçekten azaldıysa); boş yanıtı yine kabul etmez
   python3 off_al.py --kategori # yalnızca gıda kategorilerini yeniler (A-08 ürün tipi; birkaç dakika)
 Sonra: python3 gen_barkod.py
 
@@ -17,14 +18,17 @@ Kurallar: kendine özgü User-Agent; arama sorguları arasında 6,5 sn (OFF aram
 uzun bekleme: OFF çok sorgudan sonra IP'yi bir süre 401 ile de kısıtlıyor (09.10.2026: gıdanın ~3.300 ürün sorgusundan sonra
 Open Beauty Facts araması 401 verdi, birkaç saat sonra düzeldi).
 Bir veritabanı hiç alınamazsa betik çökmez: o veritabanı için önceki urunler.json'daki kayıtlar korunur, diğerlerinin yeni verisi
-yazılır ve sayımda "hata" alanı görünür; çıkış kodu 1 olur (aylık iş PR açmaz, elde edilen veri yerelde kalır).
+yazılır ve sayımda "hata" alanı görünür; çıkış kodu 1 olur (aylık iş yine PR açar, hatayı açıklamaya yazar ve kırmızı biter).
 Ad, marka ve içerik metni klasik arama sonuçlarından gelir (sayfa başına 100 ürün). Gıdada klasik arama 503 verirse yedek yol:
 yeni arama servisi (search-a-licious; daha az ürün dizinli) + içerik listesi olan ürünler için tek tek ürün sorgusu (yavaş).
+Azalma koruması (INC-7): bir veritabanı boş döner ya da ürün, içerikli ya da besinli sayısı öncekinin %80'inin altına inerse
+alınamamış sayılır (eskisi korunur, çıkış 1). Hiçbiri alınamazsa dosya yazılmaz. Gıda en son indirilir: tek tek ürün sorguları
+IP'yi kısıtlatınca ondan sonraki kozmetik araması 401 alıyordu (okundu: off.yml günlüğü, 02.11.2026).
 Besin değerleri (A-02, 13.10.2026): OFF'un 100 g / 100 ml'ye çevrilmiş alanları (nutriments.*_100g). Enerji kcal yoksa kJ / 4,184;
 tuz yoksa sodyum x 2,5 (AB 1169/2011 Ek I, 11). Tutarlılık burada denetlenmez: uygulama aynı denetimi (js/besin.js) her kaynağa uygular.
 Bu veri bizim kullanıcı katkısı veritabanımızla (Worker D1) KARIŞTIRILMAZ (ODbL "aynı lisansla paylaş" kuralı).
 """
-import datetime, json, os, re, sys, time, urllib.parse, urllib.request
+import datetime, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "kaynak", "off")
@@ -40,7 +44,17 @@ ALAN = "code,product_name,product_name_tr,product_name_en,brands,lang,last_modif
 DILLER = ["tr", "en", "de", "fr", "nl", "ar", "ru", "es", "it"]   # içerik metni alınan diller (ürünün kendi dili ayrıca)
 
 
+AZALMA_ORANI = 0.8   # seçildi (doğrulanmadı): yeni sayı < önceki x 0,8 ise yanıt eksik sayılır
+AZALMA_FARKI = 5     # seçildi (doğrulanmadı): bu kadar ya da daha az ürünlük kayıp kabul (temizlikte yalnızca 29 ürün var)
 YAVASLA = (401, 403, 429, 503)   # OFF'un "yavaşla" yanıtları: uzun bekleme
+
+
+def hata_metni(e):
+    """HTTP hatasında durum ve yanıt gövdesinin ilk 200 karakteri: nedeni (hız sınırı, hesap isteği, sorgu hatası) gövde söylüyor."""
+    if not isinstance(e, urllib.error.HTTPError):
+        return str(e)
+    govde = re.sub(r"<style.*?(</style>|$)|<[^>]*>", " ", e.read().decode("utf-8", "replace"), flags=re.S)
+    return "HTTP %d %s; gövde: %s" % (e.code, e.reason, " ".join(govde.split())[:200] or "boş")
 
 
 def get(url, deneme=5):
@@ -52,7 +66,7 @@ def get(url, deneme=5):
         except Exception as e:
             kod = getattr(e, "code", None)
             if i == deneme - 1 or kod == 404:
-                raise
+                raise RuntimeError(hata_metni(e)) from e
             time.sleep(60 * (i + 1) if kod in YAVASLA else 5 * (i + 1))
             print("  tekrar:", url[:90], e, file=sys.stderr)
 
@@ -254,33 +268,51 @@ def indir(db, alan):
     return liste
 
 
-def main():
+def gecerli(u):
+    return bool(u and (u["ad"] or u["metin"] or u.get("besin")))
+
+
+def sayilar(liste):
+    return {"urun": len(liste), "icerikli": sum(bool(u["metin"]) for u in liste), "besinli": sum(bool(u.get("besin")) for u in liste)}
+
+
+def azalma(eski, yeni):
+    """Yanıt eksik mi: (ürün, içerikli, besinli) sayılarından biri çok azaldıysa ya da liste boşsa açıklaması, değilse None."""
+    if not yeni:
+        return "boş liste döndü"
+    e, y = sayilar(eski), sayilar(yeni)
+    dusen = ["%s %d -> %d" % (k, e[k], y[k]) for k in e if y[k] < e[k] * AZALMA_ORANI and e[k] - y[k] > AZALMA_FARKI]
+    return "çok azaldı (%s); gerçekse --zorla" % ", ".join(dusen) if dusen else None
+
+
+def main(argv=None):
+    zorla = "--zorla" in (sys.argv[1:] if argv is None else argv)
     os.makedirs(OUT, exist_ok=True)
     eski = onceki()
+    listeler, hatalar = {}, {}
+    for db, alan in reversed(DBS):   # gıda en son (dosyanın başındaki not); birleştirme aşağıda yine DBS sırasıyla
+        korunan = [dict(u) for u in eski if u.get("db") == db]
+        try:
+            liste = [u for u in indir(db, alan) if gecerli(u)]
+            az = azalma(korunan, liste)
+            if az and not (zorla and liste):   # boş yanıtı --zorla da kabul etmez: başka bir veritabanı için verilmiş olabilir
+                raise RuntimeError(az)
+            listeler[db] = liste
+        except Exception as e:
+            hatalar[db] = str(e)
+            listeler[db] = korunan
+            print(db, "alınamadı:", e, "- önceki indirmeden", len(korunan), "kayıt korunuyor", file=sys.stderr)
+    if len(hatalar) == len(DBS):
+        sys.exit("HATA: hiçbir veritabanı alınamadı, dosya değiştirilmedi")
     urunler = {}
     sayim = {}
-    hatali = []
-    for db, alan in DBS:
-        bulunan = icerikli = besinli = 0
-        try:
-            liste = indir(db, alan)
-            hata = None
-        except Exception as e:
-            hata = str(e)
-            liste = [dict(u) for u in eski if u.get("db") == db]
-            hatali.append(db)
-            print(db, "alınamadı:", hata, "- önceki indirmeden", len(liste), "kayıt korunuyor", file=sys.stderr)
-        for u in liste:
-            if not u or not (u["ad"] or u["metin"] or u.get("besin")):
-                continue
-            bulunan += 1
-            icerikli += bool(u["metin"])
-            besinli += bool(u.get("besin"))
+    for db, _ in DBS:
+        for u in listeler[db]:
             u["db"] = db
             urunler.setdefault(u["kod"], u)   # aynı barkod iki veritabanında: önce gelen (gıda) kalır
-        sayim[db] = {"urun": bulunan, "icerikli": icerikli, "besinli": besinli}
-        if hata:
-            sayim[db]["hata"] = hata
+        sayim[db] = sayilar(listeler[db])
+        if db in hatalar:
+            sayim[db]["hata"] = hatalar[db]
     veri = {
         "surum": datetime.date.today().isoformat(),
         "kaynak": "Open Food Facts, Open Beauty Facts, Open Products Facts (countries_tags = en:turkey)",
@@ -293,8 +325,8 @@ def main():
         json.dump(veri, f, ensure_ascii=False, indent=0, sort_keys=True)
         f.write("\n")
     print(json.dumps(sayim, ensure_ascii=False), file=sys.stderr)
-    if hatali:
-        print("UYARI: alınamayan veritabanı:", ", ".join(hatali), "(yeniden çalıştırın)", file=sys.stderr)
+    if hatalar:
+        print("UYARI: alınamayan veritabanı:", ", ".join(hatalar), "(yeniden çalıştırın)", file=sys.stderr)
         sys.exit(1)
 
 

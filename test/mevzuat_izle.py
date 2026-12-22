@@ -114,6 +114,28 @@ oranli[i]["clp"]["yuzde"] += 10
 f2 = M.echa_farklari(oranli, taklit_ile(kayitlar))
 bak("30 madde, bir firma oranı kaydı: tek fark", len(f2) == 1 and f2[0]["cas"] == oranli[i]["id"] and "oran" in f2[0]["fark"])
 
+# --- yarım kalan yanıt (INC-7 / E11): http.client.IncompleteRead bir OSError değil; AgHatasi olmalı (çıkış 2), yığın izi değil
+import http.client
+gercek_urlopen, cagri = M.urllib.request.urlopen, []
+
+
+class Yarim:
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def read(self): raise http.client.IncompleteRead(b"{", 100)
+
+
+M.urllib.request.urlopen = lambda *a, **k: cagri.append(1) or Yarim()
+try:
+    M.getir("https://x/y")
+    bak("yarım yanıt hata vermeliydi", False)
+except M.AgHatasi as e:
+    bak("yarım yanıtta iki deneme ve anlaşılır ileti", len(cagri) == 2 and "IncompleteRead" in str(e))
+except http.client.HTTPException as e:
+    bak("yarım yanıt AgHatasi olmalı, %r geldi" % e, False)
+finally:
+    M.urllib.request.urlopen = gercek_urlopen
+
 # --- rapor
 r = M.rapor(f, [{"cas": "1-1-1", "ad": "X", "echa": "100.0", "fark": "dizin d: a → b"}], "2099-01")
 bak("raporda eski → yeni ve bağlantı", "→ 2099-01-01" in r and "CELEX:02008R1333-20990101" in r)

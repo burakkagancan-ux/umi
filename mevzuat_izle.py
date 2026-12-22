@@ -20,7 +20,7 @@ Kullanım:
 Çıkış kodu: 0 fark yok, 1 fark var, 2 ağ ya da yanıt hatası (iş kırmızı olur, sorun açılmaz).
 Veri dosyalarını değiştirmez; fark okunup veriye işlendikten sonra tarih elle güncellenir.
 """
-import argparse, json, os, re, ssl, sys, time
+import argparse, http.client, json, os, re, ssl, sys, time
 import urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +51,7 @@ def getir(url, kabul="application/json", zaman=120):
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": kabul})
             with urllib.request.urlopen(req, timeout=zaman, context=SSL) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:   # HTTPException: yarım yanıt (IncompleteRead)
             son = e
             time.sleep(3)
     raise AgHatasi("%s: %s" % (url.split("?")[0], son))

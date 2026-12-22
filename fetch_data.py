@@ -1,8 +1,12 @@
-"""Bakanlığın taklit/tağşiş listelerini çekip data/tagsis.json dosyasına yazar."""
-import json, os, sys, time, datetime
-import urllib.parse, urllib.request
+"""Bakanlığın taklit/tağşiş listelerini çekip data/tagsis.json dosyasına yazar.
 
-from dogrula_veri import dogrula_listeler, Gecersiz
+Bir liste depodakine göre çok kısalmışsa (dogrula_veri.dogrula_kuculme) hiçbir dosya yazmadan çıkış 1 (INC-5).
+Bakanlık kayıtları gerçekten kaldırdıysa: python3 fetch_data_arsivli.py --zorla
+"""
+import json, os, sys, time, datetime
+import urllib.error, urllib.parse, urllib.request
+
+from dogrula_veri import dogrula_kuculme, dogrula_listeler, Gecersiz
 
 URL = os.environ.get("TAGSIS_URL", "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/GKD/DataTablesList")
 REFERER = "https://guvenilirgida.tarimorman.gov.tr/GuvenilirGida/gkd/TaklitVeyaTagsisListe1?siteYayinDurumu=True"
@@ -11,6 +15,15 @@ DURUM = "data/durum.json"   # her başarılı çalışmada yazılır: son kontro
 COLS = ["DuyuruTarihi", "FirmaAdi", "Marka", "UrunAdi", "Uygunsuzluk", "PartiSeriNo", "FirmaIlce", "FirmaIl", "UrunGrupAdi"]
 IDS = [""] + [str(i) for i in range(300, 321)]   # "" = sağlığı tehlikeye düşürecek liste
 NAMES = {"": "saglik"}
+
+
+class YanitHatasi(Exception):
+    pass
+
+
+def govde_basi(ham):
+    """Yanıt gövdesinin ilk 200 karakteri, tek satırda: engel sayfası mı, boş yanıt mı günlükten anlaşılsın."""
+    return repr(" ".join(ham.decode("utf-8", "replace").split())[:200]) if ham.strip() else "boş"
 
 
 def fetch(list_id):
@@ -37,11 +50,22 @@ def fetch(list_id):
         "Origin": "https://guvenilirgida.tarimorman.gov.tr",
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36",
     })
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            durum, tur, ham = r.status, r.headers.get("Content-Type"), r.read()
+    except urllib.error.HTTPError as e:
+        raise YanitHatasi(f"HTTP {e.code}; gövde: {govde_basi(e.read())}") from e
+    try:
+        j = json.loads(ham.decode("utf-8"))
+    except ValueError as e:
+        raise YanitHatasi(f"HTTP {durum}, yanıt JSON değil ({tur}); gövde: {govde_basi(ham)}") from e
+    if not isinstance(j, dict) or not isinstance(j.get("data"), list):   # {"Message": "hata"} boş liste sayılmasın
+        raise YanitHatasi(f"HTTP {durum}, yanıtta 'data' dizisi yok; gövde: {govde_basi(ham)}")
+    return j
 
 
-def main():
+def main(zorla=False, denetle=None):
+    """zorla: küçülme denetimini atlar. denetle(onceki, yeni): yazmadan önce çağrılır, Gecersiz fırlatırsa dosya yazılmaz."""
     os.makedirs("data", exist_ok=True)
     listeler = {}
     for lid in IDS:
@@ -69,15 +93,25 @@ def main():
         sys.exit(f"HATA: gelen veri geçersiz, dosya değiştirilmedi: {e}")
 
     yeni = sum(len(v) for v in listeler.values())
+    onceki = {"listeler": {}}
     if os.path.exists(OUT):
-        onceki = json.load(open(OUT, encoding="utf-8"))
-        eski = sum(len(v) for v in onceki["listeler"].values())
-        if yeni < eski * 0.5:
-            sys.exit(f"HATA: kayıt sayısı {eski} -> {yeni} düştü, dosya değiştirilmedi")
-        if onceki["listeler"] == listeler:
-            print("Değişiklik yok.")
-            durum_yaz(onceki.get("guncelleme"), listeler)
-            return
+        with open(OUT, encoding="utf-8") as f:
+            onceki = json.load(f)
+    try:
+        try:
+            dogrula_kuculme(onceki["listeler"], listeler)
+        except Gecersiz as e:
+            if not zorla:
+                raise
+            print(f"UYARI: --zorla ile kabul edildi: {e}")   # hangi listeler: biri bilinçli, öteki eksik yanıt olabilir
+        if denetle:
+            denetle(onceki["listeler"], listeler)
+    except Gecersiz as e:
+        sys.exit(f"HATA: dosya değiştirilmedi: {e}")
+    if onceki["listeler"] == listeler:
+        print("Değişiklik yok.")
+        durum_yaz(onceki.get("guncelleme"), listeler)
+        return
     simdi = datetime.datetime.now(datetime.timezone.utc).isoformat()
     yaz_json(OUT, {"guncelleme": simdi, "listeler": listeler})
     print(f"Yazıldı: toplam {yeni} kayıt")
