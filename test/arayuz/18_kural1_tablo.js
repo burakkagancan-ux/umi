@@ -72,6 +72,15 @@ module.exports=async a=>{
     if(!await acik(p,m,w,izin))return;await p.waitForSelector('#sonuc .tesekkur');if(ic!==IC)ok(!giden(w,'/besin').length,m('ön koşul: tablo şüpheli değil, gitti'));
     const v=/tablonun fotoğrafını da ekleyin/.test(await p.textContent('#sonuc .tesekkur'));ok(ic===IC?v:!v,m(v?'tablo okunmuşken fotoğrafı istendi':'tablo yokken ipucu yazmadı'));
   });
+  // B7. Ters sıra: barkod aranırken metin düzeltildi, sonra yanıt geldi: "eşleştirildi" notu bir tane
+  {let birak;await durum('B7 çift eşleşme notu',{urunBekle:new Promise(r=>{birak=r}),kopru:{metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);
+    await Promise.all([p.waitForRequest(r=>/\/urun\//.test(r.url())),p.locator('form.belle button').click()]);
+    await duzelt(p,'palm','palmm');await Promise.all([p.waitForResponse(r=>/\/urun\//.test(r.url())),birak()]);
+    ok(await gorulur(p,()=>/eşleştirildi/.test(ST.textContent)),m('ön koşul: arama sonuçlanmadı'));
+    const n=()=>p.evaluate(()=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>/barkoduyla eşleştirildi/.test(e.textContent)).length);
+    ok(await n()===1,m('"eşleştirildi" notu '+await n()+' tane'));await acik(p,m,w,'');
+  })}
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
