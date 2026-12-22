@@ -304,5 +304,12 @@ module.exports=async a=>{
     ok(await kutu(p)===k+'\n'&&await tekrar(p).count()===1,m('ön koşul: satır sonu eklenmedi ya da kart yok'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
   });
 
+  // K4. Yeni fotoğraf seçildiği anda (önizlemesi yüklenmeden) eski ürünün "Yeniden dene"si istek yollamaz: seçim ve basış aynı görevde
+  await durum('K4 fotoğraf seçilir seçilmez basış',{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(BASKA,.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);dilim(w);
+    const png=pngBoyut(1200,1600).toString('base64');ok(await tekrar(p).first().evaluate((d,b)=>{const g=document.getElementById('dosya'),t=new DataTransfer();t.items.add(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],'a.png',{type:'image/png'}));g.files=t.files;const n=g.files.length;
+      g.dispatchEvent(new Event('change',{bubbles:true}));const e=d.isConnected;d.click();return n===1&&e},png),m('ön koşul: dosya verilmedi ya da düğme basıştan önce kalktı'));
+    ok(!await nodeda(()=>giden(w).some(x=>x.govde.kod===KOD),1500),m('eski ürünün katkısı gitti: '+istekler(w)));ok(await gorulur(p,()=>/fındık/.test(document.getElementById('metin').value)),m('ön koşul: yeni fotoğraf okunmadı'));
+  });
   suzgecDenetle();
 };
