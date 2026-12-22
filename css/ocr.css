@@ -34,10 +34,10 @@ img#pre{display:block;max-width:100%;max-height:60vh;-webkit-user-drag:none;poin
 /* Okuma sürerken fotoğrafın üstünde durum şeridi (21.12.2026; denetim RF-01): #st fotoğrafın altında, görünür alanın dışında kalıyordu.
    Konumunu js/arayuz_sayfa.js mesgulYaz verir (kırpma alanının başı); ekran okuyucu #st'yi duyar, şerit aria-hidden. */
 .giris{position:relative}
-#okudur{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;max-width:calc(100% - 12px);padding:7px 14px 7px 10px;border-radius:999px;background:rgba(17,19,20,.86);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#okudur{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:7px 14px 7px 10px;border-radius:18px;background:rgba(17,19,20,.86);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #okudur[hidden]{display:none}
 #okudur .don{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:okudon .8s linear infinite}
-#okudurm{overflow:hidden;text-overflow:ellipsis}
+#okudurm{min-width:0;overflow-wrap:anywhere}
 @keyframes okudon{to{transform:rotate(360deg)}}
 /* Durum satırının eylem düğmesi ("Yeniden dene", "Ayarları aç"; js/arayuz_sayfa.js durumEylem) */
 .steylem{margin:8px 0 0}.steylem button{min-height:44px}

@@ -207,7 +207,7 @@ function fotoTemizle(){
 function mesgulYaz(m){
   ST.textContent=m;
   var d=$("okudur");if(!d||$("cropwrap").style.display==="none")return;   // fotoğraf görünmüyorsa durum satırı zaten yerinde
-  $("okudurm").textContent=m;d.style.top=($("cropwrap").offsetTop+8)+"px";d.hidden=false;
+  $("okudurm").textContent=m;d.style.top=($("cropwrap").offsetTop+14)+"px";d.hidden=false;
 }
 function mesgulBitti(){var d=$("okudur");if(d)d.hidden=true}
 /* Durum satırının altında tek eylem düğmesi ("Yeniden dene", "Ayarları aç"): durum metni değişince kendiliğinden kalkar */
@@ -215,7 +215,9 @@ var ST_EYLEM=null;
 function durumEylemKaldir(){if(ST_EYLEM){ST_EYLEM.g.disconnect();ST_EYLEM.k.remove();ST_EYLEM=null}}
 function durumEylem(m,etiket,fn){
   durumEylemKaldir();ST.textContent=m;   // önce eski gözlemci bırakılır: bu yazımı kendi değişikliği sanıp yeni düğmeyi kaldırmasın
-  var k=el("div","row steylem"),b=el("button",null,etiket);b.type="button";b.onclick=function(){fn()};k.appendChild(b);
+  var k=el("div","row steylem"),b=el("button",null,etiket);b.type="button";
+  // Düğme durum değişince kalkar: odak sayfanın başına düşmesin, durum satırında kalsın (klavye, ekran okuyucu)
+  b.onclick=function(){if(document.activeElement===b){ST.tabIndex=-1;ST.focus({preventScroll:true})}fn()};k.appendChild(b);
   ST.insertAdjacentElement("afterend",k);
   var g=new MutationObserver(durumEylemKaldir);g.observe(ST,{childList:true,characterData:true,subtree:true});
   ST_EYLEM={k:k,g:g};

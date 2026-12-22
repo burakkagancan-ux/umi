@@ -12,6 +12,8 @@
 //   sonuç sayfayı parmağın altından kaydırmaz; geç yüklenen önizleme, kendisi kaydıran kullanıcıyı geri çekmez.
 // S7: modelin kendini sınaması (isit saglam:false) okumadan sonra gelirse ekrandaki cihaz metnine not düşülür ve metin katkıya gitmez; okuma
 //   sürerken gelirse o okuma Google'a gider. Sınama sağlamsa hiçbiri olmaz (kontrol).
+// S8: "Yeniden dene"ye basınca odak kaybolmaz (durum satırına geçer), hızlı çift tıklama tek istek yapar; okuma şeridi (#okudur) üst
+//   tutamacın dairesini örtmez, büyük yazıda metni kesilmez, tıklamayı engellemez.
 const {pngBoyut}=require('../kabul/_okuma_ortak.js');
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const FOTO=pngBoyut(1200,1600);
@@ -189,5 +191,25 @@ module.exports=async({br,B,opt,ok})=>{
     await p.evaluate(()=>window.__ac.isit());await olunca(()=>p.evaluate(()=>YEREL.bozuk));await p.evaluate(()=>window.__ac.metinOku());
     ok(await okundu(p,/./)&&/fındık/.test((await durum(p)).metin)&&log.ocr===1,'S7: okuma sürerken bozuk gelirse sonuç Google\'dan alınır',(await durum(p)).metin);
     await ctx.close();
+  }
+  // S8
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{vp:{width:320,height:568},kopru:{tara:[F('a')],metinOku:[M('',0)]},worker:[{abort:1},{asla:1}]});
+    await cek(p);const b=p.getByRole('button',{name:'Yeniden dene'});await b.waitFor();
+    await b.focus();await p.keyboard.press('Enter');
+    ok(await olunca(()=>log.ocr===2),'S8: "Yeniden dene" klavyeyle çalışır',log.ocr);
+    ok(await p.evaluate(()=>document.activeElement.id)==='st','S8: düğme kalkınca odak durum satırında',await p.evaluate(()=>document.activeElement.tagName));
+    const o=()=>p.evaluate(()=>{const s=document.getElementById('okudur'),q=s.getBoundingClientRect(),h=document.querySelector('#crop [data-h="n"]').getBoundingClientRect(),m=document.getElementById('okudurm'),c=document.getElementById('cropwrap').parentElement.getBoundingClientRect();
+      return {acik:!s.hidden,bosluk:q.top-(h.top+h.height/2+9),kesik:m.scrollWidth>m.clientWidth+1,tasma:q.left<0||q.right>innerWidth,tik:getComputedStyle(s).pointerEvents,tek:q.width>c.width}});
+    let k=await o();ok(k.acik&&k.bosluk>=0&&k.tik==='none','S8: okuma şeridi üst tutamacın dairesini örtmez',JSON.stringify(k));
+    await p.addStyleTag({content:'#okudur{font-size:25px!important}'});k=await o();
+    ok(!k.kesik&&!k.tasma,'S8: 2 kat yazıda şeridin metni kesilmez ve taşmaz',JSON.stringify(k));
+    await ctx.close();
+  }
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{kopru:{tara:[F('a')],metinOku:[M('',0)]},worker:[{abort:1},{asla:1}]});
+    await cek(p);const b=p.getByRole('button',{name:'Yeniden dene'});await b.waitFor();await b.dblclick().catch(()=>{});
+    await olunca(()=>log.ocr>=2);await bekleme(p,400);   // bekleme-bilerek: ikinci isteğin GİTMEDİĞİ denetleniyor
+    ok(log.ocr===2,'S8: "Yeniden dene"ye çift tıklama tek istek yapar',log.ocr);await ctx.close();
   }
 };
