@@ -213,7 +213,7 @@ function mesgulYaz(m){
 function mesgulBitti(){var d=$("okudur");if(d)d.hidden=true}
 /* Durum satırının altında tek eylem düğmesi ("Yeniden dene", "Ayarları aç"): durum metni değişince kendiliğinden kalkar */
 var ST_EYLEM=null;
-function durumEylemKaldir(){if(ST_EYLEM){ST_EYLEM.g.disconnect();ST_EYLEM.k.remove();ST_EYLEM=null}}
+function durumEylemKaldir(){if(ST_EYLEM){ST_EYLEM.g.disconnect();ST_EYLEM.k.remove();ST_EYLEM=null;barkodTekrarAd()}}
 function durumEylem(m,etiket,fn){
   durumEylemKaldir();ST.textContent=m;   // önce eski gözlemci bırakılır: bu yazımı kendi değişikliği sanıp yeni düğmeyi kaldırmasın
   if(etiket===t("ocr.tekrar")){var ve=document.querySelector("#sonuc .verieksik .steylem");if(ve)ve.remove()}   // aynı adlı iki düğme olmasın
@@ -222,7 +222,7 @@ function durumEylem(m,etiket,fn){
   b.onclick=function(){if(document.activeElement===b){ST.tabIndex=-1;ST.focus({preventScroll:true})}fn()};k.appendChild(b);
   ST.insertAdjacentElement("afterend",k);
   var g=new MutationObserver(durumEylemKaldir);g.observe(ST,{childList:true,characterData:true,subtree:true});
-  ST_EYLEM={k:k,g:g};
+  ST_EYLEM={k:k,g:g};barkodTekrarAd();
 }
 /* Durum satırı (ve varsa eylem düğmesi) görünür alanda değilse ortaya kaydırılır: hata iletisi fotoğrafın altında gözden kaçmasın */
 function durumGoster(){

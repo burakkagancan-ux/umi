@@ -352,6 +352,8 @@ function barkodGonder(B,tx){
   B.gonderim.urun={yol:"/urun",govde:{kod:B.kod,tur:MODE,dil:barkodDil(tx),metin:tx,kim:katkiciKimlik()||undefined}};
   barkodParcaYolla(B,"urun");
 }
+/* Okuma hatasının düğmesi (durumEylem) de ekrandaysa adları ayrılır */
+function barkodTekrarAd(b){b=b||document.querySelector(".gonder button");if(b)b.textContent=t(ST_EYLEM?"barkod.katki_tekrar":"ocr.tekrar")}
 /* yer: yerine geçilecek kart (soru); yoksa önceki gönderim kartı, o da ekranda değilse özetin altı */
 function barkodGonderimCiz(B,yer){
   var G=B.gonderim,u=G.urun,b=G.besin,var_=function(d){return !!(u&&u.durum===d||b&&b.durum===d)},eski=yer||G.kart,yeni=[];
@@ -363,7 +365,7 @@ function barkodGonderimCiz(B,yer){
     if(var_("hata")){
       G.kart=el("div","res u bkaynak gonder");G.kart.setAttribute("role","alert");
       G.kart.appendChild(el("div","ln",t(u&&u.durum==="hata"?"barkod.katki_hata":"barkod.besin_hata")));
-      var y=el("button",null,t("ocr.tekrar"));y.type="button";
+      var y=el("button");y.type="button";barkodTekrarAd(y);
       y.onclick=function(){["urun","besin"].forEach(function(ad){if(G[ad]&&G[ad].durum==="hata")barkodParcaYolla(B,ad)});barkodGonderimCiz(B)};
       G.kart.appendChild(y);yeni.push(G.kart);
     }else if(b&&!b.soylendi&&!tk)yeni.push(el("div","res u bkaynak how",t("barkod.besin_gitti",{kod:B.kod})));

@@ -107,6 +107,7 @@
  "barkod.katki_soru": "Bu ürünün içeriğini başka kullanıcılar için kaydedelim mi?",
  "barkod.gonderiliyor": "Gönderiliyor…",
  "barkod.katki_hata": "Katkınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+ "barkod.katki_tekrar": "Katkıyı yeniden gönder",
  "barkod.besin_hata": "Besin tablosu gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
  "barkod.tesekkur_baslik": "Teşekkürler!",
  "barkod.tesekkur_metin": "İçerik barkodla kaydedildi. Bu ürünü okutan bir sonraki kişi fotoğraf çekmeden sonucu görecek.",

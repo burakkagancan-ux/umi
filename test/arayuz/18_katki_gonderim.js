@@ -177,4 +177,22 @@ module.exports=async({br,B,opt,ok})=>{
     ok(r.log.besin[r.log.besin.length-1].besin.b.yag===25.1,'K8 '+yol+': son giden tablo ekrandaki: '+r.log.besin.map(x=>x.besin.b.yag));
     ok(await olunca(async()=>await r.tekrar().count()===0)&&!(await r.metin()).includes(BHATA),'K8 '+yol+': eski tablonun "Yeniden dene"si kalktı');
     await bitir(r,'K8 '+yol);}
+
+  // K9 (bozma turu): katkı hatası ekrandayken tablo fotoğrafı da okunamazsa iki düğmenin adı ayrıdır; sıra tersse de
+  {const r=await kur({urun:['kesik','kesik',201]});
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
+    const gonder=()=>r.p.getByRole('button',{name:'Katkıyı yeniden gönder',exact:true});
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await r.var_(HATA)&&await r.tekrar().count()===1&&await gonder().count()===0,'K9 ön koşul: katkı gidemedi, tek "Yeniden dene"');
+    const fc=r.p.waitForEvent('filechooser',{timeout:15000});await r.p.locator('#sonuc').getByRole('button',{name:/Galeriden ya da dosyadan/}).click();
+    await (await fc).setFiles({name:'t.png',mimeType:'image/png',buffer:png});
+    ok(await olunca(()=>r.p.evaluate(()=>!!ST_EYLEM)),'K9 ön koşul: tablo fotoğrafı okunamadı');
+    ok(await r.tekrar().count()===1&&await gonder().count()===1,'K9: aynı adda tek düğme: '+await r.tekrar().count()+'/'+await gonder().count());
+    await gonder().click();
+    ok(await olunca(()=>r.log.urun.length===2)&&await r.var_(HATA)&&await r.tekrar().count()===1&&await gonder().count()===1,'K9: okuma hatası sürerken çizilen katkı düğmesinin adı da ayrı');
+    await r.p.evaluate(()=>{ST.textContent='x'});
+    ok(await olunca(async()=>await gonder().count()===0&&await r.tekrar().count()===1),'K9: okuma düğmesi kalkınca katkı düğmesi yine "Yeniden dene"');
+    await r.tekrar().click();
+    ok(await olunca(async()=>tesekkur(await r.metin()))&&r.log.urun.length===3,'K9: katkı gitti');
+    await bitir(r,'K9');}
 };

@@ -113,6 +113,7 @@
  "barkod.katki_soru": "Save this product's ingredients for other users?",
  "barkod.gonderiliyor": "Sending…",
  "barkod.katki_hata": "Your contribution couldn't be sent. Check your connection and try again.",
+ "barkod.katki_tekrar": "Resend contribution",
  "barkod.besin_hata": "The nutrition table couldn't be sent. Check your connection and try again.",
  "barkod.tesekkur_baslik": "Thank you!",
  "barkod.tesekkur_metin": "The ingredients were saved with the barcode. The next person who scans this product will see the result without taking a photo.",
