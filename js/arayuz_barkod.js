@@ -269,6 +269,7 @@ function barkodSonra(){
   if(!$("sonuc").querySelector(".resbar")){
     if(!$("sonuc").firstElementChild||$("sonuc").querySelector(".verieksik"))return;   // veri yükleniyor ya da yüklenemedi: "tanınmadı" denemez
     // Fotoğrafta hiçbir şey tanınmadı: eşleşme bekliyor, nedeni ve çaresi söylenir (çerçeve değişince yeniden okunur)
+    if(BARKOD&&!BARKOD.foto&&$("metin").value.trim()&&!barkodEkranda($("metin").value)){barkodAyril();return}   // karttan sonra elle yazılan metin tanınmasa da
     if(BARKOD&&BARKOD.foto&&$("metin").value.trim()&&OCR_URL)$("sonuc").appendChild(el("div","res u bkaynak how",t("barkod.uygun_degil",{kod:BARKOD.kod})));
     return;
   }
@@ -288,11 +289,14 @@ function barkodSonra(){
     barkodBesinKatki();
     return;
   }
-  // Metin elle başka bir şeye çevrildi: barkodla ilişki biter; bekleyen kayıt da silinir (yenilemede eski ürünün kartı geri geliyordu),
-  // eski kartın durum yazısı yeni sonucun üstünde kalmaz (bozma turu 22.12.2026)
+  barkodAyril();
+  barkodEslestirOner();
+}
+/* Metin elle başka bir şeye çevrildi: barkodla ilişki biter; bekleyen kayıt da silinir (yenilemede eski ürünün kartı geri geliyordu),
+   eski kartın durum yazısı yeni sonucun üstünde kalmaz (bozma turu 22.12.2026) */
+function barkodAyril(){
   if([t("barkod.aranamadi_durum",{kod:BARKOD.kod}),t("barkod.yok_durum",{kod:BARKOD.kod})].indexOf(ST.textContent)>-1)ST.textContent="";
   BARKOD=null;barkodBekleSil();
-  barkodEslestirOner();
 }
 /* Ters sıra: içerik fotoğrafı okunmuş, barkod yok → sonuçta "Barkodu okut ve eşleştir" (yalnızca içerik listesine benzeyen metinde) */
 function barkodEslestirOner(){

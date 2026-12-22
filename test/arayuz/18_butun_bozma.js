@@ -213,4 +213,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!/aranıyor/.test(await oku1(p,()=>document.getElementById('st').textContent)),m('"aranıyor" kaldı'));ok(await katkiSoru(p),m('eşleşme tamamlanmadı'));
   });
 
+  // 14. Kart ekrandayken tanınmayan metin yazıldı ya da yapıştırıldı: eski kartın yazısı kalkar, yenilemede kart geri gelmez
+  for(const tur of ['insertText','insertFromPaste'])await durum('14 '+tur,{urun:[HATA],off:[HATA]},async(p,m,w,hazir)=>{
+    await ara(p);await gir(p,'asdf',tur);await p.waitForFunction(()=>!!document.getElementById('sonuc').firstElementChild&&!document.querySelector('#sonuc .bkaynak'));
+    ok(!await p.evaluate(()=>!!document.querySelector('#sonuc .resbar')),m('ön koşul: metin tanındı'));
+    ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('st').textContent)),m('"aranamadı" yazısı kaldı'));
+    await p.reload();await hazir();ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('sonuc').textContent)),m('yenilemede eski kart geri geldi'));
+  });
+
 };
