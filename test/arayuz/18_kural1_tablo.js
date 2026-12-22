@@ -94,6 +94,15 @@ module.exports=async a=>{
     if(!await acik(p,m,w,izin))return;const g=giden(w,'/urun')[0].govde.metin;
     ok(/palmm/.test(g)&&!/kcal/.test(g),m('giden içerik düzeltilmiş metin değil: '+g.slice(0,120)));ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('tablo katkıya gitmedi'));
   });
+  // B10. Sonuca dönüşten sonra eklenen doğrulanmamış tablo; ürün kaydedilip açıldı, tablo silinip barkoda bağlandı, geri yapıştırıldı
+  const bagla=async(p,m,w,tam)=>{await eslestir(p);await cizim(p,()=>gir(p,tam,'insertFromPaste'));ok(await kutu(p)===tam,m('ön koşul: tablo metni kutuda değil'))};
+  const sonrasi=async(p,m,w,izin,guven)=>{if(guven<.9)return kapali(p,m,w);
+    if(await acik(p,m,w,izin))ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('doğrulanmış tablo gitmedi'))};
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('B10 dönüşten sonra tablo '+guven+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),guven)]}},async(p,m,w,hazir)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await donus(p,hazir);ok(await kutu(p)===IC&&await p.locator('#sonuc .beslestir').count()===1,m('ön koşul: sonuç ve "eşleştir" dönüşte gelmedi'));
+    await tabloEkle(p,450);const tam=await kutu(p);await kaydet(p);await kayitAcUI(p,'Deneme');ok(await kutu(p)===tam,m('ön koşul: kayıt tabloyla açılmadı'));
+    await cizim(p,()=>gir(p,IC,'deleteByCut'));await bagla(p,m,w,tam);await sonrasi(p,m,w,izin,guven);
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
