@@ -103,5 +103,14 @@ module.exports=async a=>{
     ok(await gorulur(p,tekrarVar,null,1000),m('düzeltmeden sonra "Yeniden dene" kartı kayboldu'));ok(giden(w,'/besin').length===1,m('tablo kendiliğinden yeniden gitti'));
   });
 
+  // E1. İlk tablo fotoğrafının metni kutudan silinince de içerik katkısının metni tablosuzdur. İkiz: o metinden yalnız bir sözcük silindiyse
+  // (harfleri değişti) kalanı içerik sayılır, sondaki tablo yine girmez
+  for(const [ad,yap,bekle] of [['silindi',k=>k.replace('\n\n'+EK,''),IC],['ikiz bir sözcüğü silindi',k=>k.replace(' hediye',''),IC+'\n\n'+EK.replace(' hediye','')]])
+    await durum('E1 ilk tablonun metni, '+ad,{kopru:{metinOku:[oku(IC,.95),oku(EK,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+      await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Zortbulus');await tabloEkle(p,450);
+      const k=await cevir(p,yap);ok(k===bekle+'\n\n'+tablo(450),m('ön koşul: kutu beklenen değil: '+k.slice(0,160)));
+      if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===bekle,m('/urun metni beklenen değil: '+g.slice(0,200)))}
+    });
+
   suzgecDenetle();
 };
