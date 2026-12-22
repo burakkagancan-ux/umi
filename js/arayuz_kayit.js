@@ -142,7 +142,7 @@ function kayitAc(){
   var yd=el("div","kyedek");yd.appendChild(el("h3",null,t("kayit.yedek.baslik")));
   yd.appendChild(el("div","how",t("kayit.yedek.not")));
   var r2=el("div","row");
-  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=!all.length&&!katkiciAl()&&rozetBosMu(rozetLoad());
+  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=YEDEK_PAY||kayitYedekBos();
   ex.onclick=function(){
     var js=kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad()),d=new Date(),
         ad="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json",C=window.Capacitor;
@@ -175,14 +175,17 @@ function kayitAc(){
    verilir (Dosyalar'a kaydet, AirDrop, e-posta). share dokunuşun içinde, beklemeden çağrılır: kullanıcı etkinliği bitince reddedilir. JSON
    türünü kabul etmeyen cihazda aynı dosya düz metin türüyle gider (adı .json kalır). Pencereyi kapatmak (AbortError) hata değildir;
    paylaşım sürerken düğme kapalıdır. Kabul: test/kabul/yedek_uygulama.js */
+var YEDEK_PAY=false;   // paylaşım sürüyor: ekran bu sırada yeniden çizilirse (süzgeç, çık-gir, geri yükleme) düğme yine kapalıdır, sonuç yeni ekrana yazılır
+function kayitYedekBos(){return !kayitLoad().length&&!katkiciAl()&&rozetBosMu(rozetLoad())}
 function kayitYedekPaylas(js,ad,dugme,durum){
+  function yaz(m){var d=$("kayit").querySelector(".kyedek [role=status]");if(d)d.textContent=t(m)}
   var n=navigator,f=null,s;
   try{["application/json","text/plain"].some(function(tur){var x=new File([js],ad,{type:tur});if(!n.canShare||n.canShare({files:[x]})){f=x;return true}})}catch(e){f=null}
   if(!f||!n.share){durum.textContent=t("kayit.yedek.paylasilamadi");return}
-  dugme.disabled=true;
+  dugme.disabled=YEDEK_PAY=true;
   try{s=n.share({files:[f]})}catch(e){s=Promise.reject(e)}
-  s.then(function(){durum.textContent=t("kayit.yedek.paylasildi")},function(e){if(!e||e.name!=="AbortError")durum.textContent=t("kayit.yedek.paylasilamadi")})
-   .then(function(){dugme.disabled=false});
+  s.then(function(){yaz("kayit.yedek.paylasildi")},function(e){if(!e||e.name!=="AbortError")yaz("kayit.yedek.paylasilamadi")})
+   .then(function(){YEDEK_PAY=false;var b=$("kayit").querySelector(".kyedek button");if(b)b.disabled=kayitYedekBos()});
 }
 function kayitSuzKaydet(){depoYaz("kayit_suz",{mode:KAYIT_SUZ.mode,sira:KAYIT_SUZ.sira})}
 function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0);if(typeof izleCiz==="function")izleCiz()}   // silinen kayıt bildirimden düşer (bozma turu O5)

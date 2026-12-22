@@ -99,4 +99,15 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await oku1(p,()=>MODE)==='koz',m('yenilemede seçilen tür kayboldu'));
   });
 
+  // 5. Yedek paylaşımı sürerken ekran yeniden çizildi (süzgeç, çık-gir): düğme kapalı kalır, sonuç yeni ekranda duyurulur
+  for(const [ad,yap] of [['süzgeç',p=>p.locator('.kseg button').nth(1).click()],['çık-gir',async p=>{await p.click('#kayit .kback');await p.evaluate(()=>kayitAc())}]])
+    await durum('5 '+ad,{kopru:{},init:()=>{navigator.canShare=()=>true;window.__p=[];navigator.share=()=>new Promise(r=>window.__p.push(r))}},async(p,m)=>{
+      await p.evaluate(()=>{kayitStore([{id:'k1',t:1,u:1,mode:'gida',name:'A',text:'İçindekiler: su'}]);kayitAc()});
+      const b=p.locator('.kyedek button').first();await b.click();await yap(p);
+      ok(await b.isDisabled(),m('paylaşım sürerken yeniden çizilen ekranda düğme açık'));
+      await p.evaluate(()=>__p[0]());
+      const s=await oku1(p,()=>document.querySelector('.kyedek [role=status]').textContent+'|'+document.querySelector('.kyedek button').disabled+'|'+__p.length);
+      ok(s==='Yedek dosyası paylaşıldı.|false|1',m('paylaşımın sonucu ekranda yok: '+s));
+    });
+
 };
