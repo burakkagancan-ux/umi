@@ -170,23 +170,25 @@ function besinEkBagi(n){
   if(E.n===n)return E;
   return E.n==null&&E.onceki&&E.onceki.n===n?E.onceki:null;
 }
-/* kal'da (kutuda tabandan sonrası), eski'de (bu fotoğrafın eklediği tablo) olmayan ya da ondan çok geçen bir sözcük (harf dizisi) var mı.
-   Yoksa tablo kısmında yalnız sayılar ve noktalama değişmiş ya da metin silinmiştir; varsa kullanıcı oraya bir şey yazmıştır (besinEkAyir). */
-function besinEkYeniSoz(kal,eski){
-  var say={},yeni=false;
-  (String(eski).match(/\p{L}+/gu)||[]).forEach(function(s){say[" "+s]=(say[" "+s]||0)+1});
-  (String(kal).match(/\p{L}+/gu)||[]).forEach(function(s){if(say[" "+s])say[" "+s]--;else yeni=true});
-  return yeni;
+/* kal (kutuda tabandan sonrası), eski tablonun (bu fotoğrafın eklediği metin) sözcükleriyle (harf dizileri) baş ya da son kısmı mı: tablonun
+   sonu ya da başı silinmiş, sayıları ve işaretleri düzeltilmiş olabilir. Araya, yerine ya da yanına sözcük yazılmışsa, tablonun ortası
+   silinmişse değil (besinEkAyir). Sözcüklerin yalnız sayımına bakılırken tablo silinip yerine tabloda da geçen bir sözcük ("Süt", "Tuz")
+   yazılınca o sözcük tablonun kalanı sanılıp siliniyordu (bağımsız inceleme 22.12.2026). Sınırı: yazılan, tablonun kendi baş ya da son
+   sözcükleriyse ayırt edilemez. */
+function besinEkTabloParcasi(kal,eski){
+  var soz=function(s){return String(s).match(/\p{L}+/gu)||[]},k=soz(kal),e=soz(eski),n=k.length,m=e.length;
+  return k.every(function(s,i){return s===e[i]})||k.every(function(s,i){return s===e[m-n+i]});   // kal daha uzunsa ikisi de tutmaz (e[i] yok)
 }
 /* Tablo eklendikten sonra kutu elle değiştiyse (içerik düzeltildi, kırpma önerisi uygulandı, tablo silindi) aynı fotoğrafın yeni okuması
    (çerçeve) yazılmadan önce taban yeniden bulunur: okuma yalnız bu fotoğrafın eklediği tablonun yerine geçer, kullanıcının içerikteki
    düzeltmesi silinmez (eskiden taban hep ilk eklemedeki metindi: sonradan yazılan "süt" ve uyarısı haber verilmeden kalkıyordu; bağımsız
    inceleme 22.12.2026). Sırayla: (1) son okuma boş dönmüşse kutuda bu fotoğraftan metin yoktur, taban kutunun tamamıdır; (2) eklenen tablo
-   sonda olduğu gibi duruyorsa taban ondan öncesidir; (3) taban başta olduğu gibi duruyor ve sonrasında yeni sözcük yoksa (tablo kısmında
-   yalnız sayılar düzeltilmiş ya da metin silinmiş: besinEkYeniSoz) taban aynı kalır, sonrası yeni okumayla değişir; (4) geri kalan her
-   durumda (ikisi de değişmiş; ya da tablonun altına, yanına, içine yeni sözcük yazılmış) neyin tablo olduğu bilinemez: metne dokunulmaz,
-   bu fotoğrafın okumaları bundan sonra yeniden çekilen tablo gibi formda onaya gelir (E.yeniden; besinYenidenOku). Yeniden okuma böylece
-   kullanıcının yazdığı hiçbir sözcüğü silmez (tablonun altına yazılan "süt" de haber verilmeden kalkıyordu).
+   sonda olduğu gibi duruyorsa taban ondan öncesidir; (3) taban başta olduğu gibi duruyor ve sonrası, sözcükleriyle, tablonun baş ya da
+   son kısmıysa (tablonun sonu ya da başı silinmiş, sayıları ve işaretleri düzeltilmiş: besinEkTabloParcasi) taban aynı kalır, sonrası
+   yeni okumayla değişir; (4) geri kalan her durumda (ikisi de değişmiş; tablonun altına, yanına, içine ya da yerine sözcük yazılmış;
+   tablonun ortası silinmiş) neyin tablo olduğu bilinemez: metne dokunulmaz, bu fotoğrafın okumaları bundan sonra yeniden çekilen tablo
+   gibi formda onaya gelir (E.yeniden; besinYenidenOku). Yeniden okuma böylece kullanıcının tablo kısmına yazdığı sözcüğü silmez
+   (tablonun altına yazılan "süt" de haber verilmeden kalkıyordu); tek sınırı besinEkTabloParcasi'nın açıklamasındadır.
    Köken (kural 1): yeni okuma tablonun kökenini kendi kökeniyle değiştirir (okuKokTablo). Elle değişmiş metin tabanda kalıyorsa (ilk iki
    durum) önce tablonun o ana kadarki kökeni içeriğe katılır ve kalıcılaşır (okuKokKat): tabanda, doğrulanmamış okunmuş tablonun elle geri
    yapıştırılmış ya da çoğaltılmış kopyası kalmış olabilir ve doğrulanmış yeni okuma onu aklamamalı. Üçüncü durumda taban eklemenin yazdığı
@@ -201,7 +203,7 @@ function besinEkAyir(n){
   if(kutu===String(E.son).trim())return;
   if(!eski){kat();E.taban=kutu;E.elle=true}
   else if(i>=0&&kutu.slice(i)===eski&&(i===0||kutu.charAt(i-1)==="\n")){kat();E.taban=kutu.slice(0,i).trim();E.elle=true}
-  else if((kutu===t0||kutu.slice(0,t0.length+2)===t0+"\n\n")&&!besinEkYeniSoz(kutu.slice(t0.length),eski))E.taban=t0;
+  else if((kutu===t0||kutu.slice(0,t0.length+2)===t0+"\n\n")&&besinEkTabloParcasi(kutu.slice(t0.length),eski))E.taban=t0;
   else E.yeniden=true;
 }
 /* Metin elle değişti: içeriğin "okuma net değil" notu kalkar (js/arayuz_sonuc.js), tablo fotoğrafının bağında saklanan kopyası da (yoksa

@@ -266,10 +266,14 @@ $("metin").addEventListener("input",function(e){
 });
 /* Yazma beklemesindeki analiz hemen yapılır: ardından gelen iş (okunan tablo fotoğrafının metne eklenmesi, js/arayuz_sayfa.js fotoOku)
    ekrandaki metnin sonucuyla, kaydıyla ve barkod bağıyla çalışsın. Kullanıcı yazmayı sürdürüyor olabilir: bekleme baştan başlar, erken
-   çizilen bu sonuçta ve bekleme dolana dek çizilen sonuçlarda katkı önerisi kurulmaz (runBekliyor), süre dolunca çizilen sonuçta kurulur. */
-function runBekleyen(){if(RUN_T==null)return;clearTimeout(RUN_T);RUN_T=setTimeout(function(){RUN_T=null;run()},600);run()}
-/* Yazma sürüyor (analiz yazmanın bitmesini bekliyor): o sırada gelen yanıt (js/arayuz_barkod.js barkodEslestir) ve çizilen sonuç (barkodKatki)
-   katkı önerisini yarım metinle kurmaz, yazma bitince çizilen sonuca bırakır */
+   çizilen bu sonuçta ve bekleme dolana dek çizilen sonuçlarda katkı önerisi kurulmaz (runBekliyor). Süre yeni tuş gelmeden dolarsa sonuç
+   yeniden çizilmez (ekrandaki sonuç kutudaki metnin sonucudur; yeni tuş kendi beklemesini kurar ve o dolunca çizilir): yalnız ertelenen
+   katkı işleri yapılır (js/arayuz_barkod.js barkodErtelenen). Yeniden çizim gidemeyen tablonun "Yeniden dene" kartını, "tablo eklendi"
+   notunu ve açık düzeltme formunun döneceği düğmeyi koparıyordu (bağımsız inceleme 22.12.2026). */
+function runBekleyen(){if(RUN_T==null)return;clearTimeout(RUN_T);RUN_T=setTimeout(function(){RUN_T=null;if(typeof barkodErtelenen==="function")barkodErtelenen()},600);run()}
+/* Yazma sürüyor (analiz yazmanın bitmesini bekliyor): o sırada gelen yanıt (js/arayuz_barkod.js barkodEslestir) ve çizilen sonuç (barkodKatki,
+   barkodBesinKatki) katkı önerisini yarım metinle kurmaz; yazma bitince çizilen sonuca ya da, sonuç zaten çizilmişse, bekleme dolunca
+   barkodErtelenen'e bırakır */
 function runBekliyor(){return RUN_T!=null}
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde

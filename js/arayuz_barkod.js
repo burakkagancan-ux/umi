@@ -224,7 +224,7 @@ function barkodFoto(){
   if(!BARKOD)return;
   if(Date.now()-BARKOD.t>BARKOD_FOTO_SURE){BARKOD=null;return}
   BARKOD.foto=true;BARKOD.katki=false;
-  ["icerik","ek","soru","cevap","besinSoru","besinCevap","gonderim"].forEach(function(k){BARKOD[k]=null});   // yeni içerik fotoğrafı: baştan
+  ["icerik","ek","tablo","soru","cevap","besinSoru","besinCevap","gonderim"].forEach(function(k){BARKOD[k]=null});   // yeni içerik fotoğrafı: baştan
 }
 /* Bekleyen (bulunamayan) barkod oturum deposunda: kamera açılırken sayfa yeniden yüklenirse barkodGeriAl geri getirir */
 function barkodBekleYaz(){try{sessionStorage.setItem(BARKOD_BEKLE,JSON.stringify({kod:BARKOD.kod,ad:BARKOD.ad,kat:BARKOD.kat||[],tur:MODE,t:BARKOD.t,aranamadi:!!BARKOD.aranamadi}))}catch(e){}}
@@ -291,40 +291,71 @@ function barkodBesinBag(tx){
   return BARKOD.foto&&!BARKOD.icerik&&String(tx||"").trim()?BARKOD:null;
 }
 /* Besin tablosu metne eklendi (js/arayuz_besin.js besinEkUygula; eski: tablodan önce ekranda duran metin(ler), taban: tablonun eklendiği metin).
-   İçerik katkısının metni tablosuz kalır: fotoğraftan okunan üründe içerik tabandır; taban içeriğin kendisi ya da içerik + önceki tablolarsa
-   (ikinci tablo fotoğrafı ve onun yeniden okuması: taban, bağlı metnin içerikle başlayan baş kısmıdır) içerik değişmez. Yalnız bağlı metnin
-   kendisi sayılırken ikinci fotoğraf yeniden okununca ilk tablonun metni içerik katkısına giriyordu (bağımsız inceleme 22.12.2026).
+   İçerik katkısının metni tablosuz kalır: fotoğraftan okunan üründe içerik, tabanın sonunda duran önceki tablo fotoğraflarının metni
+   (BARKOD.tablo'nun bölümleri: ikinci tablo fotoğrafı ve onun yeniden okuması; barkodTabloBasi) çıkınca kalandır. BARKOD.tablo: içerikten
+   sonra eklenmiş tablo metni (fotoğraflar arasında boş satır); metin sonradan elle bozulsa da saklı kalır (barkodIcerikAyir), yeni içerik
+   fotoğrafında silinir (barkodFoto). Tabanı içerikle ya da bağlı metinle (BARKOD.ek) karşılaştırmak yetmiyordu: ikinci fotoğraf yeniden okununca, ya da
+   metni kısmen silinip yeniden okununca, ilk tablo fotoğrafının metni içerik katkısına giriyordu (bağımsız incelemeler 22.12.2026).
    Sonradan eşleştirmede ad araması sürerken içerik henüz atanmamıştır (barkodSonra atar): tablo o sırada gelirse de bağlanır (yoksa içerik
    sorusu tabloyu da içerik diye yolluyordu). İçerik değiştiyse yanıtlanmamış soru yeni metin için yeniden kurulur. */
 function barkodBesinEk(eski,ek,taban){
   var B=BARKOD;if(!B)return;
   if(!(B.foto&&B.icerik==null)&&!eski.some(barkodEkranda))return;
-  if(B.foto){
-    var tb=String(taban||"").trim(),ic=B.icerik;
-    if(ic==null||(tb!==ic&&!(!!B.ek&&tb.slice(0,ic.length)===ic&&B.ek.slice(0,tb.length)===tb))){if(ic!=null&&!B.cevap){B.katki=false;B.soru=null;B.uygunDegil=null}B.icerik=tb}
-  }
   B.ek=String(ek||"").trim();
+  if(!B.foto)return;
+  var tb=String(taban||"").trim(),i=barkodTabloBasi(tb,B.tablo),ic=i>0&&tb.slice(0,i).trim()||tb;
+  if(B.icerik!=null&&B.icerik!==ic&&!B.cevap){B.katki=false;B.soru=null;B.uygunDegil=null}
+  B.icerik=ic;
+  B.tablo=B.ek.length>ic.length&&B.ek.slice(0,ic.length)===ic?B.ek.slice(ic.length).trim()||null:null;
 }
-/* tx'in sonu, sayıları dışında kt ile aynıysa o son kısmın tx'te başladığı yer (satır başı), değilse -1. Rakam, virgül ve nokta
-   karşılaştırılmaz: tablodaki sayılar elle düzeltilmiş olabilir. Yeni bir sözcük yazılmışsa (tablonun içine, altına) tutmaz. */
+/* tx'in sonu, harfleriyle, kt ile aynıysa o son kısmın tx'te başladığı satırın başı, değilse -1. Yalnız harfler karşılaştırılır: tablodaki
+   sayılar, işaretler ve boşluklar elle düzeltilmiş olabilir (yalnız rakam, virgül ve nokta atlanırken tabloya yazılan tek bir "<" ya da "%"
+   tablonun tamamını içerik katkısına sokuyordu). Tabloya (içine, altına, ilk satırının başına) harf yazılmış ya da tablodan harf silinmişse
+   tutmaz. Tablo, ilk harfinin durduğu satırın başında başlar; kt harfsiz satırlarla (yalnız sayı) başlıyorsa tx'te o kadar harfsiz satır
+   da tablonundur. */
 function barkodSonTablo(tx,kt){
-  var i=tx.length,j=kt.length,sayi=function(c){return c>="0"&&c<="9"||c===","||c==="."};
+  var H=/[\p{L}\p{M}]/u,i=tx.length,j=kt.length,ilk=-1;
   for(;;){
-    while(j>0&&sayi(kt.charAt(j-1)))j--;
-    while(i>0&&sayi(tx.charAt(i-1)))i--;
+    while(j>0&&!H.test(kt.charAt(j-1)))j--;
     if(j===0)break;
+    while(i>0&&!H.test(tx.charAt(i-1)))i--;
     if(i===0||tx.charAt(i-1)!==kt.charAt(j-1))return -1;
-    i--;j--;
+    i--;j--;ilk=j;
   }
-  return i>0&&tx.charAt(i-1)==="\n"?i:-1;
+  if(ilk<0)return -1;   // harfsiz metin tablo diye tanınmaz
+  var s=tx.lastIndexOf("\n",i-1)+1;
+  if(H.test(tx.slice(s,i)))return -1;   // tablo satır başında değil (önünde harf var)
+  for(var n=(kt.slice(0,ilk).match(/\n/g)||[]).length;n>0&&s>0;n--){
+    var o=tx.lastIndexOf("\n",s-2)+1;
+    if(H.test(tx.slice(o,s)))break;
+    s=o;
+  }
+  return s>0?s:-1;   // öncesinde içerik yoksa ayrılacak bir şey de yok
 }
-/* Tablosu eklenmiş metin (BARKOD.ek = içerik + tablo) elle değişti; içerik katkısının metni tablosuz kalır: eklenen tablo sonda duruyorsa
-   (sayıları düzeltilmiş olabilir: barkodSonTablo) içerik ondan öncesidir. Döner: yeni içerik metni ya da null (tablo kısmına sözcük yazılmış
-   ya da tablo silinmiş: neyin tablo olduğu bilinemez, metnin tamamı içerik sayılır; kullanıcının tablonun altına yazdığı madde katkıdan düşmez). */
+/* tx'in sonunda eklenen tablo metninin (kt: BARKOD.tablo) tamamı ya da boş satırla ayrılmış bölümlerinden ardışık bir kısmı duruyorsa o
+   kısmın tx'te başladığı yer; yoksa -1. Bölüm: bir tablo fotoğrafının metni (fotoğraflar boş satırla eklenir) ya da o metnin boş satırla
+   ayrılmış parçası. Baştaki bölümler: sonraki tablo fotoğrafının metni silinmiş ya da o fotoğraf yeniden okunuyor (taban ondan öncesidir);
+   sondakiler: önceki tablo fotoğrafının (ör. tablo diye okunamayan ilk çekimin) metni kutudan silinmiş. En uzun olan seçilir. */
+function barkodTabloBasi(tx,kt){
+  if(typeof kt!=="string"||!kt)return -1;
+  var bas=[0],son=[],p=0;
+  while((p=kt.indexOf("\n\n",p))>=0){son.push(p);p+=2;bas.push(p)}
+  son.push(kt.length);
+  var en=-1;
+  for(var b=son.length-1;b>=0;b--)for(var a=0;a<bas.length&&bas[a]<son[b];a++){
+    var i=barkodSonTablo(tx,kt.slice(bas[a],son[b]));
+    if(i>0){if(en<0||i<en)en=i;break}   // aynı sonla daha kısa başlangıç daha geç başlar: bakılmaz
+  }
+  return en;
+}
+/* Tablosu eklenmiş metin elle değişti; içerik katkısının metni tablosuz kalır: eklenen tablo (BARKOD.tablo; harfleriyle: barkodSonTablo;
+   tamamı ya da ardışık bölümleri: barkodTabloBasi) sonda duruyorsa içerik ondan öncesidir. Döner: yeni içerik metni ya da null (tablo kısmına harf yazılmış ya da tablodan harf silinmiş:
+   neyin tablo olduğu bilinemez, metnin tamamı içerik sayılır; kullanıcının tablonun altına yazdığı madde katkıdan düşmez). Tablo metni
+   saklı kalır: yazarken araya giren çizimde ayrılamayan metin (silinen sözcük henüz yeniden yazılmadı, yazılan harf henüz silinmedi)
+   sonraki çizimde yine ayrılır. Yalnız bağlı metinden (BARKOD.ek) bulunurken 600 ms'lik tek bir duraksama bağı kalıcı koparıyor, son
+   metinde yalnız bir rakam değişmiş olsa da içerik katkısı tabloyu taşıyordu (bağımsız inceleme 22.12.2026). */
 function barkodIcerikAyir(tx){
-  var ic=BARKOD.icerik,ek=BARKOD.ek;
-  if(ic==null||!ek||ek.length<=ic.length||ek.slice(0,ic.length)!==ic)return null;
-  var kt=ek.slice(ic.length).trim(),i=kt?barkodSonTablo(tx,kt):-1;
+  var i=barkodTabloBasi(tx,BARKOD.tablo);
   return i>0?tx.slice(0,i).trim()||null:null;
 }
 /* Her analizden sonra (run) çağrılır: kaynak kartı, geçmişte ürün adı, katkı önerisi */
@@ -493,8 +524,12 @@ function barkodGonderimCiz(B,yer){
         // Ürün değişti ya da köken kapandı: istek yollanmaz, kart kalkar (sonuçsuz "Yeniden dene" döngüsü olmasın). Kart saklanır: köken
         // yeniden açılırsa (aynı tablo fotoğrafı doğrulanmış okunursa) sonraki çizimde yerine konur (barkodGonderimYerles).
         if(B!==BARKOD||barkodSupheli()){if(G.kart)G.kart.remove();return}
-        var no=barkodKokNo();   // başka kökende hazırlanmış parça (olağan akışta kalmaz: yeni okuma gönderimi sıfırlar) yollanmaz, düşer
-        ["urun","besin"].forEach(function(ad){var p=G[ad];if(!p||p.durum!=="hata")return;if(p.no!==no)delete G[ad];else barkodParcaYolla(B,ad)});
+        // Başka kökende hazırlanmış parça (olağan akışta kalmaz: yeni okuma gönderimi sıfırlar) yollanmaz, düşer. Gidemeyen tablo da
+        // ekrandaki gönderilebilir tablo değilse düşer (tercih "kaydetme"ye çevrilip tablo formda düzeltilmiş, yoldayken düzeltilen tablonun
+        // isteği sonradan düşmüş, metin değişmiş ama henüz çizilmemiş olabilir): "Yeniden dene" ekranda olmayan tabloyu yollamaz. Başka
+        // türe geçilmişse tablo ekranda değildir ama değişmemiştir de (barkodBesinKatki orada dokunmaz): ilk gönderimdeki gövde gider.
+        var no=barkodKokNo(),tb=MODE==="gida"?JSON.stringify(barkodBesinAl()||null):null;
+        ["urun","besin"].forEach(function(ad){var p=G[ad];if(!p||p.durum!=="hata")return;if(p.no!==no||(ad==="besin"&&tb!=null&&p.iz!==tb))delete G[ad];else barkodParcaYolla(B,ad)});
         barkodGonderimCiz(B)};
       G.kart.appendChild(y);yeni.push(G.kart);
     }else if(b&&!b.soylendi&&!tk)yeni.push(el("div","res u bkaynak how",t("barkod.besin_gitti",{kod:B.kod})));
@@ -564,6 +599,7 @@ function barkodKatki(){
   // kurulmaz, "her zaman kaydet" tercihinde yarım metin gitmez; yazma bitince çizilen sonuçta kurulur (js/arayuz_sonuc.js runBekliyor)
   if(typeof runBekliyor==="function"&&runBekliyor())return;
   B.katki=true;B.uygunDegil=null;
+  barkodGonderimYerles(B);   // içerik değişip öneri baştan kurulurken de: gidemeyen tablonun kartı ("uygun değil" içerikte, tercih "her zaman") kayboluyordu
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;
   // İçerik listesine benzemiyorsa (ör. bütün paket okundu) ya da Worker sınırını (4000) aşıyorsa çaresi söylenir
@@ -661,6 +697,16 @@ function barkodKatkiYenile(){
   if(!$("sonuc").querySelector(".resbar")||!barkodEkranda(tx))return;
   if(B.foto)barkodKatki();
   barkodBesinKatki();
+}
+/* Yazma beklemesi yeni tuş gelmeden doldu; sonuç bekleme sürerken çizilmişti (js/arayuz_sonuc.js runBekleyen). O çizimlerde kurulmayan
+   katkı işleri sonuç yeniden çizilmeden tamamlanır: içerik önerisi, tablonun sorusu, bekleme sürerken dönen eşleştirme yanıtının notu ve
+   geçmişteki adı. Fotoğraftan okunan üründe barkodSonra yinelenebilir (not ve ad bir kez eklenir, kurulmuş soru yerinde kalır); bulunan
+   üründe kaynak kartı ikinci kez eklenmesin diye yalnız tablonun sorusu kurulur. */
+function barkodErtelenen(){
+  var B=BARKOD,tx=$("metin").value;
+  if(!B||!tx.trim()||!$("sonuc").querySelector(".resbar"))return;
+  if(B.foto)barkodSonra();
+  else if(barkodEkranda(tx))barkodBesinKatki();
 }
 /* Profilim: katkı tercihi (Sor / Her zaman kaydet / Kaydetme) */
 function barkodAyarKutusu(){

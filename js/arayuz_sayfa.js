@@ -268,7 +268,8 @@ var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,kok:{no:0,s:false,c:
    (22.12.2026'ya dek işaret metnin kendisine bağlıydı ve kutuda alt dize olarak aranıyordu: üç bozma turunda ve bağımsız incelemede metni
    değiştiren her yol ayrı bir sızıntı çıkardı.)
    s: içeriğe doğrulanmamış okuma karıştı (orta güven, "doğrulanamadı"); c: içerik cihazda okundu; ts, tc: eklenen besin tablosu fotoğrafının
-   son okuması için aynısı (aynı fotoğrafın çerçevesi değişip yeniden okununca yenilenir; yeni tablo fotoğrafı eklenince içeriğe katılır).
+   son okuması için aynısı (aynı fotoğrafın çerçevesi değişip yeniden okununca yenilenir; yeni tablo fotoğrafı eklenince ve, taban elle
+   değişmişse, aynı fotoğraf yeniden okununca içeriğe katılır: okuKokKat).
    no: köken numarası; katkı isteği hazırlandığı kökene bağlıdır (okuKatkiAcik).
    Köken yalnız kutunun tamamı başka kaynakla değişince yenilenir (okuKokYeni): içerik fotoğrafının okuması yazılınca (fotoOku yaz), barkodla
    bulunan ürün (barkodGoster), kayıtlı ürün (kayitSonuc) ya da eski tarama (sonAcHak) kutuya konunca ve sonuca dönüşte saklanan kökenle
@@ -277,7 +278,9 @@ var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,kok:{no:0,s:false,c:
    içerik fotoğrafının kökenini, sonradan eklenen tablolarınkiyle birlikte, ürüne katar (okuKokEkle; js/arayuz_barkod.js BARKOD_FOTO_KOK). */
 function okuKokYeni(s,c){OKU.kok={no:OKU.kok.no+1,s:!!s,c:!!c,ts:false,tc:false}}
 function okuKokTablo(s,c){OKU.kok.ts=!!s;OKU.kok.tc=!!c}
-function okuKokKat(){var k=OKU.kok;k.s=k.s||k.ts;k.c=k.c||k.tc;k.ts=k.tc=false}   // yeni tablo fotoğrafı ilk kez eklenirken (besinEkMetin): kutuda duran önceki tablonun metni artık tabanın parçası
+// Tablonun kökeni içeriğe katılır ve kalıcılaşır: yeni tablo fotoğrafı ilk kez eklenirken (besinEkMetin: kutuda duran önceki tablonun metni
+// artık tabanın parçası) ve aynı fotoğraf yeniden okunurken taban elle değişmiş metinden bulunduysa (besinEkAyir 1. ve 2. durum)
+function okuKokKat(){var k=OKU.kok;k.s=k.s||k.ts;k.c=k.c||k.tc;k.ts=k.tc=false}
 /* Başka bir okumanın kökeni bu ürüne katılır, hiçbir bayrağı açmaz (ters sıra, barkodEslestir: eşleşen metin son içerik fotoğrafının
    metnidir; o ürüne sonradan eklenen tablonun bayrağı da gelir). Bilinmeyen köken kapalıdır. */
 function okuKokEkle(k){var o=OKU.kok;if(!k||k.s!==false||k.ts===true)o.s=true;if(!k||k.c!==false||k.tc===true)o.c=true}
