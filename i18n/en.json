@@ -315,6 +315,8 @@
  "gizlilik.6_uygulama": "Separately from Google Analytics, anonymous daily totals are also counted on Umi's own server: how many devices opened the app, how many opened it for the first time, how many scans were made (food, cosmetics or cleaning; by photo or barcode) and how many devices came back 7 and 30 days after first use. For this, only the day of first use is kept on this device. No identifier, product, text read, barcode number or IP address is written on this server. You can turn this off in My Profile > Settings > Anonymous Usage Count.",
  "gizlilik.7": "To share Google readings fairly, each network is limited to a set number of readings per day. For this, the server stores a short trace derived from your IP address and the date with a secret key, together with that day's reading count. Your IP address is not stored, it cannot be recovered from the trace, and traces from different days cannot be linked; records older than yesterday are deleted.",
  "gizlilik.baslik": "Privacy: What happens to your photo?",
+ "gizlilik.politika": "Privacy policy",
+ "gizlilik.destek": "Support",
  "kanser.baslik": "Substance That May Be Carcinogenic",
  "kanser.gida_not": "Based on the IARC classification (Group 2A probably, 2B possibly carcinogenic). The risk cannot be calculated because the amount is not on the label.",
  "kanser.hakkinda": "About the carcinogenic substance",

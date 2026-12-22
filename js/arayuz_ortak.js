@@ -10,6 +10,9 @@ function $(i){return document.getElementById(i)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 /* Sonuç ekranından ve Profilim'den yöntem sayfasına bağlantı (E-01) */
 function yontemBag(cls,anahtar){var a=el("a",cls||"yontem-bag",t(anahtar||"yontem.bag"));a.href="yontem.html";return a}
+/* Mağaza belgesindekiyle aynı adresler (test/magaza_metinleri.py denetler) */
+var UMI_SAYFA={gizlilik:"https://littlehazelnut.com/umi/gizlilik/",destek:"https://littlehazelnut.com/umi/destek/"};
+function disBag(cls,anahtar,adres){var a=el("a",cls,t(anahtar));a.href=adres;a.target="_blank";a.rel="noopener";return a}
 /* Özet kartının satırı (gıda, kozmetik, temizlik; 17.10.2026): üstte ad, altında değer (telefonda dar iki sütun 4-5 satıra kırılıyordu). Değerin düzeyi
    (r/o uyarı, y dikkat) adın önünde sonuç kartlarındaki renk + şekil simgesiyle; ekran okuyucuya düzeyin adı metin olarak. Değer metni yazı renginde, kalın. */
 function ozetSatir(d,label,val,cls){

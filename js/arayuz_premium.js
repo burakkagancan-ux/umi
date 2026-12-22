@@ -74,7 +74,8 @@ function premiumAc(neden,ret){
   var dv=el("button","premal",t("prem.devam"));dv.type="button";dv.disabled=true;cta.appendChild(dv);
   var gy=el("button","alt premgy",t("prem.geri_yukle"));gy.type="button";gy.disabled=magazaYok;b.appendChild(gy);
   b.appendChild(el("p","premkos",t("prem.kosul")));
-  var ea=document.createElement("a");ea.href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";ea.target="_blank";ea.rel="noopener";ea.className="premlink";ea.textContent=t("prem.eula");b.appendChild(ea);
+  var yb=el("div","premyasal");yb.appendChild(disBag("premlink","prem.eula","https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"));
+  yb.appendChild(disBag("premlink","gizlilik.politika",UMI_SAYFA.gizlilik));b.appendChild(yb);   // abonelik satan ekranda koşullar ve gizlilik birlikte (denetim IOS-02)
   function ciz(){
     Object.keys(btns).forEach(function(p){var r=btns[p],on=p===secili;r.setAttribute("aria-checked",on?"true":"false");r.tabIndex=on?0:-1;r.classList.toggle("on",on);
       var o=teklif&&teklif[p];r._fy.textContent=o&&o.fiyat?o.fiyat:""});

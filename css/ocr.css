@@ -228,6 +228,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .profuyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
 .plist .sorumlu{margin:0;padding:0 16px;border-top:0;font-size:13px}.plist .sorumlu p{margin:0 0 8px;color:var(--mute)}
 .plist details.gzp{padding:0 16px;font-size:13px;color:var(--mute)}.plist details.gzp ul{margin:0 0 12px;padding-inline-start:18px}.plist details.gzp li{margin:4px 0}
+.gzbag{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 8px}.gzbag a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ok)}
 /* Profilim renkleri (14.10.2026, kullanıcı isteği: "biraz daha renkli"): her kısayol ve bölüm kendi renginde; risk renkleri (kırmızı, turuncu, sarı) kullanılmaz; Aylık Özetim kahve (22.10.2026, kullanıcı seçimi: Eklediklerim ile aynı camgöbeğiydi) */
 #pd{--c-kay:#004F46;--b-kay:#E6EDEC;--c-roz:#4F4086;--b-roz:#EDECF3;--c-ekl:#007190;--b-ekl:#E6F1F4;--c-top:#005B8D;--b-top:#E6EFF4;--c-uy:#8C4C62;--b-uy:#F4EDEF;--c-ki:#005B8D;--b-ki:#E6EFF4;--c-ay:#71502F;--b-ay:#F1EEEA;--c-hk:#525C64;--b-hk:#ECEDEB}
 #kayitbar{--c:var(--c-kay);--b:var(--b-kay)}#rozetbar{--c:var(--c-roz);--b:var(--b-roz)}#eklebar{--c:var(--c-ekl);--b:var(--b-ekl)}#toplulukbar{--c:var(--c-top);--b:var(--b-top)}#aylikbar{--c:var(--c-ay);--b:var(--b-ay);grid-column:1/-1}
@@ -418,7 +419,7 @@ body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giri
 .premgy{width:100%}
 .premdur{margin:0;font-size:13px;color:var(--red)}.premdur:empty{display:none}
 .premkos{margin:0;font-size:11.5px;color:var(--mute)}
-.premlink{font-size:12px;color:var(--ok)}
+.premyasal{display:flex;flex-wrap:wrap;gap:0 18px}.premlink{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--ok)}
 .premkalan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .premkalan .premkalanb{min-height:36px;padding:4px 10px;font-size:12.5px}
 .pb-ai{--c:var(--ok);--b:var(--okbg)}

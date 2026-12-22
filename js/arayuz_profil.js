@@ -211,7 +211,9 @@ function buildProfile(){
     // gizlilik.7: ağ başına günlük Google okuma sınırının izi (C-19). Uygulamada cihaz içi okuma (köprü varsa) ve Google Analytics izni anlatılır
     if(k==="gizlilik.1"&&typeof yerelKopru==="function"&&yerelKopru())k="gizlilik.1_uygulama";
     if(typeof faEklenti==="function"&&faEklenti())k={"gizlilik.4":"gizlilik.4_uygulama","gizlilik.6":"gizlilik.6_uygulama"}[k]||k;
-    gl.appendChild(el("li",null,t(k)))});gk.appendChild(gl);hk.appendChild(gk);
+    gl.appendChild(el("li",null,t(k)))});gk.appendChild(gl);
+  var gb=el("p","gzbag");gb.appendChild(disBag(null,"gizlilik.politika",UMI_SAYFA.gizlilik));gb.appendChild(disBag(null,"gizlilik.destek",UMI_SAYFA.destek));gk.appendChild(gb);   // denetim IOS-02
+  hk.appendChild(gk);
   var yb=yontemBag("pbag","yontem.baslik"),yo=el("span","ok","›");yo.setAttribute("aria-hidden","true");yb.appendChild(yo);hk.appendChild(yb);   // E-01: renk ölçütleri, kaynak sırası, neyi yapmadığımız
   box.appendChild(el("p","mut pcihaz",t("profil.cihazda")));
   updProfSum();

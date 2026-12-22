@@ -301,6 +301,8 @@
  "gizlilik.6": "Uygulamayı geliştirmek için yalnızca günlük toplamlar sayılır: kaç cihazın uygulamayı açtığı, kaçının ilk kez açtığı, kaç tarama yapıldığı (gıda, kozmetik ya da temizlik; fotoğrafla ya da barkodla) ve ilk kullanımdan 7 ve 30 gün sonra kaç cihazın geri döndüğü. Bunun için bu cihazda yalnızca ilk kullanım günü tutulur. Sunucuya kimlik, ürün, okunan metin, barkod numarası ya da IP adresi yazılmaz. Profilim > Ayarlar > Anonim Kullanım Sayımı'ndan kapatabilirsiniz; tarayıcınızda izlenme karşıtı ayar (Global Privacy Control ya da Do Not Track) açıksa hiç sayılmaz.",
  "gizlilik.6_uygulama": "Ayrıca Umi'nin kendi sunucusunda, Google Analytics'ten bağımsız olarak kimliksiz günlük toplamlar sayılır: kaç cihazın uygulamayı açtığı, kaçının ilk kez açtığı, kaç tarama yapıldığı (gıda, kozmetik ya da temizlik; fotoğrafla ya da barkodla) ve ilk kullanımdan 7 ve 30 gün sonra kaç cihazın geri döndüğü. Bunun için bu cihazda yalnızca ilk kullanım günü tutulur. Bu sunucuya kimlik, ürün, okunan metin, barkod numarası ya da IP adresi yazılmaz. Profilim > Ayarlar > Anonim Kullanım Sayımı'ndan kapatabilirsiniz.",
  "gizlilik.baslik": "Gizlilik: Fotoğrafınıza ne oluyor?",
+ "gizlilik.politika": "Gizlilik politikası",
+ "gizlilik.destek": "Destek",
  "kanser.baslik": "Kanserojen Olabilecek Madde",
  "kanser.gida_not": "IARC sınıflandırmasına göre (Grup 2A muhtemelen, 2B olası kanserojen). Miktar etikette yazmadığı için risk hesaplanamaz.",
  "kanser.hakkinda": "Kanserojen madde hakkında bilgi",
