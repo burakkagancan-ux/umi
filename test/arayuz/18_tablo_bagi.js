@@ -6,6 +6,7 @@ const {KOD,IC,tablo,oku,SORU,IZIN,ek}=O;
 const IC2='İçindekiler: Buğday unu, şeker, palm yağı, emülgatör (E322).';   // R3'ün içeriği: tabloda geçen sözcüklerden yalnız "yağ" var
 const EK='Kampanya kodu Zortbulus hediye çekilişi';   // tablo olarak ayrıştırılamayan okuma
 const UYGUNSUZ='ABC GIDA SAN. TİC. A.Ş.\nSerin yerde saklayınız\nMüşteri hattı\nParti no\nÜretim yeri\nİçindekiler: palm yağı';   // özeti var, katkıya uygun içerik listesi değil
+const TABLOSORU=/Bu ürünün besin tablosunu başka kullanıcılar için kaydedelim mi\?/;
 const UYGUNDEGIL=/içerik listesine benzemiyor/,EKLENDI=new RegExp('Besin tablosu barkodla \\('+KOD+'\\) kaydedildi');
 
 module.exports=async a=>{
@@ -111,6 +112,17 @@ module.exports=async a=>{
       const k=await cevir(p,yap);ok(k===bekle+'\n\n'+tablo(450),m('ön koşul: kutu beklenen değil: '+k.slice(0,160)));
       if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===bekle,m('/urun metni beklenen değil: '+g.slice(0,200)))}
     });
+
+  // E2. Barkodla bulunan üründe yazarken okunan tablonun sorusu bekleme dolunca kurulur; kaynak kartı ikinci kez eklenmez, sonuç yeniden çizilmez
+  await durum('E2 bulunan üründe yazarken tablo',{urun:{bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC},kopru:{metinOku:[asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');
+    await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await dondur(p);await yaz(p,'palm','palmm');await yaz(p,'palmm','palm');await birak(p,'metinOku');
+    ok(await yokla(p,()=>/450 kcal/.test(document.getElementById('metin').value)&&!!document.querySelector('#sonuc .res.besin')),m('ön koşul: tablo kutuya eklenmedi'));
+    ok(!await yokla(p,yazan,R(SORU),800),m('bekleme dolmadan soru çizildi'));await p.evaluate(()=>{window.__bk=document.querySelector('#sonuc .res.besin')});await doldur(p);
+    ok(await yazili(p,TABLOSORU),m('bekleme dolunca tablo sorusu kurulmadı'));
+    const s=await p.evaluate(([s,f])=>({soru:[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,kaynak:[...document.querySelectorAll('#sonuc .bkaynak button')].filter(b=>b.textContent==='Etiketin fotoğrafıyla doğrula').length,ayni:document.querySelector('#sonuc .res.besin')===window.__bk}),R(SORU));
+    ok(s.soru===1,m('katkı sorusu '+s.soru+' tane'));ok(s.kaynak===1,m('kaynak kartı '+s.kaynak+' tane'));ok(s.ayni,m('besin kartı yeniden çizildi'));
+  });
 
   suzgecDenetle();
 };
