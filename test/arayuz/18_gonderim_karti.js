@@ -88,5 +88,24 @@ module.exports=async a=>{
     ok(!await adet(p,NOT),m('tablo gittiği halde "yeniden gönderilmedi" yazıldı'));
   });
 
+  // F4. "Yeniden dene" hiçbir şey yollamadan kartı kaldırınca nedeni kartın yerine yazılır, odak nottadır, durum satırına dokunulmaz; not sonraki çizimde kalkar
+  await durum('F4 yollanmayan tablonun notu',{izin:'evet',besin:[503,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await bulunanGitmedi(p,w);await tercihVeTablo(p);await tekrarBekle(p);dilim(w);await yerTut(p);
+    await tekrar(p).first().focus();ok(/Yeniden dene/.test(await odak(p)),m('ön koşul: odak düğmede değil'));await p.keyboard.press('Enter');
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+    await duzelt(p,'Protein 6','Protein 7');ok(!await adet(p,NOT),m('not sonraki çizimde kalkmadı'));
+  });
+  await durum('F4 İngilizce arayüz',{ilk:{dil:'en'},izin:'evet',besin:[503,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloDugme(p,EN['besin.foto_ekle']);await okunan(p,'450 kcal');
+    const b=gonderKart(p).getByRole('button',{name:EN['ocr.tekrar'],exact:true});await b.waitFor({timeout:8000});await tercihVeTablo(p,[EN['barkod.ayar_baslik'],EN['besin.duzelt'],EN['besin.form.kaydet']]);
+    dilim(w);await yerTut(p);await b.click();ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT_EN);
+  });
+  // Durum satırında okuma hatasının düğmesi varken: o düğme ve ileti yerinde kalır
+  await durum('F4 okuma hatası ekrandayken',{izin:'evet',besin:[503,200],google:[500],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95),{red:'okunamadi'}]}},async(p,m,w)=>{
+    await bulunanGitmedi(p,w);await tercihVeTablo(p);await tabloDugme(p,'Tablonun fotoğrafını yeniden çek');const hata=p.locator('.steylem button');await hata.waitFor({timeout:15000});await p.evaluate(()=>{window.__hata=document.querySelector('.steylem button')});
+    ok(await gonderKart(p).count()===1,m('ön koşul: okuma hatasından sonra gönderim kartı yok'));dilim(w);await yerTut(p);await gonderKart(p).getByRole('button').click({timeout:8000});
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);ok(await hata.isVisible()&&await p.evaluate(()=>window.__hata.isConnected),m('okuma hatasının düğmesi kalktı'));
+  });
+
   suzgecDenetle();
 };
