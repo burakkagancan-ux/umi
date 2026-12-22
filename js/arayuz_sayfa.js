@@ -98,7 +98,15 @@ var YEREL={yetenek:null,bozuk:false,taraKapali:false,secKapali:false,kaynak:null
 function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; model ısınır ve kendini sınar (ilk okuma beklemesin)
   var K=yerelKopru();if(!K)return;
   if(typeof K.durum==="function")Promise.resolve().then(function(){return K.durum()}).then(function(d){YEREL.yetenek=yerelYetenek(d)},function(){});
-  if(typeof K.isit==="function")Promise.resolve().then(function(){return K.isit({diller:yerelDiller(DIL.kod)})}).then(function(r){if(yerelBozuk(r))YEREL.bozuk=true},function(){});
+  if(typeof K.isit==="function")Promise.resolve().then(function(){return K.isit({diller:yerelDiller(DIL.kod)})}).then(function(r){if(yerelBozuk(r))yerelBozulduYaz()},function(){});
+}
+/* Sınama sonucu ilk okumadan sonra da gelebilir (modelin ilk yüklenmesi uzun sürebilir): ekrandaki cihaz metni artık doğrulanmış sayılmaz, notu
+   düşülür, katkıya gitmez. Süren okuma sonucu Google'a gider (fotoOku). */
+function yerelBozulduYaz(){
+  YEREL.bozuk=true;
+  if(!OKU.cihaz||$("metin").value.indexOf(OKU.cihaz.tx)<0)return;
+  OKU.suphe.push(OKU.cihaz);OKU.not=true;
+  if(!document.querySelector("#sonuc .okunot"))okuNot();
 }
 function fotoYerelMi(inp){
   var K=yerelKopru(),y=YEREL.yetenek;if(!K||!y||YEREL.bozuk)return false;
@@ -237,12 +245,13 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır, bekleyen işi (Google isteği,
    köprü beklemesi) bırakılır ve yeniden okunur. Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],t0:null,not:false,iptal:null};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],cihaz:null,t0:null,not:false,iptal:null};
 // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanmamış okuması (katkıya gitmez); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
 // not: "okuma net değil" notu gösterilir (orta güvenli cihaz okuması); iptal: süren okumanın bekleyen işini bırakır (yeni fotoğraf beklemesin)
 /* Kutudaki metin (ya da bir parçası) Google'la doğrulanmamış cihaz okuması mı: katkı (js/arayuz_barkod.js) buna bakar. dogrulanmadi yalnız son
    fotoğrafı anlatır; metin ise fotoğraf kalktıktan (kayıt, tür değişimi) ya da ürüne tablo fotoğrafı eklendikten sonra da kutuda durur ve
-   doğrulanmış sanılıp gönderiliyordu (bozma turu 21.12.2026). suphe: {n: fotoğraf (OKU.n), tx: o fotoğrafın doğrulanmamış metni} */
+   doğrulanmış sanılıp gönderiliyordu (bozma turu 21.12.2026). suphe: {n: fotoğraf (OKU.n), tx: o fotoğrafın doğrulanmamış metni};
+   cihaz: kutudaki son cihaz okuması, aynı biçimde (yerelBozulduYaz) */
 function okuDogrulanmadi(){
   var m=$("metin").value;
   return OKU.dogrulanmadi||OKU.suphe.some(function(s){return m.indexOf(s.tx)>-1});
@@ -275,6 +284,7 @@ function fotoOku(){
     // Tablo fotoğrafı içerik metninin yanına gelir: içeriğin notu ve "doğrulanmadı" bilgisi kalır. Yeniden çekilen tablonun metni kutuya yazılmaz.
     OKU.not=tablo?!!BESIN_EKLE.not||(yo==null&&!!not):!!not;
     OKU.suphe=tablo?OKU.suphe.filter(function(s){return s.n!==n}):[];
+    OKU.cihaz=kaynak==="c"&&sf&&yo==null?{n:n,tx:sf}:null;
     if(dogrulanmadi&&sf&&yo==null)OKU.suphe.push({n:n,tx:sf});
     if(yo!=null){OKU.okundu=true;ST.textContent=yo;return}
     var ek=besinEkMetin(n,tx);
@@ -352,8 +362,8 @@ function fotoOku(){
     var vazgec=new Promise(function(_,no){birak=no});isler.push(function(){birak(new Error("YEREL_BIRAK"))});
     yerelSureli(Promise.race([Promise.resolve().then(function(){if(!yk)ist.image=gorselB64();return K.metinOku(ist)}),vazgec]),YEREL_AYAR.sure).then(function(j){
       if(!gecerli())return;
-      var yol=yerelKarar(j);
-      if(yol==="zayif")return googleIle(t("ocr.dogrulaniyor"),yerelMetin(j),j);
+      var yol=YEREL.bozuk?"zayif":yerelKarar(j);   // okuma sürerken model kendini sınayamadı: metnine güvenilmez
+      if(yol==="zayif")return googleIle(t("ocr.dogrulaniyor"),YEREL.bozuk?null:yerelMetin(j),j);
       yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j,yol==="orta","c",yol==="orta");
     },function(){
       if(gecerli())return googleIle(t("ocr.okunuyor"),null,null);

@@ -10,6 +10,8 @@
 // S5: OCR_URL boşken (Tesseract yedeği) önizlemesi açılamayan fotoğraf okuyucuyu kilitlemez; Tesseract yerel kaynağı da okur.
 // S6: sonuç kaydırması: orta güvenli kozmetik okumasında liste geç yüklenirse de sonuç görünür alana gelir; çerçeve sürüklenirken gelen
 //   sonuç sayfayı parmağın altından kaydırmaz; geç yüklenen önizleme, kendisi kaydıran kullanıcıyı geri çekmez.
+// S7: modelin kendini sınaması (isit saglam:false) okumadan sonra gelirse ekrandaki cihaz metnine not düşülür ve metin katkıya gitmez; okuma
+//   sürerken gelirse o okuma Google'a gider. Sınama sağlamsa hiçbiri olmaz (kontrol).
 const {pngBoyut}=require('../kabul/_okuma_ortak.js');
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const FOTO=pngBoyut(1200,1600);
@@ -166,5 +168,26 @@ module.exports=async({br,B,opt,ok})=>{
     const y1=(await durum(p)).y;await p.mouse.move(180,300);await p.mouse.wheel(0,600);await olunca(async()=>(await durum(p)).y>y1+300);
     ac();await olunca(()=>p.evaluate(()=>document.getElementById('pre').naturalWidth>0));await bekleme(p,300);   // bekleme-bilerek: geri çekilMEdiği denetleniyor
     ok(await p.evaluate(()=>window.__geri)===0,'S6: geç yüklenen önizleme kaydıran kullanıcıyı sonucun başına çekmez');await ctx.close();
+  }
+  // S7
+  for(const saglam of [false,true]){
+    const {ctx,p,log}=await kur(br,B,opt,{izin:true,kopru:{isit:[{tut:1,ver:{saglam}}],tara:[F('a')],metinOku:[M(A,.95)]}});
+    await cek(p);await okundu(p,/Buğday/);
+    await p.evaluate(()=>window.__ac.isit());
+    if(saglam)await bekleme(p,300);   // bekleme-bilerek: notun ÇIKMADIĞI denetleniyor
+    else await olunca(()=>p.evaluate(()=>YEREL.bozuk));
+    ok((await durum(p)).not===!saglam,'S7: sınama '+(saglam?'sağlamsa not çıkmaz (kontrol)':'okumadan sonra bozuk gelirse not düşülür'));
+    await p.locator('.beslestir button').first().click();
+    await p.getByLabel('Barkod numarası').first().fill(KOD);await p.getByRole('button',{name:'Ara',exact:true}).click();
+    if(saglam)ok(await olunca(()=>log.urun===1),'S7 kontrol: sağlam okuma katkıya gider',log.urun);
+    else{await olunca(()=>p.evaluate(()=>/eşleş/.test(document.getElementById('st').textContent)));await bekleme(p);ok(log.urun===0,'S7: bozuk modelin metni katkıya gitmez',log.urun)}   // bekleme-bilerek: gitmediği denetleniyor
+    ok(!log.errs.length,'S7: sayfa hatası yok',log.errs.join());await ctx.close();
+  }
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{kopru:{isit:[{tut:1,ver:{saglam:false}}],tara:[F('a')],metinOku:[M(A,.95,{tut:1})]},worker:[{j:{text:C}}]});
+    await cek(p);await olunca(()=>p.evaluate(()=>!!window.__ac.metinOku));
+    await p.evaluate(()=>window.__ac.isit());await olunca(()=>p.evaluate(()=>YEREL.bozuk));await p.evaluate(()=>window.__ac.metinOku());
+    ok(await okundu(p,/./)&&/fındık/.test((await durum(p)).metin)&&log.ocr===1,'S7: okuma sürerken bozuk gelirse sonuç Google\'dan alınır',(await durum(p)).metin);
+    await ctx.close();
   }
 };
