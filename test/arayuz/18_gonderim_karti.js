@@ -56,5 +56,18 @@ module.exports=async a=>{
     const n=await adet(p,'Besin tablosu barkodla ('+KOD+') kaydedildi')+await adet(p,'İçerik ve besin tablosu barkodla kaydedildi');ok(n===1,m('tablonun kaydedildiği '+n+' kez yazıyor'));
   });
 
+  // F2. Tablo fotoğrafı okunurken kutu boşaltılmışsa da tablo barkoda bağlanır: üstüne sonradan yazılan içerik katkıya tablosuz gider. İkiz: kutu boşaltılmadan
+  for(const bos of [true,false])await durum('F2 '+(bos?'okuma sürerken kutu boşaldı':'ikiz kutu boşalmadı'),{kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');if(bos)await bosalt(p);await birak(p,'metinOku');
+    await p.waitForFunction(()=>document.getElementById('metin').value.includes('450 kcal')&&!!document.querySelector('#sonuc .res.besin'),null,{timeout:15000});   // yalnız tabloda özet satırı yok: besin kartı beklenir
+    if(bos){ok((await kutu(p)).trim()===tablo(450),m('ön koşul: kutuda yalnız tablo yok: '+(await kutu(p)).slice(0,120)));
+      ok(!await gorulur(p,s=>document.getElementById('sonuc').textContent.includes(s),ICSORU,1200),m('kutuda içerik yokken içerik sorusu çıktı'));
+      await cizim(p,async()=>gir(p,IC+'\n\n'+(await kutu(p)).trim()))}
+    ok(await kutu(p)===IC+'\n\n'+tablo(450),m('ön koşul: kutu içerik + tablo değil'));
+    await soruKaydet(p,ICSORU);ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));
+    const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('/urun metni yalnız içerik değil: '+JSON.stringify(g).slice(0,220)));
+    ok(await nodeda(()=>giden(w,'/besin').length>0)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&kcal(giden(w,'/besin')[0])===450,m('tablo (450) bir kez gitmedi: '+istekler(w)));
+  });
+
   suzgecDenetle();
 };
