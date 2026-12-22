@@ -184,7 +184,7 @@ module.exports=async({br,B,opt,ok})=>{
     const gonder=()=>r.p.getByRole('button',{name:'Katkıyı yeniden gönder',exact:true});
     await r.oku(ICERIK);await r.kaydet();
     ok(await r.var_(HATA)&&await r.tekrar().count()===1&&await gonder().count()===0,'K9 ön koşul: katkı gidemedi, tek "Yeniden dene"');
-    const fc=r.p.waitForEvent('filechooser',{timeout:15000});await r.p.locator('#sonuc').getByRole('button',{name:/Galeriden ya da dosyadan/}).click();
+    const fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await r.p.locator('#sonuc').getByRole('button',{name:/Galeriden ya da dosyadan/}).click();
     await (await fc).setFiles({name:'t.png',mimeType:'image/png',buffer:png});
     ok(await olunca(()=>r.p.evaluate(()=>!!ST_EYLEM)),'K9 ön koşul: tablo fotoğrafı okunamadı');
     ok(await r.tekrar().count()===1&&await gonder().count()===1,'K9: aynı adda tek düğme: '+await r.tekrar().count()+'/'+await gonder().count());
