@@ -244,9 +244,9 @@ function runIc(){
     try{renderT(analyzeT(tx,TIDX,KIDX));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
-  if(!IDX&&BILESEN_YOK&&tx.trim()){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
-  if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
+  if(!IDX&&BILESEN_YOK){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
+  if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
   try{render(analyze(tx,IDX),BRANDS?findBrands(tx,BRANDS):[]);histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
   if(looksCleaning(tx))sonucUst(suggestCardT());
   else if(looksCosmetic(tx))sonucUst(suggestCard());

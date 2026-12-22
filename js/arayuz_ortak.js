@@ -73,10 +73,12 @@ var BILESEN_YOK=false,GLOAD=null;
 function loadDb(){
   if(IDX||GLOAD)return;
   BILESEN_YOK=false;setSt("gida",t("gida.yukleniyor"),false,true);
-  GLOAD=Promise.all([DB||getJsonDene(PATHS[0]).catch(function(){return getJson(PATHS[1])}),BDB||getJsonDene("data/bilesenler.json"),sozlukYukle(),ulkeBekle()]);
-  GLOAD.then(function(a){
-    GLOAD=null;DB=a[0];BDB=a[1];FLAGS=(DB.meta&&DB.meta.flags)||{};
-    IDX=buildIndex(DB,BDB);
+  // Biçimi bozuk dosya da "yüklenemedi" sayılır
+  GLOAD=Promise.all([getJsonDene(PATHS[0]).catch(function(){return getJson(PATHS[1])}),getJsonDene("data/bilesenler.json"),sozlukYukle(),ulkeBekle()]).then(function(a){
+    IDX=buildIndex(a[0],a[1]);DB=a[0];BDB=a[1];FLAGS=(DB.meta&&DB.meta.flags)||{};
+  });
+  GLOAD.then(function(){
+    GLOAD=null;
     setSt("gida",t("gida.yuklendi",{n:DB.ingredients.length,b:BDB.items.length}),true);
     buildProfile();
     // Liste gelmeden analiz istendiyse (metin kutusu doluyken açılış, Son Okutulanlar'dan erken dokunuş) "henüz yüklenmedi" yazısı takılı kalmasın

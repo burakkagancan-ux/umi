@@ -144,4 +144,14 @@ module.exports=async({br,B,opt,ok})=>{
     ok(/tam denetlenemedi/.test(await p.textContent('#sonuc')),'sözlük yok: gri kart');
     bozuk.alerjen_sozluk=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     ok(await p.waitForFunction(()=>!/tam denetlenemedi/.test(document.getElementById('sonuc').textContent),null,{timeout:8000}).then(()=>true,()=>false)&&await gecmis(p)===1,'bağlantı gelince sözlük yeniden istenir, kart kalkar, tek kayıt');await ctx.close()}
+
+  // 11) Biçimi bozuk liste (200 ile {}) de "yüklenemedi" sayılır; metin silinince eski kart yerine "önce metin" (bozma turu)
+  {const ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);let bozuk=true;
+    await p.addInitScript(()=>{localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR')});
+    await p.route('**/data/bilesenler.json',r=>bozuk?r.fulfill({status:200,contentType:'application/json',body:'{}'}):r.continue());
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>!document.getElementById('m-koz').disabled);await yazP(p,GIDA);
+    ok(await gor(p,KART,6000),'biçimi bozuk liste: kart çizilir');
+    await yazP(p,'');ok(/Önce metin girin/.test(await p.textContent('#sonuc')),'veri yokken boş metin: "önce metin": '+(await p.textContent('#sonuc')).slice(0,120));
+    await yazP(p,GIDA);bozuk=false;await tekrar(p).click({timeout:3000}).catch(()=>{});
+    ok(await gor(p,'#sonuc .resbar',6000)&&!errs.length,'biçimi bozuk liste düzelince sonuç gelir, sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
 };
