@@ -35,6 +35,15 @@ module.exports=async a=>{
     if(/tür/.test(y))await p.click('#m-gida');
     await cizim(p,()=>gir(p,x,'insertFromPaste')).catch(()=>{});ok(await kutu(p)===x,m('ön koşul: içerik kutuda değil'));await kapali(p,m,w,'içerik geri yazılınca ');
   });
+  // A3. Tablo fotoğrafı ekrandayken yeni tablo fotoğrafı istenip vazgeçildi, sonra ekrandaki fotoğrafın çerçevesi değişti: aynı sonuç
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('A3 vazgeçilen istek '+guven+ek(izin),{izin,kopru:{tara:[...O.FOTOLAR.slice(0,2),{ver:{iptal:true}}],metinOku:[oku(IC,guven),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p);await tabloEkle(p,450);const x=await kutu(p);if(guven<.9)await kapali(p,m,w,'vazgeçmeden önce ');
+    await tabloDugme(p,'Tablonun fotoğrafını yeniden çek');await p.waitForFunction(()=>sessionStorage.getItem('__say_tara')==='3');
+    await p.evaluate(()=>new Promise(r=>setTimeout(r,100)));   // köprünün "vazgeçildi" yanıtı işlensin (30 ms gecikmeli)
+    await p.click('#cropreset');const ezildi=await gorulur(p,()=>!/palm/.test(document.getElementById('metin').value),null,3000);
+    ok(!ezildi,m('tablo metni içeriğin yerine yazıldı: '+(await kutu(p)).slice(0,60)));if(guven>.9)return;
+    await cizim(p,()=>gir(p,x,'insertFromPaste')).catch(()=>{});ok(await kutu(p)===x,m('ön koşul: içerik kutuda değil'));await kapali(p,m,w,'içerik geri yazılınca ');
+  });
   // D1. Kapalıyken kaydedilen form değeri, ürün sonradan açılsa ve formda yeniden kaydedilse de gitmez; "Okunan değerlere dön" okunanı açar
   for(const izin of IZIN)await durum('D1 sınama dönmeden kayıt'+ek(izin),{izin,kopru:{isit:[{asili:true,ver:{saglam:true}}],metinOku:[oku(T(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
     await icerik(p,'450 kcal');await tabloYeniden(p,451);await formKaydet(p,451);ok(!giden(w).length,m('ön koşul: sınama dönmeden istek gitti'));
