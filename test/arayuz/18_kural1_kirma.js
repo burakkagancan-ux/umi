@@ -12,6 +12,14 @@ module.exports=async a=>{
   const icerikGitti=async(p,m,w,izin)=>{if(!izin){ok(await yazili(p,SORU),m('ön koşul: soru çıkmadı'));await kart(p,'Kaydet').first().click()}
     ok(await nodeda(()=>giden(w,'/urun').length>0),m('ön koşul: içerik gitmedi'))};
 
+  // A1. Doğrulanmamış tablonun çerçevesi değişti, yeniden okuma boş döndü, tablo metni geri yapıştırıldı: tablo hâlâ doğrulanmamıştır
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('A1 boş tablo okuması '+guven+ek(izin),{izin,google:[''],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),guven),oku('',0)]}},async(p,m,w,hazir)=>{
+    await icerik(p);await tabloEkle(p,450);const tam=await kutu(p);if(guven<.9&&!izin)await kapali(p,m,w,'boş okumadan önce ');
+    await p.click('#cropreset');await p.waitForFunction(x=>document.getElementById('metin').value.trim()===x&&!!document.querySelector('#sonuc .resbar'),IC);
+    await cizim(p,()=>gir(p,tam,'insertFromPaste'));ok(await kutu(p)===tam,m('ön koşul: tablo metni kutuda değil'));w.gov.length=0;
+    if(guven<.9){await yok(p,m,w,450);w.gov.length=0;await donus(p,hazir);return yok(p,m,w,450,'dönüşte ')}
+    if(!izin)await acikBesin(p,m,w,izin,450);   // "her zaman kaydet": aynı doğrulanmış tablo ilk okumada gitti
+  });
   // D1. Kapalıyken kaydedilen form değeri, ürün sonradan açılsa ve formda yeniden kaydedilse de gitmez; "Okunan değerlere dön" okunanı açar
   for(const izin of IZIN)await durum('D1 sınama dönmeden kayıt'+ek(izin),{izin,kopru:{isit:[{asili:true,ver:{saglam:true}}],metinOku:[oku(T(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
     await icerik(p,'450 kcal');await tabloYeniden(p,451);await formKaydet(p,451);ok(!giden(w).length,m('ön koşul: sınama dönmeden istek gitti'));
