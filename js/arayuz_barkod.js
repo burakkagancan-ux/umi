@@ -81,9 +81,6 @@ function barkodAra(kod,iz){
     // (ikinci bozma turu Y1: gömülü veride içerikli ürüne "yok" denip fotoğraf isteniyordu); en çok offAski
     if((r&&!r.icerikYok)||s.off||BARKOD_OFF||!BARKOD_OFF_YUK)return r;
     return barkodOffYukle(BARKOD_AYAR.offAski).then(function(v){if(!v)return r;s.off=barkodOffBul(v,kod);return barkodSec(s,sira)});
-  }).then(function(r){
-    if(r&&r.ad&&!r.icerikYok&&s.off&&s.off.ad&&!r.ad){r.ad=s.off.ad;r.marka=s.off.marka}
-    return r;
   });
 }
 /* Barkod bulundu: sırayla ara, sonucu göster */
@@ -266,16 +263,22 @@ function barkodGecmisAdi(ad){
   var e=histLoad().filter(function(x){return x.id===HCUR})[0];
   if(e&&histOtoNo(e.name))histRename(HCUR,ad.slice(0,60));
 }
+function barkodOffBag(db){
+  var dom={food:"world.openfoodfacts.org",beauty:"world.openbeautyfacts.org",products:"world.openproductsfacts.org"}[db]||"world.openfoodfacts.org";
+  var a=el("a",null,t("barkod.off_ad"));a.href="https://"+dom+"/product/"+BARKOD.kod;a.target="_blank";a.rel="noopener";return a;
+}
 function barkodKaynakKart(){
   var r=BARKOD.r,d=el("div","res u bkaynak");
   d.appendChild(el("div","t",barkodAd(r)||t("barkod.kod",{kod:BARKOD.kod})));
   var l=el("div","ln");
   if(r.kaynak==="off"){
-    var dom={food:"world.openfoodfacts.org",beauty:"world.openbeautyfacts.org",products:"world.openproductsfacts.org"}[r.db]||"world.openfoodfacts.org";
     l.appendChild(document.createTextNode(r.t?t("barkod.kaynak_off",{tarih:dilTarih(r.t,"gun")}):t("barkod.kaynak_off_tarihsiz")));
     l.appendChild(document.createTextNode(" "));
-    var a=el("a",null,t("barkod.off_ad"));a.href="https://"+dom+"/product/"+BARKOD.kod;a.target="_blank";a.rel="noopener";l.appendChild(a);
-  }else l.appendChild(document.createTextNode(r.dogrulandi?t("barkod.kaynak_urun_dogru",{n:r.sayi}):t("barkod.kaynak_urun")));
+    l.appendChild(barkodOffBag(r.db));
+  }else{
+    l.appendChild(document.createTextNode(r.dogrulandi?t("barkod.kaynak_urun_dogru",{n:r.sayi}):t("barkod.kaynak_urun")));
+    if(r.adOff){l.appendChild(document.createTextNode(" "+t("barkod.ad_off")+" "));l.appendChild(barkodOffBag(r.adOff))}   // INC-13: içerik katkıdan, ad OFF'tan
+  }
   d.appendChild(l);
   if(BARKOD.dil&&BARKOD.dil!==DIL.kod)d.appendChild(el("div","how",t("barkod.dil",{dil:barkodDilAdi(BARKOD.dil)})));
   d.appendChild(el("div","how",t("barkod.etiket_asil")));
@@ -434,7 +437,7 @@ function barkodDur(){
 function barkodZxYukle(){
   if(window.ZXing)return Promise.resolve(window.ZXing);
   if(BARKOD_ZX)return BARKOD_ZX;
-  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";s.onload=function(){ok(window.ZXing)};s.onerror=no;document.head.appendChild(s)});
+  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";s.onload=function(){ok(window.ZXing)};s.onerror=function(e){BARKOD_ZX=null;s.remove();no(e)};document.head.appendChild(s)});   // inemezse söz unutulur: sonraki deneme yeniden ister (INC-14)
   return BARKOD_ZX;
 }
 /* Çözücü: (kaynak: video, resim ya da tuval; tum: bütün yönler bir seferde, fotoğraf için) → barkod metni ya da null */

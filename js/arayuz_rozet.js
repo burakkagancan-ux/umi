@@ -5,7 +5,7 @@
 var ROZET_DEF=null,ROZET_DEF_SOZ=null,ROZET_SUZ="gida";
 function rzEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function rozetDefYukle(){
-  if(!ROZET_DEF_SOZ)ROZET_DEF_SOZ=fetch("data/rozetler.json").then(function(r){if(!r.ok)throw new Error("rozetler");return r.json()}).then(function(d){ROZET_DEF=d;return d});
+  if(!ROZET_DEF_SOZ)ROZET_DEF_SOZ=fetch("data/rozetler.json").then(function(r){if(!r.ok)throw new Error("rozetler");return r.json()}).then(function(d){ROZET_DEF=d;return d}).catch(function(e){ROZET_DEF_SOZ=null;throw e});   // inemezse söz unutulur: sonraki çağrı yeniden ister (INC-14)
   return ROZET_DEF_SOZ;
 }
 function rozetLoad(){try{return rozetNorm(depoJson("rozetler",null))}catch(e){return rozetBos()}}

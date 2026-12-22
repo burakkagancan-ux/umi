@@ -5,7 +5,7 @@ import {DIL, dilSayi, dilTarih, t, veriS} from "./ceviri.js";
 import {cmpProduct} from "./degerlendirme.js";
 import {histOtoNo} from "./karsilastir.js";
 import {PAYLAS_AYAR} from "./paylas_ayar.js";
-import {hzKisa} from "./temizlik.js";
+import {hzKisa, tInciEk, tMaddeAd} from "./temizlik.js";
 export var PAY_LBL=["risk.yok","risk.dikkat","risk.uyari"];   // çeviri anahtarları
 /* Tarih dile göre (Intl): "5 Ekim 2026", "5 Ekim 14:30" */
 export function payGun(ms){return dilTarih(ms,"gun")}
@@ -81,8 +81,8 @@ export function payFromK(res,S,K){
 export function payFromT(A,S){
   var items=[],L=function(l){return l==="red"?2:l==="yellow"?1:0},f=[];
   A.hazards.forEach(function(x){var l=L(x.h.level);items.push({name:x.code+" "+hzKisa(x.h),lvl:l})});   // ifadenin kendisi açıklayıcı; iki satıra tam yazılır
-  A.subs.forEach(function(x){var l=L(x.s.level);items.push({name:x.s.inci.length>1?t("tem.enzim_l",{l:x.s.inci.join(", ").toLowerCase()}):x.s.inci[0],lvl:l,why:l&&x.s.mix?t("pay.neden.gaz"):""})});
-  A.inci.forEach(function(x){items.push({name:x.name,lvl:0})});
+  A.subs.forEach(function(x){var l=L(x.s.level);items.push({name:tMaddeAd(x.s),lvl:l,why:l&&x.s.mix?t("pay.neden.gaz"):""})});
+  tInciEk(A).forEach(function(x){items.push({name:x.name,lvl:0})});
   if(A.signal)f.push(t("pay.olgu.kelime",{l:t(A.signal==="tehlike"?"kars.satir.tehlike_buyuk":"kars.satir.dikkat_buyuk")}));
   if(A.capsule)f.push(t("pay.olgu.kapsul"));
   return {mode:"tem",items:payUniq(items),unverified:0,allergens:S&&S.fragrance.length?S.fragrance.join(", "):"",facts:f,recog:null};

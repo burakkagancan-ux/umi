@@ -115,6 +115,8 @@ body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 .kback{margin:4px 0 0}
 .ic{display:inline-block;flex:0 0 auto;width:18px;height:18px;margin-inline-end:6px;vertical-align:-3px;background:no-repeat center/contain}
 .ic.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%231F4D3A'/%3E%3Cpath d='M7.5 16.5c0-5.2 3.4-8.6 9-9-.2 5.4-3.6 8.8-9 9z' fill='%23fff'/%3E%3Cpath d='M7.5 16.5l4.6-4.6' stroke='%231F4D3A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")}   /* doğal kaynaktan: yaprak (U6, 18.12.2026; onay işareti "güvenli" okunuyordu) */
+.ic.y{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5L23 21.5H1z' fill='%238A5A00'/%3E%3Cpath d='M12 9v6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.2' r='1.4' fill='%23fff'/%3E%3C/svg%3E")}   /* dikkat üçgeni ve altındaki uyarı dairesi: 18.12.2026'da yanlışlıkla silinmişti, geri geldi (UX-01; gerileme: test/arayuz/18_simge_yukleyici.js) */
+.ic.r{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23A4470B'/%3E%3Cpath d='M12 6.5v7' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.2' r='1.5' fill='%23fff'/%3E%3C/svg%3E")}
 .ic.u{border:2px dashed var(--notr);border-radius:50%}
 .ic.n{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%238A8F8B'/%3E%3Cpath d='M7.5 12h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
@@ -358,12 +360,14 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 .aykart{margin:0 0 10px}.aykart .aytur{display:flex;flex-wrap:wrap;gap:6px}.aykart .aydag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.aykart .aymad{display:flex;align-items:flex-start;gap:6px}.aykart .aymad>a,.aykart .aymad>span:not(.ic):not(.mut){flex:1;min-width:0;overflow-wrap:anywhere}.aykart .aymad .mut{font-size:12px;white-space:nowrap}.aynav .ayad:focus{outline:none}.aynav .ayad:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 /* UI/UX değerlendirmesi (17.12.2026): ana ekran açıklaması (U17), sonuca kaydırınca başlık kenara yapışmasın (U1), bulunamadı iletisi ve düzelt düğmesi (U11) */
 .sub.acik{margin:0 0 4px;font-size:13.5px}
+/* Ücretsizlik satırı (RF-04): açıklamanın altında tek cümle; sonuç ya da fotoğraf ekrandayken açıklamayla birlikte gizlenir */
+.sub.vaat{margin:0 0 4px;font-size:12.5px}
 #sonuch{scroll-margin-top:8px}
 #sonuc .bosmsg{margin:0 0 10px}#sonuc .okduzelt{min-height:44px;padding:8px 14px}
 
 /* Sonuç varken giriş bölümü tek satır "Yeni Tarama" çubuğu (18.12.2026, tasarım; UI/UX raporu "kapsam dışı": sonuç ekranı 3,2 ekran boyuydu,
    fotoğraf kartı + ikinci satır + bağlantılar sonucu aşağı itiyordu). .hero/.ikinci/.baglar display:contents: dört eylem aynı ızgarada */
-body:is(.sonuclu,.fotolu) .sub.acik{display:none}
+body:is(.sonuclu,.fotolu) :is(.sub.acik,.sub.vaat){display:none}
 body:is(.sonuclu,.fotolu) .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
 body:is(.sonuclu,.fotolu) .giris>.hero,body:is(.sonuclu,.fotolu) .giris>.ikinci,body:is(.sonuclu,.fotolu) .giris>.row.baglar{display:contents}
 body:is(.sonuclu,.fotolu) .giris>#cropwrap,body:is(.sonuclu,.fotolu) .giris>#cropbar,body:is(.sonuclu,.fotolu) .giris #ornek{grid-column:1/-1}

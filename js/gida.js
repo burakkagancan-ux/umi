@@ -280,7 +280,7 @@ export function analyze(text,idx){
 export function itAd(it){return it.isB?veriS(it.name,"b."+it.id+".ad"):veriS(it.primary_name,"e."+it.id+".ad",{en:it.name_en})}
 export function summarize(res,idx){
   var bm=idx.bmeta,upfE=bm.upf_e_categories||{};
-  var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],
+  var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],ban:[],
     life:{caffeine:[],alcohol:[],alcoholTrace:[],raw:[],honey:[],sweet:[],hyper:[],phe:[],pet:[]},
     sodium:{salt:[],hidden:[],saltOrd:null}};
   var LF=o.life;
@@ -292,6 +292,10 @@ export function summarize(res,idx){
       var it=idx.byId[id],bn=itAd(it),name=it.isB?bn:(it.id+" "+bn),fl=it.flags||[];
       if(r.neg){push(o.claims,t("gida.ozet.icermez",{ad:bn}));return}
       if(!it.isB&&it.reason&&/kanserojen/.test(it.reason)&&!/Grup 3/.test(it.reason))push(o.cancer,{name:name,may:r.may});   // maddenin kendisi IARC 1/2A/2B; benzoatların benzen notu (koşula bağlı) sayılmaz
+      if(!it.isB){   // Özet'in "Başka ülkede yasak" satırı (RF-05): AB ya da ABD bayrağı; aynı katkı iki adla yazılsa da bir kez
+        var bf=fl.filter(function(f){return f==="banned_eu"||f==="fda_banned"});
+        if(bf.length&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf});
+      }
       if(it.isB){
         if(r.aroma){
           fl.forEach(function(f){if(f.indexOf("allergen_")===0)al(f,"may",name+" (aroma)")});

@@ -126,7 +126,7 @@ function renderT(A){
   A.hazards.slice().sort(function(a,b){return TRANK[b.h.level]-TRANK[a.h.level]}).forEach(function(x){box.appendChild(hzCard(x))});
   notes.forEach(function(x){
     var s=x.s,sm=veriMetin(s.text,"t.madde."+s.id+".metin"),m=/^(.+?\.\s.+?\.)(\s[A-ZÇĞİÖŞÜ].*)?$/.exec(sm.s),vis=m?m[1]:sm.s,rest=m&&m[2]?m[2].trim():"";   // ilk iki cümle görünür, kalanı (i) arkasında
-    box.appendChild(infoCard(TCLS[s.level],s.inci.length>1?t("tem.enzim_l",{l:s.inci.join(", ").toLowerCase()}):s.inci[0],t(TLBL[s.level])+" · "+(s.kind==="koruyucu"?t("koz.ozet.koruyucu"):s.kind==="enzim"?t("tem.enzim"):s.kind),function(pn,d){
+    box.appendChild(infoCard(TCLS[s.level],tMaddeAd(s),t(TLBL[s.level])+" · "+(s.kind==="koruyucu"?t("koz.ozet.koruyucu"):s.kind==="enzim"?t("tem.enzim"):s.kind),function(pn,d){
       d.appendChild(vIsaret(el("div","ln",vis),sm));if(rest)pn.appendChild(vIsaret(el("div","ln",rest),sm));pn.appendChild(srcLinks(s.sources));
       s.inci.forEach(function(n){var a=tAnsBag(n,"ans",(s.inci.length>1?n+" · ":"")+t("tem.ansiklopedi"));if(a)pn.appendChild(a)});
     }));

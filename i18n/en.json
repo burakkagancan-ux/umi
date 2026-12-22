@@ -139,6 +139,7 @@
  "barkod.kisitli.urun_degil": "This barcode is reserved for coupons, receipts or examples; it does not identify a product.",
  "barkod.kisitli_durum": "{kod}: this barcode does not identify a product, so it was not looked up in the product database.",
  "barkod.not": "The barcode is only used to find the product. If the product is not found, we ask for a photo of the ingredient list.",
+ "barkod.ad_off": "Product name from:",
  "barkod.off_ad": "Open Food Facts (ODbL)",
  "barkod.yok_baslik": "This product is not in the database yet",
  "barkod.yok_durum": "{kod} not found. Take a photo of the ingredient list.",
@@ -488,7 +489,10 @@
   "one": "{n} product added.",
   "other": "{n} products added."
  },
- "kayit.yedek.fazla": "{n} older entries were not imported because of the limit ({s}).",
+ "kayit.yedek.fazla": {
+  "one": "{n} older entry was not imported because of the limit ({s}).",
+  "other": "{n} older entries were not imported because of the limit ({s})."
+ },
  "kayit.yedek.indir": "Download backup file",
  "kayit.yedek.not": "Saved products are stored only on this device. They are lost if browser data is deleted; you can download a backup file and restore it on another device. Your badges, and your contributor number if you have contributed barcodes, are included in the backup.",
  "kayit.yedek.okunamadi": "The file could not be read.",
@@ -699,9 +703,15 @@
   "one": "No caution signs in the {n} substance read.",
   "other": "No caution signs in the {n} substances read."
  },
- "pay.kart.olumlu_say_tem": "No caution signs in the {n} items of information read.",
+ "pay.kart.olumlu_say_tem": {
+  "one": "No caution signs in the {n} item of information read.",
+  "other": "No caution signs in the {n} items of information read."
+ },
  "pay.kart.olumlu_tem": "No statement with a specific warning",
- "pay.kart.taninma": "{n} of the {toplam} ingredients read were recognised.",
+ "pay.kart.taninma": {
+  "one": "{n} of the {toplam} ingredients read was recognised.",
+  "other": "{n} of the {toplam} ingredients read were recognised."
+ },
  "pay.kart.ust_gida": "FOOD · INGREDIENT SUMMARY",
  "pay.kart.ust_koz": "COSMETICS · INGREDIENT SUMMARY",
  "pay.kart.ust_tem": "CLEANING · INGREDIENT SUMMARY",
@@ -712,7 +722,10 @@
   "one": "{n} substance needs caution.",
   "other": "{n} substances need caution."
  },
- "pay.metin.var_tem": "{n} statement(s) or substance(s) need caution.",
+ "pay.metin.var_tem": {
+  "one": "{n} statement or substance needs caution.",
+  "other": "{n} statements or substances need caution."
+ },
  "pay.metin.yok": "no substance needing caution was found.",
  "pay.metin.yok_tem": "no statement or substance needing caution was found.",
  "pay.neden.adi": "Daily intake limit may be exceeded (EFSA)",
@@ -750,8 +763,14 @@
  "pay.olgu.seker": "Added sugar",
  "pay.olgu.seker_tur": "Added sugar ({n} types)",
  "pay.olgu.tatlandirici": "Contains sweeteners",
- "pay.ozet": "{n} of {toplam} substances need caution",
- "pay.ozet_tem": "{n} of {toplam} items need caution",
+ "pay.ozet": {
+  "one": "{n} of {toplam} substances needs caution",
+  "other": "{n} of {toplam} substances need caution"
+ },
+ "pay.ozet_tem": {
+  "one": "{n} of {toplam} items needs caution",
+  "other": "{n} of {toplam} items need caution"
+ },
  "pay.panoya": "The share text was copied to the clipboard.",
  "pay.paylasildi": "Shared.",
  "pay.slogan": "What's inside? Scan yours",
@@ -782,7 +801,10 @@
  "prem.kisa": "Family profiles, unlimited comparison and history",
  "prem.kisa_dugme": "See Premium",
  "prem.kosul": "Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period; manage them in your App Store account settings. Lifetime is a one-time payment.",
- "prem.kurucu": "Founder price: {n} seats left",
+ "prem.kurucu": {
+  "one": "Founder price: {n} seat left",
+  "other": "Founder price: {n} seats left"
+ },
  "prem.oz.aile": "Family profiles: up to {n} people",
  "prem.oz.gecmis": "Unlimited scan history",
  "prem.oz.kars": "Unlimited product comparison",
@@ -895,6 +917,7 @@
  "aylik.not": "Calculated only from scans on this device; nothing is sent to a server. The same product is counted once a month.",
  "sayfa.baslik": "Read Label",
  "sayfa.aciklama": "Checks label ingredients against official sources; it never gives approval.",
+ "sayfa.vaat": "Scanning and all warnings are free. No ads, no account needed.",
  "sayfa.henuz": "No analysis yet.",
  "sayfa.metin_ph": "The text that was read appears here. If you correct misread parts, the result updates automatically.",
  "sayfa.okunan": "Text Read",
@@ -986,7 +1009,10 @@
  "tem.ev.gaz.zehir": "toxic gas",
  "tem.ev.kaynak": "Source:",
  "tem.ev.kaynak_ad": "Turkish Ministry of Health, Healthy Cleaning Guide",
- "tem.ev.daha": "and {n} more saved products",
+ "tem.ev.daha": {
+  "one": "and {n} more saved product",
+  "other": "and {n} more saved products"
+ },
  "ulke.ad.tr": "Türkiye",
  "ulke.ad.us": "United States",
  "ulke.ad.gb": "United Kingdom",
@@ -1072,7 +1098,10 @@
  "ulke.tr.marka.baslik": "Similar Brand Name on the Türkiye Ministry List",
  "ulke.tr.marka.gor": "See on the list",
  "ulke.tr.marka.not": "The Turkish Ministry of Agriculture and Forestry list is by product and batch. The same name appearing does not mean this product is on the list; compare the product name and batch number.",
- "ulke.tr.marka.satir": "The name “{ad}” appears in {n} entries on the list. ",
+ "ulke.tr.marka.satir": {
+  "one": "The name “{ad}” appears in {n} entry on the list. ",
+  "other": "The name “{ad}” appears in {n} entries on the list. "
+ },
  "ulke.tr.tgk_adi": "Name in the Turkish Food Codex: ",
  "ulke.yok.zehir": "If poisoning is suspected, call the poison control centre or emergency number in your country.",
  "veri.cevrilmedi": "not yet translated",

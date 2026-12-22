@@ -58,6 +58,7 @@ function summaryCard(S,res){
   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
   if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um}));
   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
+  if(S.ban.length)row(t("koz.ozet.baska_ulke"),S.ban.map(function(b){return b.name+" ("+b.f.map(function(f){return veriS(FLAGS[f]||f,"e.bayrak."+f)}).join(" · ")+")"}).join(", "),"r");
   if(S.cancer.length)row(t("gida.ozet.kanser"),S.cancer.map(function(c){return typeof c==="string"?c:c.name}).join(", "),"r");
   if(u.length)d.appendChild(el("div","how upfnote",t("gida.ozet.upf_not")));
   return d;

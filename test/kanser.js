@@ -5,6 +5,8 @@ const {K,KL}=require('./kozmetik_cases.js');
 Object.assign(globalThis,require('./yukle.js'));global.TL={buildTIndex,analyzeT,summarizeT};
 const T=TL.buildTIndex(JSON.parse(fs.readFileSync(__dirname+'/../data/temizlik.json')));
 let fail=0,n=0;const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA',m)}};
+// RF-05 (22.12.2026): Özet'teki "Başka ülkede yasak" satırının verisi; yalnız AB'de (banned_eu) ya da ABD'de (fda_banned) yasak katkı
+const ban=t=>L.summarize(L.analyze(t,idx),idx).ban||[],bk=t=>ban(t).map(x=>x.id+':'+x.f.join('+')).join();
 const g=t=>L.summarize(L.analyze(t,idx),idx).cancer.map(c=>typeof c==='string'?c:c.name).join();
 const k=t=>KL.summarizeK(KL.analyzeK(t,K,{}),K).cancer.join();
 const tm=t=>TL.summarizeT(TL.analyzeT(t,T,K)).cancer.join();
@@ -29,4 +31,11 @@ for(const e of JSON.parse(fs.readFileSync(__dirname+'/../data/e_kodlari.json')).
   const kosullu=/benzen oluşturabilir/.test(e.reason);
   ok(kosullu?e.risk_level==='yellow':e.risk_level==='red',e.id+' IARC rengi '+e.risk_level);
 }
+// RF-05: Özet satırının verisi
+ok(bk('İçindekiler: Şeker, renklendirici (E171)')==='E171:banned_eu','E171 AB: '+bk('İçindekiler: Şeker, renklendirici (E171)'));
+ok(bk('İçindekiler: Şeker, renklendirici (E123), titanyum dioksit, E171')==='E123:fda_banned,E171:banned_eu','iki katkı, E171 bir kez: '+bk('İçindekiler: Şeker, renklendirici (E123), titanyum dioksit, E171'));
+ok(bk('İçindekiler: Şeker, E102, E250, süt')==='','yasak listesinde olmayan kırmızı/sarı katkı: '+bk('İçindekiler: Şeker, E102, E250, süt'));
+ok(bk('İçindekiler: Şeker, su. Titanyum dioksit içermez.')==='','"içermez" sayılmaz: '+bk('İçindekiler: Şeker, su. Titanyum dioksit içermez.'));
+{ const bay=idx.byId;for(const id in bay){const f=(bay[id].flags||[]).filter(x=>x==='banned_eu'||x==='fda_banned');if(!f.length)continue;
+  const b=ban('İçindekiler: Şeker, '+id+', su').filter(x=>x.id===id)[0];ok(b&&b.f.join()===f.join(),id+' veride yasak, Özet satırında yok') } }
 console.log(n+' durum, '+fail+' hata');process.exit(fail?1:0);

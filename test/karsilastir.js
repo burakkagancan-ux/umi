@@ -98,6 +98,16 @@ ok(tb.items.some(x=>x.key==='H318'&&x.rank===3)&&ta.items.some(x=>x.key==='H315'
 d=K.cmpDecide(ta,tb,cfg);ok(d.winner==='A'&&/ifade ya da madde/.test(d.reason),'temizlik karar '+JSON.stringify(d));
 ok(K.cmpProductT('Benzisothiazolinone. Methylisothiazolinone. Cilt tahrişine yol açar.',TX,KX,{baby:true},'x').misfit.length===0,'sarı ifade bebek uyumsuzluğu değil');
 ok(K.cmpProductT('TEHLİKE. H304 Yutulması ve solunum yollarına girmesi halinde öldürücü olabilir.',TX,KX,{child:true},'x').misfit.length>0,'çocuk + yutma ciddi tehlike');
+// cok-dil-2, cok-dil-4 (22.12.2026): çok adlı madde grubu yalnız enzimse "Enzim" adını alır, ad seçili dilde yazılır, gruptaki ad ikinci kez INCI satırı olmaz
+for(const [dil,enz] of [['tr',/^Enzim: subtilisin, /],['en',/^Enzymes: subtilisin, /]]){
+  dilYukle(dil);
+  const ad=m=>K.cmpProductT(m,TX,KX,{},'x').items.filter(x=>x.kind==='sub'||x.kind==='inci').map(x=>x.name);
+  const am=ad('Ingredients: Aqua, Ammonium Hydroxide, Parfum.'),ez=ad('Ingredients: Aqua, Protease, Lipase, Parfum.');
+  ok(am.filter(x=>/ammoni/i.test(x)).join('|')==='AMMONIA / AMMONIUM HYDROXIDE'&&!am.some(x=>/enzim|enzyme/i.test(x)),dil+' karşılaştırma: amonyak tek satır, enzim denmez: '+JSON.stringify(am));
+  ok(ez.filter(x=>enz.test(x)).length===1&&!ez.some(x=>/^(PROTEASE|LIPASE)$/.test(x)),dil+' karşılaştırma: enzim adı seçili dilde ve tek satır: '+JSON.stringify(ez));
+  ok(am.includes('AQUA'),dil+' karşılaştırma: gruba girmeyen INCI maddesi durur: '+JSON.stringify(am));
+}
+dilYukle('tr');
 // Geçmiş
 let h=[];for(let i=0;i<25;i++)h=K.histAdd(h,{mode:'gida',text:'metin '+i,t:i},20);
 ok(h.length===20&&h[0].text==='metin 24','geçmiş 20 kayıt, en yeni başta');
