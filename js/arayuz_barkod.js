@@ -18,12 +18,12 @@ var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("B
 var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan barkod {kod, ad, tur, t}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
 /* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
-   cihaz okumasıyken gönderilmez (OKU.dogrulanmadi; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
+   cihaz okumasıyken gönderilmez (okuDogrulanmadi(), js/arayuz_sayfa.js; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
    katkısı korunmuş, besin tablosu yolu atlanmıştı (2. tur Y1). Okuma (GET) etkilenmez. */
 /* iz verilirse yanıt alınamadığında (ağ hatası, zaman aşımı, 2xx dışı) iz.hata=true olur: "bulunamadı" ile "sorulamadı" ayrılır (bozma turu B4) */
 function barkodWorker(yol,opt,iz){
   if(!OCR_URL)return Promise.resolve(null);
-  if(opt&&opt.method==="POST"&&typeof OKU!=="undefined"&&OKU.dogrulanmadi)return Promise.resolve(null);
+  if(opt&&opt.method==="POST"&&typeof okuDogrulanmadi==="function"&&okuDogrulanmadi())return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){if(!r.ok&&iz)iz.hata=true;return r.ok?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
@@ -350,7 +350,7 @@ function barkodKatki(){
   if(B.katki){if(B.soru&&!B.soru.isConnected)sonucAlt(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucAlt(B.uygunDegil);return}
   // Telefonda okunup Google'la doğrulanamayan metin veritabanına gitmez, sorulmaz da (bozma turu 17.12.2026 B2; okuma.md §6). Kullanıcı metni
   // elle düzeltirse barkodla ilişki biter (yukarıda); aynı ürün doğrulanmış bir okumayla yeniden okunursa katkı o zaman sorulur.
-  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return;
+  if(typeof okuDogrulanmadi==="function"&&okuDogrulanmadi())return;
   B.katki=true;B.uygunDegil=null;
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;
@@ -387,7 +387,7 @@ function barkodBesinAl(){
 }
 /* Tabloyu barkoda gönderir. Döner: 0 tablo yok, 1 aynısı zaten gitti, 2 şimdi gönderildi */
 function barkodBesinGonder(B){
-  if(typeof OKU!=="undefined"&&OKU.dogrulanmadi)return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
+  if(typeof okuDogrulanmadi==="function"&&okuDogrulanmadi())return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
   var k=JSON.stringify(p);if(B.besinGitti===k)return 1;
   B.besinGitti=k;

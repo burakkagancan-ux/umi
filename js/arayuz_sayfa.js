@@ -137,8 +137,9 @@ function fotoBirak(){var im=$("pre");if(im.src&&im.src.indexOf("blob:")===0)URL.
    kalsın; denetim RF-01), süren okuma bırakılır. Ayrı düğme yok: fotoğraf gelince okunur. */
 function fotoAcildi(){
   $("cropwrap").style.display="block";$("cropbar").style.display="flex";resetCrop();document.body.classList.add("fotolu");
-  OKU.n++;OKU.okundu=false;OKU.dogrulanmadi=false;OKU.not=false;OKU.t0=Date.now();if(OKU.iptal)OKU.iptal();
-  kirpKaldir();besinFotoSecildi();if(typeof barkodFotoSecim==="function")barkodFotoSecim();
+  OKU.n++;OKU.okundu=false;OKU.dogrulanmadi=false;OKU.t0=Date.now();if(OKU.iptal)OKU.iptal();
+  kirpKaldir();besinFotoSecildi();if(BESIN_EKLE)BESIN_EKLE.not=OKU.not;   // tablo fotoğrafı içeriğin notunu silmez (yaz())
+  if(typeof barkodFotoSecim==="function")barkodFotoSecim();
   var r=$("cropwrap").getBoundingClientRect(),g=document.querySelector(".giris");   // kart düğmesinden gelindiyse sayfa aşağıdadır: fotoğrafa dönülür
   if((r.top<ustBosluk()||r.top+48>altSinir())&&g&&g.scrollIntoView)g.scrollIntoView({block:"start"});
 }
@@ -224,9 +225,16 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır, bekleyen işi (Google isteği,
    köprü beklemesi) bırakılır ve yeniden okunur. Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,t0:null,not:false,iptal:null};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],t0:null,not:false,iptal:null};
 // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanmamış okuması (katkıya gitmez); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
 // not: "okuma net değil" notu gösterilir (orta güvenli cihaz okuması); iptal: süren okumanın bekleyen işini bırakır (yeni fotoğraf beklemesin)
+/* Kutudaki metin (ya da bir parçası) Google'la doğrulanmamış cihaz okuması mı: katkı (js/arayuz_barkod.js) buna bakar. dogrulanmadi yalnız son
+   fotoğrafı anlatır; metin ise fotoğraf kalktıktan (kayıt, tür değişimi) ya da ürüne tablo fotoğrafı eklendikten sonra da kutuda durur ve
+   doğrulanmış sanılıp gönderiliyordu (bozma turu 21.12.2026). suphe: {n: fotoğraf (OKU.n), tx: o fotoğrafın doğrulanmamış metni} */
+function okuDogrulanmadi(){
+  var m=$("metin").value;
+  return OKU.dogrulanmadi||OKU.suphe.some(function(s){return m.indexOf(s.tx)>-1});
+}
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
@@ -247,11 +255,16 @@ function fotoOku(){
   // kaynak (C-21 süre ölçümü): "c" ekrandaki metin cihazın okuması, "g" Google'ın; yok: ölçülmez (Tesseract). not: "okuma net değil" notu
   function yaz(tx,msj,V,dogrulanmadi,kaynak,not){
     if(!gecerli())return;
-    mesgulBitti();OKU.dogrulanmadi=!!dogrulanmadi;OKU.not=!!not;
+    mesgulBitti();OKU.dogrulanmadi=!!dogrulanmadi;
     // Besin tablosu karışık sırayla okunduysa sözcük kutularının konumundan kurulur (A-02 / O-27, js/besin.js besinKonumSec; yalnızca gıda)
     if(V&&MODE==="gida"&&BESIN_SOZ)tx=besinKonumSec(tx,V,BESIN_SOZ);
     // Besin tablosunun fotoğrafı: okunan metin içerik metninin sonuna eklenir, aynı tarama güncellenir (js/arayuz_besin.js)
-    var yo=besinYenidenOku(n,tx);if(yo!=null){OKU.okundu=true;ST.textContent=yo;return}
+    var yo=besinYenidenOku(n,tx),tablo=!!BESIN_EKLE&&BESIN_EKLE.n===n,sf=String(tx||"").trim();
+    // Tablo fotoğrafı içerik metninin yanına gelir: içeriğin notu ve "doğrulanmadı" bilgisi kalır. Yeniden çekilen tablonun metni kutuya yazılmaz.
+    OKU.not=tablo?!!BESIN_EKLE.not||(yo==null&&!!not):!!not;
+    OKU.suphe=tablo?OKU.suphe.filter(function(s){return s.n!==n}):[];
+    if(dogrulanmadi&&sf&&yo==null)OKU.suphe.push({n:n,tx:sf});
+    if(yo!=null){OKU.okundu=true;ST.textContent=yo;return}
     var ek=besinEkMetin(n,tx);
     if(ek!=null){besinEkUygula(ek);$("metin").value=ek;HSCAN=false;HOCR=true;OKU.okundu=true;ST.textContent=besinEkMesaj(ek,msj);run();return}
     $("metin").value=tx;HSCAN=!OKU.okundu;HOCR=true;OKU.okundu=true;
@@ -410,6 +423,7 @@ function kirpUygula(O){
   if(!O||O!==KIRP_ONERI||O.n!==KIRP_SAY||$("metin").value!==O.tam){kirpKaldir();return}
   kirpKaldir();
   CROP={x:O.B.x,y:O.B.y,w:O.B.w,h:O.B.h};drawCrop();
+  if(okuDogrulanmadi())OKU.suphe.push({n:OKU.n,tx:O.metin.trim()});   // kısaltılan metin de doğrulanmamıştır
   $("metin").value=O.metin;HSCAN=false;HOCR=true;   // aynı tarama güncellenir (yeni kayıt açılmaz)
   ST.textContent=t("foto.oneri.uygulandi");run();
   var s=$("sonuc");if(s&&s.scrollIntoView)s.scrollIntoView({block:"start"});

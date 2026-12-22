@@ -1,0 +1,96 @@
+// Arayüz testi, 18. grup: uygulamadaki fotoğraf okuma akışının bozma turu (21.12.2026) gerileme testleri. Yerel köprü (durum, tara, sec,
+// metinOku, isit) ve Worker taklit edilir; yanıtlar en az 30 ms gecikir, sırayla verilir, son yanıt yinelenir.
+// S1: orta güvenle okunan içeriğe besin tablosu fotoğrafı eklenince (tablo net okunsa da hiç okunamasa da) içerik veritabanına gitmez, notu kalır.
+// S2: orta güvenle okunan metin, fotoğraf ekrandan kalktıktan sonra (tür değişip geri dönünce, ürün kaydedilince) da katkıya gitmez;
+//   net okunan metin aynı yoldan gider (kontrol).
+const {pngBoyut}=require('../kabul/_okuma_ortak.js');
+const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+const FOTO=pngBoyut(1200,1600);
+const uyu=ms=>new Promise(r=>setTimeout(r,ms));
+// Koşul sağlanana dek yoklar (en çok ms); sağlandıysa true
+async function olunca(f,ms=8000){const son=Date.now()+ms;for(;;){try{if(await f())return true}catch(e){}if(Date.now()>son)return false;await uyu(50)}}
+const F=(k,yol)=>({ver:{yol:yol||'/ok/'+k+'.jpg',kaynak:k,boyut:[1200,1600],sure:200}});
+const M=(text,guven,ek)=>({ver:{text,guven,kutu:[],kutu_surum:1,boyut:[1200,1600]},...ek});
+const A='İçindekiler: Buğday unu, şeker, palm yağı, tuz, E322.',C='İçindekiler: Su, şeker, fındık.';
+const TABLO='Besin değerleri 100 g\nEnerji 1850 kJ / 442 kcal\nYağ 21 g\nDoymuş yağ 12 g\nKarbonhidrat 56 g\nŞekerler 45 g\nProtein 6,4 g\nTuz 0,35 g';
+const KOD='8699999123450';
+/* kopru: {islev: [{ver | red: hata kodu, asla, tut, ms}]}; tut: test p.evaluate(()=>__ac.islev()) diyene dek bekler. worker: [{st, j, asla, abort}] */
+async function kur(br,B,opt,{kopru={},worker=[],izin=false,vp={width:390,height:844},liste=null,onizleme=null,once=''}={}){
+  const ctx=await br.newContext({...opt,viewport:vp,locale:'tr-TR'});
+  const log={ocr:0,urun:0,besin:0,errs:[]};
+  await ctx.addInitScript(({kopru,izin,once})=>{
+    if(once)eval(once);
+    if(izin)try{localStorage.setItem('barkod_katki','evet')}catch(e){}
+    window.__log=[];window.__ac={};const P={};
+    for(const ad of ['durum','tara','sec','metinOku','isit','ayarlar','barkodOku'])P[ad]=async arg=>{
+      const n=window.__log.filter(x=>x.ad===ad).length,l=kopru[ad]||[],x=l[Math.min(n,l.length-1)]||{};
+      window.__log.push({ad,arg:JSON.parse(JSON.stringify(arg||{}))});
+      if(x.asla)return new Promise(()=>{});
+      if(x.tut)await new Promise(r=>{window.__ac[ad]=r});
+      await new Promise(r=>setTimeout(r,x.ms||30));
+      if(x.red)throw Object.assign(new Error(x.red),{code:x.red});
+      return x.ver};
+    window.Capacitor={isNativePlatform:()=>true,convertFileSrc:y=>location.origin+'/__yerel__'+y,Plugins:{YerelOku:P}};
+  },{kopru:Object.assign({durum:[{ver:{tarayici:true,secici:true}}],isit:[{ver:{saglam:true}}],barkodOku:[{ver:{kodlar:[]}}]},kopru),izin,once});
+  const p=await ctx.newPage();p.on('pageerror',e=>log.errs.push(e.message));
+  await p.route('**/*',async r=>{
+    const q=r.request(),u=q.url(),post=q.method()==='POST',json=(st,j)=>r.fulfill({status:st,contentType:'application/json',headers:CORS,body:JSON.stringify(j)}).catch(()=>{});
+    if(/\/__yerel__\//.test(u)){if(/\/yok\//.test(u))return r.fulfill({status:404,body:'yok'}).catch(()=>{});if(onizleme)await onizleme;return r.fulfill({status:200,contentType:'image/png',body:FOTO}).catch(()=>{})}
+    if(/inapp-ocr-[^/]*\.workers\.dev/.test(u)){
+      if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});
+      if(post&&/"image"/.test(q.postData()||'')){const w=worker[Math.min(log.ocr,worker.length-1)]||{};log.ocr++;if(w.asla)return;await uyu(30);if(w.abort)return r.abort().catch(()=>{});return json(w.st||200,w.j||{text:''})}
+      if(post&&/\/urun/.test(u))log.urun++;if(post&&/\/besin/.test(u))log.besin++;
+      return json(200,post?{ok:true}:{bulundu:false})}
+    if(!/^http:\/\/localhost:/.test(u))return r.abort().catch(()=>{});
+    if(liste&&/kozmetik\.json/.test(u))await liste;
+    return r.continue()});
+  await p.goto(B+'ocr.html');
+  await olunca(()=>p.evaluate(()=>typeof IDX!=='undefined'&&!!IDX&&!!YEREL.yetenek));
+  return {ctx,p,log};
+}
+const cagri=(p,ad)=>p.evaluate(a=>window.__log.filter(x=>x.ad===a).length,ad);
+const durum=p=>p.evaluate(()=>({st:document.getElementById('st').textContent,metin:document.getElementById('metin').value,not:!!document.querySelector('#sonuc .okunot'),mesgul:OKU.mesgul,y:scrollY}));
+const cek=p=>p.getByText('Fotoğraf çek',{exact:true}).first().click();
+const okundu=(p,re,ms)=>olunca(async()=>{const d=await durum(p);return re.test(d.metin)&&!d.mesgul},ms);
+async function barkodAra(p){await p.getByRole('button',{name:'Barkod okut'}).click();await p.getByLabel('Barkod numarası').first().fill(KOD);await p.getByRole('button',{name:'Ara',exact:true}).click();
+  await p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).click({timeout:15000})}
+const bekleme=(p,ms=700)=>p.waitForTimeout(ms);   // yalnız "bir şey OLMAMALI" denetimlerinden önce
+
+module.exports=async({br,B,opt,ok})=>{
+  // S1
+  for(const [ad,tabloOku,w] of [['net okunan',M(TABLO,.95),{}],['okunamayan',M('',0),{st:503,j:{error:'x',kod:'tavan'}}]]){
+    const {ctx,p,log}=await kur(br,B,opt,{izin:true,kopru:{tara:[F('a'),F('t')],metinOku:[M(A,.6),tabloOku]},worker:[w]});
+    await barkodAra(p);
+    ok(await okundu(p,/Buğday/)&&(await durum(p)).not,'S1 kurulum: içerik orta güvenle okundu, notu var ('+ad+' tablo)');
+    await p.locator('.besin button[aria-label*="otoğraf"]').first().click();
+    ok(await olunca(async()=>await cagri(p,'metinOku')===2&&!(await durum(p)).mesgul),'S1 kurulum: tablo fotoğrafı okundu ('+ad+')');
+    await p.evaluate(()=>run());await bekleme(p);   // bekleme-bilerek: katkı gitmediği denetleniyor, beklenecek olay yok
+    const d=await durum(p);
+    ok(log.urun===0&&log.besin===0,'S1: '+ad+' tablo eklenince doğrulanmamış içerik katkıya gitmez',JSON.stringify([log.urun,log.besin]));
+    ok(d.not&&/Buğday/.test(d.metin),'S1: '+ad+' tablo eklenince içeriğin "okuma net değil" notu kalır');
+    ok(!log.errs.length,'S1: sayfa hatası yok',log.errs.join());await ctx.close();
+  }
+  // S2
+  for(const guven of [.6,.95]){
+    const {ctx,p,log}=await kur(br,B,opt,{izin:true,kopru:{tara:[F('a')],metinOku:[M(A,guven)]}});
+    await cek(p);await okundu(p,/Buğday/);
+    await p.locator('#m-koz').click();await olunca(()=>p.evaluate(()=>MODE==='koz'));
+    await p.locator('#m-gida').click();
+    await p.locator('.beslestir button').first().click();
+    await p.getByLabel('Barkod numarası').first().fill(KOD);await p.getByRole('button',{name:'Ara',exact:true}).click();
+    await olunca(()=>p.evaluate(()=>/eşleş/.test(document.getElementById('st').textContent)));
+    if(guven<.8){await bekleme(p);ok(log.urun===0,'S2: tür değişip geri dönülen doğrulanmamış metin katkıya gitmez',log.urun)}   // bekleme-bilerek: gitmediği denetleniyor
+    else ok(await olunca(()=>log.urun===1),'S2 kontrol: net okunan metin aynı yoldan katkıya gider',log.urun);
+    await ctx.close();
+  }
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{izin:true,kopru:{tara:[F('a')],metinOku:[M(A,.6)]}});
+    await barkodAra(p);await okundu(p,/Buğday/);
+    await p.locator('#sonuc .kayitb').click();await p.locator('.sheet-pn input').first().fill('Deneme');
+    await p.locator('.sheet-pn button',{hasText:'Kaydet'}).first().click();
+    ok(await olunca(()=>p.evaluate(()=>!document.getElementById('pre').getAttribute('src'))),'S2 kurulum: ürün kaydedildi, fotoğraf kalktı');
+    await p.evaluate(()=>run());await bekleme(p);   // bekleme-bilerek: katkı gitmediği denetleniyor
+    ok(log.urun===0,'S2: kaydedilen doğrulanmamış metin sonraki çizimde katkıya gitmez',log.urun);
+    await ctx.close();
+  }
+};
