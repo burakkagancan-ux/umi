@@ -278,7 +278,10 @@ function barkodSonra(){
     barkodBesinKatki();
     return;
   }
-  BARKOD=null;   // metin elle başka bir şeye çevrildi: barkodla ilişki biter
+  // Metin elle başka bir şeye çevrildi: barkodla ilişki biter; bekleyen kayıt da silinir (yenilemede eski ürünün kartı geri geliyordu),
+  // eski kartın durum yazısı yeni sonucun üstünde kalmaz (bozma turu 22.12.2026)
+  if([t("barkod.aranamadi_durum",{kod:BARKOD.kod}),t("barkod.yok_durum",{kod:BARKOD.kod})].indexOf(ST.textContent)>-1)ST.textContent="";
+  BARKOD=null;barkodBekleSil();
   barkodEslestirOner();
 }
 /* Ters sıra: içerik fotoğrafı okunmuş, barkod yok → sonuçta "Barkodu okut ve eşleştir" (yalnızca içerik listesine benzeyen metinde) */

@@ -85,4 +85,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru'))),m('doğrulanmış yeni okumada katkı sorulmadı'));
   });
 
+  // 3. Aranamadı kartından sonra metin yapıştırıldı: eski kartın durum yazısı kalkar, yenilemede eski ürünün kartı geri gelmez
+  await durum('3',{urun:[HATA],off:[HATA]},async(p,m,w,hazir)=>{
+    await ara(p);await gir(p,METIN,'insertText');await sonuc(p);
+    ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('st').textContent)),m('yeni sonucun üstünde eski ürünün "aranamadı" yazısı duruyor'));
+    await p.reload();await hazir();
+    ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('sonuc').textContent+document.getElementById('st').textContent)),m('yenilemede eski ürünün kartı geri geldi'));
+  });
+
 };
