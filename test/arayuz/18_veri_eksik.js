@@ -2,7 +2,7 @@
 // test/kabul/veri_eksik.js'in görmediği köşeler: geçmiş kaydı, tek "Yeniden dene", ikinci kez düşen deneme, kendiliğinden yeniden
 // isteme, kozmetik ve temizlik türleri, alerjen sözlüğü, marka listesinin gereksiz yeniden çizmemesi.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
-const {newPage,watch}=require('./ortak.js');
+const {newPage,watch,yerlesince}=require('./ortak.js');
 module.exports=async({br,B,opt,ok})=>{
   const GIDA='İçindekiler: süt tozu, fındık, asitlik düzenleyici (E330).',KOZ='Ingredients: Aqua, Glycerin, Parfum, Phenoxyethanol, Linalool.',
     TEM='İçindekiler: %5-15 anyonik yüzey aktif maddeler, parfüm. DİKKAT. Cilt tahrişine yol açar.';
@@ -154,4 +154,24 @@ module.exports=async({br,B,opt,ok})=>{
     await yazP(p,'');ok(/Önce metin girin/.test(await p.textContent('#sonuc')),'veri yokken boş metin: "önce metin": '+(await p.textContent('#sonuc')).slice(0,120));
     await yazP(p,GIDA);bozuk=false;await tekrar(p).click({timeout:3000}).catch(()=>{});
     ok(await gor(p,'#sonuc .resbar',6000)&&!errs.length,'biçimi bozuk liste düzelince sonuç gelir, sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
+
+  // 12) Küçük ekranda (320x568) geçmişten açılan kozmetik kaydında "Yeniden dene" kaydırmadan görünür (alt menünün arkasında kalıyordu:
+  //     562–606, menü 501); metin kutusuna yazan kullanıcıda da düğme görünür, yazdığı kutu ekranda ve odak onda kalır (bütünleştirme, 22.12.2026)
+  for(const yol of ['gecmis','yazan']){
+    const ctx=await br.newContext({...opt,viewport:{width:320,height:568},reducedMotion:'reduce'}),errs=[],p=await newPage(ctx);watch(p,errs);
+    await p.addInitScript(([K,yol])=>{if(localStorage.getItem('hazir18'))return;localStorage.setItem('hazir18','1');localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR');
+      localStorage.setItem('tur','koz');if(yol==='gecmis')localStorage.setItem('taramalar',JSON.stringify([{id:'g1',t:Date.now()-5000,mode:'koz',name:'Tarama 1',text:K,oz:{u:0,d:0,top:[]}}]))},[KOZ,yol]);
+    await p.route('**/data/kozmetik*.json',r=>r.fulfill({status:503,body:''}));
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>!document.getElementById('m-koz').disabled);
+    if(yol==='gecmis')await p.locator('#son button.kitem').first().click();
+    else await p.evaluate(m=>{const e=document.getElementById('metin'),d=e.closest('details');if(d)d.open=true;e.focus();e.value=m;HSCAN=HOCR=true;run()},KOZ);
+    ok(await gor(p,KART+' button',15000),'12 '+yol+': kart çizilir');
+    // [düğme görünür mü, metin kutusunun görünen yüksekliği (px), odak]
+    const olc=()=>p.evaluate(()=>{const b=document.querySelector('#sonuc .verieksik button').getBoundingClientRect(),tb=document.querySelector('.tabbar').getBoundingClientRect().top,
+      m=document.getElementById('metin').getBoundingClientRect();
+      return JSON.stringify([b.top>=0&&b.bottom<=tb,Math.round(Math.max(0,Math.min(m.bottom,tb)-Math.max(m.top,0))),document.activeElement.id])});
+    const o=JSON.parse(await yerlesince(olc,4000,300));
+    if(yol==='gecmis')ok(o[0]===true,'12 geçmişten açılan kayıt: "Yeniden dene" kaydırmadan görünmüyor '+JSON.stringify(o));
+    else ok(o[0]===true&&o[1]>=100&&o[2]==='metin','12 yazan kullanıcı: düğme görünmüyor, yazdığı kutu ekrandan çıktı ya da odak alındı '+JSON.stringify(o));
+    ok(!errs.length,'12 '+yol+': sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
 };

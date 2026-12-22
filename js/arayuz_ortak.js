@@ -104,11 +104,14 @@ function veriEksik(mod){
   k.classList.add("verieksik");b.type="button";g.appendChild(b);k.appendChild(g);
   // Aynı adlı ikinci düğme kalmasın: okumanın "Yeniden dene"si (js/arayuz_sayfa.js) kalkar
   if(typeof durumEylemKaldir==="function"&&ST_EYLEM&&ST_EYLEM.k.textContent===t("ocr.tekrar"))durumEylemKaldir();
+  var yeni=!box.querySelector(".verieksik");
   box.textContent="";box.appendChild(k);kisiselBulunan(box,mod);
   if(mod==="gida")markaCiz(box);
   b.onclick=function(){VERI_ODAK=true;veriTekrar()};
   if(VERI_ODAK&&document.activeElement===document.body)b.focus();   // düğme kayboldu: odak yenisine; yazanınki alınmaz
   VERI_ODAK=false;
+  // Küçük ekranda düğme alt menünün arkasında kalmasın (320x568: 562–606, menü 501). Metin kutusu kartın üstündedir: yazarken de görünür kalır
+  if(yeni&&typeof barkodKartGoster==="function")barkodKartGoster(k);
 }
 function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister
