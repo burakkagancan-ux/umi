@@ -170,5 +170,8 @@ module.exports=async a=>{
   });
   await gizlendi('F5d açan öğe gizlendi',0);
 
+  // F5e. Aynı yazılı birden çok görünür eş varsa hiçbirine gidilmez, başlığa gidilir
+  await gizlendi('F5e iki görünür eş',2);
+
   suzgecDenetle();
 };
