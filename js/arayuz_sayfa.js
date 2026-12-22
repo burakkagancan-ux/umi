@@ -168,7 +168,8 @@ function yerelFotoGeldi(r){
   var n=OKU.n;
   // Önizleme okumadan sonra yüklenirse sonucu aşağı iter: sonuç yeniden görünür alana alınır
   im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})};
-  im.onerror=function(){im.onload=im.onerror=null};
+  // Önizleme açılamadı: bozuk görsel ve işe yaramayan çerçeve kalkar; telefondaki kaynaktan okuma sürer (Google'a gönderilecek görüntü yok, gorsel())
+  im.onerror=function(){im.onload=im.onerror=null;if(n!==OKU.n)return;YEREL.kaynak.bozuk=true;$("cropwrap").style.display="none";$("cropbar").style.display="none";mesgulBitti()};
   im.src=C&&typeof C.convertFileSrc==="function"?C.convertFileSrc(r.yol):r.yol;
   okuIste(0);   // önizlemenin yüklenmesi beklenmez: okuma telefondaki kaynaktan yapılır
 }
@@ -193,7 +194,7 @@ function fotoTemizle(){
    altında, çoğu ekranda görünür alanın dışında kalıyordu (denetim RF-01: okuma sürerken y=991, ekran altı 777). */
 function mesgulYaz(m){
   ST.textContent=m;
-  var d=$("okudur");if(!d)return;
+  var d=$("okudur");if(!d||$("cropwrap").style.display==="none")return;   // fotoğraf görünmüyorsa durum satırı zaten yerinde
   $("okudurm").textContent=m;d.style.top=($("cropwrap").offsetTop+8)+"px";d.hidden=false;
 }
 function mesgulBitti(){var d=$("okudur");if(d)d.hidden=true}
@@ -300,12 +301,16 @@ function fotoOku(){
   function sn(){return dilSayi((Date.now()-tb)/1000,1,true)}
   // Gönderilecek görüntü (seçilen alan, JPEG base64). Yerel kaynakta önizleme henüz yüklenmemiş olabilir: yüklenmesi beklenir.
   function gorselB64(){return b64||(b64=prep(im,false).toDataURL("image/jpeg",0.85).split(",")[1])}
-  function gorsel(){
-    if(im.naturalWidth)return Promise.resolve().then(gorselB64);
+  function gorselYok(ad){var e=new Error(ad);e.gorsel=true;return e}   // gorsel: ağ hatası değil, fotoğraf açılamadı
+  function gorsel(){return gorselHazir().then(gorselB64)}
+  function gorselHazir(){
+    if(im.naturalWidth)return Promise.resolve();
+    if(yk&&yk.bozuk)return Promise.reject(gorselYok("GORSEL_HATA"));
     return new Promise(function(ok,no){
-      var z=setTimeout(function(){no(new Error("GORSEL_SURE"))},5000);
-      im.addEventListener("load",function(){clearTimeout(z);try{ok(gorselB64())}catch(e){no(e)}},{once:true});
-      im.addEventListener("error",function(){clearTimeout(z);no(new Error("GORSEL_HATA"))},{once:true});
+      isler.push(function(){no(gorselYok("GORSEL_BIRAK"))});
+      var z=setTimeout(function(){no(gorselYok("GORSEL_SURE"))},5000);
+      im.addEventListener("load",function(){clearTimeout(z);ok()},{once:true});
+      im.addEventListener("error",function(){clearTimeout(z);no(gorselYok("GORSEL_HATA"))},{once:true});
     });
   }
   // Google Cloud Vision (Worker): {text, kutu…}; hata nesnesinde srv (sunucu yanıtı) ve kod ("tavan": aylık tavan dolu, C-19). İstek
@@ -318,7 +323,7 @@ function fotoOku(){
     .then(function(j){clearTimeout(z);return j},function(e){clearTimeout(z);throw e});
   }
   // Sunucunun metni ve tarayıcının ham hatası ekrana yazılmaz, kod çevrilir (C-19: aylık tavan ve ağ başına günlük sınır; Tesseract'a düşülmez, okuma.md §2)
-  function googleHata(e){var h=ocrHata(e);hata(t(h.anahtar),h.tekrar)}
+  function googleHata(e){if(e&&e.gorsel){hata(t("foto.acilamadi"),false);return}var h=ocrHata(e);hata(t(h.anahtar),h.tekrar)}
   // Worker okuması. y: Google yanıt veremez ya da boş dönerse kullanılacak cihaz metni (j: cihazın yanıtı); yoksa null
   function googleIle(msj,y,j){
     mesgulYaz(msj);
@@ -356,15 +361,15 @@ function fotoOku(){
     return;
   }
   // Gri ton + kontrast germe yalnızca yedek OCR'da (Tesseract) yarar; Google Vision kendi ön işlemesini yapar
-  var cv=prep(im,true);
-  tesseractYukle().then(function(){
+  // Önizleme beklenir: yerel kaynakta henüz yüklenmemiş ya da açılamamış olabilir (prep burada istisna atınca okuyucu kalıcı kilitleniyordu)
+  gorselHazir().then(function(){return prep(im,true)}).then(function(cv){return tesseractYukle().then(function(){
     return Tesseract.createWorker("tur+eng",1,{logger:function(m){if(m.status&&gecerli())mesgulYaz(m.status+(m.progress?" %"+Math.round(m.progress*100):""))}}).then(function(w){
       return w.recognize(cv).then(function(r){
         yaz(r.data.text,t("ocr.tamam",{sn:sn()}));
         return w.terminate();
       });
     }).catch(function(e){hata(t("ocr.hata",{m:e&&e.message?e.message:e}))});
-  },function(){hata(t("ocr.bilesen_yok"))}).then(bitti);
+  },function(){hata(t("ocr.bilesen_yok"))})},googleHata).catch(beklenmeyen).then(bitti);
 }
 /* Tesseract.js yalnızca OCR_URL boşsa ve ilk okumada yüklenir (19.10.2026: önceden her açılışta jsDelivr'den iniyordu, OCR_URL dolu olduğu için hiç kullanılmıyordu).
    Sürüm sabit + SRI; sürüm yükseltilirse integrity yeniden hesaplanır */

@@ -5,6 +5,9 @@
 //   net okunan metin aynı yoldan gider (kontrol).
 // S3: tara()/sec() hiç yanıt vermezse fotoğraf düğmeleri kilitli kalmaz: süre geçince dokunuş dosya girdisini açar; geç gelen yanıt o arada
 //   seçilen fotoğrafı ezmez. Süre dolmadan ikinci dokunuş ikinci pencere açmaz (kontrol).
+// S4: tarayıcıdan gelen fotoğrafın önizlemesi açılamazsa (404) bozuk görsel ve çerçeve ekranda kalmaz, telefondaki okuma sürer; Google'a
+//   düşülürse 5 sn beklenmeden "açılamadı" yazılır ("bağlantı kurulamadı" ve işe yaramayan "Yeniden dene" yok), sonraki fotoğraf okunur.
+// S5: OCR_URL boşken (Tesseract yedeği) önizlemesi açılamayan fotoğraf okuyucuyu kilitlemez; Tesseract yerel kaynağı da okur.
 const {pngBoyut}=require('../kabul/_okuma_ortak.js');
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const FOTO=pngBoyut(1200,1600);
@@ -110,5 +113,28 @@ module.exports=async({br,B,opt,ok})=>{
       await p.evaluate(a=>window.__ac[a](),ad);await bekleme(p);   // bekleme-bilerek: geç yanıtın bir şey DEĞİŞTİRMEDİĞİ denetleniyor
       ok(/fındık/.test((await durum(p)).metin)&&await cagri(p,'metinOku')===1,'S3: '+ad+' geç yanıtı yeni fotoğrafı ezmez')}
     ok(!log.errs.length,'S3: sayfa hatası yok',log.errs.join());await ctx.close();
+  }
+  // S4
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{kopru:{tara:[F('a','/yok/a.jpg'),F('b','/yok/b.jpg'),F('c')],metinOku:[M(A,.95),M('',0),M(C,.95)]},worker:[{j:{text:C}}]});
+    const gorunen=()=>p.evaluate(()=>['cropwrap','cropbar','okudur'].filter(i=>document.getElementById(i).getClientRects().length));
+    await cek(p);ok(await okundu(p,/Buğday/),'S4: önizlemesi açılamayan fotoğraf telefondaki kaynaktan okunur');
+    ok(await olunca(async()=>!(await gorunen()).length,2000),'S4: bozuk görsel ve kırpma çerçevesi ekranda kalmaz',JSON.stringify(await gorunen()));
+    await cek(p);await olunca(async()=>await cagri(p,'metinOku')===2);const t0=Date.now();
+    const bitti=await olunca(async()=>!(await durum(p)).mesgul,9000),ms=Date.now()-t0,d=await durum(p);
+    ok(bitti&&ms<3000,'S4: açılamayan önizleme Google yolunda 5 sn bekletmez',ms);
+    ok(/açılamadı/.test(d.st)&&!/bağlantı/.test(d.st)&&await p.locator('.steylem button').count()===0,'S4: ileti fotoğrafın açılamadığını söyler, "Yeniden dene" yok',d.st);
+    ok(!d.metin,'S4: önceki ürünün metni kalmaz');
+    await cek(p);ok(await okundu(p,/fındık/)&&(await gorunen()).includes('cropwrap'),'S4: sonraki fotoğraf görünür ve okunur');
+    ok(!log.errs.length,'S4: sayfa hatası yok',log.errs.join());await ctx.close();
+  }
+  // S5
+  {
+    const {ctx,p,log}=await kur(br,B,opt,{kopru:{tara:[F('a','/yok/a.jpg'),F('b')]}});
+    await p.evaluate(m=>{OCR_URL='';window.Tesseract={createWorker:async()=>({recognize:async c=>{await new Promise(r=>setTimeout(r,50));return {data:{text:c.width>100?m:''}}},terminate:async()=>{}})}},C);
+    await cek(p);await olunca(()=>p.evaluate(()=>OKU.n===1));
+    ok(await olunca(async()=>{const d=await durum(p);return !d.mesgul&&/açılamadı/.test(d.st)},7000),'S5: Tesseract yolunda açılamayan önizleme okuyucuyu kilitlemez',(await durum(p)).st);
+    await cek(p);ok(await okundu(p,/fındık/),'S5: Tesseract yedeği sonraki fotoğrafı okur',(await durum(p)).st);
+    ok(!log.errs.length,'S5: sayfa hatası yok',log.errs.join());await ctx.close();
   }
 };
