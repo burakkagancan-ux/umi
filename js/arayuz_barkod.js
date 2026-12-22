@@ -15,7 +15,7 @@ var BARKOD_OFF=null;             // data/barkod_off.json (ilk barkodda yüklenir
 var BARKOD_KART_SURE=3*60000;    // kart düğmesinden sonra bu süre içinde seçilen fotoğraf eşleşir (dosya seçicinin "cancel" olayı gelmeyen eski tarayıcıda bayrak asılı kalmasın)
 var BARKOD_FOTO_SURE=10*60000;   // barkoddan sonra en çok bu süre içinde okunan etiket fotoğrafı o barkodla ilişkilendirilir
 var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("Barkodu okut ve eşleştir" yalnızca ona sunulur)
-var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan barkod {kod, ad, tur, t}, fotoğraf gelene kadar
+var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan ya da aranamayan barkod {kod, ad, tur, t, aranamadi}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
 /* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
    cihaz okumasıyken gönderilmez (okuDogrulanmadi(), js/arayuz_sayfa.js; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
@@ -96,7 +96,7 @@ function barkodIsle(ham,ops){
   ST.textContent=t("barkod.araniyor",{kod:kod});
   // Ölçüm (C-20/C-21): sonuç ekrana çizildikten sonra; yerini yeni okutma alan arama sayılmaz. Okutma olmayan açılış (Topluluk "Bu ürün
   // elimde": ops.olcum false) sayılmaz; bulunamadıysa ve bir kaynak yanıt vermediyse (ağ hatası, zaman aşımı) "bulunamadı" denemez, sayılmaz
-  barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r);
+  barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r,!!iz.hata);
     if(olc&&(var_||!iz.hata)){olcumSure("b",t0);olcumBarkodUlke(var_)}});
 }
 /* Ürünü tanımlamayan barkod (C-10; tür js/barkod.js barkodKisitli): açıklama kartı. Barkod unutulur (BARKOD yok, bekleyen kayıt silinir),
@@ -136,28 +136,43 @@ function barkodGoster(kod,r){
   olcumTarama("b",r.tur);
   run();
 }
-function barkodYok(kod,r){
-  BARKOD={kod:kod,r:null,ad:r?barkodAd(r):"",kat:r&&r.kat||[],metin:null,t:Date.now(),foto:false,katki:false};
+/* aranamadi: içerik bulunamadı ama en az bir kaynak yanıt veremedi (hata, kopuk bağlantı, süre). Ürün veritabanında olabilir: "yok" denmez,
+   eksik ürün diye bildirilmez (POST /aranan), "bulunamadı" taraması sayılmaz; kart yeniden denemeyi sunar (test/kabul/barkod_aranamadi.js) */
+function barkodYok(kod,r,aranamadi){
+  BARKOD={kod:kod,r:null,ad:r?barkodAd(r):"",kat:r&&r.kat||[],metin:null,t:Date.now(),foto:false,katki:false,aranamadi:!!aranamadi};
   barkodBekleYaz();
-  olcumTarama("y");
+  if(!aranamadi)olcumTarama("y");
   fotoTemizle();
   if(r&&r.tur&&r.tur!==MODE){$("metin").value="";setMode(r.tur,true)}
-  barkodYokKart(kod,(r&&r.tur)||MODE,true);
+  barkodYokKart(kod,(r&&r.tur)||MODE,!aranamadi);
 }
-/* "Henüz veritabanında yok" kartı; bildir: eksik ürünler listesine bildirilir (sayfa yeniden açılınca bir daha bildirilmez) */
+/* "Henüz veritabanında yok" ya da (BARKOD.aranamadi) "Şu an aranamadı" kartı; bildir: eksik ürünler listesine bildirilir (sayfa yeniden
+   açılınca bir daha bildirilmez) */
 function barkodYokKart(kod,tur,bildir){
   $("metin").value="";
-  var box=$("sonuc");box.textContent="";
+  var box=$("sonuc"),A=!!BARKOD.aranamadi;box.textContent="";
   var d=el("div","res u bkaynak");
-  d.appendChild(el("div","t",BARKOD.ad?t("barkod.icerik_yok",{ad:BARKOD.ad}):t("barkod.yok_baslik")));
-  d.appendChild(el("div","ln",t("barkod.yok_metin")));
+  d.appendChild(el("div","t",A?t("barkod.aranamadi_baslik"):BARKOD.ad?t("barkod.icerik_yok",{ad:BARKOD.ad}):t("barkod.yok_baslik")));
+  d.appendChild(el("div","ln",t(A?"barkod.aranamadi_metin":"barkod.yok_metin")));
   d.appendChild(el("div","how",t("barkod.kod",{kod:kod})));
-  var row=el("div","row"),b=el("button",null,t("barkod.foto_cek"));b.type="button";b.onclick=function(){barkodKartFoto("foto")};
-  var g=el("button","alt",t("foto.dosya"));g.type="button";g.onclick=function(){barkodKartFoto("dosya")};
+  var row=el("div","row"),y=null,b=el("button",A?"alt":null,t("barkod.foto_cek")),g=el("button","alt",t("foto.dosya"));b.type=g.type="button";
+  // Yeniden deneme sürerken fotoğraf istenirse bekleyen arama bırakılır: geç gelen yanıt çekilen fotoğrafı silmesin
+  function foto(inp){if(y&&y.disabled){++BARKOD_ISTEK;y.disabled=false;ST.textContent=t("barkod.aranamadi_durum",{kod:kod})}barkodKartFoto(inp)}
+  b.onclick=function(){foto("foto")};g.onclick=function(){foto("dosya")};
+  if(A){y=el("button",null,t("ocr.tekrar"));y.type="button";y.onclick=function(){y.disabled=true;barkodIsle(kod)};row.appendChild(y)}
   row.appendChild(b);row.appendChild(g);d.appendChild(row);box.appendChild(d);
-  ST.textContent=t("barkod.yok_durum",{kod:kod});
+  ST.textContent=t(A?"barkod.aranamadi_durum":"barkod.yok_durum",{kod:kod});
+  barkodKartGoster(d);
   // Topluluk (G-04): eksik ürünler listesi için bir kez bildirilir; başkaları da aradıysa söylenir
   if(bildir)arananBildir(kod,tur,function(n){if(BARKOD&&BARKOD.kod===kod&&d.isConnected)d.insertBefore(el("div","how",t("topluluk.yok_arandi",{n:n,s:dilSayi(n)})),row)});
+}
+/* Kartın ilk düğmesi kaydırmadan görünsün: 320x568'de "yok" kartının düğmesi alt menünün arkasında kalıyordu (22.12.2026; "Sonuç" başlığı
+   body.sonuclu ile görünür, sonuç gözlemcisi onu bir adım sonra ekler: ölçümden önce burada eklenir) */
+function barkodKartGoster(d){
+  var b=d.querySelector("button");if(!b||typeof altSinir!=="function")return;
+  document.body.classList.add("sonuclu");
+  var sh=$("sonuch"),ust=(sh||d).getBoundingClientRect().top;
+  if((ust<ustBosluk()||b.getBoundingClientRect().bottom>altSinir())&&d.scrollIntoView)(sh||d).scrollIntoView({block:"start"});
 }
 /* Barkodla eşleşecek fotoğraf yalnızca barkodun kartındaki düğmeyle istenir (02.11.2026, kullanıcı: A'nın barkodundan sonra ana "Fotoğraf çek"le
    çekilen B'nin içeriği A'ya kaydedilmeye önerildi). Ana kamera/galeri düğmesi yeni bir tarama başlatır: barkod unutulur (barkodFotoSecim). */
@@ -184,13 +199,13 @@ function barkodFoto(){
   ["icerik","ek","soru","cevap","besinSoru","besinCevap","gonderim"].forEach(function(k){BARKOD[k]=null});   // yeni içerik fotoğrafı: baştan
 }
 /* Bekleyen (bulunamayan) barkod oturum deposunda: kamera açılırken sayfa yeniden yüklenirse barkodGeriAl geri getirir */
-function barkodBekleYaz(){try{sessionStorage.setItem(BARKOD_BEKLE,JSON.stringify({kod:BARKOD.kod,ad:BARKOD.ad,kat:BARKOD.kat||[],tur:MODE,t:BARKOD.t}))}catch(e){}}
+function barkodBekleYaz(){try{sessionStorage.setItem(BARKOD_BEKLE,JSON.stringify({kod:BARKOD.kod,ad:BARKOD.ad,kat:BARKOD.kat||[],tur:MODE,t:BARKOD.t,aranamadi:!!BARKOD.aranamadi}))}catch(e){}}
 function barkodBekleSil(){try{sessionStorage.removeItem(BARKOD_BEKLE)}catch(e){}}
 function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_sayfa.js)
   if(!BARKOD_AYAR.acik||!$("barkodb"))return;
   var b=null;try{b=JSON.parse(sessionStorage.getItem(BARKOD_BEKLE)||"null")}catch(e){}
   if(!b||!barkodGecerli(b.kod)||barkodKisitli(b.kod)||!(Date.now()-b.t<BARKOD_FOTO_SURE)||BARKOD||$("metin").value.trim()){barkodBekleSil();return}   // kısıtlı: güncellemeden önce kalmış kayıt
-  BARKOD={kod:b.kod,r:null,ad:String(b.ad||""),kat:Array.isArray(b.kat)?b.kat.filter(function(x){return typeof x==="string"}).slice(0,60):[],metin:null,t:b.t,foto:false,katki:false};
+  BARKOD={kod:b.kod,r:null,ad:String(b.ad||""),kat:Array.isArray(b.kat)?b.kat.filter(function(x){return typeof x==="string"}).slice(0,60):[],metin:null,t:b.t,foto:false,katki:false,aranamadi:b.aranamadi===true};
   if(b.tur&&b.tur!==MODE&&["gida","koz","tem"].indexOf(b.tur)>-1)setMode(b.tur,true);
   barkodYokKart(b.kod,MODE,false);
 }
