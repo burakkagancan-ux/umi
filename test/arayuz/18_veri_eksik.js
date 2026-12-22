@@ -110,4 +110,14 @@ module.exports=async({br,B,opt,ok})=>{
     bozuk.bilesenler=false;await tekrar(p).click();await gor(p,'#sonuc .resbar');
     await p.evaluate(()=>setMode('koz',false));await kutuda();
     ok(await gor(p,KART)&&await odak()==='metin','başarılı denemeden sonra başka türün kartı da odağı almaz: '+await odak());await ctx.close()}
+
+  // 8) Tür değişince önceki türün sonucu ("alerjen bulunamadı" dahil) yeni listenin yüklenmesi boyunca kalmaz (bozma turu)
+  {const {ctx,p,yaz}=await ac({kozmetik_inci:true,temizlik:true},'gida',{al:['fish']});
+    for(const m of ['koz','tem']){
+      await p.evaluate(()=>setMode('gida',false));await p.waitForFunction(()=>IDX);await yaz(GIDA);await gor(p,'#sonuc .resbar');
+      const s=await p.evaluate(m=>{const o=document.getElementById('sonuc'),once=o.textContent;setMode(m,false);return {once,sonra:o.textContent}},m);
+      ok(/metinde bulunamadı/.test(s.once),m+': geçişten önce gıda sonucu ekranda');
+      ok(!GUVENCE.test(s.sonra)&&/yükleniyor/.test(s.sonra),m+': geçişte eski sonuç yerine "yükleniyor": '+s.sonra.slice(0,160));
+      ok(await gor(p,KART),m+': liste gelmeyince kart');
+    }await ctx.close()}
 };

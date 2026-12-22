@@ -24,9 +24,8 @@ function setMode(m,save,tasi){
   $("camtxt").textContent=t("foto.kamera_"+(m==="koz"?"koz":m==="tem"?"tem":"gida"));
   if(save)depoYazMetin("tur",m);
   ST.textContent=STMSG[m]||t((m==="koz"?"koz":m==="tem"?"tem":"gida")+".yukleniyor");
-  if(m==="koz")loadK().then(function(){if($("metin").value.trim())run()},function(){veriEksik("koz")});
-  else if(m==="tem")loadT().then(function(){if($("metin").value.trim())run()},function(){veriEksik("tem")});
-  else if($("metin").value.trim())run();
+  if($("metin").value.trim())run();   // liste yoksa kendisi ister; önceki türün sonucu yükleme boyunca kalmaz
+  else if(m!=="gida")(m==="koz"?loadK():loadT()).catch(function(){});
 }
 $("m-gida").onclick=function(){setMode("gida",true)};
 $("m-koz").onclick=function(){setMode("koz",true)};
