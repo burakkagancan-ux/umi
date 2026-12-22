@@ -86,6 +86,18 @@ module.exports=async a=>{
     if(duz)await duzelt(p,'palm','palmm');await p.click('#cropreset');await okunan(p,'451 kcal');if(duz)return kapali(p,m,w);
     await acikTablo(p,m,w,izin,451);
   });
+  // (Kaydedince fotoğraf kalkar: tablo kayıttan sonra eklenir, kayıt tablolu metne taşınır.) Kayıt, ekrandaki metin kaydın metniyken yeni tabloya taşınır; elle değişmiş metin o kayıt değildir
+  for(const duz of [true,false])await durum('T2e kayıt '+(duz?'elle düzeltmede kalır':'yeni tabloya taşınır'),{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m)=>{
+    await fotoIlk(p);await kaydet(p);await tabloEkle(p,450);if(duz)await duzelt(p,'palm','palmm');await p.click('#cropreset');await okunan(p,'451 kcal');
+    await kayitAcUI(p,'Deneme');const k=await kutu(p);ok(!/palmm/.test(k),m('kayıt elle düzeltmeyi kendiliğinden aldı'));
+    ok(k.trim()===IC+'\n\n'+tablo(duz?450:451),m(duz?'kaydın metni değişti':'kayıt yeni tabloya taşınmadı'));
+  });
+  // e2: yalnız tablo satırı elle değişmişse ekrandaki ürün yine o kayıttır: kayıt yeni tabloya taşınır, ikinci kayıt açılmaz
+  await durum('T2e2 kayıtta yalnız tablo değişti',{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m)=>{
+    await fotoIlk(p);await kaydet(p);await tabloEkle(p,450);await duzelt(p,'450 kcal','455 kcal');await p.click('#cropreset');await okunan(p,'451 kcal');
+    await p.evaluate(()=>kayitAc());await p.locator('.kkayit:visible').first().waitFor();const n=await p.locator('.kkayit:visible').count();ok(n===1,m('kayıt listesinde '+n+' ürün'));
+    await kayitAcUI(p,'Deneme');const k=await kutu(p);ok(k.trim()===IC+'\n\n'+tablo(451),m('kayıt yeni tabloya taşınmadı: '+k.slice(-170,-100)));
+  });
 
   suzgecDenetle();
 };
