@@ -370,5 +370,16 @@ module.exports=async a=>{
     await cizim(p,()=>p.click('#cropreset'));ok(await gorulur(p,net),m('ön koşul: net okuma bitmedi'));await tekrarBekle(p);ok(await kutu(p)===k&&!giden(w).length,m('ön koşul: kutu değişti ya da basılmadan istek gitti: '+istekler(w)));
     await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
   });
+
+  // G2f (koruyucu). "Hayır"dan sonra formda düzeltilen tablo "Okunan değerlere dön" ile geri alındıysa ekrandaki tablo yine ilk gövdedir: başka türde ilk gövdesiyle gider
+  await durum('G2f Hayır, form düzeltmesi geri alındı',{besin:[503,200],kopru:{metinOku:[oku(UYGUNSUZ,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    const kart=()=>p.locator('#sonuc .res.besin').textContent();
+    await icerik(p,'palm',w);await tabloEkle(p,450);await soruKaydet(p,TABLOSORU);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);await cizim(p,async()=>gir(p,(await kutu(p)).replace(UYGUNSUZ,IC)));
+    ok(await yazili(p,SORU)&&await adet(p,ICSORU)===1,m('ön koşul: içerik sorusu yok'));await p.locator('#sonuc .bkaynak',{hasText:ICSORU}).getByRole('button',{name:'Hayır',exact:true}).click({timeout:8000});ok(await gorulur(p,s=>!document.getElementById('sonuc').textContent.includes(s),ICSORU),m('ön koşul: soru "Hayır"la kalkmadı'));
+    await tabloDugme(p,FORM);await p.locator('.bform input[data-alan=kcal]').fill('460');await formKaydet(p,460);const d=await kart();ok(/460/.test(d)&&!/450/.test(d),m('ön koşul: kartta düzeltilmiş değer yok'));
+    await tabloDugme(p,FORM);await p.locator('.bform').getByRole('button',{name:'Okunan değerlere dön',exact:true}).click();await p.waitForFunction(()=>document.getElementById('sheet').hidden);
+    ok(await gorulur(p,()=>{const t=document.querySelector('#sonuc .res.besin').textContent;return /450/.test(t)&&!/460/.test(t)}),m('ön koşul: geri dönüşten sonra kartta okunan değer yok'));
+    await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));ok(giden(w).length===1,m('ön koşul: basılmadan istek gitti: '+istekler(w)));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
+  });
   suzgecDenetle();
 };
