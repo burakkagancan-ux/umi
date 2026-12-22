@@ -250,4 +250,16 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await oku1(p,()=>okuDogrulanmadi()+'|'+OKU.suphe.length)==='false|1',m('doğrulanmış ürün doğrulanmamış sayıldı'));
   });
 
+  // 19. Paylaşım sözü hiç sonuçlanmadı: süre geçince yeniden çizilen ekranda düğme açılır; "zaten sürüyor" hatası sessiz kalmaz; eski sözün geç sonucu yeni paylaşımı bozmaz
+  await durum('19',{kopru:{},init:()=>{navigator.canShare=()=>true;window.__p=[];navigator.share=()=>new Promise((r,x)=>window.__p.push([r,x]))}},async(p,m)=>{
+    const ciz=()=>p.evaluate(()=>kayitAc()),b=p.locator('.kyedek button').first();
+    await kayitlar(p);await ciz();await b.click();await ciz();ok(await b.isDisabled(),m('süren paylaşımda düğme açık'));
+    await p.evaluate(()=>{const d=Date.now;Date.now=()=>d()+61000});await ciz();ok(await b.isEnabled(),m('düğme oturum boyunca kapalı kaldı'));
+    if(!await b.isEnabled())return;
+    await b.click();await p.evaluate(()=>__p[0][0]());ok(await oku1(p,()=>document.querySelector('.kyedek button').disabled),m('eski sözün sonucu süren paylaşımın düğmesini açtı'));
+    await p.evaluate(()=>__p[1][1](new DOMException('x','InvalidStateError')));
+    const s=await oku1(p,()=>document.querySelector('.kyedek [role=status]').textContent+'|'+document.querySelector('.kyedek button').disabled);
+    ok(/paylaşılamadı/i.test(s)&&s.endsWith('|false'),m('ikinci paylaşımın hatası sessiz: '+s));
+  });
+
 };

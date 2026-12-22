@@ -142,7 +142,7 @@ function kayitAc(){
   var yd=el("div","kyedek");yd.appendChild(el("h3",null,t("kayit.yedek.baslik")));
   yd.appendChild(el("div","how",t("kayit.yedek.not")));
   var r2=el("div","row");
-  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=YEDEK_PAY||kayitYedekBos();
+  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=yedekSuruyor()||kayitYedekBos();
   ex.onclick=function(){
     var js=kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad()),d=new Date(),
         ad="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json",C=window.Capacitor;
@@ -174,18 +174,20 @@ function kayitAc(){
 /* Uygulamada (iOS web görünümü) dosya indirme çalışmaz, düğme hiçbir şey yapmıyordu (denetim IOS-03): yedek, sistemin paylaşım sayfasıyla
    verilir (Dosyalar'a kaydet, AirDrop, e-posta). share dokunuşun içinde, beklemeden çağrılır: kullanıcı etkinliği bitince reddedilir. JSON
    türünü kabul etmeyen cihazda aynı dosya düz metin türüyle gider (adı .json kalır). Pencereyi kapatmak (AbortError) hata değildir;
-   paylaşım sürerken düğme kapalıdır. Kabul: test/kabul/yedek_uygulama.js */
-var YEDEK_PAY=false;   // paylaşım sürüyor: ekran bu sırada yeniden çizilirse (süzgeç, çık-gir, geri yükleme) düğme yine kapalıdır, sonuç yeni ekrana yazılır
+   paylaşım sürerken düğme kapalıdır (söz hiç sonuçlanmazsa YEDEK_PAY_SURE sonraki çizimde açılır). Kabul: test/kabul/yedek_uygulama.js */
+var YEDEK_PAY_SURE=60000;   // ms; seçildi, cihazda doğrulanmadı
+function yedekSuruyor(){return !!YEDEK_PAY&&Date.now()-YEDEK_PAY.t<YEDEK_PAY_SURE}
+var YEDEK_PAY=null;   // {t: başlangıç} paylaşım sürüyor: ekran bu sırada yeniden çizilirse (süzgeç, çık-gir, geri yükleme) düğme yine kapalıdır, sonuç yeni ekrana yazılır
 function kayitYedekBos(){return !kayitLoad().length&&!katkiciAl()&&rozetBosMu(rozetLoad())}
 function kayitYedekPaylas(js,ad,dugme,durum){
   function yaz(m){var d=$("kayit").querySelector(".kyedek [role=status]");if(d)d.textContent=t(m)}
-  var n=navigator,f=null,s;
+  var n=navigator,f=null,s,bu;
   try{["application/json","text/plain"].some(function(tur){var x=new File([js],ad,{type:tur});if(!n.canShare||n.canShare({files:[x]})){f=x;return true}})}catch(e){f=null}
   if(!f||!n.share){durum.textContent=t("kayit.yedek.paylasilamadi");return}
-  dugme.disabled=YEDEK_PAY=true;
+  dugme.disabled=true;bu=YEDEK_PAY={t:Date.now()};
   try{s=n.share({files:[f]})}catch(e){s=Promise.reject(e)}
   s.then(function(){yaz("kayit.yedek.paylasildi")},function(e){if(!e||e.name!=="AbortError")yaz("kayit.yedek.paylasilamadi")})
-   .then(function(){YEDEK_PAY=false;var b=$("kayit").querySelector(".kyedek button");if(b)b.disabled=kayitYedekBos()});
+   .then(function(){if(YEDEK_PAY&&YEDEK_PAY!==bu)return;YEDEK_PAY=null;var b=$("kayit").querySelector(".kyedek button");if(b)b.disabled=kayitYedekBos()});
 }
 function kayitSuzKaydet(){depoYaz("kayit_suz",{mode:KAYIT_SUZ.mode,sira:KAYIT_SUZ.sira})}
 function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0);if(typeof izleCiz==="function")izleCiz()}   // silinen kayıt bildirimden düşer (bozma turu O5)
