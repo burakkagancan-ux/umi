@@ -32,5 +32,14 @@ module.exports=async a=>{
       ok(g===(tam?k.trim():IC),m('/urun metni '+(tam?'kutunun tamamı':'yalnız içerik')+' değil: '+g.slice(0,160)));
     });
 
+  // R2. İçerik katkısının metni tablo fotoğraflarının metnini taşımaz: ikinci tablonun sonu silinip aynı fotoğraf yeniden okununca da
+  for(const izin of IZIN)await durum('R2 iki tablo, ikincisi kısmen silindi'+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(EK,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Zortbulus');await tabloEkle(p,450);
+    ok(await kutu(p)===[IC,EK,tablo(450)].join('\n\n'),m('ön koşul: kutu içerik + ek + tablo değil'));
+    await cevir(p,k=>k.replace(', Protein 6 g, Tuz 0,5 g',''));await cizim(p,()=>p.click('#cropreset'));await okunan(p,'451 kcal');
+    if(!await acik(p,m,w,izin))return;ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===451)),m('tablo (451) gitmedi'));
+    const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.every(x=>x===IC),m('/urun metni yalnız içerik değil: '+JSON.stringify(g).slice(0,200)));
+  });
+
   suzgecDenetle();
 };
