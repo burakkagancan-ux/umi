@@ -351,5 +351,13 @@ module.exports=async a=>{
     await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await yerTut(p);await tekrar(p).first().click();
     if(!form)return ilkGitti(p,m,w,ilk);ok(!await nodeda(()=>giden(w).length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
   });
+
+  // T8b, T8c (koruyucu). Kutunun sonundaki satır sonu Gıda'dayken eklendiyse (kart ekrandayken) ya da tablo gönderilmeden önce vardıysa da metin değişmiş sayılmaz
+  for(const once of [false,true])await durum(once?'T8c satır sonu gönderimden önce':'T8b satır sonu Gıda\'da eklendi',{izin:once?'':'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    const ekle=async()=>{const k=await kutu(p);await cizim(p,()=>gir(p,k+'\n','insertLineBreak'));ok(await kutu(p)===k+'\n',m('ön koşul: satır sonu eklenmedi'))};
+    await icerik(p,'palm',w);await tabloEkle(p,450);if(once){await ekle();ok(await yazili(p,SORU)&&await p.locator('#sonuc .res.besin').count()===1&&!giden(w).length,m('ön koşul: satır sonundan sonra soru ya da tablo yok'));await soruKaydet(p,ICSORU)}
+    await tekrarBekle(p);ok(giden(w,'/besin').length===1,m('ön koşul: tablo bir kez denenmedi: '+istekler(w)));const ilk=JSON.stringify(giden(w,'/besin')[0].govde);if(!once)await ekle();await kozmetik(p);
+    ok(/\n$/.test(await kutu(p))&&await tekrar(p).count()===1,m('ön koşul: satır sonu ya da kart yok'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
+  });
   suzgecDenetle();
 };
