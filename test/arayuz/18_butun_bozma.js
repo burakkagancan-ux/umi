@@ -262,4 +262,13 @@ module.exports=async({br,B,opt,ok})=>{
     ok(/paylaşılamadı/i.test(s)&&s.endsWith('|false'),m('ikinci paylaşımın hatası sessiz: '+s));
   });
 
+  // 20. Besin düzeltme formu açıkken geç inen liste sonucu yeniden çizdi: kaydedilen değer karttadır
+  {const K=kapi();await durum('20',{tut:['eslesmeler.json',K.soz]},async(p,m)=>{
+    await gir(p,IC+'\n\n'+TABLO);await p.waitForSelector('#sonuc .res.besin');await p.evaluate(()=>{window.__k=document.querySelector('#sonuc .res.besin')});
+    await p.locator('#sonuc .res.besin button.ikb').first().click();await p.locator('.bform input[data-alan=kcal]').fill('321');
+    K.ac();await p.waitForFunction(()=>!__k.isConnected&&!!document.querySelector('#sonuc .res.besin'));
+    await p.locator('.bform').getByRole('button',{name:'Kaydet',exact:true}).click();
+    ok(/321/.test(await oku1(p,()=>document.querySelector('#sonuc .res.besin').textContent)),m('kaydedilen değer kartta yok'));
+  })}
+
 };

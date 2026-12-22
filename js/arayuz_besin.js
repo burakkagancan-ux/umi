@@ -189,6 +189,8 @@ function besinElleKaydet(tx,k){
 }
 /* Düzeltme formu: sekiz satır (boş = okunmadı; "<0,5" yazılabilir) ve birim. Kaydedilen değerler kullanıcı onayı sayılır. */
 function besinForm(tx,K,ret,kart,not){
+  // Form açıkken sonuç yeniden çizilmiş olabilir (geç inen liste, bağlantı gelmesi): değer o anda ekrandaki kartta yenilenir
+  function kartYenile(){var k=kart.isConnected?kart:$("metin").value.trim()===tx.trim()&&$("sonuc").querySelector(".res.besin");if(k)k.replaceWith(besinKart(tx))}
   var body=el("div","kform bform"),b=K.k.b,lt=K.k.lt||{},inp={};
   if(not)body.appendChild(el("div","ln",not));
   body.appendChild(el("div","how",t("besin.form.not")));
@@ -216,12 +218,12 @@ function besinForm(tx,K,ret,kart,not){
     if(!birim){msg.textContent=t("besin.form.birim_sec");return}
     if(BESIN_ALAN.every(function(a){return nb[a]==null})){msg.textContent=t("besin.form.bos");return}
     if(!besinElleKaydet(tx,{b:nb,lt:nlt,birim:birim})){msg.textContent=t("kayit.form.yer_yok");return}
-    closeSheet();if(kart.isConnected)kart.replaceWith(besinKart(tx));
+    closeSheet();kartYenile();
   };
   body.appendChild(go);body.appendChild(msg);
   if(K.kaynak==="elle"){
     var geri=el("button","alt",t("besin.form.geri"));geri.type="button";
-    geri.onclick=function(){var k=besinMetinAnahtar("gida",tx);besinElleYaz(besinElleListe().filter(function(x){return x&&x.k!==k}));besinKayitYenile(tx);if(barkodEkranda(tx))barkodBesinKatki();closeSheet();kart.replaceWith(besinKart(tx))};
+    geri.onclick=function(){var k=besinMetinAnahtar("gida",tx);besinElleYaz(besinElleListe().filter(function(x){return x&&x.k!==k}));besinKayitYenile(tx);if(barkodEkranda(tx))barkodBesinKatki();closeSheet();kartYenile()};
     body.appendChild(geri);
   }
   openSheet(t("besin.form.baslik"),null,body,ret);
