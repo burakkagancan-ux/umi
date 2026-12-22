@@ -86,16 +86,17 @@ function kayitForm(mode,text,ret){
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();
   };
   inp.enterKeyHint="done";
-  inp.onkeydown=function(e){if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();if(!e.repeat)go.click()};   // isComposing: yazım önerisini onaylayan Enter kaydetmesin
+  inp.onkeydown=function(e){if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;e.preventDefault();if(!e.repeat)go.click()};   // yazım önerisini onaylayan Enter kaydetmesin (229: Safari o anda isComposing vermez)
   body.appendChild(msg);body.appendChild(go);
   if(k){var del=el("button","alt ksil",t("kayit.form.sil"));del.type="button";
     del.onclick=function(){if(!confirm(t("kayit.islem.sil_onay",{ad:k.name})))return;
       kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
     body.appendChild(del)}
   openSheet(t(k?"kayit.form.baslik_kayitli":"kayit.form.baslik"),null,body,ret);
-  setTimeout(function(){inp.focus()},50);
+  setTimeout(function(){if(!body.contains(document.activeElement))inp.focus()},50);   // kullanıcı bu arada not kutusuna geçtiyse odak ondan alınmaz
 }
-function kayitBarYenile(){var o=document.querySelector("#sonuc .resbar .kayitb");if(o)o.parentNode.replaceChild(kayitBtn(MODE),o)}
+function kayitBarYenile(){var o=document.querySelector("#sonuc .resbar .kayitb");if(!o)return;
+  var od=document.activeElement===o,b=kayitBtn(MODE);o.parentNode.replaceChild(b,o);if(od)b.focus()}   // odak eski düğmeyle birlikte sayfanın başına düşmesin
 
 /* ---------- Profilim: "Kaydedilen Ürünlerim" düğmesi ---------- */
 function kayitProfil(){
@@ -213,7 +214,7 @@ function kayitSonuc(k,sonra){
   kayitKapat();
   if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}
   if(CMP_IDS)closeCompare();
-  KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(sonra)PAY_SRC=null;
+  barkodUnut();KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(sonra)PAY_SRC=null;
   if(MODE!==k.mode)setMode(k.mode,true);else run();
   if(sonra){var sec=sonra==="paylas"?"#sonuc .resbar .pay:not(.kayitb)":"#sonuc .resbar .kayitb";
     var w=setInterval(function(){var b=PAY_SRC&&PAY_SRC.mode===k.mode&&document.querySelector(sec);if(b){clearInterval(w);b.click()}},100);setTimeout(function(){clearInterval(w)},8000)}

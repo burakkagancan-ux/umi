@@ -158,4 +158,45 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!errs.length,'G7: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
+  // ---- G8 (bozma turu): barkodla eşleşen fotoğraftan sonra kayıt ya da eski tarama açılınca o ürün önceki barkoda bağlanmaz (katkı önerilmez);
+  // süren barkod araması da açılan kaydın ekranını ezmez
+  for(const yol of ['kayit','son']){
+    const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=watch(p);
+    const G='İçindekiler: su, E200, tuz, buğday unu.',KOD='8690000000005';
+    await p.addInitScript(G=>{if(localStorage.getItem('kayitli'))return;localStorage.setItem('kayitli',JSON.stringify([{id:'k2',t:2,u:2,mode:'gida',name:'Gofret',note:'',text:G,oz:{u:0,d:0,top:[]}}]));
+      localStorage.setItem('taramalar',JSON.stringify([{id:'h2',t:2,mode:'gida',name:'Gofret',text:G,oz:{u:0,d:0,top:[]}}]))},G);
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>karsReady('gida'));
+    const ac=()=>p.evaluate(y=>{if(y==='kayit')kayitSonuc(kayitGet('k2'));else sonAc(histGet('h2'))},yol);
+    await p.evaluate(kod=>{BARKOD={kod,r:null,ad:'A ürünü',kat:[],metin:null,t:Date.now(),foto:false,katki:false};
+      document.getElementById('metin').value='İçindekiler: su, E100, şeker, tuz.';HSCAN=HOCR=true;barkodFoto();run()},KOD);
+    ok(await p.evaluate(()=>!!BARKOD&&/E100/.test(BARKOD.icerik)),'G8 '+yol+': ön koşul: fotoğraf barkodla eşleşmedi');
+    await ac();await p.waitForFunction(()=>document.querySelector('#sonuc .resbar .kayitb.on'));
+    const r=await p.evaluate(kod=>({b:BARKOD&&BARKOD.icerik,yazi:document.getElementById('sonuc').innerText.includes(kod)}),KOD);
+    ok(!r.b&&!r.yazi,'G8 '+yol+': açılan ürünün içeriği önceki ürünün barkoduna bağlandı: '+JSON.stringify(r));
+    // Yavaş arama: yanıt kayıt açıldıktan sonra gelir
+    const m=await p.evaluate(async([y,kod])=>{let coz;window.barkodAra=()=>new Promise(r=>{coz=r});barkodIsle(kod);
+      if(y==='kayit')kayitSonuc(kayitGet('k2'));else sonAc(histGet('h2'));
+      coz({kod,ad:'C ürünü',tur:'gida',metin:{tr:'İçindekiler: su, E330.'}});await new Promise(r=>setTimeout(r,50));return document.getElementById('metin').value},[yol,KOD]);
+    ok(m===G,'G8 '+yol+': geç gelen barkod yanıtı açılan kaydı ezdi: '+m);
+    ok(!/aranıyor/.test(await p.locator('#st').textContent()),'G8 '+yol+': vazgeçilen aramanın "aranıyor" iletisi duruyor');
+    ok(!errs.length,'G8 '+yol+': sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // ---- G9 (bozma turu): yazım önerisini onaylayan Enter (Safari: isComposing false, keyCode 229) kaydetmez; kaydetme ve silme sonrası odak düğmede kalır
+  {
+    const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=watch(p);
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>karsReady('gida'));
+    await yaz(p,'İçindekiler: su, E200, tuz.');await p.click('#sonuc .resbar .kayitb');await p.fill('.kform input[type=text]','にほ');
+    await p.evaluate(()=>document.querySelector('.kform input').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:229,which:229,bubbles:true,cancelable:true})));
+    ok(await depo(p,'kayitli')===null,'G9: yazım önerisini onaylayan Enter kaydetti');
+    const odak=()=>p.evaluate(()=>document.activeElement===document.querySelector('#sonuc .resbar .kayitb'));
+    await p.press('.kform input[type=text]','Enter');await p.waitForSelector('#sonuc .resbar .kayitb.on');
+    ok(await odak(),'G9: kaydedince odak düğmeden sayfanın başına düştü');
+    await p.click('#sonuc .resbar .kayitb');p.once('dialog',d=>d.accept());await p.click('.kform .ksil');await p.waitForSelector('#sonuc .resbar .kayitb:not(.on)');
+    ok(await odak(),'G9: silince odak düğmeden sayfanın başına düştü');
+    // Form açılır açılmaz not kutusuna dokunulursa gecikmeli odak yazıyı ad kutusuna çekmez (yük altında not, adın sonuna yazılıyordu)
+    ok(await p.evaluate(()=>{document.querySelector('#sonuc .resbar .kayitb').click();const n=document.querySelector('.kform textarea');n.focus();return new Promise(r=>setTimeout(()=>r(document.activeElement===n),200))}),'G9: gecikmeli odak not kutusundan ad kutusuna atladı');
+    ok(!errs.length,'G9: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
 };

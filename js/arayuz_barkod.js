@@ -161,6 +161,9 @@ function barkodKartFoto(inp){if(BARKOD){BARKOD.kart=Date.now();BARKOD.t=BARKOD.k
 /* Karttan istenen içerik fotoğrafı: uygulamada yerel tarayıcı/seçici (barkod önermez: istek zaten bir barkoddan geldi), yoksa dosya girdisi
    (js/arayuz_sayfa.js fotoIste; o betik yüklenmeden dokunulduysa dosya girdisi) */
 function barkodFotoIste(inp){if(typeof fotoIste==="function")fotoIste(inp,{barkod:false,ipucu:t("barkod.foto_cek")});else $(inp).click()}
+/* Ekrana kayıtlı ürün ya da eski tarama konuyor (kayitSonuc, sonAcHak): önceki ürünün barkodu ona bağlanmaz (yoksa içeriği o barkodla
+   katkıya önerilirdi), süren arama da ekranı ezmez (bozma turu 22.12.2026; test/arayuz/18_kayit_profil.js G8) */
+function barkodUnut(){++BARKOD_ISTEK;BARKOD=null;barkodBekleSil();ST.textContent=""}
 function barkodKartIptal(){if(BARKOD)BARKOD.kart=false}   // dosya seçici kapatıldı: sonraki ana düğme fotoğrafı eşleşmez
 /* Fotoğraf seçildi (fotoSec, besinFotoSecildi'den sonra): kart düğmesiyle ya da besin tablosu için istendiyse barkod kalır, yoksa unutulur */
 function barkodFotoSecim(){
