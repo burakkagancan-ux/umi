@@ -44,7 +44,9 @@ async function bekleKosul(f,ms){const son=Date.now()+(ms||8000);while(Date.now()
 async function kur(br,B,opt,d,mod,s){
   s=s||{};
   const ctx=await br.newContext({...opt,locale:d.loc});
-  const kayit=[];
+  const kayit=[],omur=[];   // omur: 'yuklendi' (load) | 'yasadi' (load'dan sayfanın saatiyle 3 sn sonra)
+  await ctx.exposeBinding('sayfaIz',(src,x)=>{omur.push(x)});
+  await ctx.addInitScript(()=>{addEventListener('load',()=>{window.sayfaIz('yuklendi');setTimeout(()=>window.sayfaIz('yasadi'),3000)})});
   if(s.gpc)await ctx.addInitScript(()=>{Object.defineProperty(navigator,'globalPrivacyControl',{value:true,configurable:true})});
   if(mod!=='yok'){
     await ctx.exposeBinding('faKayit',(src,ad,json)=>{kayit.push({ad,arg:JSON.parse(json||'null')})});
@@ -59,7 +61,7 @@ async function kur(br,B,opt,d,mod,s){
   }
   const sf=s.sayfa||'ocr.html';
   const r=await ac(ctx,B+sf+(sf==='ocr.html'?'?ornek=1':''));
-  const o={ctx,p:r.p,errs:r.errs,kayit,d,uygulama:mod!=='yok',ocr:0,metin:''};
+  const o={ctx,p:r.p,errs:r.errs,kayit,omur,d,uygulama:mod!=='yok',ocr:0,metin:''};
   if(o.uygulama)await o.p.route(/inapp-ocr-[^/]*\.workers\.dev/,q=>{
     const rq=q.request();
     if(rq.method()==='POST'&&/"image"/.test(rq.postData()||'')){o.ocr++;
@@ -88,8 +90,10 @@ async function kutuGor(r,ok,ad){
 async function kutuKapan(r,ok,ad){
   ok(await bekleKosul(async()=>!(await kutu(r).first().isVisible()),8000),ad+': kutu yanıttan sonra kapanmadı');
 }
-// Kutu yok iddiası: sayım yerleşene dek (art arda iki okuma) izlenir
+// Kutu yok iddiası: kutu açılıştan yaklaşık 2 sn sonra çıktığından, son yüklenen sayfa 3 sn yaşadıktan sonra okunur (22.12.2026: yalnız
+// sayım yerleşince okunurken kutunun çıkacağı bir sayfada bile olağan hızda 1220. ms'de "yok" deniyordu; kutu 2062. ms'de çıktı)
 async function kutuYok(r,ok,ad){
+  ok(await bekleKosul(()=>r.omur.includes('yuklendi')&&r.omur.lastIndexOf('yasadi')>r.omur.lastIndexOf('yuklendi'),20000),ad+': ölçülemedi: sayfa açılıştan sonra 3 sn yaşamadı');
   const n=await yerlesince(()=>kutu(r).count(),3500,500);
   ok(n===0,ad+': kutu çıkmamalıydı');
 }
@@ -325,6 +329,8 @@ module.exports=async({br,B,opt,ok})=>{
     for(const mod of ['ok','yok']){
       const d=DIL[k],ad='A8 '+k.toUpperCase()+(mod==='ok'?' uygulama':' web'),r=await kur(br,B,opt,d,mod);
       try{
+        // Uygulamada kutu yanıtlanmadan sayfaya dokunulamaz; yavaş makinede kutu tıklamalardan önce çıkıyordu
+        if(mod==='ok'&&!await yanit(r,ok,ad,false))continue;
         await profilAc(r);
         const bas=r.p.getByText(d.gizBaslik).first();
         ok(await gorunur(bas,8000),ad+': "'+d.gizBaslik+'" bölümü görünmüyor');
