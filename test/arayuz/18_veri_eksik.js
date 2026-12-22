@@ -3,6 +3,7 @@
 // isteme, kozmetik ve temizlik türleri, alerjen sözlüğü, marka listesinin gereksiz yeniden çizmemesi.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const {newPage,watch,yerlesince}=require('./ortak.js');
+const K=require('./koken_ortak.js');
 module.exports=async({br,B,opt,ok})=>{
   const GIDA='İçindekiler: süt tozu, fındık, asitlik düzenleyici (E330).',KOZ='Ingredients: Aqua, Glycerin, Parfum, Phenoxyethanol, Linalool.',
     TEM='İçindekiler: %5-15 anyonik yüzey aktif maddeler, parfüm. DİKKAT. Cilt tahrişine yol açar.';
@@ -174,4 +175,25 @@ module.exports=async({br,B,opt,ok})=>{
     if(yol==='gecmis')ok(o[0]===true,'12 geçmişten açılan kayıt: "Yeniden dene" kaydırmadan görünmüyor '+JSON.stringify(o));
     else ok(o[0]===true&&o[1]>=100&&o[2]==='metin','12 yazan kullanıcı: düğme görünmüyor, yazdığı kutu ekrandan çıktı ya da odak alındı '+JSON.stringify(o));
     ok(!errs.length,'12 '+yol+': sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
+
+  // 13) Kural (belgeler/mimari/besin.md): sonuç alanında yalnız "yükleniyor" yazısı varken kutudaki metin değerlendirilmez: barkod bağı olduğu gibi
+  //     kalır, "tanınmadı" notu yazılmaz. Yol: barkod okutulur, Kozmetik'e geçilir, kozmetik listesi yavaş iner (koruyucu test, 22.12.2026)
+  const {durum,icerik,gir,gorulur,sonuc}=K.kur({br,B,opt,ok}),BULUNAN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:K.IC};
+  const yavasKoz=async p=>{let birak;const bekle=new Promise(r=>birak=r);await p.route('**/data/kozmetik_inci.json',async r=>{await bekle;await r.continue().catch(()=>{})});
+    await p.click('#m-koz');return birak};
+  const alan=p=>p.evaluate(()=>{const o=document.getElementById('sonuc');return {yazi:o.textContent,oge:o.childElementCount}});
+  const yukleniyor=s=>/^Kozmetik listeleri yükleniyor…$/.test(s.yazi)&&s.oge===0;
+  await durum('13a fotoğrafla eşleşen barkod',{kopru:{metinOku:[K.oku(K.IC,.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);const birak=await yavasKoz(p),s=await alan(p);
+    ok(yukleniyor(s),m('liste yüklenirken yalnız "yükleniyor" yazmıyor ("tanınmadı" notu?): '+JSON.stringify(s).slice(0,260)));
+    await p.click('#m-gida');await sonuc(p);birak()});
+  // Liste inmeden metin değiştirilip geri alınır: bağ sürdüğü için Gıda'ya dönünce ürünün kaynak kartı yine gelir
+  await durum('13b bulunan ürün, düzeltme geri alındı',{urun:BULUNAN},async(p,m)=>{
+    const kaynak=()=>/etiket fotoğraf/.test((document.querySelector('#sonuc .bkaynak')||{}).textContent||'');
+    await p.evaluate(k=>barkodIsle(k),K.KOD);await sonuc(p);ok(await gorulur(p,kaynak),m('ön koşul: bulunan ürünün kaynak kartı yok'));
+    const birak=await yavasKoz(p);ok(yukleniyor(await alan(p)),m('ön koşul: "yükleniyor" yazmıyor'));
+    // Yazma beklemesi (600 ms) dolunca analiz yapılır: ekrandaki yazı değişmediği için analizin yapıldığı beklemenin bitişinden okunur
+    for(const x of [K.IC+' tuz',K.IC]){await gir(p,x);if(!await p.evaluate(()=>runBekliyor()))throw new Error('ön koşul: yazma beklemesi kurulmadı');
+      await p.waitForFunction(()=>!runBekliyor(),null,{timeout:8000});ok(yukleniyor(await alan(p)),m('liste yüklenirken başka bir şey çizildi'))}
+    await p.click('#m-gida');await sonuc(p);ok(await gorulur(p,kaynak,null,3000),m('metin geri alındığı halde barkod bağı koptu: kaynak kartı yok'));birak()});
 };
