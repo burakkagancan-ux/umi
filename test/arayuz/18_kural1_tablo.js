@@ -46,6 +46,17 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>0,1200),m('istek gitti: '+giden(w).map(x=>x.yol)));
     ok(await p.evaluate(()=>localStorage.getItem('barkod_katki'))===null,m('hiçbir şey gönderilmeden "her zaman kaydet" tercihi yazıldı'));
   });
+  // B4. Tabloya "Hayır" dendi, sonra metin içerik listesine çevrilip içerik kaydedildi: tablo gitmez, ipucu da yok
+  for(const yanit of ['Hayır',''])await durum('B4 '+(yanit?'tabloya hayır':'kontrol'),{kopru:{metinOku:[oku(COK+', şeker\n'+tablo(450),.95)]}},async(p,m,w)=>{
+    if(yanit){await icerik(p,'450 kcal',w);ok(await yazili(p,/içerik listesine benzemiyor/),m('ön koşul: "benzemiyor" notu yok'));ok(await yazili(p,TABLOSORU),m('ön koşul: tablo sorusu çıkmadı'));
+      ok(!await yazili(p,URUNSORU,300),m('ön koşul: içerik sorusu da çıktı'));await kart(p,'Hayır').first().click()}
+    else await icerik(p,'450 kcal',w);
+    await cizim(p,()=>gir(p,IC+'\n'+tablo(450)));const s=await yazili(p,URUNSORU);ok(s,m('içerik sorulmadı'));if(!s)return;
+    if(yanit)ok(!await yazili(p,/tablo da bu barkodla kaydedilir/,300),m('"tablo da kaydedilir" ipucu duruyor'));
+    await p.locator('#sonuc .bkaynak',{hasText:URUNSORU}).getByRole('button',{name:'Kaydet',exact:true}).click();
+    ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));const g=await nodeda(()=>giden(w,'/besin').length>0,yanit?1500:8000);
+    ok(yanit?!g:g,m(yanit?'"Hayır" denen tablo /besin\'e gitti':'tablo içerikle birlikte gitmedi'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
