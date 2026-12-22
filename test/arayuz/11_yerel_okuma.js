@@ -68,6 +68,7 @@ async function foto(p,ad){
 }
 const durum=p=>p.evaluate(()=>({st:document.getElementById('st').textContent,metin:document.getElementById('metin').value,
   sonuc:document.getElementById('sonuc').innerText,mesgul:OKU.mesgul}));
+const tesekkur=async p=>/Teşekkürler/.test(await p.locator('body').innerText());
 const IYI={text:'İçindekiler: Su, şeker, süt tozu, fındık.',guven:0.95};
 
 module.exports=async({br,B,opt,ok})=>{
@@ -130,7 +131,8 @@ module.exports=async({br,B,opt,ok})=>{
     await r.p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).waitFor({timeout:25000});
     await foto(r.p,'Galeriden ya da dosyadan fotoğraf yükle');
     await olunca(async()=>/Buğday/.test((await durum(r.p)).metin),6000);
-    await olunca(()=>r.log.urun.length>=beklenen&&beklenen>0,beklenen?5000:1500);
+    // Teşekkür istek çıkınca değil yanıt dönünce yazılır: yalnız isteğe bakıp sayfayı okumak yavaş makinede düşüyordu (22.12.2026, CI)
+    await olunca(async()=>beklenen>0&&r.log.urun.length>=beklenen&&await tesekkur(r.p),beklenen?8000:1500);
     const govde=await r.p.locator('body').innerText();
     ok(r.log.urun.length===beklenen&&/Teşekkürler/.test(govde)===!!beklenen,'Y5 '+ad+': veritabanına giden katkı '+r.log.urun.length+' (beklenen '+beklenen+')');
     ok(r.log.besin.length===beklenen,'Y5 '+ad+': giden besin tablosu '+r.log.besin.length+' (beklenen '+beklenen+')');
@@ -150,7 +152,7 @@ module.exports=async({br,B,opt,ok})=>{
     await r.p.getByRole('button',{name:'Ara',exact:true}).click();
     await r.p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).waitFor({timeout:25000});
     await foto(r.p,'Galeriden ya da dosyadan fotoğraf yükle');
-    ok(await olunca(()=>r.log.urun.length===1,6000),'Y6 ön koşul: doğrulanmış içerik katkısı gitti');
+    ok(await olunca(async()=>r.log.urun.length===1&&await tesekkur(r.p),8000),'Y6 ön koşul: doğrulanmış içerik katkısı gitti, yanıtı döndü');
     const btn=r.p.getByRole('button',{name:/Galeriden ya da dosyadan/}).last();
     ok(await btn.count()>0,'Y6 ön koşul: besin tablosu kartında galeri düğmesi var');
     if(await btn.count()){const fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await btn.click();await (await fc).setFiles({name:'t.png',mimeType:'image/png',buffer:png()});
