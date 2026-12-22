@@ -127,5 +127,10 @@ module.exports=async a=>{
     await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);await yeniAra(p,m,w);
   });
 
+  // F4d. Aynısı, gidemeyen parça içerik
+  await durum('F4d yeni barkod aranıyor, içerik',{izin:'evet',post:[503,201],kopru:{metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tekrarBekle(p);ok(giden(w,'/urun').length===1&&!giden(w,'/besin').length,m('ön koşul: yalnız içerik denenmedi: '+istekler(w)));await yeniAra(p,m,w);
+  });
+
   suzgecDenetle();
 };
