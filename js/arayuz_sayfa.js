@@ -127,7 +127,7 @@ function yerelAskida(){
 function fotoIptal(){if(typeof barkodKartIptal==="function")barkodKartIptal();if(BESIN_EKLE&&BESIN_EKLE.n==null)BESIN_EKLE=null}
 function yerelFotoIste(inp,ayar){
   if(YEREL.acik)return;   // çift dokunuş ikinci pencere açmasın
-  var is=YEREL.acik={inp:inp,t:Date.now()},n0=OKU.n;
+  var is=YEREL.acik={inp:inp,t:Date.now()},n0=OKU.n,m0=$("metin").value;
   var K=yerelKopru(),kam=inp==="foto",dil=yerelDiller(DIL.kod),barkod=kam&&ayar.barkod!==false;
   if(barkod&&typeof barkodOffYukle==="function")barkodOffYukle();   // gömülü barkod verisi nişan alınırken insin (C-21)
   Promise.resolve().then(function(){
@@ -135,7 +135,7 @@ function yerelFotoIste(inp,ayar){
     return K.tara({diller:dil,barkod:barkod,yazi:{ipucu:ayar.ipucu||$("camtxt").textContent,cek:t("foto.cek"),kapat:t("ortak.kapat"),
       isik:t("tara.isik"),barkod:t("tara.barkod"),hata:t("tara.cekilemedi"),okunuyor:t("ocr.okunuyor_cihaz")}});
   }).then(function(r){
-    if(YEREL.acik===is)YEREL.acik=null;else if(OKU.n!==n0)return;   // askıda sayılmış isteğin geç yanıtı: arada gelen fotoğrafı ezmesin
+    if(YEREL.acik===is)YEREL.acik=null;else if(OKU.n!==n0||$("metin").value!==m0)return;   // askıda sayılmış isteğin geç yanıtı: arada gelen fotoğrafı ya da yazılan metni ezmesin
     if(!r||r.iptal){fotoIptal();return}
     if(kam&&r.barkod){YEREL.gecici.foto=0;fotoIptal();if(typeof barkodIsle==="function")barkodIsle(String(r.barkod));return}   // tarayıcı barkod gördü: ürün aranır, fotoğraf okunmaz
     if(typeof r.kaynak!=="string"||!r.kaynak||typeof r.yol!=="string"||!r.yol)throw new Error("YEREL_YANIT");

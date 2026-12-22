@@ -125,4 +125,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(w.urun===2,m('yeniden aranmadı'));
   });
 
+  // 8. Askıda sayılan tarayıcının geç fotoğrafı, arada yapıştırılan metni ve sonucunu ezmez
+  await durum('8',{kopru:{tara:[{...foto(1),asili:true}],sec:[{ver:{iptal:true}}],metinOku:[oku(IC,.95)]}},async(p,m)=>{
+    await p.evaluate(()=>fotoIste('foto'));await p.waitForFunction(()=>!!window.__birak);
+    await p.evaluate(()=>{YEREL.acik.t-=YEREL_AYAR.askida+1;fotoIste('dosya')});await p.waitForFunction(()=>!YEREL.acik);
+    await gir(p,METIN);await sonuc(p);await p.evaluate(()=>__birak());
+    const s=await oku1(p,()=>document.getElementById('metin').value);ok(s===METIN,m('geç gelen fotoğraf yapıştırılan metni sildi: '+s));
+  });
+
 };
