@@ -182,5 +182,18 @@ module.exports=async a=>{
   // F5e. Aynı yazılı birden çok görünür eş varsa hiçbirine gidilmez, başlığa gidilir
   await gizlendi('F5e iki görünür eş',2);
 
+
+  // F5f. Eş öğe adıyla aranır: aynı sınıflı, aynı yazılı ("i") ama erişilebilir adı başka tek görünür düğme eş değildir; odak başlığa gider
+  await durum('F5f öteki maddenin bilgi düğmesi',{},async(p,m)=>{
+    await cizim(p,()=>gir(p,'İçindekiler: Buğday unu, şeker, emülgatör lesitin (E322), asitlik düzenleyici sitrik asit (E330).'));
+    // Görünür bilgi düğmeleri: [ad, sınıf, yazı]
+    const l=()=>p.evaluate(()=>[...document.querySelectorAll('#sonuc button.info')].filter(e=>e.getClientRects().length).map(e=>[e.getAttribute('aria-label'),e.className,e.textContent]));
+    const once=await l();
+    ok(once.length===2&&once[0][0]!==once[1][0]&&once[0][1]===once[1][1]&&once[0][2]===once[1][2],m('ön koşul: adları farklı, sınıfı ve yazısı aynı tam iki bilgi düğmesi yok: '+JSON.stringify(once)));
+    const b=p.locator('#sonuc').getByRole('button',{name:once[0][0],exact:true});await b.evaluate(e=>{window.__acan=e});await b.click();ok(await p.isVisible('#sheet .sheet-pn'),m('ön koşul: alt sayfa açılmadı'));
+    await p.evaluate(()=>{const a=window.__acan;a.hidden=true;a.style.display='none'});
+    const son=await l();ok(son.length===1&&son[0][0]===once[1][0],m('ön koşul: görünür tek bilgi düğmesi öteki maddenin değil: '+JSON.stringify(son)));
+    await basligaGitti(p,m);ok(await p.evaluate(()=>!document.activeElement.matches('button.info')),m('odak öteki maddenin bilgi düğmesinde'));
+  });
   suzgecDenetle();
 };
