@@ -36,6 +36,16 @@ module.exports=async a=>{
     if(!izin&&await yazili(p,SORU,1500))await kart(p,'Kaydet').first().click();
     ok(!await nodeda(()=>w.gov.some(x=>/zortbulus/i.test(JSON.stringify(x.govde))),1500),m('tablo eki katkıya gitti'));
   });
+  // B3. Bulunan ürünün tablo sorusu ekrandayken tablo doğrulanmamış okumayla değişti: soru kalkar, tercih yazılmaz
+  for(const guven of [.65,.95])await durum('B3 ölü tablo sorusu '+guven,{urun:{bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC},kopru:{metinOku:[oku(tablo(450),.95),oku(tablo(451),guven)]}},async(p,m,w)=>{
+    w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);ok(await yazili(p,TABLOSORU),m('ön koşul: tablo sorusu çıkmadı'));
+    await tabloYeniden(p,451);await formKaydet(p,451);
+    if(guven>.9)return acikBesin(p,m,w,'',451);
+    const kalkti=await gorulur(p,()=>!/besin tablosunu başka kullanıcılar için/.test(document.getElementById('sonuc').textContent),null,2000);ok(kalkti,m('tablo sorusu ekranda kaldı'));
+    if(!kalkti){await p.locator('#sonuc .bkaynak input[type=checkbox]').first().check();await kart(p,'Kaydet').first().click()}
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('istek gitti: '+giden(w).map(x=>x.yol)));
+    ok(await p.evaluate(()=>localStorage.getItem('barkod_katki'))===null,m('hiçbir şey gönderilmeden "her zaman kaydet" tercihi yazıldı'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
