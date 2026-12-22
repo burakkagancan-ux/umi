@@ -334,5 +334,13 @@ module.exports=async a=>{
 
   // H1 ikizi (koruyucu). Kapalıyken hiçbir şey değişmediyse ilk gövde gider
   await kapaliyken('H1 ikiz değişiklik yok',null,tabloIlk);
+
+  // G1c (koruyucu). Kutuda içerik dururken (yalnız ilk tablo fotoğrafının metni silinmişken) dönen boş okuma da bağı değiştirmez
+  await durum('G1c içerik dururken boş okuma',{google:[''],kopru:{metinOku:[oku(IC,.95),oku(KAMP,.95),asili(oku('',.95))]}},async(p,m,w)=>{
+    const dolu=IC+'\n\n'+KAMP;await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Kampanya');ok(await kutu(p)===dolu&&await yazili(p,SORU),m('ön koşul: kutu içerik + kampanya değil ya da soru yok'));
+    await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await cizim(p,()=>gir(p,IC,'deleteContentBackward'));await bosBirak(p,m);ok((await kutu(p)).trim()===IC,m('ön koşul: kutuda yalnız içerik yok: '+await kutu(p)));
+    await cizim(p,()=>gir(p,dolu));const s=await yazili(p,SORU);ok(s,m('içerik sorusu ekranda değil'));if(s)await soruKaydet(p,ICSORU);
+    const git=await nodeda(()=>giden(w,'/urun').length>0,3000);if(git)await nodeda(()=>giden(w,'/urun').length>1,500);const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('içerik yalnız kendi metniyle bir kez gitmedi: '+JSON.stringify(g)));
+  });
   suzgecDenetle();
 };
