@@ -242,4 +242,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
   });
 
+  // 18. Elle yazılan kısa metin ("Su") barkodla bulunan, doğrulanmış başka ürünün tablo katkısını kapatmaz; ilk okumanın işareti kalır
+  await durum('18',{urun:[HATA,{govde:{...URUN.govde,metin:URUN.govde.metin+' Su. '+TABLO}}],off:[HATA],kopru:{tara:[foto(1)],metinOku:[oku(IC,.65)]}},async(p,m)=>{
+    await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await p.waitForSelector('#sonuc .okunot');
+    await gir(p,'Su','insertText');await p.waitForFunction(()=>histLoad().some(x=>x.text.trim()==='Su'));ok(await p.evaluate(()=>okuDogrulanmadi()),m('ön koşul: işaret taşınmadı'));
+    await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForFunction(()=>/450 kcal/.test(document.getElementById('metin').value));await sonuc(p);
+    ok(await oku1(p,()=>okuDogrulanmadi()+'|'+OKU.suphe.length)==='false|1',m('doğrulanmış ürün doğrulanmamış sayıldı'));
+  });
+
 };

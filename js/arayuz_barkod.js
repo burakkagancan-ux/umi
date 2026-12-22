@@ -149,6 +149,7 @@ function barkodGoster(kod,r){
   $("metin").value="";HMOD=null;
   if(r.tur!==MODE)setMode(r.tur,true);
   $("metin").value=m.s;HSCAN=HOCR=true;
+  if(typeof OKU!=="undefined")OKU.suphe=OKU.suphe.filter(function(s){return s.n!==-1});   // elle düzeltilmiş önceki metin artık kutuda değil: kısa metin ("Su") bu ürünün tablo katkısını kapatmasın
   ST.textContent=t("barkod.bulundu",{kod:kod});
   rozetSay("dedektif",r.tur,"b:"+kod,rozetGoster);   // aynı barkod bir kez sayılır
   olcumTarama("b",r.tur);
