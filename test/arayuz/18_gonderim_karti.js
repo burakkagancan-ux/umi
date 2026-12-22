@@ -325,5 +325,10 @@ module.exports=async a=>{
   // H1. Kapalıyken formda düzeltilen tablonun eski gövdesi "Yeniden dene" ile gitmez; kartın yerine not yazılır
   await kapaliyken('H1 kapalıyken form düzeltmesi',async p=>{await tabloDugme(p,FORM);await p.locator('.bform input[data-alan=kcal]').fill('460');await formKaydet(p,460)},async(p,m,w)=>{
     await yerTut(p);await tekrar(p).first().focus();await p.keyboard.press('Enter');ok(!await nodeda(()=>giden(w,'/besin').length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT)});
+
+  // H2. Kapalıyken yalnız içerik düzeltildiyse (tablo aynı) "Yeniden dene" tabloyu ilk gövdesiyle bir kez yollar (yalnız /besin sayılır)
+  const tabloIlk=async(p,m,w,ilk)=>{await tekrar(p).first().click();ok(await nodeda(()=>giden(w,'/besin').length>0,3000)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&JSON.stringify(giden(w,'/besin')[0].govde)===ilk,m('tablo ilk gövdesiyle bir kez gitmedi: '+istekler(w)));
+    ok(await yazili(p,/esin tablosu barkodla (\(\d+\) )?kaydedildi/,3000),m('tablonun kaydedildiği yazılmadı'));ok(!await adet(p,NOT),m('"yeniden gönderilmedi" yazıldı'))};
+  await kapaliyken('H2 kapalıyken içerik düzeltmesi',p=>duzelt(p,'(E322).','(E322), tuz.'),tabloIlk);
   suzgecDenetle();
 };
