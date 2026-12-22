@@ -1,7 +1,7 @@
 // js/yerel_oku.js birim testi (C-04, C-18): node test/yerel_oku.js
 // Okuma kuralının sınırları (okuma.md §1, 21.12.2026): eşik tam 0,80'de cihaz; alt sınır 0,50 ile eşik arası cihaz + "okuma net değil" notu;
 // altı, boş ve bozuk yanıt Google. Ayrıca: köprü yalnız uygulamada, dil eşlemesi, barkod seçimi, yetenek, kendini sınama, kırpma, hata kodu.
-const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelKarar,yerelMetin,yerelBarkod,yerelSureli,yerelYetenek,yerelBozuk,yerelKirp,ocrHata}=require('./yukle.js');
+const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelKarar,yerelMetin,yerelBarkod,yerelSureli,yerelYetenek,yerelBozuk,yerelSaglam,yerelKirp,ocrHata}=require('./yukle.js');
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('HATA',m)}else console.log('ok  ',m)};
 
 // Eşik: ölçümdeki değer (okuma.md §5); girdiler sabit sayılarla kurulur, eşiğe ayrıca sınır iddiası
@@ -34,6 +34,10 @@ ok(yet(null)==='{"tarayici":false,"secici":false}'&&yet(undefined)==='{"tarayici
 // Modelin kendini sınaması: yalnız açık saglam:false cihaz okumasını kapatır (yanıtsız ya da eski kabuk kapatmaz)
 ok(yerelBozuk({saglam:false})===true,'isit saglam:false → bu oturumda cihaz okuması yok');
 ok(!yerelBozuk({saglam:true})&&!yerelBozuk({})&&!yerelBozuk(null)&&!yerelBozuk(undefined)&&!yerelBozuk({saglam:0})&&!yerelBozuk({saglam:'false'}),'isit: saglam:false dışındaki yanıt kapatmaz');
+// Katkı ise tersine işler: cihaz okuması yalnız açık saglam:true yanıtından sonra topluluk veritabanına gidebilir (yanıtsız, bozuk, eski kabuk: kapalı)
+ok(yerelSaglam({saglam:true})===true&&yerelSaglam({saglam:true,bulunan:6,beklenen:6,ms:40})===true,'isit saglam:true → cihaz okuması katkıya açılır');
+ok(!yerelSaglam({saglam:false})&&!yerelSaglam({})&&!yerelSaglam(null)&&!yerelSaglam(undefined)&&!yerelSaglam({saglam:1})&&!yerelSaglam({saglam:'true'})&&!yerelSaglam('x')&&!yerelSaglam(true),'isit: saglam:true dışındaki yanıt katkıyı açmaz');
+ok([{saglam:true},{saglam:false},{},null,{saglam:1}].every(r=>!(yerelSaglam(r)&&yerelBozuk(r))),'isit: bir yanıt hem sağlam hem bozuk sayılmaz');
 
 // Kırpma çerçevesi → [x0,y0,x1,y1] (0–1); tam çerçeve ve bozuk değer null (kirp gönderilmez, fotoğrafın tamamı okunur)
 const yakin=(a,b)=>!!a&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);

@@ -40,7 +40,7 @@ function sonAc(x,ret){premiumKapi("gecmis",x.mode||"gida",function(kalan){sonAcH
 function sonAcHak(x,kalan){
   if(CMP_IDS)closeCompare();
   if(kalan!=null&&typeof ST!=="undefined"&&ST)setTimeout(function(){ST.textContent=t("prem.kalan_gecmis",{n:kalan})},0);
-  barkodUnut();fotoTemizle();
+  barkodUnut();fotoTemizle();if(typeof okuKokYeni==="function")okuKokYeni(false,false);   // kutu eski taramayla değişiyor, barkod bağı yok: okuma kökeni yenilenir
   $("metin").value=x.text;HSCAN=false;HMOD="gor";HCUR=x.id;HGOR={mode:x.mode||"gida",text:x.text.trim()};
   if(MODE!==(x.mode||"gida"))setMode(x.mode||"gida",true);else run();
   var s=$("sonuc");if(s&&s.scrollIntoView)s.scrollIntoView({block:"start"});

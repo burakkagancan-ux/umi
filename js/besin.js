@@ -629,7 +629,9 @@ export function besinMetinAnahtar(mode,metin){
 }
 export function besinElleEkle(liste,anahtar,kayit){
   var a=(Array.isArray(liste)?liste:[]).filter(function(x){return x&&x.k!==anahtar});
-  a.unshift({k:anahtar,b:kayit.b,birim:kayit.birim||"",t:kayit.t||0});
+  var o={k:anahtar,b:kayit.b,birim:kayit.birim||"",t:kayit.t||0};
+  if(kayit.temiz===true)o.temiz=true;   // değerler doğrulanmış okuma kökeninde kaydedildi: yalnız o zaman barkoda katkı olabilir (js/arayuz_besin.js besinFormTemiz)
+  a.unshift(o);
   return a.slice(0,BESIN_ELLE_EN);
 }
 export function besinElleBul(liste,anahtar){return (Array.isArray(liste)?liste:[]).filter(function(x){return x&&x.k===anahtar&&x.b})[0]||null}

@@ -15,19 +15,22 @@ var BARKOD_OFF=null;             // data/barkod_off.json (ilk barkodda yüklenir
 var BARKOD_KART_SURE=3*60000;    // kart düğmesinden sonra bu süre içinde seçilen fotoğraf eşleşir (dosya seçicinin "cancel" olayı gelmeyen eski tarayıcıda bayrak asılı kalmasın)
 var BARKOD_FOTO_SURE=10*60000;   // barkoddan sonra en çok bu süre içinde okunan etiket fotoğrafı o barkodla ilişkilendirilir
 var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("Barkodu okut ve eşleştir" yalnızca ona sunulur)
+var BARKOD_FOTO_KOK=null;        // o okumanın kökeni {s, c} (js/arayuz_sayfa.js OKU.kok): eşleştirilince ürünün kökenine katılır; yoksa kapalı sayılır
 var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan ya da aranamayan barkod {kod, ad, tur, t, aranamadi}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
-/* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) ekrandaki metin Google'la doğrulanamamış
-   cihaz okumasıyken gönderilmez (okuDogrulanmadi(), js/arayuz_sayfa.js; okuma.md §6). Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik
-   katkısı korunmuş, besin tablosu yolu atlanmıştı (2. tur Y1). Okuma (GET) etkilenmez. */
-/* Son okuma ya da ekrandaki metin doğrulanmamış mı (sonraki tablo fotoğrafı, "Kaydet" engeli kaldırmaz). Tek ölçüt okuDogrulanmadi()
-   (js/arayuz_sayfa.js; sonraki betik, çağrı anında tanımlıdır): iki bozma turu (katkı ve okuma akışı, 21-22.12.2026) aynı açığı buldu */
-function barkodSupheli(){return typeof okuDogrulanmadi==="function"&&okuDogrulanmadi()}
+/* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) yalnız hazırlandığı okuma kökeninde ve o köken
+   açıkken gider (okuKatkiAcik, js/arayuz_sayfa.js; okuma.md §6). Köken bildirmeyen POST da gitmez: varsayılan kapalıdır, ileride eklenecek
+   bir katkı isteği kökensiz yazılırsa sessizce gitmek yerine hiç gitmez. Okuma metni ya da değeri taşımayan POST'lar BARKOD_GOVDESIZ'dedir.
+   Engel tek çıkış noktasında: bozma turu 17.12.2026'da yalnız içerik katkısı korunmuş, besin tablosu yolu atlanmıştı. Okuma (GET) etkilenmez. */
+var BARKOD_GOVDESIZ=["/aranan","/katki"];   // eksik ürün bildirimi (kod, tür) ve katkı sayısı sorgusu (katkıcı kimliği)
+/* Ekrandaki ürünün okuma kökeni katkıya kapalı mı. Tek ölçüt okuDogrulanmadi() (js/arayuz_sayfa.js; sonraki betik): o yokken kapalı sayılır */
+function barkodSupheli(){return typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()}
+function barkodKokNo(){return typeof OKU!=="undefined"&&OKU&&OKU.kok?OKU.kok.no:null}
 /* iz verilirse yanıt alınamadığında (ağ hatası, zaman aşımı, 2xx dışı) iz.hata=true olur: "bulunamadı" ile "sorulamadı" ayrılır (bozma turu B4);
    2xx gelince iz.tamam=true (gövdesiz 204 dahil; katkı gönderiminin başarısı yalnız bundan okunur) */
-function barkodWorker(yol,opt,iz){
+function barkodWorker(yol,opt,iz,kokNo){
   if(!OCR_URL)return Promise.resolve(null);
-  if(opt&&opt.method==="POST"&&barkodSupheli())return Promise.resolve(null);
+  if(opt&&opt.method==="POST"&&BARKOD_GOVDESIZ.indexOf(yol)<0&&!(typeof okuKatkiAcik==="function"&&okuKatkiAcik(kokNo)))return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},opt&&opt.method==="POST"?BARKOD_AYAR.gonderAsimi:BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){if(iz)iz[r.ok?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
@@ -149,7 +152,7 @@ function barkodGoster(kod,r){
   $("metin").value="";HMOD=null;
   if(r.tur!==MODE)setMode(r.tur,true);
   $("metin").value=m.s;HSCAN=HOCR=true;
-  if(typeof OKU!=="undefined")OKU.suphe=OKU.suphe.filter(function(s){return s.n!==-1});   // elle düzeltilmiş önceki metin artık kutuda değil: kısa metin ("Su") bu ürünün tablo katkısını kapatmasın
+  if(typeof okuKokYeni==="function")okuKokYeni(false,false);   // kutu veritabanındaki metinle değişti: okuma kökeni yenilenir (önceki ürünün okuması bu ürünün tablo katkısını kapatmaz)
   ST.textContent=t("barkod.bulundu",{kod:kod});
   rozetSay("dedektif",r.tur,"b:"+kod,rozetGoster);   // aynı barkod bir kez sayılır
   olcumTarama("b",r.tur);
@@ -215,7 +218,7 @@ function barkodFotoSecim(){
 }
 /* Etiket fotoğrafı okundu (js/arayuz_sayfa.js çağırır): barkoddan sonra süre içindeyse o barkodla ilişkilenir */
 function barkodFoto(){
-  BARKOD_FOTO_METIN=$("metin").value.trim();barkodBekleSil();
+  BARKOD_FOTO_METIN=$("metin").value.trim();BARKOD_FOTO_KOK=typeof OKU!=="undefined"&&OKU&&OKU.kok?{s:OKU.kok.s,c:OKU.kok.c}:null;barkodBekleSil();
   if(!BARKOD)return;
   if(Date.now()-BARKOD.t>BARKOD_FOTO_SURE){BARKOD=null;return}
   BARKOD.foto=true;BARKOD.katki=false;
@@ -234,20 +237,39 @@ function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_
   if(b.tur&&b.tur!==MODE&&["gida","koz","tem"].indexOf(b.tur)>-1)setMode(b.tur,true);
   barkodYokKart(b.kod,MODE,false);
 }
-/* Sonuca dönüş (js/arayuz_sonuc.js): kaynak kartı ve eşleşme de geri gelir. Soru kartları DOM öğesi: saklanmaz, yanıtlanmamışsa yeniden kurulur.
-   Okumanın işaretleri de saklanır (okuSakla): doğrulanamayan metin dönüşten sonra da veritabanına önerilmez (okuma.md §6). */
+/* Sonuca dönüş (js/arayuz_sonuc.js): kaynak kartı ve eşleşme de geri gelir. Soru ve gönderim kartları DOM öğesi: saklanmaz. Yanıtlanmamış
+   soru yeniden kurulur; gitmemiş (süren ya da hata almış) gönderim de dönüşte yeniden sunulur (tercihe göre soru ya da kendiliğinden;
+   22.12.2026: kart {} olarak saklanıyor, dönüşte sonuç çizimi istisna atıyordu). Okuma kökeni de saklanır (okuSakla): doğrulanamayan metin
+   dönüşten sonra da veritabanına önerilmez (okuma.md §6). */
+function barkodGonderimSakla(G){   // yalnız gitmiş parçalar (aynı tablo dönüşte yeniden gönderilmesin) ve düz bayraklar
+  if(!G||typeof G!=="object")return null;
+  var o={tesekkur:!!G.tesekkur,tercih:!!G.tercih};
+  ["urun","besin"].forEach(function(a){var p=G[a];if(p&&p.durum==="gitti")o[a]={yol:p.yol,govde:p.govde,iz:p.iz,durum:"gitti",soylendi:!!p.soylendi}});
+  return o;
+}
+/* İçerik isteği hazırlandı ama gitmedi (sürüyor ya da hata aldı): dönüşte içerik yeniden sunulur (yanıt da unutulur). Yalnız tablo gitmediyse
+   içerik yeniden sorulmaz; "Kaydet" yanıtı durduğu için tablo dönüşte kendiliğinden yeniden gider (barkodBesinKatki). */
+function barkodIcerikGitmedi(G){return !!(G&&G.urun&&G.urun.durum!=="gitti")}
 function barkodSakla(tx){
   var B=BARKOD,b=null;
-  if(barkodEkranda(tx))b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil,soru:null,besinSoru:null,uygunDegil:null,kart:false});
-  if(!b&&tx.trim()!==BARKOD_FOTO_METIN&&!barkodSupheli()&&!(typeof OKU!=="undefined"&&OKU.not))return null;   // tablosu eklenmiş okuma: not ve işaret kaybolmasın
-  return Object.assign({b:b,foto:BARKOD_FOTO_METIN},typeof okuSakla==="function"?okuSakla():{});
+  if(barkodEkranda(tx)){
+    var gitmedi=barkodIcerikGitmedi(B.gonderim);
+    b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil&&!gitmedi,soru:null,besinSoru:null,uygunDegil:null,kart:false,gonderim:barkodGonderimSakla(B.gonderim)});
+    if(gitmedi)b.cevap=null;
+  }
+  // Saklanacak bir şey yok: barkod bağı yok, metin son fotoğrafın metni değil, okuma bayrağı yok (hiç okunmamış ya da doğrulanmış Google okuması), not yok
+  if(!b&&tx.trim()!==BARKOD_FOTO_METIN&&typeof okuKokTemiz==="function"&&okuKokTemiz()&&!(typeof OKU!=="undefined"&&OKU.not))return null;
+  return Object.assign({b:b,foto:BARKOD_FOTO_METIN,fotoKok:BARKOD_FOTO_KOK},typeof okuSakla==="function"?okuSakla():{});
 }
 function barkodGeriYukle(o){
   var b=o.b;
-  if(typeof o.foto==="string")BARKOD_FOTO_METIN=o.foto;
-  if(typeof okuGeriYukle==="function")okuGeriYukle(o);
+  if(typeof okuGeriYukle!=="function")return;   // köken geri yüklenemiyorsa barkod bağı da kurulmaz (kökensiz bağ katkıya açık olurdu)
+  if(typeof o.foto==="string"){BARKOD_FOTO_METIN=o.foto;BARKOD_FOTO_KOK=o.fotoKok&&typeof o.fotoKok==="object"?{s:o.fotoKok.s!==false,c:o.fotoKok.c!==false}:null}
+  okuGeriYukle(o);
   if(!BARKOD_AYAR.acik||!b||typeof b!=="object"||!barkodGecerli(b.kod)||barkodKisitli(b.kod))return;
   if(b.foto?typeof b.icerik!=="string":!(b.r&&typeof b.r==="object"&&typeof b.metin==="string"))return;
+  if(barkodIcerikGitmedi(b.gonderim)){b.katki=false;b.cevap=null}   // eski biçimli kayıt: gitmemiş içerik yeniden sunulur
+  b.soru=b.besinSoru=b.uygunDegil=null;b.kart=false;b.gonderim=barkodGonderimSakla(b.gonderim);
   BARKOD=b;
 }
 /* Metin barkodun ekranındaki metin mi: bulunan içerik (fotoğrafsız), fotoğraftan okunan içerik ya da tablosu eklenmiş hali */
@@ -284,7 +306,10 @@ function barkodSonra(){
     return;
   }
   if(BARKOD.foto&&tx){
-    if(!ek){BARKOD.icerik=tx;BARKOD.ek=null}
+    if(!ek){
+      // İçerik değişti (elle düzeltme, kırpma önerisi): yanıtlanmamış soru ve "uygun değil" eski metne aitti, yeni metin için yeniden kurulur
+      if(BARKOD.icerik!=null&&BARKOD.icerik!==tx&&!BARKOD.cevap){BARKOD.katki=false;BARKOD.soru=null;BARKOD.uygunDegil=null}
+      BARKOD.icerik=tx;BARKOD.ek=null}
     if(BARKOD.ad&&!BARKOD.adVerildi){BARKOD.adVerildi=true;barkodGecmisAdi(BARKOD.ad)}
     if(BARKOD.sonradan)sonucUst(el("div","res u bkaynak how",t("barkod.eslesti",{kod:BARKOD.kod})));
     barkodKatki();
@@ -318,6 +343,7 @@ function barkodEslestir(ham,tx,kart){
   barkodBirak();   // bekleyen olağan arama sonuçlanınca bu ekranı ezmesin
   var ks=barkodKisitli(ham);if(ks){barkodKisitliGoster(kod,ks,kart);return}   // C-10: içerik bu barkoda bağlanmaz
   var B=BARKOD={kod:kod,r:null,ad:"",metin:null,t:Date.now(),foto:true,katki:false,sonradan:true};
+  if(typeof okuKokEkle==="function")okuKokEkle(BARKOD_FOTO_KOK);   // eşleşen metin son içerik fotoğrafının metni (tx===BARKOD_FOTO_METIN): o okumanın kökeni ürüne katılır (araya kayıt açılmış olsa da)
   if(kart)kart.remove();
   ST.textContent=t("barkod.araniyor",{kod:kod});
   barkodAra(kod).catch(function(e){if(typeof console!=="undefined")console.error(e);return null}).then(function(r){   // ad bulunamasa da eşleşme sürer
@@ -381,16 +407,16 @@ function katkiciKimlik(){
 function barkodDil(tx){return /[ğışĞİŞ]|içindekiler/i.test(tx)?"tr":/\b(ingredients|contains)\b/i.test(tx)?"en":""}
 /* ---------- Katkı gönderimi (INC-4; belgeler/mimari/barkod_worker.md "Katkı gönderiminin durumu") ----------
    Teşekkür yalnız Worker 2xx dönünce. İçerik ve tablo ayrı istek, tek kart: aynı anda tek "Yeniden dene", yalnız gitmeyeni yollar.
-   B.gonderim: {urun, besin: {yol, govde, durum: "bekle"|"gitti"|"hata", iz}, kart: bekleyen/hata kartı, bekler: ekranda sonuç yokken
+   B.gonderim: {urun, besin: {yol, govde, durum: "bekle"|"gitti"|"hata", iz, no: hazırlandığı okuma kökeni}, kart: bekleyen/hata kartı, bekler: ekranda sonuç yokken
    hazırlanan kartlar, tesekkur, tercih: sormadan gönderildi} */
 /* Söz: Worker 2xx döndüyse true. Gövde ilk gönderimde sabitlenir (yeniden denemede mod değişmiş olabilir) */
-function barkodYolla(yol,govde){
+function barkodYolla(yol,govde,kokNo){
   var iz={};
-  return barkodWorker(yol,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(govde)},iz).then(function(){return !!iz.tamam});
+  return barkodWorker(yol,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(govde)},iz,kokNo).then(function(){return !!iz.tamam});
 }
 function barkodParcaYolla(B,ad){
   var G=B.gonderim,p=G[ad];p.durum="bekle";
-  barkodYolla(p.yol,p.govde).then(function(ok){
+  barkodYolla(p.yol,p.govde,p.no).then(function(ok){
     if(ok&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
     if(B.gonderim!==G||G[ad]!==p)return;   // arada yeni içerik fotoğrafı okundu ya da tablo düzeltildi: eski yanıt ekranı değiştirmez
     p.durum=ok?"gitti":"hata";
@@ -399,7 +425,7 @@ function barkodParcaYolla(B,ad){
 }
 function barkodGonder(B,tx){
   B.gonderim=B.gonderim||{};
-  B.gonderim.urun={yol:"/urun",govde:{kod:B.kod,tur:MODE,dil:barkodDil(tx),metin:tx,kim:katkiciKimlik()||undefined}};
+  B.gonderim.urun={yol:"/urun",govde:{kod:B.kod,tur:MODE,dil:barkodDil(tx),metin:tx,kim:katkiciKimlik()||undefined},no:barkodKokNo()};
   barkodParcaYolla(B,"urun");
 }
 /* Okuma hatasının düğmesi (durumEylem) de ekrandaysa adları ayrılır */
@@ -416,7 +442,13 @@ function barkodGonderimCiz(B,yer){
       G.kart=el("div","res u bkaynak gonder");G.kart.setAttribute("role","alert");
       G.kart.appendChild(el("div","ln",t(u&&u.durum==="hata"?"barkod.katki_hata":"barkod.besin_hata")));
       var y=el("button");y.type="button";barkodTekrarAd(y);
-      y.onclick=function(){["urun","besin"].forEach(function(ad){if(G[ad]&&G[ad].durum==="hata")barkodParcaYolla(B,ad)});barkodGonderimCiz(B)};
+      y.onclick=function(){
+        // Ürün değişti ya da köken kapandı: istek yollanmaz, kart kalkar (sonuçsuz "Yeniden dene" döngüsü olmasın). Kart saklanır: köken
+        // yeniden açılırsa (aynı tablo fotoğrafı doğrulanmış okunursa) sonraki çizimde yerine konur (barkodGonderimYerles).
+        if(B!==BARKOD||barkodSupheli()){if(G.kart)G.kart.remove();return}
+        var no=barkodKokNo();   // başka kökende hazırlanmış parça (olağan akışta kalmaz: yeni okuma gönderimi sıfırlar) yollanmaz, düşer
+        ["urun","besin"].forEach(function(ad){var p=G[ad];if(!p||p.durum!=="hata")return;if(p.no!==no)delete G[ad];else barkodParcaYolla(B,ad)});
+        barkodGonderimCiz(B)};
       G.kart.appendChild(y);yeni.push(G.kart);
     }else if(b&&!b.soylendi&&!tk)yeni.push(el("div","res u bkaynak how",t("barkod.besin_gitti",{kod:B.kod})));
     if(tk){
@@ -430,7 +462,7 @@ function barkodGonderimCiz(B,yer){
   }
   if(eski&&eski.isConnected){
     var odak=eski.contains(document.activeElement);eski.replaceWith.apply(eski,yeni);
-    if(odak){yeni[0].tabIndex=-1;yeni[0].focus({preventScroll:true})}   // basılan düğme kalktı: odak kaybolmasın
+    if(odak&&yeni[0]){yeni[0].tabIndex=-1;yeni[0].focus({preventScroll:true})}   // basılan düğme kalktı: odak kaybolmasın
   }else if(B===BARKOD&&$("sonuc").querySelector(".resbar")&&!(var_("hata")&&barkodSupheli()))yeni.reverse().forEach(sonucAlt);
   else G.bekler=yeni;
 }
@@ -473,9 +505,9 @@ function barkodAySira(kod){
 /* İçerik katkısı önerisi (fotoğraftan okunan içerik için bir kez). Sonuç yeniden çizilince (ör. tablo eklendi) yanıtlanmamış soru yerinde kalır. */
 function barkodKatki(){
   var B=BARKOD,tx=B.icerik;
-  // Telefonda okunup Google'la doğrulanamayan metin veritabanına gitmez, sorulmaz da (bozma turu 17.12.2026 B2; okuma.md §6). Kullanıcı metni
-  // elle düzeltirse barkodla ilişki biter (yukarıda); aynı ürün doğrulanmış bir okumayla yeniden okunursa katkı o zaman sorulur. Bekleyen soru ve
-  // gönderim kartı da çizilmez: düğmeleri engellenen isteği yollardı.
+  // Okuma kökeni kapalı ürün (doğrulanmamış okuma karışmış; cihaz okumasında model sınaması olumlu dönmemiş) veritabanına gitmez, sorulmaz da
+  // (kural 1; okuma.md §6). Elle düzeltme kökeni açmaz; aynı ürün doğrulanmış bir okumayla yeniden okunursa katkı o zaman sorulur. Bekleyen soru
+  // ve gönderim kartı da çizilmez: düğmeleri engellenen isteği yollardı.
   if(barkodSupheli())return;
   if(B.katki){barkodGonderimYerles(B);if(B.soru&&!B.soru.isConnected)sonucAlt(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucAlt(B.uygunDegil);return}
   B.katki=true;B.uygunDegil=null;
@@ -492,6 +524,9 @@ function barkodKatki(){
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
+    // Kart çizildikten sonra metin değiştiyse (yeniden çizim bekleniyor), ürün değiştiyse ya da köken kapandıysa hiçbir şey gitmez, tercih de
+    // yazılmaz: kart kalkar, sonraki çizimde yeni metin için yeniden sorulur (22.12.2026: kart çizildiği andaki metni yolluyordu)
+    if(B!==BARKOD||barkodSupheli()||B.icerik!==tx||!barkodEkranda($("metin").value)){d.remove();if(B.soru===d){B.soru=null;B.katki=false}return}
     if(cb.checked)barkodIzinYaz("evet");B.cevap="evet";B.soru=null;
     barkodGonder(B,tx);
     if(B===BARKOD)barkodBesinGonder(B);   // tablo eklenmişse o da gider (soru tabloyu da anlatıyor)
@@ -501,12 +536,13 @@ function barkodKatki(){
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
   B.soru=d;sonucAlt(d);
 }
-/* Ekrandaki, etiketten okunmuş (ya da okunup elle düzeltilmiş) besin tablosu; şüpheliyse ya da OFF'tan geliyorsa null (OFF verisi
+/* Ekrandaki, etiketten okunmuş (ya da okunup formda düzeltilmiş) besin tablosu; şüpheliyse, doğrulanmamış okumadan kaydedildiyse ya da OFF'tan geliyorsa null (OFF verisi
    kendi veritabanımıza yazılmaz, ODbL ayrımı). Döner {b, lt, birim, por?} (por: porsiyondan çevrildi, yuvarlama aralığıyla; O-23). */
 function barkodBesinAl(){
   if(MODE!=="gida"||typeof besinKaynak!=="function")return null;
   var tx=$("metin").value;if(!barkodEkranda(tx))return null;
   var K=besinKaynak(tx);if(!K||!K.okunan||(K.kaynak!=="etiket"&&K.kaynak!=="elle"))return null;
+  if(K.kaynak==="elle"&&!K.temiz)return null;   // formdan kaydedilen değerler yalnız doğrulanmış kökende kaydedildiyse (js/arayuz_besin.js besinFormTemiz; kural 1)
   var G=besinGorunum(K.k);if(!G||G.neden==="suphe")return null;
   var o={b:K.k.b,lt:K.k.lt||{},birim:G.birim};if(K.k.por)o.por=K.k.por;
   return o;
@@ -517,7 +553,7 @@ function barkodBesinGonder(B){
   if(barkodSupheli())return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
   var k=JSON.stringify(p),G=B.gonderim=B.gonderim||{};if(G.besin&&G.besin.iz===k)return 1;
-  G.besin={yol:"/besin",govde:{kod:B.kod,besin:p,kim:katkiciKimlik()||undefined},iz:k};
+  G.besin={yol:"/besin",govde:{kod:B.kod,besin:p,kim:katkiciKimlik()||undefined},iz:k,no:barkodKokNo()};
   barkodParcaYolla(B,"besin");
   return 2;
 }
@@ -540,12 +576,27 @@ function barkodBesinKatki(){
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
+    if(B!==BARKOD||barkodSupheli()){d.remove();if(B.besinSoru===d)B.besinSoru=null;return}   // ürün değişti ya da köken kapandı: gitmez, tercih yazılmaz
     if(cb.checked)barkodIzinYaz("evet");B.besinCevap="evet";B.besinSoru=null;
     if(B===BARKOD&&barkodBesinGonder(B)===2)barkodGonderimCiz(B,d);else d.remove();
   };
   h.onclick=function(){if(cb.checked)barkodIzinYaz("hayir");B.besinCevap="hayir";B.besinSoru=null;d.remove()};
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
   B.besinSoru=d;sonucAlt(d);
+}
+/* Katkı önerisini çizim beklemeden yeniler: cihaz okumasının sorusu modelin sınaması olumlu dönünce sorulur (js/arayuz_sayfa.js
+   yerelSaglamYaz; sonuca dönüşte ekrandaki metin sınamadan önce gelir). Kaynak kartına ve sonucun kendisine dokunmaz. */
+function barkodKatkiYenile(){
+  var B=BARKOD,tx=$("metin").value;
+  if(!B)return;
+  if(barkodSupheli()){   // köken kapandı (sınama bozuk döndü): düğmeleri artık hiçbir şey yollamayan kartlar ekrandan kalkar; durumları durur
+    var G=B.gonderim,hata=!!G&&["urun","besin"].some(function(a){return !!G[a]&&G[a].durum==="hata"});
+    [B.soru,B.besinSoru,hata?G.kart:null].forEach(function(c){if(c&&c.isConnected)c.remove()});
+    return;
+  }
+  if(!$("sonuc").querySelector(".resbar")||!barkodEkranda(tx))return;
+  if(B.foto)barkodKatki();
+  barkodBesinKatki();
 }
 /* Profilim: katkı tercihi (Sor / Her zaman kaydet / Kaydetme) */
 function barkodAyarKutusu(){

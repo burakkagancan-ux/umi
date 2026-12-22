@@ -33,7 +33,7 @@ function besinIstisnaKimlik(id){
 function besinKaynakDeger(tx,kayitsiz){
   var okunan=BESIN_SOZ?besinAyristir(tx,BESIN_SOZ):null;
   var e=besinElleBul(besinElleListe(),besinMetinAnahtar("gida",tx));
-  if(e)return {k:{b:e.b,lt:e.lt||{},birim:e.birim,sorun:[],onay:true},kaynak:"elle",t:e.t,okunan:okunan};
+  if(e)return {k:{b:e.b,lt:e.lt||{},birim:e.birim,sorun:[],onay:true},kaynak:"elle",t:e.t,okunan:okunan,temiz:e.temiz===true};   // temiz: doğrulanmış kökende kaydedildi (besinFormTemiz)
   var kb=kayitsiz?null:besinKayitli(tx);
   if(kb&&kb.kaynak==="elle")return besinKayittan(kb,okunan);
   if(okunan)return {k:okunan,kaynak:"etiket",okunan:okunan};
@@ -140,6 +140,7 @@ function besinIkonDugme(cls,ad,yol){
   b.setAttribute("aria-label",t(ad));b.title=t(ad);return b;
 }
 function besinFotoIste(tx,inp,yeniden){BESIN_EKLE={taban:tx,n:null,t:Date.now(),son:null,yeniden:!!yeniden};
+  if(typeof okuKokKat==="function")okuKokKat();   // taban artık kutunun tamamı: önceki tablo fotoğrafının kökeni içeriğe katılır (js/arayuz_sayfa.js)
   if(typeof fotoIste==="function")fotoIste(inp,{barkod:false,ipucu:t(yeniden?"besin.foto_yeniden":"besin.foto_ekle")});else $(inp).click()}   // uygulamada yerel tarayıcı/seçici (js/arayuz_sayfa.js)
 /* Fotoğraf seçildi (fotoSec, OKU.n arttıktan sonra): bekleyen istek bu fotoğrafa bağlanır; başka bir fotoğraf istek biter */
 function besinFotoSecildi(){
@@ -168,30 +169,41 @@ function besinEkUygula(ek){
   kayitStore(a);
 }
 /* Tablonun yeniden çekilen fotoğrafı okundu: metin değişmez, okunan değerler düzeltme formunda onaya gelir (kaydedilince elle değer
-   sayılır, barkoda bağlanabilir). Döner: null (bu fotoğraf tablo için değil) ya da durum mesajı. Çerçeve değişip yeniden okununca form yenilenir. */
-function besinYenidenOku(n,tx){
+   sayılır; barkoda ancak okuma doğrulanmışsa bağlanabilir: kok bu okumanın kökeni {s, c}, formla taşınır, besinFormTemiz).
+   Döner: null (bu fotoğraf tablo için değil) ya da durum mesajı. Çerçeve değişip yeniden okununca form yenilenir. */
+function besinYenidenOku(n,tx,kok){
   if(!BESIN_EKLE||BESIN_EKLE.n!==n||!BESIN_EKLE.yeniden)return null;
   var taban=BESIN_EKLE.taban,kart=$("sonuc").querySelector(".res.besin");
   if(!kart||$("metin").value.trim()!==taban.trim()){BESIN_EKLE=null;return null}
   var k=BESIN_SOZ?besinAyristir(tx,BESIN_SOZ):null;
   if(!k)return t("besin.foto_okunamadi");
-  closeSheet();besinForm(taban,{k:k,kaynak:"etiket"},kart.querySelector("button"),kart,t("besin.yeniden_not"));
+  closeSheet();besinForm(taban,{k:k,kaynak:"etiket",kok:kok||{s:true,c:true}},kart.querySelector("button"),kart,t("besin.yeniden_not"));
   return t("besin.yeniden_okundu");
 }
 function besinEkMesaj(metin,msj){return BESIN_SOZ&&!besinAyristir(metin,BESIN_SOZ)?t("besin.foto_okunamadi"):msj}
-function besinElleKaydet(tx,k){
-  var a=besinElleEkle(besinElleListe(),besinMetinAnahtar("gida",tx),{b:k.b,birim:k.birim,t:Date.now()});
+function besinElleKaydet(tx,k,temiz){
+  var a=besinElleEkle(besinElleListe(),besinMetinAnahtar("gida",tx),{b:k.b,birim:k.birim,t:Date.now(),temiz:temiz===true});
   if(k.lt&&Object.keys(k.lt).length)a[0].lt=k.lt;
   if(!besinElleYaz(a))return false;
   besinKayitYenile(tx);
   if(typeof barkodBesinKatki==="function"&&barkodEkranda(tx))barkodBesinKatki();   // düzeltilen tablo barkoda bağlanabilir
   return true;
 }
-/* Düzeltme formu: sekiz satır (boş = okunmadı; "<0,5" yazılabilir) ve birim. Kaydedilen değerler kullanıcı onayı sayılır. */
+/* Formdan kaydedilen değerler topluluk veritabanına katkıya açık mı (kural 1; okuma.md §6): ürünün okuma kökeni açık olmalı; form yeniden
+   çekilen tablodan açıldıysa o okuma doğrulanmış olmalı (K.kok); önceden kapalı kaydedilmiş değerler formda yeniden kaydedilince açılmaz
+   (yalnız doğrulanmış yeni okuma ya da "okunan değerlere dön" açar). Kayıt bu bilgiyle saklanır (besin_elle temiz): tür değişimi, ürün
+   kaydı, sonuca dönüş ya da aynı metnin sonradan başka yoldan ekrana gelmesi değerleri açmaz. */
+function besinFormTemiz(K,no){
+  if(typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()||no!==OKU.kok.no)return false;   // no: formun açıldığı köken (form açıkken ürün değiştiyse kapalı)
+  if(K.kaynak==="elle"&&!K.temiz)return false;
+  return !K.kok||okuKokAcik(K.kok.s,K.kok.c);
+}
+/* Düzeltme formu: sekiz satır (boş = okunmadı; "<0,5" yazılabilir) ve birim. Kaydedilen değerler kullanıcı onayı sayılır (görünüm için;
+   katkı için ayrıca besinFormTemiz). */
 function besinForm(tx,K,ret,kart,not){
   // Form açıkken sonuç yeniden çizilmiş olabilir (geç inen liste, bağlantı gelmesi): değer o anda ekrandaki kartta yenilenir
   function kartYenile(){var k=kart.isConnected?kart:$("metin").value.trim()===tx.trim()&&$("sonuc").querySelector(".res.besin");if(k)k.replaceWith(besinKart(tx))}
-  var body=el("div","kform bform"),b=K.k.b,lt=K.k.lt||{},inp={};
+  var body=el("div","kform bform"),b=K.k.b,lt=K.k.lt||{},inp={},kokNo=typeof OKU!=="undefined"&&OKU&&OKU.kok?OKU.kok.no:null;
   if(not)body.appendChild(el("div","ln",not));
   body.appendChild(el("div","how",t("besin.form.not")));
   var bs=el("div","row brad"),birim=K.k.birim==="ml"?"ml":K.k.birim==="g"?"g":"";
@@ -217,7 +229,7 @@ function besinForm(tx,K,ret,kart,not){
     if(hata){msg.textContent=t("besin.form.gecersiz",{ad:t("besin.alan."+hata)});inp[hata].focus();return}
     if(!birim){msg.textContent=t("besin.form.birim_sec");return}
     if(BESIN_ALAN.every(function(a){return nb[a]==null})){msg.textContent=t("besin.form.bos");return}
-    if(!besinElleKaydet(tx,{b:nb,lt:nlt,birim:birim})){msg.textContent=t("kayit.form.yer_yok");return}
+    if(!besinElleKaydet(tx,{b:nb,lt:nlt,birim:birim},besinFormTemiz(K,kokNo))){msg.textContent=t("kayit.form.yer_yok");return}
     closeSheet();kartYenile();
   };
   body.appendChild(go);body.appendChild(msg);

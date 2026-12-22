@@ -252,13 +252,14 @@ function runIc(){
   else if(looksCosmetic(tx))sonucUst(suggestCard());
 }
 // Metin elle düzeltildiğinde sonuç kendiliğinden güncellenir (yazmayı bitirmesi beklenir)
-// Elle düzeltilen metin artık cihazın okuması değildir: "okuma net değil" notu kalkar (OKU js/arayuz_sayfa.js'te, sonraki betikte)
+// Elle düzeltilen metin artık cihazın okuması değildir: "okuma net değil" notu kalkar (OKU js/arayuz_sayfa.js'te, sonraki betikte);
+// okuma kökeni ise kalır: düzeltme doğrulanmamış okumayı katkıya açmaz (OKU.kok)
 // Yapıştırınca (UX-06) sonuç hemen çizilir, odak kutudan çıkar, sonuç görünür alana gelir; elle yazarken bekleyen kaydırma iptal olur
 var RUN_T=null,YAPISTI=false;
 $("metin").addEventListener("paste",function(){YAPISTI=true;setTimeout(function(){YAPISTI=false},0)});
 $("metin").addEventListener("input",function(e){
   var yap=(e.inputType==="insertFromPaste"||YAPISTI)&&!!this.value.trim();YAPISTI=false;
-  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU){OKU.not=false;okuDuzeltildi()}clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
+  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
   SONUC_KAYDIR=yap?Date.now():0;
   if(!yap){RUN_T=setTimeout(run,600);return}
   this.blur();ST.textContent="";run();

@@ -66,6 +66,9 @@ export function yerelYetenek(d){return {tarayici:!!d&&d.tarayici===true,secici:!
 
 /* isit() yanıtı: yalnız açıkça saglam:false gelirse cihaz okuması o oturumda kapatılır (yanıt yok, hata, eski kabuk: açık kalır) */
 export function yerelBozuk(r){return !!r&&r.saglam===false}
+/* isit() yanıtı: model kendini sınadı ve sağlam. Cihaz okuması ancak bu açık yanıttan sonra topluluk veritabanına katkıya açılır (yanıt yok,
+   hata, eski kabuk, bozuk yanıt: kapalı; okuma yine çalışır). okuma.md §6 */
+export function yerelSaglam(r){return !!r&&r.saglam===true}
 
 /* Kırpma çerçevesi (x, y, w, h; görüntüye oranla 0–1) → eklentinin beklediği [x0, y0, x1, y1]; çerçeve bütün görüntüyse null (kirp gönderilmez) */
 export function yerelKirp(c){

@@ -223,6 +223,13 @@ ok(L.length===2&&L[0].k===k1&&L[0].t===3&&B.besinElleBul(L,k1).birim==='ml'&&B.b
 for(let i=0;i<150;i++)L=B.besinElleEkle(L,'k'+i,{b:cik,birim:'g'});
 ok(L.length===100&&L[0].k==='k149','en çok 100 kayıt');
 ok(B.besinElleBul('bozuk',k1)===null&&B.besinElleEkle(null,k1,{b:cik}).length===1,'bozuk depo');
+// temiz: değerler doğrulanmış okuma kökeninde kaydedildi (katkıya yalnız o gidebilir). Yalnız açık true taşınır; yeniden kayıt bayraksızsa bayrak düşer
+{let T=B.besinElleEkle([],k1,{b:cik,birim:'g',t:1,temiz:true});
+ ok(B.besinElleBul(T,k1).temiz===true,'temiz:true saklanır');
+ ok(['temiz' in B.besinElleEkle([],k1,{b:cik,birim:'g',t:1})[0],'temiz' in B.besinElleEkle([],k1,{b:cik,temiz:false})[0],'temiz' in B.besinElleEkle([],k1,{b:cik,temiz:1})[0],'temiz' in B.besinElleEkle([],k1,{b:cik,temiz:'true'})[0]].every(x=>x===false),'temiz: true dışındaki değer saklanmaz');
+ T=B.besinElleEkle(T,k1,{b:bira,birim:'ml',t:2});
+ ok(T.length===1&&B.besinElleBul(T,k1).temiz===undefined,'aynı metne bayraksız yeniden kayıt: temiz düşer');
+ ok(B.besinKayitNorm({b:cik,birim:'g',kaynak:'elle',temiz:true}).temiz===undefined&&B.besinKayitKopya({k:{b:cik,lt:{},birim:'g',sorun:[],onay:true},kaynak:'elle',temiz:true}).temiz===undefined,'kayıt kopyası temiz taşımaz (kayıttan gelen elle değer katkıya gitmez)');}
 // Kayıtlı ürünle saklanan tablo (besinKayitNorm, besinKayitKopya) ve karşılaştırma/paylaşım özeti (besinOzet)
 {
   const bb={kcal:250,yag:12,doymus:6,karb:30,seker:20,lif:1,protein:4,tuz:0.2};
