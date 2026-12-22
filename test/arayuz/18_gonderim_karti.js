@@ -342,5 +342,14 @@ module.exports=async a=>{
     await cizim(p,()=>gir(p,dolu));const s=await yazili(p,SORU);ok(s,m('içerik sorusu ekranda değil'));if(s)await soruKaydet(p,ICSORU);
     const git=await nodeda(()=>giden(w,'/urun').length>0,3000);if(git)await nodeda(()=>giden(w,'/urun').length>1,500);const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('içerik yalnız kendi metniyle bir kez gitmedi: '+JSON.stringify(g)));
   });
+
+  // G2d, G2e (koruyucu). İçerik sorusuna "Hayır" dendikten SONRA: yalnız içerik düzeltildiyse tablo ilk gövdesiyle gider; tablo formda düzeltildiyse gitmez, not yazılır
+  for(const form of [false,true])await durum(form?'G2e Hayır, sonra form düzeltmesi':'G2d Hayır, sonra içerik düzeltmesi',{besin:[503,200],kopru:{metinOku:[oku(UYGUNSUZ,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await soruKaydet(p,TABLOSORU);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);await cizim(p,async()=>gir(p,(await kutu(p)).replace(UYGUNSUZ,IC)));
+    ok(await yazili(p,SORU)&&await adet(p,ICSORU)===1,m('ön koşul: içerik sorusu yok'));await p.locator('#sonuc .bkaynak',{hasText:ICSORU}).getByRole('button',{name:'Hayır',exact:true}).click({timeout:8000});ok(await gorulur(p,s=>!document.getElementById('sonuc').textContent.includes(s),ICSORU),m('ön koşul: soru "Hayır"la kalkmadı'));
+    if(form){await tabloDugme(p,FORM);await p.locator('.bform input[data-alan=kcal]').fill('460');await formKaydet(p,460)}else await duzelt(p,'(E322).','(E322), tuz.');
+    await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await yerTut(p);await tekrar(p).first().click();
+    if(!form)return ilkGitti(p,m,w,ilk);ok(!await nodeda(()=>giden(w).length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+  });
   suzgecDenetle();
 };
