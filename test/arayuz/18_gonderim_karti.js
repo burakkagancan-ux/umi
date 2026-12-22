@@ -146,5 +146,17 @@ module.exports=async a=>{
     })};
   for(const yol of ['Escape','×'])await formKapat('F5 form kapandı, '+yol,yol);
 
+  // F5b. Açan öğenin eşi yoksa odak "Sonuç" başlığına gider
+  const bilgi=p=>p.locator('#sonuc').getByRole('button',{name:'Sodyum nitrit hakkında bilgi',exact:true});
+  const bilgiAc=async(p,m)=>{await bilgi(p).evaluate(e=>{window.__acan=e});await bilgi(p).click();ok(await p.isVisible('#sheet .sheet-pn'),m('ön koşul: alt sayfa açılmadı'))};
+  const basligaGitti=async(p,m)=>{await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);const o=await odak(p);ok(/^H2#sonuch /.test(o),m('odak "Sonuç" başlığında değil: '+o))};
+  // Yeni sonuç, sayfa açıkken yanıtlanan barkod aramasıyla çizilir (fotoğraf istenince eski sonuç hemen kalkar, o yolla kurulamaz)
+  {const s=soz();await durum('F5b açan öğenin eşi yok',{urun:BULUNAN,urunBekle:s.s},async(p,m)=>{
+    await cizim(p,()=>gir(p,NITRIT));await p.click('#barkodb');await p.locator('form.belle input').fill(KOD);await Promise.all([p.waitForRequest(r=>r.url().endsWith('/urun/'+KOD)),p.locator('form.belle button').click()]);
+    await bilgiAc(p,m);s.b();ok(await gorulur(p,()=>/palm/.test(document.getElementById('metin').value)&&!window.__acan.isConnected&&!!document.querySelector('#sonuc .resbar')),m('ön koşul: sayfa açıkken yeni sonuç çizilmedi'));
+    ok(await p.isVisible('#sheet .sheet-pn')&&await p.evaluate(()=>![...document.querySelectorAll('button')].some(b=>b.getAttribute('aria-label')===window.__acan.getAttribute('aria-label'))),m('ön koşul: alt sayfa kapandı ya da aynı yazılı düğme var'));
+    await basligaGitti(p,m);
+  })}
+
   suzgecDenetle();
 };
