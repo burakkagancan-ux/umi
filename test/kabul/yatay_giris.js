@@ -91,7 +91,7 @@ async function y3Denetle(p,d,ok,ad,ekran){
     await p.mouse.click(b.x+b.width/2,b.y+b.height/2);return true;
   };
   for(const n of d.eylem.slice(0,2)){
-    const secici=p.waitForEvent('filechooser',{timeout:4000}).then(()=>true,()=>false);
+    const secici=p.waitForEvent('filechooser',{timeout:4000}).then(()=>true).catch(()=>false);
     const basildi=await dokun(n);
     ok(basildi&&await secici,ad+': "'+n+'" ortasına dokununca dosya seçici açılmadı'+(basildi?'':' (kaydırmadan basılacak yerde değil)'));
   }
