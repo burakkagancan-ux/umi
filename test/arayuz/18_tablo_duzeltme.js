@@ -125,6 +125,15 @@ module.exports=async a=>{
     await cizim(p,()=>gir(p,IC));ok(await yazili(p,URUNSORU),m('içerik sorulmadı'));if(!await acik(p,m,w,''))return;await p.waitForSelector('#sonuc .tesekkur');
     ok(!IPUCU.test(await p.textContent('#sonuc .tesekkur')),m('"Hayır" denen tablonun fotoğrafı istendi'));
   });
+  // KATKI-2. Yazma sürerken gelen ad araması yanıtı katkıyı yarım metinle göndermez; yazma bitince son metinle bir kez gider. Saat testin elinde
+  {const [s,b]=bekleten();await durum('KATKI-2 yazarken gelen yanıt',{izin:'evet',urunBekle:s,kopru:{metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
+    await fotoIlk(p);await eslestirBasla(p);const t0=await p.evaluate(()=>Date.now());await p.clock.install({time:t0});await p.clock.pauseAt(t0+60000);
+    const yaz=(x,y)=>p.evaluate(([x,y])=>{const e=document.getElementById('metin');e.value=e.value.replace(x,y);e.dispatchEvent(new InputEvent('input',{inputType:'insertText'}))},[x,y]);await yaz('palm','palmm');await yanitla(p,b);
+    let islendi=false;for(let i=0;i<200&&!islendi;i++)islendi=await p.evaluate(()=>/eşleştirildi/.test(ST.textContent));
+    /* yanıt işlendiyse durum yazısı değişmiştir; ürün yazmanın bitmesini bekleyip geç de yazabilir: ön koşul değil */await yaz('palmm','palmmm');await p.clock.runFor(700);await p.clock.resume();
+    ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));await nodeda(()=>giden(w,'/urun').length>1,800);
+    const g=giden(w,'/urun').map(x=>(x.govde.metin.match(/palm+/)||[''])[0]);ok(g.length===1&&g[0]==='palmmm',m('son metinle bir kez gitmedi: '+JSON.stringify(g)));
+  })}
 
   suzgecDenetle();
 };
