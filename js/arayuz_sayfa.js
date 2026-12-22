@@ -91,9 +91,9 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
    seçicisini. Fotoğraf telefonda kalır: köprüden base64 geçmez (kaynak adıyla okunur), ekranda önizleme dosyasından gösterilir.
    Web'de, eski kabukta, yetenek yokken, model kendini sınayamadıysa ya da tarayıcı/seçici hata verdikten sonra dosya girdisi kullanılır
    (okuma.md §1). İzin dışındaki hata o yolu oturum boyunca kapatır: sonraki dokunuş sistemin kendi kamerasını/seçicisini açar. */
-var YEREL={yetenek:null,bozuk:false,taraKapali:false,secKapali:false,kaynak:null,acik:false};
+var YEREL={yetenek:null,bozuk:false,taraKapali:false,secKapali:false,kaynak:null,acik:null};
 // yetenek: durum() yanıtı {tarayici, secici} (gelene kadar null); bozuk: isit saglam:false dedi (bu oturumda cihaz okuması yok);
-// kaynak: ekrandaki fotoğrafın telefondaki adı {ad, yol} (dosya girdisinden geldiyse null); acik: tarayıcı/seçici penceresi açık
+// kaynak: ekrandaki fotoğrafın telefondaki adı {ad, yol} (dosya girdisinden geldiyse null); acik: yanıtı beklenen tarayıcı/seçici isteği {inp, t}
 function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; model ısınır ve kendini sınar (ilk okuma beklemesin)
   var K=yerelKopru();if(!K)return;
   if(typeof K.durum==="function")Promise.resolve().then(function(){return K.durum()}).then(function(d){YEREL.yetenek=yerelYetenek(d)},function(){});
@@ -105,11 +105,18 @@ function fotoYerelMi(inp){
 }
 /* Fotoğraf isteğinin tek girişi (ana düğmeler dosya girdisinin dokunuşundan, kartlar doğrudan): inp "foto" kamera, "dosya" galeri.
    ayar.barkod false: tarayıcı barkod önermez (istek zaten bir barkoda ya da ürüne bağlı); ayar.ipucu: tarayıcıdaki yönerge. */
-function fotoIste(inp,ayar){if(fotoYerelMi(inp))yerelFotoIste(inp,ayar||{});else $(inp).click()}
+function fotoIste(inp,ayar){yerelAskida();if(fotoYerelMi(inp))yerelFotoIste(inp,ayar||{});else $(inp).click()}
+/* Pencere bütün ekranı kaplar: istekten YEREL_AYAR.askida sonra sayfaya dokunulabiliyorsa açılmamıştır ya da kapanıp yanıt vermemiştir. Kilit
+   bırakılır, yanıtsız yol oturum boyunca kapanır (dokunuş dosya girdisini açar); yoksa fotoğraf düğmeleri sayfa yenilenene dek ölü kalıyordu. */
+function yerelAskida(){
+  var a=YEREL.acik;if(!a||Date.now()-a.t<YEREL_AYAR.askida)return;
+  YEREL.acik=null;if(a.inp==="foto")YEREL.taraKapali=true;else YEREL.secKapali=true;
+}
 // Seçim yapılmadan kapandı: kart ve besin tablosu istekleri biter (bir sonraki ana düğme fotoğrafı onlara bağlanmasın)
 function fotoIptal(){if(typeof barkodKartIptal==="function")barkodKartIptal();if(BESIN_EKLE&&BESIN_EKLE.n==null)BESIN_EKLE=null}
 function yerelFotoIste(inp,ayar){
-  if(YEREL.acik)return;YEREL.acik=true;   // çift dokunuş ikinci pencere açmasın
+  if(YEREL.acik)return;   // çift dokunuş ikinci pencere açmasın
+  var is=YEREL.acik={inp:inp,t:Date.now()},n0=OKU.n;
   var K=yerelKopru(),kam=inp==="foto",dil=yerelDiller(DIL.kod),barkod=kam&&ayar.barkod!==false;
   if(barkod&&typeof barkodOffYukle==="function")barkodOffYukle();   // gömülü barkod verisi nişan alınırken insin (C-21)
   Promise.resolve().then(function(){
@@ -117,13 +124,13 @@ function yerelFotoIste(inp,ayar){
     return K.tara({diller:dil,barkod:barkod,yazi:{ipucu:ayar.ipucu||$("camtxt").textContent,cek:t("foto.cek"),kapat:t("ortak.kapat"),
       isik:t("tara.isik"),barkod:t("tara.barkod"),hata:t("tara.cekilemedi"),okunuyor:t("ocr.okunuyor_cihaz")}});
   }).then(function(r){
-    YEREL.acik=false;
+    if(YEREL.acik===is)YEREL.acik=null;else if(OKU.n!==n0)return;   // askıda sayılmış isteğin geç yanıtı: arada gelen fotoğrafı ezmesin
     if(!r||r.iptal){fotoIptal();return}
     if(kam&&r.barkod){fotoIptal();if(typeof barkodIsle==="function")barkodIsle(String(r.barkod));return}   // tarayıcı barkod gördü: ürün aranır, fotoğraf okunmaz
     if(typeof r.kaynak!=="string"||!r.kaynak||typeof r.yol!=="string"||!r.yol)throw new Error("YEREL_YANIT");
     yerelFotoGeldi(r);
   }).catch(function(e){
-    YEREL.acik=false;fotoIptal();
+    if(YEREL.acik!==is)return;YEREL.acik=null;fotoIptal();
     if(e&&e.code==="KAMERA_IZIN"){   // izin kapalı: yol kapanmaz, kullanıcı Ayarlar'dan açıp yeniden deneyebilir
       durumEylem(t("tara.izin"),t("tara.ayarlar"),function(){if(typeof K.ayarlar==="function")Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){})});
       durumGoster();return;
@@ -432,4 +439,4 @@ function kirpUygula(O){
 // yarışı, test/arayuz/15_erken_tiklama.js 2). İkisi de doluysa son seçilen bilinemez; kamera önce.
 ["foto","dosya"].some(function(id){var g=$(id);if(g&&g.files&&g.files.length){fotoSec.call(g);return true}});
 // Uygulamada dosya girdisine giden her dokunuş (etiket, klavye, ekran okuyucu) yerel tarayıcıya/seçiciye çevrilir; yoksa girdi olağan çalışır
-["foto","dosya"].forEach(function(id){$(id).addEventListener("click",function(e){if(fotoYerelMi(id)){e.preventDefault();yerelFotoIste(id,{})}})});
+["foto","dosya"].forEach(function(id){$(id).addEventListener("click",function(e){yerelAskida();if(fotoYerelMi(id)){e.preventDefault();yerelFotoIste(id,{})}})});

@@ -14,8 +14,9 @@
    güveni 0,50'nin altında kalan okuma %0–1 (türetildi: okuma.md §5, 21.12.2026 ölçümü). guven: Apple'ın satır güveni × harf / toplam harf. */
 /* sure: köprü bu sürede dönmezse Google yoluna geçilir (bozma turu 17.12.2026 B4: Vision takılınca okuyucu kalıcı kilitleniyordu). 4 sn
    seçildi (doğrulanmadı): eklenti okumayı 0,8 sn bütçeyle keser (YerelOkuma.butceMs), ısınmış okuma Mac'te 0,1–0,9 sn (okuma.md §6).
-   googleSure: Worker isteğinin istemci sınırı (denetim ONYUZ-03: yanıtsız istek okuyucuyu kilitliyordu); 25 sn seçildi (doğrulanmadı). */
-export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,googleSure:25000};
+   googleSure: Worker isteğinin istemci sınırı (denetim ONYUZ-03: yanıtsız istek okuyucuyu kilitliyordu); 25 sn seçildi (doğrulanmadı).
+   askida: yanıt vermeyen tarayıcı/seçici isteğinden sonra sayfaya bu süre geçince dokunulursa kilit bırakılır; 4 sn seçildi (doğrulanmadı). */
+export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,googleSure:25000,askida:4000};
 
 /* p sürede sonuçlanmazsa reddedilir (köprü hiç dönmese de okuyucu kilitlenmez) */
 export function yerelSureli(p,ms){

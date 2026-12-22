@@ -3,6 +3,8 @@
 // S1: orta güvenle okunan içeriğe besin tablosu fotoğrafı eklenince (tablo net okunsa da hiç okunamasa da) içerik veritabanına gitmez, notu kalır.
 // S2: orta güvenle okunan metin, fotoğraf ekrandan kalktıktan sonra (tür değişip geri dönünce, ürün kaydedilince) da katkıya gitmez;
 //   net okunan metin aynı yoldan gider (kontrol).
+// S3: tara()/sec() hiç yanıt vermezse fotoğraf düğmeleri kilitli kalmaz: süre geçince dokunuş dosya girdisini açar; geç gelen yanıt o arada
+//   seçilen fotoğrafı ezmez. Süre dolmadan ikinci dokunuş ikinci pencere açmaz (kontrol).
 const {pngBoyut}=require('../kabul/_okuma_ortak.js');
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const FOTO=pngBoyut(1200,1600);
@@ -92,5 +94,21 @@ module.exports=async({br,B,opt,ok})=>{
     await p.evaluate(()=>run());await bekleme(p);   // bekleme-bilerek: katkı gitmediği denetleniyor
     ok(log.urun===0,'S2: kaydedilen doğrulanmamış metin sonraki çizimde katkıya gitmez',log.urun);
     await ctx.close();
+  }
+  // S3
+  for(const [ad,etiket] of [['tara','Fotoğraf çek'],['sec','Galeriden']]){
+    const {ctx,p,log}=await kur(br,B,opt,{kopru:{[ad]:[{tut:1,...F('gec')}],metinOku:[M(C,.95),M(A,.95)]}});
+    const bas=()=>p.getByText(etiket,{exact:true}).first().click();
+    await p.evaluate(()=>{YEREL_AYAR.askida=1500});
+    let secici=0;p.on('filechooser',()=>{secici++});
+    await bas();await bas();await bekleme(p,300);   // bekleme-bilerek: ikinci pencerenin AÇILMADIĞI denetleniyor
+    ok(await cagri(p,ad)===1&&secici===0,'S3 kontrol: '+ad+' beklerken ikinci dokunuş pencere açmaz');
+    let fc=null;
+    await olunca(async()=>{const f=p.waitForEvent('filechooser',{timeout:500}).catch(()=>null);await bas();fc=await f;return !!fc},6000);
+    ok(!!fc,'S3: '+ad+' hiç yanıt vermezse dokunuş dosya girdisini açar');
+    if(fc){await fc.setFiles({name:'e.png',mimeType:'image/png',buffer:FOTO});ok(await okundu(p,/fındık/),'S3: '+ad+' askıdayken dosyadan seçilen fotoğraf okunur');
+      await p.evaluate(a=>window.__ac[a](),ad);await bekleme(p);   // bekleme-bilerek: geç yanıtın bir şey DEĞİŞTİRMEDİĞİ denetleniyor
+      ok(/fındık/.test((await durum(p)).metin)&&await cagri(p,'metinOku')===1,'S3: '+ad+' geç yanıtı yeni fotoğrafı ezmez')}
+    ok(!log.errs.length,'S3: sayfa hatası yok',log.errs.join());await ctx.close();
   }
 };
