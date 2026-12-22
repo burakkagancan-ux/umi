@@ -290,5 +290,19 @@ module.exports=async a=>{
     await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('sheet').hidden);ok(await p.evaluate(()=>document.activeElement===window.__acan),m('odak açanın kendisinde değil: '+await odak(p)));
   });
 
+  // T7 (koruyucu). Not, odağı yalnız odak kartın içindeyse alır
+  await durum('T7 odak metin kutusunda',{izin:'evet',besin:[503,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await bulunanGitmedi(p,w);await tercihVeTablo(p);await tekrarBekle(p);dilim(w);
+    ok(await p.evaluate(()=>{const e=document.getElementById('metin');e.closest('details').open=true;e.focus();return document.activeElement===e}),m('ön koşul: odak metin kutusunda değil'));await tekrar(p).first().evaluate(e=>e.click());
+    ok(await gorulur(p,x=>document.getElementById('sonuc').textContent.includes(x),NOT,3000),m('not yazılmadı'));ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+istekler(w)));
+    ok(await p.evaluate(()=>document.activeElement.id==='metin'),m('not odağı metin kutusundan aldı: '+await odak(p)));
+  });
+
+  // T8 (koruyucu). Başka türde kutu metni, sonundaki satır sonu sayılmadan karşılaştırılır
+  await durum('T8 sona satır sonu eklendi',{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);await kozmetik(p);const k=await kutu(p);await cizim(p,()=>gir(p,k+'\n','insertLineBreak'));
+    ok(await kutu(p)===k+'\n'&&await tekrar(p).count()===1,m('ön koşul: satır sonu eklenmedi ya da kart yok'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
+  });
+
   suzgecDenetle();
 };
