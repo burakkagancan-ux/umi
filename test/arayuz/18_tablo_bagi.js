@@ -124,5 +124,17 @@ module.exports=async a=>{
     ok(s.soru===1,m('katkı sorusu '+s.soru+' tane'));ok(s.kaynak===1,m('kaynak kartı '+s.kaynak+' tane'));ok(s.ayni,m('besin kartı yeniden çizildi'));
   });
 
+  // E3. Yazma beklemesi sürerken dönen eşleştirme yanıtının ürün adı, bekleme dolunca Son Okutulanlar'daki taramaya yazılır; içerik sorusu bir tane
+  {let b;const s=new Promise(r=>{b=r});await durum('E3 yazarken gelen ürün adı',{urunBekle:s,off:{bulundu:true,db:'food',ad:'Zortbulus Gofret',marka:'',metin:{}},kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w,hazir)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');
+    await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);await Promise.all([p.waitForRequest(r=>/\/urun\//.test(r.url())),p.locator('form.belle button').click()]);
+    await dondur(p);await yaz(p,'palm','palmm');await birak(p,'metinOku');ok(await yokla(p,()=>/450 kcal/.test(document.getElementById('metin').value)),m('ön koşul: tablo kutuya eklenmedi'));
+    await Promise.all([p.waitForResponse(r=>/\/urun\//.test(r.url())),b()]);ok(await yokla(p,()=>/eşleştirildi/.test(ST.textContent)),m('ön koşul: eşleştirme yanıtı işlenmedi'));await doldur(p);
+    ok(await yazili(p,SORU),m('içerik sorusu kurulmadı'));const n=await p.evaluate(([s,f])=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,R(SORU));ok(n===1,m('katkı sorusu '+n+' tane'));
+    await p.reload();await hazir();
+    // liste görünürlüğü aranmaz: donuk saat gezinme kaydını boşaltır, uygulama yenilemeyi adrese gidiş sayıp sonucu geri getirir (liste çizili ama gizli)
+    const l=p.locator('#son .kkayit .kin').first();await l.waitFor({state:'attached',timeout:8000});const ad=await l.textContent();ok(ad==='Zortbulus Gofret',m('Son Okutulanlar\'da ürün adı yok: '+ad));
+  })}
+
   suzgecDenetle();
 };

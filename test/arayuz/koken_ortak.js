@@ -21,7 +21,7 @@ const ek=izin=>izin?', her zaman kaydet':'';
 const kur=({br,B,opt,ok})=>{
   // o.kopru: yerel köprü taklidi (ad başına sırayla yanıt, sayaç sayfa değişince sürer; asili: window.__birak[ad]() ile bırakılır; red: hata; null: yöntem yok)
   // o.post, o.besin: POST /urun ve /besin yanıt kodları (sırayla, son yinelenir; söz: çözülünce, değeri kod ya da 200); o.google: okuma yanıtları (metin, hata kodu ya da 0: ağ yok);
-  // o.urun: GET /urun yanıtı (bulunan ürün); o.topluluk: GET /topluluk yanıtı; o.urunBekle: o yanıtı bekleten söz; o.ilk: sayfa betiklerinden önce localStorage'a yazılanlar
+  // o.urun: GET /urun yanıtı (bulunan ürün); o.off: GET /off yanıtı (ürün adı buradan gelir); o.topluluk: GET /topluluk yanıtı; o.urunBekle: o yanıtı bekleten söz; o.ilk: sayfa betiklerinden önce localStorage'a yazılanlar
   // w.gov: giden katkı istekleri {yol, govde}; w.diger: öteki POST'ların yolları (/aranan, /katki)
   // KOKEN_DURUM (düzenli ifade, durum adına uygulanır): yalnız eşleşen durumlar koşar; hiçbiri eşleşmezse dosya düşer (suzgecDenetle, dosya sonunda)
   const suzgec=process.env.KOKEN_DURUM?new RegExp(process.env.KOKEN_DURUM):null;let kosan=0;
@@ -43,7 +43,7 @@ const kur=({br,B,opt,ok})=>{
     await p.route(/\/__yerel__\//,r=>r.fulfill({status:200,contentType:'image/png',body:FOTO}));
     await p.route('**/*workers.dev/**',async r=>{const q=r.request(),y=new URL(q.url()).pathname,m=q.method();
       if(m==='OPTIONS')return r.fulfill({status:204,headers:CORS});
-      let d=200,g=m==='GET'?(o.urun&&y==='/urun/'+KOD?o.urun:o.topluluk&&y==='/topluluk'?o.topluluk:{bulundu:false}):{ok:true,n:1};
+      let d=200,g=m==='GET'?(o.urun&&y==='/urun/'+KOD?o.urun:o.off&&y==='/off/'+KOD?o.off:o.topluluk&&y==='/topluluk'?o.topluluk:{bulundu:false}):{ok:true,n:1};
       if(m==='POST'&&y==='/'){const x=o.google?sira('google',o.google):IC;if(x===0)return r.abort('failed').catch(()=>{});if(typeof x==='number'){d=x;g={error:'hata'}}else g={text:x}}
       else if(m==='POST'&&KATKI.test(y)){const x={yol:y,govde:JSON.parse(q.postData()||'{}'),okuma:w.okuma};w.gov.push(x);
         const l=y==='/urun'?o.post:o.besin;if(l){d=sira(y,l);if(typeof d!=='number')d=await d||200}x.kod=d}
