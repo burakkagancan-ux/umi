@@ -107,5 +107,16 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);ok(await hata.isVisible()&&await p.evaluate(()=>window.__hata.isConnected),m('okuma hatasının düğmesi kalktı'));
   });
 
+  // F4b. Parçalardan biri yeniden gönderilirken "yeniden gönderilmedi" denmez
+  await durum('F4b içerik yeniden gidiyor, tablo gitmiyor',{izin:'evet',post:[503,201],besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);ok(await nodeda(()=>giden(w,'/urun').length===1&&giden(w,'/besin').length===1),m('ön koşul: iki parça da denenmedi: '+istekler(w)));await tekrarBekle(p);
+    await tercihVeTablo(p);await tekrarBekle(p);ok(await gonderKart(p).count()===1,m('ön koşul: gönderim kartı bir tane değil'));dilim(w);
+    // Not bir an bile görünmemeli: basıştan önce izlenmeye başlanır
+    await p.evaluate(x=>{window.__not=window.__bekle=false;const s=document.getElementById('sonuc'),bak=()=>{if(s.textContent.includes(x))window.__not=true;if(/Gönderiliyor…/.test(s.textContent))window.__bekle=true};new MutationObserver(bak).observe(s,{childList:true,subtree:true,characterData:true})},NOT);
+    await tekrar(p).first().click();ok(await yazili(p,/Teşekkürler!/),m('teşekkür kartı çıkmadı'));
+    ok(giden(w,'/urun').length===1&&!await nodeda(()=>giden(w).length>1,800),m('yalnız içerik bir kez gitmedi: '+istekler(w)));
+    const o=await p.evaluate(()=>[window.__not,window.__bekle]);ok(!o[0],m('içerik giderken "yeniden gönderilmedi" yazıldı'));ok(o[1],m('"Gönderiliyor…" yazılmadı'));
+  });
+
   suzgecDenetle();
 };
