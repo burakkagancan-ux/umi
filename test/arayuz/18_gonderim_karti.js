@@ -118,5 +118,14 @@ module.exports=async a=>{
     const o=await p.evaluate(()=>[window.__not,window.__bekle]);ok(!o[0],m('içerik giderken "yeniden gönderilmedi" yazıldı'));ok(o[1],m('"Gönderiliyor…" yazılmadı'));
   });
 
+  // F4c. Yeni barkod aranırken eski üründen kalan "Yeniden dene" istek yollamaz; kartın yerine aynı not yazılır. Gidemeyen parça tablo
+  const yeniAra=async(p,m,w)=>{const s=soz();await p.route('**/urun/'+KOD2,async r=>{await s.s;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"bulundu":false}'}).catch(()=>{})});
+    await p.click('#barkodb');await p.locator('form.belle input').fill(KOD2);await Promise.all([p.waitForRequest(r=>r.url().endsWith('/urun/'+KOD2)),p.locator('form.belle button').click()]);
+    ok(await tekrar(p).count()===1&&await p.evaluate(()=>!!document.querySelector('#sonuc .resbar')),m('ön koşul: arama sürerken eski sonuç ve kart ekranda değil'));
+    dilim(w);await yerTut(p);await tekrar(p).first().click({timeout:8000});ok(!await nodeda(()=>giden(w).length>0,1200),m('eski ürünün katkısı gitti: '+istekler(w)));await notDenetle(p,m,NOT);s.b()};
+  await durum('F4c yeni barkod aranıyor, tablo',{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);await yeniAra(p,m,w);
+  });
+
   suzgecDenetle();
 };
