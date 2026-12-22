@@ -20,8 +20,13 @@ function testBayrak(ad){
   try{if(v!=null)sessionStorage.setItem("umi_"+ad,v);else v=sessionStorage.getItem("umi_"+ad)}catch(e){}
   return v;
 }
-/* Test bayrakları yalnız yerel sunucuda geçerli (canlı sitede ?ornek=1 / ?magaza=sahte işe yaramaz; bozma turu D5) */
-function yerelTest(){return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)}
+/* Test bayrakları yalnız yerel geliştirme sunucusunda (http/https + localhost) geçerli: canlı sitede ?ornek=1 / ?magaza=sahte işe yaramaz
+   (bozma turu D5). iOS uygulamasının adresi de capacitor://localhost'tur; orada da kapalı (denetim IOS-07, 22.12.2026: mağaza derlemesinde
+   sahte mağaza bayrağıyla ücretsiz Premium açılabiliyordu). Köprü hata verirse kapı kapalı kalır. test/kabuk.js */
+function yerelTest(){
+  try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return false}catch(e){return false}
+  return /^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+}
 function magazaSahte(){return yerelTest()&&testBayrak("magaza")==="sahte"}
 function magazaEklenti(){try{var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Purchases||null}catch(e){return null}}
 /* Satın alma yapılabilir mi (iOS uygulaması + anahtar, ya da test) */
