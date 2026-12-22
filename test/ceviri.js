@@ -74,7 +74,7 @@ const VD=path.join(I,'veri');if(fs.existsSync(VD))for(const f of fs.readdirSync(
     'kars.gizlilik':'sabit geçmiş boyutu (KARS_AYAR.gecmisBoyut)','kayit.form.sinir':'sabit kayıt sınırı (KAYIT_AYAR.enFazla)','son.not':'sabit liste boyu (SON_EN_FAZLA)',
     'profil.ozel.cok':'sabit üst sınır','kacin.cok':'sabit üst sınır',
     'barkod.tesekkur_ay':'n=1 için ayrı anahtar (barkod.tesekkur_ay_ilk)','pay.olgu.seker_tur':'yalnız n>1 (js/paylas.js payFromFood; tek kaynakta pay.olgu.seker)',
-    'gida.yuklendi':'yüklenen listenin boyu','gida.yuklendi_bilesensiz':'yüklenen listenin boyu','koz.yuklendi':'yüklenen listenin boyu','koz.yuklendi_incisiz':'yüklenen listenin boyu','tem.yuklendi':'yüklenen listenin boyu',
+    'gida.yuklendi':'yüklenen listenin boyu','koz.yuklendi':'yüklenen listenin boyu','tem.yuklendi':'yüklenen listenin boyu',
     'rozet.okur.acik_hepsi':'ansiklopedinin bütün sayfa sayısı','kars.secildi':'"1/2 products": payda 2'};
   const EYLEM=/\{n\}[^.:;]*(?<!\byou )\b(were|are|need|have)\b/i;
   // {n} ardında (araya en çok üç sözcük) -s ile biten ad ("of" ile başlayan "1 of your products" doğru), aynı cümlede çoğul eylem, ya da "(s)"

@@ -51,13 +51,17 @@ module.exports=async({br,B,opt,ok})=>{
   });
 
   // 3. Barkodla eşleşen fotoğraf metni: yanıtlanmamış katkı sorusu yeniden kurulur; doğrulanmamış okumada dönüşten sonra da sorulmaz (okuma.md §6)
-  for(const dogrulanmadi of [false,true])await durum('3 '+(dogrulanmadi?'doğrulanmamış':'doğrulanmış'),{},async(p,m)=>{
-    await p.evaluate(([x,d])=>{barkodYok('8690504012351',null);OKU.dogrulanmadi=d;document.getElementById('metin').value=x;HSCAN=HOCR=true;barkodFoto();run()},[await p.evaluate(()=>t('ornek.gida')),dogrulanmadi]);await sonuc(p);
+  // İşaretin iki kaynağı da (son okuma: OKU.dogrulanmadi; yalnız metin: OKU.suphe, ör. ardından tablo fotoğrafı okunmuş) saklanır ve dönüşte
+  // metne bağlı geri gelir: dönüşten sonraki doğrulanmış bir tablo okuması engeli kaldırmaz (bütünleştirme, 22.12.2026)
+  for(const [ad,isaret] of [['doğrulanmış',null],['doğrulanmamış',"son"],['doğrulanmamış (yalnız metin)',"metin"]])await durum('3 '+ad,{},async(p,m)=>{
+    const dogrulanmadi=!!isaret;
+    await p.evaluate(([x,d])=>{barkodYok('8690504012351',null);if(d==="son")OKU.dogrulanmadi=true;if(d==="metin")OKU.suphe.push({n:OKU.n,tx:x.trim()});document.getElementById('metin').value=x;HSCAN=HOCR=true;barkodFoto();run()},[await p.evaluate(()=>t('ornek.gida')),isaret]);await sonuc(p);
     const soru=()=>p.evaluate(()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru')));
     ok(await soru()===!dogrulanmadi,m('ön koşul: katkı sorusu beklenen gibi değil'));
     await p.goto(B+'ansiklopedi.html');await don(p);
     ok(await soru()===!dogrulanmadi,m('dönüşte katkı sorusu '+(dogrulanmadi?'çıktı':'kayboldu')));
-    ok(await p.evaluate(()=>OKU.dogrulanmadi)===dogrulanmadi,m('doğrulanmamış okuma işareti korunmadı'));
+    ok(await p.evaluate(()=>okuDogrulanmadi())===dogrulanmadi,m('doğrulanmamış okuma işareti korunmadı'));
+    ok(await p.evaluate(()=>{OKU.dogrulanmadi=false;return okuDogrulanmadi()})===dogrulanmadi,m('işaret metne bağlı değil: sonraki doğrulanmış okuma (tablo fotoğrafı) engeli kaldırır'));
   });
 
   // 4. Dönüşte veri gelmeden yeniden çıkılırsa sonuç kaybolmaz; metni silinip beklenmeden çıkılırsa saklanan da gider
