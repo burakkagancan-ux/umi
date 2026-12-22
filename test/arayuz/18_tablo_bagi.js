@@ -81,5 +81,20 @@ module.exports=async a=>{
     const n=await p.evaluate(([s,f])=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,R(SORU));ok(n===1,m('katkı sorusu '+n+' tane'));
   })}
 
+  // R5. "Yeniden dene" ekranda olmayan tabloyu yollamaz: ekrandaki tablo gidemeyen gövdedeki değilse istek gitmez, kart kalkar. Tercih Profilim'deki
+  // seçimden değiştirilir. b ikizi: tablo aynıysa aynı gövde yeniden gider
+  for(const degisti of [true,false])await durum('R5'+(degisti?'a tablo değişti':'b ikiz tablo aynı'),{izin:'evet',besin:[503,200],urun:{bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC},kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);
+    ok(await gorulur(p,tekrarVar),m('ön koşul: "Yeniden dene" kartı çıkmadı'));ok(giden(w,'/besin').length===1&&kcal(giden(w,'/besin')[0])===450,m('ön koşul: tablo bir kez gitmedi'));const ilk=JSON.stringify(giden(w,'/besin')[0].govde);dilim(w);
+    if(degisti){
+      await p.evaluate(()=>{location.hash='#profil'});await p.getByRole('combobox',{name:'Barkodlu Ürün Katkısı',exact:true}).selectOption({label:'Kaydetme'});
+      await p.goBack();await sonuc(p);
+      await tabloDugme(p,'Değerleri kontrol et ve düzelt');await p.locator('.bform input[data-alan=kcal]').fill('460');await formKaydet(p,460);
+    }
+    const y=kart(p,'Yeniden dene');if(!degisti||await y.count())await y.first().click();
+    if(degisti){ok(!await nodeda(()=>giden(w).length>0,1200),m('ekranda olmayan tablo gitti: '+JSON.stringify(giden(w).map(x=>[x.yol,kcal(x)]))));ok(!await p.locator('#sonuc .gonder').count(),m('kart kalkmadı'));return}
+    ok(await nodeda(()=>giden(w,'/besin').length===1),m('tablo yeniden gitmedi'));ok(giden(w).every(x=>JSON.stringify(x.govde)===ilk),m('aynı gövde gitmedi'));
+  });
+
   suzgecDenetle();
 };
