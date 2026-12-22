@@ -655,7 +655,8 @@ function barkodKatki(){
   B.soru=d;sonucAlt(d);
 }
 /* Ekrandaki, etiketten okunmuş (ya da okunup formda düzeltilmiş) besin tablosu; şüpheliyse, doğrulanmamış okumadan kaydedildiyse ya da OFF'tan geliyorsa null (OFF verisi
-   kendi veritabanımıza yazılmaz, ODbL ayrımı). Döner {b, lt, birim, por?} (por: porsiyondan çevrildi, yuvarlama aralığıyla; O-23). */
+   kendi veritabanımıza yazılmaz, ODbL ayrımı). Döner {b, lt, birim, por?} (por: porsiyondan çevrildi, yuvarlama aralığıyla; O-23).
+   "Şüpheli" burada tablonun kendi tutarlılığıdır (besinGorunum); ürünün okuma kökenine bakılmaz: onu çağıran ayrıca sorar (barkodSupheli). */
 function barkodBesinAl(){
   if(MODE!=="gida"||typeof besinKaynak!=="function")return null;
   var tx=$("metin").value;if(!barkodEkranda(tx))return null;
@@ -688,15 +689,18 @@ function barkodBesinDustu(B){
    bekliyorsa onun "Kaydet"i tabloyu da gönderir. Düzeltilen tablo yeniden gider (Worker aynı katkıcının satırını yeniler). */
 function barkodBesinKatki(){
   var B=BARKOD,iz=barkodIzin();
-  if(!B||barkodSupheli())return;
-  if(B.metin&&!B.foto)barkodGonderimYerles(B);   // bulunan üründe içerik sorusu yok: tablo gönderiminin kartı burada yerine konur
+  if(!B)return;
   var p=barkodBesinAl(),b=B.gonderim&&B.gonderim.besin;
-  // Gıda'da tablo her değerlendirildiğinde (her çizim, formdan kaydetme; içerik sorusu beklerken, soruya "Hayır" ya da tercihte "Kaydetme"
-  // denmişken de: aşağıdaki erken dönüşlerden önce) yoldaki ya da gidemeyen tablo parçasının kutu metni yenilenir: ekrandaki gönderilebilir
-  // tablo o gövdeyle aynıysa o andaki kutu, değilse (formda düzeltildi, şüpheli oldu, kapalı kaydedildi) null. "Yeniden dene" başka türde
-  // buna bakar (barkodGonderimCiz). Yalnız gönderim anında yenilenirken soru bekleyen üründe Gıda'da içeriği düzeltilen değişmemiş tablo
-  // başka türde düşüyor, formda düzeltilen tablonun eski gövdesi başka türde gidiyordu (dokuzuncu inceleme, 22.12.2026).
+  // Gıda'da tablo her değerlendirildiğinde (her çizim, formdan kaydetme; ürün katkıya kapalıyken, içerik sorusu beklerken, soruya "Hayır" ya da
+  // tercihte "Kaydetme" denmişken de: aşağıdaki erken dönüşlerin hepsinden önce) yoldaki ya da gidemeyen tablo parçasının kutu metni yenilenir:
+  // ekrandaki tablo (barkodBesinAl; ürünün kökenine bakmaz) o gövdeyle aynıysa o andaki kutu, değilse (formda düzeltildi, şüpheli oldu, kapalı
+  // kaydedildi) null. "Yeniden dene" başka türde buna bakar (barkodGonderimCiz). Yalnız gönderim anında yenilenirken soru bekleyen üründe Gıda'da
+  // içeriği düzeltilen değişmemiş tablo başka türde düşüyor, formda düzeltilen tablonun eski gövdesi başka türde gidiyordu (dokuzuncu inceleme,
+  // 22.12.2026). Köken kapalıyken yenilenmediğinde de aynısı oluyordu: o sırada formda düzeltilen tablonun eski gövdesi, ürün başka türde yeniden
+  // açılınca gidiyordu (onuncu inceleme, 22.12.2026). Kapalı kökende buradan öteye geçilmez: hiçbir şey sorulmaz, gönderilmez, düşürülmez.
   if(b&&MODE==="gida")b.tx=p&&JSON.stringify(p)===b.iz?$("metin").value.trim():null;
+  if(barkodSupheli())return;
+  if(B.metin&&!B.foto)barkodGonderimYerles(B);   // bulunan üründe içerik sorusu yok: tablo gönderiminin kartı burada yerine konur
   if(!p&&MODE==="gida")barkodBesinDustu(B);   // başka türe geçiş tabloyu değiştirmez: orada dokunulmaz
   if(iz==="hayir"||B.cevap==="hayir"||B.besinCevap==="hayir"||!OCR_URL||B.soru||!p)return;
   if(iz==="evet"||B.cevap==="evet"||B.besinCevap==="evet"){
