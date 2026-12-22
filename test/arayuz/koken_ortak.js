@@ -23,7 +23,12 @@ const kur=({br,B,opt,ok})=>{
   // o.post, o.besin: POST /urun ve /besin yanıt kodları (sırayla, son yinelenir; söz: çözülünce, değeri kod ya da 200); o.google: okuma yanıtları (metin ya da hata kodu);
   // o.urun: GET /urun yanıtı (bulunan ürün); o.topluluk: GET /topluluk yanıtı; o.ilk: sayfa betiklerinden önce localStorage'a yazılanlar
   // w.gov: giden katkı istekleri {yol, govde}; w.diger: öteki POST'ların yolları (/aranan, /katki)
+  // KOKEN_DURUM (düzenli ifade, durum adına uygulanır): yalnız eşleşen durumlar koşar; hiçbiri eşleşmezse dosya düşer (suzgecDenetle, dosya sonunda)
+  const suzgec=process.env.KOKEN_DURUM?new RegExp(process.env.KOKEN_DURUM):null;let kosan=0;
+  const suzgecDenetle=()=>{if(suzgec)ok(kosan>0,'KOKEN_DURUM hiçbir durumla eşleşmedi: '+suzgec)};
   const durum=async(ad,o,fn)=>{
+    if(suzgec&&!suzgec.test(ad))return;
+    kosan++;
     const ctx=await br.newContext({...opt,serviceWorkers:'block',reducedMotion:'reduce'}),errs=[],w={gov:[],diger:[]},say={};const sira=(ad,l)=>l[Math.min((say[ad]=(say[ad]||0)+1)-1,l.length-1)];
     await ctx.addInitScript(K=>{const P={},say=ad=>{const k='__say_'+ad,i=+(sessionStorage.getItem(k)||0)+1;sessionStorage.setItem(k,i);return i};window.__birak={};
       Object.keys(K).forEach(ad=>{if(K[ad])P[ad]=async()=>{const l=K[ad],i=say(ad),x=l[Math.min(i-1,l.length-1)];
@@ -89,6 +94,6 @@ const kur=({br,B,opt,ok})=>{
   // Kontrol: besin tablosu (kcal k) gider; tercih yoksa ve soru varsa "Kaydet"le
   const acikBesin=async(p,m,w,izin,k)=>{if(!izin){const s=await yazili(p,SORU);ok(s,m('tablo sorulmadı'));if(!s)return false;await kart(p,'Kaydet').first().click()}
     const g=await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===k));ok(g,m('besin tablosu ('+k+') katkıya gitmedi'));return g};
-  return {durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin};
+  return {suzgecDenetle,durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin};
 };
 module.exports={kur,KOD,IC,BASKA,tablo,FOTOLAR,oku,satirli,ADRES,COK,SORU,HATA,IZIN,ek};

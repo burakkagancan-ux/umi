@@ -1,12 +1,12 @@
 // Arayüz testi, 18. grup: kural 1 köken senaryoları (22.12.2026). Doğrulanmamış okuma (orta güven ya da "doğrulanamadı") topluluk veritabanına
 // gönderilmez ve sorulmaz: köken ürüne bağlıdır, metne değil; ürün ekrandayken ne yapılırsa yapılsın kapalı kalır. Yalnız davranışa bakılır
 // (ekran, ağ günlüğü, sayfa hatası); iç değişken okunmaz. Her sızıntının yanında aynı adımların doğrulanmış okumayla katkıya gittiği denetlenir.
-// Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
+// KOKEN_DURUM='K5' gibi bir süzgeçle yalnız adı eşleşen durumlar koşar (koken_ortak.js). Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const O=require('./koken_ortak.js');
 const {KOD,IC,BASKA,tablo,oku,satirli,ADRES,COK,SORU,HATA,IZIN,ek}=O;
 
 module.exports=async a=>{
-  const {ok}=a,{durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin}=O.kur(a);
+  const {ok}=a,{suzgecDenetle,durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin}=O.kur(a);
 
   // K1. Orta güvenli içerik, düzeltme, tablo eki, ikinci düzeltme, tablonun çerçevesi değişip yeniden okunması: geri gelen taban doğrulanmamıştır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('K1 '+guven+ek(izin),{izin,kopru:{metinOku:[oku(IC,guven),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
@@ -195,4 +195,6 @@ module.exports=async a=>{
     await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);await kapali(p,m,w);
     await p.click('#cropreset');await okunan(p,'451 kcal');await acikBesin(p,m,w,izin,451);ok(!giden(w,'/besin').some(x=>kcal(x)===450),m('doğrulanmamış tablo gitti'));
   });
+
+  suzgecDenetle();
 };
