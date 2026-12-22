@@ -185,6 +185,25 @@ module.exports=async a=>{
     await icerik(p,'palm',w);await tabloEkle(p,450);await duzelt(p,'450 kcal','455 kcal');ok(await yazili(p,URUNSORU),m('içerik sorusu yerinde değil'));
     if(await acik(p,m,w,''))ok(giden(w,'/urun')[0].govde.metin===IC,m('/urun metni yalnız içerik değil: '+giden(w,'/urun')[0].govde.metin.slice(0,160)));
   });
+  // Z3. Yazma sürerken (bekleme dolmadan) çizilen sonuç içerik katkısını kurmaz: yarım metin gitmez, sorulmaz; bekleme dolunca tamamlanmış metin bir kez. Saat donuk
+  const yokla=async(p,f,a,ms)=>{const son=Date.now()+(ms||8000);do{if(await p.evaluate(f,a))return true;await new Promise(r=>setTimeout(r,40))}while(Date.now()<son);return false};   // donuk saatte waitForFunction ilerlemez
+  const soruSay=([s,f])=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,SR=[SORU.source,SORU.flags];
+  for(const [yaz,izin] of [[true,'evet'],[true,''],[false,'evet']]){const [s,b]=bekleten();await durum('Z3 '+(yaz?'yazarken gelen tablo':'yazma yok')+ek(izin),{izin,urunBekle:s,kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    const degis=(x,y)=>p.evaluate(([x,y])=>{const e=document.getElementById('metin');e.value=e.value.replace(x,y);e.dispatchEvent(new InputEvent('input',{inputType:'insertText'}))},[x,y]);
+    await fotoIlk(p);await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await eslestirBasla(p);
+    const t0=await p.evaluate(()=>Date.now());await p.clock.install({time:t0});await p.clock.pauseAt(t0+60000);
+    if(yaz)await degis('palm yağı','pal yağı');await birak(p,'metinOku');ok(await yokla(p,()=>/450 kcal/.test(document.getElementById('metin').value)),m('tablo kutuya eklenmedi'));
+    if(!yaz){ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));if(giden(w,'/urun').length)ok(giden(w,'/urun')[0].govde.metin===IC,m('/urun metni özgün içerik değil: '+giden(w,'/urun')[0].govde.metin.slice(0,120)))
+      return b()}
+    if(izin)ok(!await nodeda(()=>giden(w,'/urun').length>0,1000),m('yarım metin gitti: '+giden(w,'/urun').map(x=>x.govde.metin.slice(0,60))));
+    else ok(!await yokla(p,([s,f])=>new RegExp(s,f).test(document.getElementById('sonuc').textContent),SR,1000),m('yazarken katkı sorusu çizildi'));
+    await degis('pal yağı','palmiye yağı');await p.clock.runFor(700);await p.clock.resume();
+    if(!izin){ok(await yokla(p,([s,f])=>new RegExp(s,f).test(document.getElementById('sonuc').textContent),SR),m('yazma bitince soru çıkmadı'));const n=await p.evaluate(soruSay,SR);ok(n===1,m('katkı sorusu '+n+' tane'));
+      if(!n)return;await kart(p,'Kaydet').first().click()}
+    ok(await nodeda(()=>giden(w,'/urun').length>0),m('tamamlanmış içerik gitmedi'));await yanitla(p,b);await nodeda(()=>giden(w,'/urun').length>1,800);
+    const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC.replace('palm','palmiye'),m('tamamlanmış içerik (tablosuz) bir kez gitmedi: '+JSON.stringify(g.map(x=>x.slice(0,110)))));
+    if(!izin)await tabloGitti(w,m,450);
+  })}
 
   suzgecDenetle();
 };
