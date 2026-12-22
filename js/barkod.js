@@ -7,6 +7,7 @@ export var BARKOD_AYAR={
   acik:true,
   offDosya:"data/barkod_off.json",
   zamanAsimi:3500,         // Worker sorguları (ms); aşılırsa sıradaki adıma geçilir
+  gonderAsimi:15000,       // katkı gönderimi (POST /urun, /besin; ms): aşılırsa kullanıcıya "gönderilemedi" denir, bu yüzden aramadan uzun (seçildi, doğrulanmadı)
   offErken:400,            // gömülü veri bu sürede gelmezse canlı OFF beklemeden sorulur (CI'da gömülü veri geç inince /off 1,9 sn geç çıkıyordu)
   offBekle:1500,           // aramada gömülü OFF verisi en çok bu kadar beklenir, sonra canlı OFF sorulur (C-21 bozma turu B1: askıda kalan
                            // indirme bütün aramaları kilitliyordu)

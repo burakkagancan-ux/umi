@@ -1,0 +1,165 @@
+// Arayüz testi, 18. grup: katkı gönderimi (denetim INC-4, 22.12.2026). Kabul testi (test/kabul/katki_gonderim.js) yalnız /urun'u sınar; burada
+// besin tablosu (/besin), iki isteğin birlikte gidişi ve köşeler: teşekkür yalnız 2xx'ten sonra, hatada tek "Yeniden dene", yalnız gitmeyen
+// parça yeniden gider, sonuç yeniden çizilince kendiliğinden gitmez, gövdesiz 204 başarıdır, doğrulanmamış okumada düğme ve soru yoktur.
+// Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
+const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+const uyu=ms=>new Promise(r=>setTimeout(r,ms));
+async function olunca(f,ms){const son=Date.now()+(ms||6000);for(;;){if(await f())return true;if(Date.now()>son)return false;await uyu(80)}}
+const ICERIK='İçindekiler: şeker, buğday unu, bitkisel yağ (palm), kakao, yağsız süt tozu, emülgatör (soya lesitini), tuz, aroma verici.';
+const TAB='Besin değerleri 100 g\nEnerji 2151 kJ / 505 kcal\nYağ 25,1 g\nDoymuş yağ 16 g\nKarbonhidrat 68,8 g\nŞekerler 30,5 g\nProtein 3,2 g\nTuz 0,1 g';
+const KOD='4006381333931';
+const HATA='Katkınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.',BHATA='Besin tablosu gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.';
+
+module.exports=async({br,B,opt,ok})=>{
+  // y: {urun:[…], besin:[…]} sıradaki yanıtlar (sonuncusu yinelenir): durum kodu | 'kesik' | 'asla' | {kapi: söz}; izin: katkı tercihi
+  async function kur(y,izin){
+    const ctx=await br.newContext({...opt,viewport:{width:390,height:844},locale:'tr-TR'});
+    if(izin)await ctx.addInitScript(v=>localStorage.setItem('barkod_katki',v),izin);
+    const log={urun:[],besin:[],errs:[]},p=await ctx.newPage();
+    p.on('pageerror',e=>log.errs.push(e.message));
+    await p.route('**/*',async r=>{
+      const rq=r.request(),u=rq.url();
+      if(/^http:\/\/localhost:/.test(u))return r.continue();
+      const m=/workers\.dev\/(urun|besin)$/.exec(u);
+      if(rq.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS}).catch(()=>{});
+      if(!m||rq.method()!=='POST')return r.abort().catch(()=>{});
+      const s=y[m[1]]||[201];let c=s[Math.min(log[m[1]].length,s.length-1)];log[m[1]].push(rq.postDataJSON());
+      if(c==='asla')return;
+      if(c&&c.kapi){await c.kapi;c=201}
+      if(c==='kesik')return r.abort().catch(()=>{});
+      return r.fulfill(c===204?{status:204,headers:CORS}:{status:c,contentType:'application/json',headers:CORS,body:'{"tamam":true}'}).catch(()=>{});
+    });
+    await p.goto(B+'ocr.html');await p.waitForLoadState('networkidle');
+    const oku=(tx,dogrulanmadi)=>p.evaluate(([k,m,d])=>{barkodYok(k,null);document.getElementById('metin').value=m;HSCAN=HOCR=true;OKU.dogrulanmadi=d;barkodFoto();run()},[KOD,tx,!!dogrulanmadi]);
+    const metin=()=>p.evaluate(()=>document.getElementById('sonuc').innerText);
+    const tekrar=()=>p.getByRole('button',{name:'Yeniden dene',exact:true});
+    const kaydet=async()=>{const b=p.locator('#sonuc .bkaynak').getByRole('button',{name:'Kaydet',exact:true});await b.waitFor({timeout:10000});await b.click()};
+    return {ctx,p,log,oku,metin,tekrar,kaydet,var_:s=>olunca(async()=>(await metin()).includes(s))};
+  }
+  const tesekkur=m=>/Teşekkürler/.test(m);
+  const bitir=async(r,ad)=>{ok(!r.log.errs.length,ad+': sayfa hatası yok '+r.log.errs);await r.ctx.close()};
+
+  // K1: içerik gitti, tablo gidemedi: teşekkür yalnız içerik için; hata tablonun; düğme yalnız tabloyu yollar
+  {const r=await kur({urun:[201],besin:[429,201]});
+    await r.oku(ICERIK+'\n'+TAB);await r.kaydet();
+    ok(await r.var_(BHATA),'K1: tablonun gidemediği yazılır');
+    let m=await r.metin();
+    ok(/Teşekkürler/.test(m)&&/İçerik barkodla kaydedildi/.test(m)&&!/besin tablosu barkodla/i.test(m)&&!m.includes(HATA),'K1: teşekkür yalnız kaydedilen içerik için: '+m.slice(0,300));
+    ok(await r.tekrar().count()===1,'K1: tek "Yeniden dene"');
+    await r.tekrar().click();
+    ok(await r.var_('Besin tablosu barkodla ('+KOD+') kaydedildi.'),'K1: yeniden denemede tablo kaydedildi notu');
+    m=await r.metin();
+    ok(r.log.urun.length===1&&r.log.besin.length===2&&JSON.stringify(r.log.besin[0])===JSON.stringify(r.log.besin[1]),'K1: yalnız tablo, aynı gövdeyle yeniden gitti: '+r.log.urun.length+'/'+r.log.besin.length);
+    ok(tesekkur(m)&&!m.includes(BHATA)&&await r.tekrar().count()===0,'K1: hata kalktı, teşekkür duruyor');
+    await bitir(r,'K1');}
+
+  // K2: tablo gitti, içerik gidemedi: teşekkür yok; düğme yalnız içeriği yollar; sonra ikisi için teşekkür. Başarısız gönderim aylık sayıya girmez
+  {const r=await kur({urun:['kesik',201],besin:[201]});
+    await r.oku(ICERIK+'\n'+TAB);await r.kaydet();
+    ok(await r.var_(HATA),'K2: katkının gidemediği yazılır');
+    ok(!tesekkur(await r.metin())&&await r.tekrar().count()===1,'K2: teşekkür yok, tek düğme');
+    const ay=()=>r.p.evaluate(k=>{const a=aylikLoad().ay[ayAnahtar(Date.now())];return !!(a&&a.e&&a.e[k])},KOD);
+    ok(!await ay(),'K2: gidemeyen katkı Aylık Özetim\'e yazılmaz');
+    await r.tekrar().focus();await r.p.keyboard.press('Enter');
+    ok(await r.var_('İçerik ve besin tablosu barkodla kaydedildi'),'K2: sonunda ikisi için teşekkür');
+    ok(r.log.urun.length===2&&r.log.besin.length===1,'K2: yalnız içerik yeniden gitti: '+r.log.urun.length+'/'+r.log.besin.length);
+    ok(await ay(),'K2: kaydedilince Aylık Özetim\'e yazılır');
+    ok(await r.p.evaluate(()=>!!document.activeElement.closest('.tesekkur')),'K2: basılan düğme kalkınca odak kartta kalır');
+    await bitir(r,'K2');}
+
+  // K3: ikisi de gidemedi: tek kart, tek düğme, düğme her birini bir kez yollar; sonuç yeniden çizilince kendiliğinden gitmez, kart kalır
+  {const r=await kur({urun:[500,201],besin:[500,201]},'evet');
+    await r.oku(ICERIK+'\n'+TAB);
+    ok(await r.var_(HATA),'K3: sormadan kaydet: katkının gidemediği yazılır');
+    let m=await r.metin();
+    ok(!m.includes(BHATA)&&!tesekkur(m)&&await r.tekrar().count()===1,'K3: iki hata tek kartta, tek düğme');
+    await r.p.evaluate(()=>run());await uyu(500);   // bekleme-bilerek: kendiliğinden gidecek istek sayılsın
+    ok(r.log.urun.length===1&&r.log.besin.length===1,'K3: yeniden çizimde kendiliğinden gönderilmez: '+r.log.urun.length+'/'+r.log.besin.length);
+    ok((await r.metin()).includes(HATA)&&await r.tekrar().count()===1,'K3: yeniden çizimde hata kartı yerinde');
+    await r.tekrar().click();
+    ok(await r.var_('İçerik ve besin tablosu barkodla kaydedildi'),'K3: ikisi için teşekkür');
+    ok(r.log.urun.length===2&&r.log.besin.length===2,'K3: her istek bir kez yinelendi');
+    ok(/Bu tercihi Profilim'den/.test(await r.metin()),'K3: tercih notu yeniden denemeden sonra da var');
+    await bitir(r,'K3');}
+
+  // K4: yalnız besin tablosu sorusu (içeriği veritabanında bulunan ürün)
+  {let ac;const kapi=new Promise(c=>{ac=c});
+    const r=await kur({besin:[{kapi},429]});
+    const bul=()=>r.p.evaluate(([k,m,tab])=>{
+      BARKOD={kod:k,r:{kod:k,kaynak:'urun',tur:'gida',ad:'Deneme',marka:'',t:0,metin:{tr:m},dogrulandi:false,sayi:1},ad:'Deneme',kat:[],metin:m,dil:'tr',t:Date.now(),foto:false,katki:false};
+      document.getElementById('metin').value=m;run();
+      barkodBesinEk([m],m+'\n'+tab);document.getElementById('metin').value=m+'\n'+tab;run()},[KOD,ICERIK,TAB]);
+    await bul();
+    ok(await r.var_('besin tablosunu başka kullanıcılar için kaydedelim'),'K4 ön koşul: tablo sorusu');
+    await r.kaydet();
+    ok(await r.var_('Gönderiliyor…'),'K4: tablo beklerken "Gönderiliyor…"');
+    await r.p.evaluate(()=>run());
+    let m=await r.metin();
+    ok(m.includes('Gönderiliyor…')&&!/kaydedildi/.test(m)&&r.log.besin.length===1,'K4: yanıttan önce "kaydedildi" yok; yeniden çizimde bekleyen kart kalır, ikinci istek yok');
+    ac();
+    ok(await r.var_('Besin tablosu barkodla ('+KOD+') kaydedildi.')&&!(await r.metin()).includes('Gönderiliyor…'),'K4: 2xx sonrası kaydedildi notu');
+    await r.p.evaluate(()=>run());await uyu(400);   // bekleme-bilerek: fazladan gidecek istek sayılsın
+    ok(r.log.besin.length===1,'K4: kaydedilen tablo yeniden gitmez');
+    await bul();await r.kaydet();
+    ok(await r.var_(BHATA)&&await r.tekrar().count()===1&&!/kaydedildi/.test(await r.metin()),'K4: 429: tablo gidemedi iletisi ve düğme');
+    ok(await r.p.evaluate(()=>!BARKOD.besinGitti),'K4: gidemeyen tablo "gitti" sayılmaz');
+    await bitir(r,'K4');}
+
+  // K5: gövdesiz 204 başarıdır; yanıtsız istek süre dolunca hatadır
+  {const r=await kur({urun:[204]});
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await olunca(async()=>tesekkur(await r.metin())),'K5: 204 sonrası teşekkür');
+    ok(!(await r.metin()).includes(HATA),'K5: 204 hata sayılmaz');
+    await bitir(r,'K5');}
+  {const r=await kur({urun:['asla']});
+    await r.p.evaluate(()=>{BARKOD_AYAR.gonderAsimi=600});
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await r.var_(HATA)&&!tesekkur(await r.metin()),'K5: yanıtsız istek süre dolunca "gönderilemedi"');
+    await bitir(r,'K5 süre');}
+
+  // K6: yanıt beklerken yeni ürün okundu: eski yanıt yeni ürünün ekranına kart basmaz
+  {let ac;const kapi=new Promise(c=>{ac=c});
+    const r=await kur({urun:[{kapi}]});
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await olunca(()=>r.log.urun.length===1),'K6 ön koşul: istek yolda');
+    await r.p.evaluate(m=>{BARKOD=null;document.getElementById('metin').value=m;run()},'İçindekiler: su, şeker, tuz, fındık.');
+    ac();await uyu(500);   // bekleme-bilerek: geç yanıtın basacağı kart görünsün
+    const m=await r.metin();
+    ok(!tesekkur(m)&&!m.includes('Gönderiliyor…')&&!m.includes(HATA),'K6: eski gönderimin kartı yeni üründe yok');
+    await bitir(r,'K6');}
+  // K6b: yanıt beklerken aynı barkodun etiketi yeniden okundu: eski yanıt yeni sorunun yerine teşekkür koymaz, hata vermez
+  {let ac;const kapi=new Promise(c=>{ac=c});
+    const r=await kur({urun:[{kapi}]});
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await olunca(()=>r.log.urun.length===1),'K6b ön koşul: istek yolda');
+    await r.p.evaluate(m=>{document.getElementById('metin').value=m;HSCAN=HOCR=true;barkodFoto();run()},ICERIK);
+    ok(await r.var_('içeriğini başka kullanıcılar için kaydedelim'),'K6b ön koşul: yeni okumada yeniden soru');
+    ac();await uyu(500);   // bekleme-bilerek: geç yanıtın basacağı kart görünsün
+    const m=await r.metin();
+    ok(!tesekkur(m)&&/kaydedelim/.test(m),'K6b: eski yanıt yeni soruyu değiştirmez');
+    await bitir(r,'K6b');}
+
+  // K7: doğrulanmamış okuma ekrandayken engellenen istek "gönderilemedi" ya da "teşekkürler" diye sunulmaz: ne soru ne düğme çizilir
+  {const r=await kur({urun:[429]});
+    const ekle=()=>r.p.evaluate(([m,tab])=>{barkodBesinEk([m],m+'\n'+tab);document.getElementById('metin').value=m+'\n'+tab;OKU.dogrulanmadi=true;run()},[ICERIK,TAB]);
+    await r.oku(ICERIK);await r.kaydet();
+    ok(await r.var_(HATA),'K7 ön koşul: içerik gidemedi');
+    await ekle();
+    let m=await r.metin();
+    ok(!m.includes(HATA)&&!/kaydedelim/.test(m)&&await r.tekrar().count()===0,'K7: doğrulanmamış tablo eklenince "Yeniden dene" ve soru yok');
+    await r.p.evaluate(()=>{OKU.dogrulanmadi=false;run()});
+    ok(await r.var_(HATA)&&await r.tekrar().count()===1,'K7: doğrulanmış okumayla kart geri gelir');
+    await r.oku(ICERIK);
+    ok(await r.var_('içeriğini başka kullanıcılar için kaydedelim'),'K7 ön koşul: yeni okumada soru');
+    const once=r.log.urun.length+'/'+r.log.besin.length;   // tablo, okuma doğrulanınca haklı olarak gitti (cevap "evet")
+    await ekle();m=await r.metin();
+    ok(!/kaydedelim/.test(m)&&r.log.urun.length+'/'+r.log.besin.length===once,'K7: doğrulanmamış tabloda katkı sorusu yok, istek yok: '+once+' → '+r.log.urun.length+'/'+r.log.besin.length);
+    // İçeriği veritabanında bulunan ürün: doğrulanmamış tablo için ayrı soru da çıkmaz, doğrulanınca çıkar
+    await r.p.evaluate(([k,x,tab])=>{
+      BARKOD={kod:k,r:{kod:k,kaynak:'urun',tur:'gida',ad:'Deneme',marka:'',t:0,metin:{tr:x},dogrulandi:false,sayi:1},ad:'Deneme',kat:[],metin:x,dil:'tr',t:Date.now(),foto:false,katki:false};
+      OKU.dogrulanmadi=false;document.getElementById('metin').value=x;run();barkodBesinEk([x],x+'\n'+tab);document.getElementById('metin').value=x+'\n'+tab;OKU.dogrulanmadi=true;run()},[KOD,ICERIK,TAB]);
+    ok(!(await r.metin()).includes('besin tablosunu başka kullanıcılar için'),'K7: bulunan üründe doğrulanmamış tablo sorulmaz');
+    await r.p.evaluate(()=>{OKU.dogrulanmadi=false;run()});
+    ok(await r.var_('besin tablosunu başka kullanıcılar için kaydedelim'),'K7: aynı tablo doğrulanınca sorulur');
+    await bitir(r,'K7');}
+};

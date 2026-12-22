@@ -16,7 +16,7 @@ label.dosya svg,button.dosya svg{width:20px;height:20px;fill:none;stroke:current
 button.dosya{font:inherit;font-weight:600}
 .bvid{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:12px;background:#000;margin:4px 0 8px}
 .bsheet .dosya{margin-top:10px}.belle input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-.bkaynak .ln a{font-weight:600}.bkaynak button{margin-top:8px}.bkaynak .pc{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.bkaynak .ln a{font-weight:600}.bkaynak button{margin-top:8px}.gonder button{min-height:44px}.gonder:focus,.tesekkur:focus{outline:none}.bkaynak .pc{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .pbark{margin-top:14px}.pbark select{margin-top:6px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 #cropwrap{position:relative;display:none;width:fit-content;max-width:100%;margin:10px auto 0;overflow:hidden;border-radius:8px;user-select:none;-webkit-user-select:none}
 img#pre{display:block;max-width:100%;max-height:60vh;-webkit-user-drag:none;pointer-events:none}

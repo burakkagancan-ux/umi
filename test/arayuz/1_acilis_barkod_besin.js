@@ -150,6 +150,7 @@ module.exports=async({br,B,opt,ok,server})=>{
     for(let i=0;i<20&&!besinG.length;i++)await p.waitForTimeout(100);
     const bg=besinG[0]||{};
     ok(besinG.length===1&&Object.keys(bg).sort().join()==='besin,kim,kod'&&bg.kod===yok&&bg.kim===gonderilen.kim&&bg.besin.birim==='g'&&bg.besin.b.yag===25.1&&bg.besin.b.tuz===0.1,'içerik kaydedilmişse tablo sormadan barkoda gider: '+JSON.stringify(besinG));
+    await p.waitForFunction(()=>/Besin tablosu barkodla/.test(document.getElementById('sonuc').textContent),null,{timeout:5000}).catch(()=>{});   // metin yanıttan sonra çizilir (INC-4)
     ok(/Besin tablosu barkodla/.test(await p.textContent('#sonuc'))&&urunN===1,'tablo gitti notu; içerik yeniden gönderilmez');
     await p.evaluate(()=>run());await p.waitForTimeout(300);
     ok(besinG.length===1,'aynı tablo yeniden gönderilmez');
@@ -162,6 +163,7 @@ module.exports=async({br,B,opt,ok,server})=>{
     ok(/başka kullanıcılar için kaydedelim/.test(await p.textContent('#sonuc'))&&!besinG.length&&urunN===1,'tablo eklenince soru yerinde, izinsiz gönderim yok');
     await p.click('#sonuc .bkaynak .row button:not(.alt)');
     for(let i=0;i<20&&(!besinG.length||urunN<2);i++)await p.waitForTimeout(100);
+    await p.waitForFunction(()=>/[İi]çerik ve besin tablosu/.test(document.getElementById('sonuc').textContent),null,{timeout:5000}).catch(()=>{});   // metin yanıttan sonra çizilir (INC-4)
     ok(urunN===2&&besinG.length===1&&/[İi]çerik ve besin tablosu/.test(await p.textContent('#sonuc')),'"Kaydet": içerik ve tablo birlikte gider');
     await p.unroute(ocrYol);await p.unroute(/workers\.dev\/besin$/);
     await p.evaluate(()=>fotoTemizle());
