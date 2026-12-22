@@ -247,5 +247,14 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>0,1200),m('gönderilemez tablonun eski gövdesi gitti: '+istekler(w)));await notDenetle(p,m,NOT);
   })}
 
+  // T1 (koruyucu). Tablo okunurken kutuda hiçbir maddesi tanınmayan bir metin varsa da tablo bağlanır
+  await durum('T1 okuma sürerken kutu maddesiz metin',{kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    const Z='Zortbulus kampanya';await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await gir(p,Z);await p.waitForFunction(()=>!document.querySelector('#sonuc .resbar'));await birak(p,'metinOku');
+    await p.waitForFunction(()=>document.getElementById('metin').value.includes('450 kcal')&&!!document.querySelector('#sonuc .res.besin'),null,{timeout:15000});ok(await kutu(p)===Z+'\n\n'+tablo(450),m('ön koşul: kutu maddesiz metin + tablo değil: '+(await kutu(p)).slice(0,120)));
+    await cizim(p,async()=>gir(p,(await kutu(p)).replace(Z,IC)));await soruKaydet(p,ICSORU);ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));
+    ok(await nodeda(()=>giden(w,'/besin').length>0)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&kcal(giden(w,'/besin')[0])===450,m('tablo (450) bir kez gitmedi: '+istekler(w)));
+    const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('/urun metni yalnız içerik değil: '+JSON.stringify(g).slice(0,220)));
+  });
+
   suzgecDenetle();
 };
