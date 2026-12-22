@@ -1,0 +1,28 @@
+// Arayüz testi, 18. grup: besin tablosu fotoğrafının içerik katkısıyla etkileşimi (22.12.2026, bağımsız inceleme bulguları): süren okumanın yerini
+// kaybetmesi, artık ekranda olmayan tablonun soru ve "Yeniden dene" kartları, "Hayır" yanıtı, ipuçları. Yalnız davranışa bakılır; kurulum
+// koken_ortak.js. KOKEN_DURUM süzgeci burada da geçerlidir. Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
+const O=require('./koken_ortak.js');
+const {KOD,IC,BASKA,COK,tablo,oku,FOTOLAR,SORU,HATA,IZIN,ek}=O;
+const EK='Kampanya kodu Zortbulus hediye çekilişi';   // tablo olarak ayrıştırılamayan okuma
+const URUNSORU=/Bu ürünün içeriğini başka kullanıcılar için kaydedelim mi\?/,TABLOSORU=/Bu ürünün besin tablosunu başka kullanıcılar için kaydedelim mi\?/;
+
+module.exports=async a=>{
+  const {ok}=a,{suzgecDenetle,durum,kutu,gorulur,nodeda,yazili,giden,dilim,kcal,kart,cizim,gir,duzelt,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin}=O.kur(a);
+  const bekliyor=(p,ad)=>p.waitForFunction(ad=>!!window.__birak[ad],ad);
+  const dugmeVar=(p,ad)=>gorulur(p,ad=>[...document.querySelectorAll('#sonuc .bkaynak button')].some(b=>b.textContent===ad),ad,1200);
+  const asili=x=>({...x,asili:true});
+
+  // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
+    await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Zortbulus');if(guven<.9&&izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+    await tabloEkle(p,450);if(guven<.9)return kapali(p,m,w);
+    if(await acik(p,m,w,izin))ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('doğrulanmış tablo gitmedi'));
+  });
+  // Q2. Google'a hiç ulaşılamadı (ağ yok): cihazın metni "doğrulanamadı" sayılır, katkı yok; dönüşte de
+  for(const izin of IZIN)await durum('Q2 ağ yok'+ek(izin),{izin,google:[0],kopru:{metinOku:[oku(IC,.3)]}},async(p,m,w,hazir)=>{
+    await icerik(p,'palm',w);ok(await p.evaluate(()=>/doğrulanamadı/.test(ST.textContent)),m('ön koşul: "doğrulanamadı" iletisi yok'));await kapali(p,m,w);await donus(p,hazir);await kapali(p,m,w,'dönüşte ');
+  });
+
+  suzgecDenetle();
+};

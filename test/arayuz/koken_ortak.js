@@ -20,16 +20,18 @@ const ek=izin=>izin?', her zaman kaydet':'';
 
 const kur=({br,B,opt,ok})=>{
   // o.kopru: yerel köprü taklidi (ad başına sırayla yanıt, sayaç sayfa değişince sürer; asili: window.__birak[ad]() ile bırakılır; red: hata; null: yöntem yok)
-  // o.post, o.besin: POST /urun ve /besin yanıt kodları (sırayla, son yinelenir; söz: çözülünce, değeri kod ya da 200); o.google: okuma yanıtları (metin ya da hata kodu);
-  // o.urun: GET /urun yanıtı (bulunan ürün); o.topluluk: GET /topluluk yanıtı; o.ilk: sayfa betiklerinden önce localStorage'a yazılanlar
+  // o.post, o.besin: POST /urun ve /besin yanıt kodları (sırayla, son yinelenir; söz: çözülünce, değeri kod ya da 200); o.google: okuma yanıtları (metin, hata kodu ya da 0: ağ yok);
+  // o.urun: GET /urun yanıtı (bulunan ürün); o.topluluk: GET /topluluk yanıtı; o.urunBekle: o yanıtı bekleten söz; o.ilk: sayfa betiklerinden önce localStorage'a yazılanlar
   // w.gov: giden katkı istekleri {yol, govde}; w.diger: öteki POST'ların yolları (/aranan, /katki)
   // KOKEN_DURUM (düzenli ifade, durum adına uygulanır): yalnız eşleşen durumlar koşar; hiçbiri eşleşmezse dosya düşer (suzgecDenetle, dosya sonunda)
   const suzgec=process.env.KOKEN_DURUM?new RegExp(process.env.KOKEN_DURUM):null;let kosan=0;
   const suzgecDenetle=()=>{if(suzgec)ok(kosan>0,'KOKEN_DURUM hiçbir durumla eşleşmedi: '+suzgec)};
+  // Her durumun sonunda: aynı ürün ekrandayken (w.okuma: barkod okutma sayısı) kaydedilmiş (2xx) bir gövde ikinci kez gitmemiş olmalı
+  const iki=(w,ad)=>{const g={};w.gov.forEach(x=>{const k=x.okuma+x.yol+JSON.stringify(x.govde);ok(!g[k],ad+': aynı gövde iki kez gitti: '+x.yol);if(x.kod<300)g[k]=true})};
   const durum=async(ad,o,fn)=>{
     if(suzgec&&!suzgec.test(ad))return;
     kosan++;
-    const ctx=await br.newContext({...opt,serviceWorkers:'block',reducedMotion:'reduce'}),errs=[],w={gov:[],diger:[]},say={};const sira=(ad,l)=>l[Math.min((say[ad]=(say[ad]||0)+1)-1,l.length-1)];
+    const ctx=await br.newContext({...opt,serviceWorkers:'block',reducedMotion:'reduce'}),errs=[],w={gov:[],bas:0,diger:[],okuma:0},say={};const sira=(ad,l)=>l[Math.min((say[ad]=(say[ad]||0)+1)-1,l.length-1)];
     await ctx.addInitScript(K=>{const P={},say=ad=>{const k='__say_'+ad,i=+(sessionStorage.getItem(k)||0)+1;sessionStorage.setItem(k,i);return i};window.__birak={};
       Object.keys(K).forEach(ad=>{if(K[ad])P[ad]=async()=>{const l=K[ad],i=say(ad),x=l[Math.min(i-1,l.length-1)];
         await new Promise(r=>setTimeout(r,30));if(x.asili)await new Promise(r=>{window.__birak[ad]=r});
@@ -42,13 +44,14 @@ const kur=({br,B,opt,ok})=>{
     await p.route('**/*workers.dev/**',async r=>{const q=r.request(),y=new URL(q.url()).pathname,m=q.method();
       if(m==='OPTIONS')return r.fulfill({status:204,headers:CORS});
       let d=200,g=m==='GET'?(o.urun&&y==='/urun/'+KOD?o.urun:o.topluluk&&y==='/topluluk'?o.topluluk:{bulundu:false}):{ok:true,n:1};
-      if(m==='POST'&&y==='/'){const x=o.google?sira('google',o.google):IC;if(typeof x==='number'){d=x;g={error:'hata'}}else g={text:x}}
-      else if(m==='POST'&&KATKI.test(y)){w.gov.push({yol:y,govde:JSON.parse(q.postData()||'{}')});
-        const l=y==='/urun'?o.post:o.besin;if(l){d=sira(y,l);if(typeof d!=='number')d=await d||200}}
+      if(m==='POST'&&y==='/'){const x=o.google?sira('google',o.google):IC;if(x===0)return r.abort('failed').catch(()=>{});if(typeof x==='number'){d=x;g={error:'hata'}}else g={text:x}}
+      else if(m==='POST'&&KATKI.test(y)){const x={yol:y,govde:JSON.parse(q.postData()||'{}'),okuma:w.okuma};w.gov.push(x);
+        const l=y==='/urun'?o.post:o.besin;if(l){d=sira(y,l);if(typeof d!=='number')d=await d||200}x.kod=d}
       else if(m==='POST')w.diger.push(y);
+      if(m==='GET'&&y==='/urun/'+KOD&&o.urunBekle)await o.urunBekle;
       return r.fulfill({status:d,contentType:'application/json',headers:CORS,body:JSON.stringify(g)}).catch(()=>{})});
     const hazir=()=>p.waitForFunction(()=>typeof IDX!=='undefined'&&!!IDX&&!document.getElementById('m-koz').disabled&&!!YEREL.yetenek,null,{timeout:20000});
-    try{await p.goto(B+'ocr.html');if(o.izin)await izinVer(p);await hazir();await fn(p,m=>ad+': '+m,w,hazir);ok(!errs.filter(e=>!/503/.test(e)).length,ad+': sayfa hatası: '+errs.join(' | '))}
+    try{await p.goto(B+'ocr.html');if(o.izin)await izinVer(p);await hazir();await fn(p,m=>ad+': '+m,w,hazir);iki(w,ad);ok(!errs.filter(e=>!/503|ERR_FAILED/.test(e)).length,ad+': sayfa hatası: '+errs.join(' | '))}
     catch(e){ok(false,ad+' durdu: '+e.message.split('\n')[0])}finally{await ctx.close()}};
 
   // ---------- Yardımcılar ----------
@@ -59,7 +62,8 @@ const kur=({br,B,opt,ok})=>{
   const gorulur=(p,f,a,ms)=>p.waitForFunction(f,a,{timeout:ms||8000}).then(()=>true,()=>false);
   const nodeda=async(f,ms)=>{const son=Date.now()+(ms||8000);while(!f()){if(Date.now()>son)return false;await new Promise(r=>setTimeout(r,40))}return true};
   const yazili=(p,re,ms)=>gorulur(p,([s,f])=>new RegExp(s,f).test(document.getElementById('sonuc').textContent),[re.source,re.flags],ms);
-  const giden=(w,yol)=>w.gov.filter(x=>!yol||x.yol===yol);
+  const giden=(w,yol)=>w.gov.slice(w.bas).filter(x=>!yol||x.yol===yol);
+  const dilim=w=>{w.bas=w.gov.length};   // bundan sonra giden() yalnız yeni istekleri verir; kanıt (w.gov) silinmez
   const kcal=x=>x.govde.besin&&x.govde.besin.b&&x.govde.besin.b.kcal;
   const kart=(p,ad)=>p.locator('#sonuc .bkaynak').getByRole('button',{name:ad,exact:true});
   // Sonucun yeniden çizilmesini beklemek için önceki çizim işaretlenir
@@ -73,7 +77,7 @@ const kur=({br,B,opt,ok})=>{
   const donus=async(p,hazir)=>{await p.goto(B+'ansiklopedi.html');await p.goto(B+'ocr.html');await hazir();await sonuc(p)};
   const okunan=(p,m)=>p.waitForFunction(x=>document.getElementById('metin').value.includes(x)&&!!document.querySelector('#sonuc .resbar'),m,{timeout:15000});
   // Bulunamayan barkodun kartından içerik fotoğrafı; m: kutuda beklenen metin parçası
-  const icerik=async(p,m)=>{await p.evaluate(k=>barkodIsle(k),KOD);await kart(p,'İçerik listesini fotoğrafla').click();await okunan(p,m||'palm')};
+  const icerik=async(p,m,w)=>{if(w)w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await kart(p,'İçerik listesini fotoğrafla').click();await okunan(p,m||'palm')};
   const tabloDugme=(p,ad)=>p.locator('#sonuc').getByRole('button',{name:ad,exact:true}).first().click();
   const tabloEkle=async(p,k)=>{await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,k+' kcal')};
   // Tablo yeniden çekilir: okunan değerler formda gelir
@@ -88,12 +92,15 @@ const kur=({br,B,opt,ok})=>{
     ok(!s&&!giden(w).length,m((ad||'')+'doğrulanmamış okuma katkıya açık: soru '+(s?'var':'yok')+', giden '+JSON.stringify(giden(w).map(x=>x.yol))))};
   // Kontrol: katkı gider (tercih yoksa soruyla)
   const acik=async(p,m,w,izin,ad)=>{if(!izin){const s=await yazili(p,SORU);ok(s,m((ad||'')+'katkı sorulmadı'));if(!s)return false;await kart(p,'Kaydet').first().click()}
-    const g=await nodeda(()=>giden(w,'/urun').length>0);ok(g,m((ad||'')+'içerik katkıya gitmedi'));return g};
+    const g=await nodeda(()=>giden(w,'/urun').length>0);ok(g,m((ad||'')+'içerik katkıya gitmedi'));if(!g)return g;
+    // İkinci isteğin gelebileceği kadar izlenir; gövde bu barkodun ve boş değil
+    const cok=await nodeda(()=>giden(w,'/urun').length>1,500);ok(!cok,m((ad||'')+'içerik '+giden(w,'/urun').length+' kez gitti'));
+    ok(giden(w).every(x=>x.govde.kod===KOD)&&!!giden(w,'/urun')[0].govde.metin,m((ad||'')+'giden gövde bozuk: '+JSON.stringify(giden(w).map(x=>x.govde)).slice(0,200)));return g};
   async function eslestir(p){await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);await p.locator('form.belle button').click();
     await p.waitForFunction(()=>/barkoduyla eşleştirildi/.test(document.getElementById('sonuc').textContent))}
   // Kontrol: besin tablosu (kcal k) gider; tercih yoksa ve soru varsa "Kaydet"le
   const acikBesin=async(p,m,w,izin,k)=>{if(!izin){const s=await yazili(p,SORU);ok(s,m('tablo sorulmadı'));if(!s)return false;await kart(p,'Kaydet').first().click()}
-    const g=await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===k));ok(g,m('besin tablosu ('+k+') katkıya gitmedi'));return g};
-  return {suzgecDenetle,durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin};
+    const g=await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===k));ok(g,m('besin tablosu ('+k+') katkıya gitmedi'));if(g)ok(!await nodeda(()=>giden(w,'/besin').filter(x=>kcal(x)===k).length>1,500),m('besin tablosu ('+k+') iki kez gitti'));return g};
+  return {suzgecDenetle,durum,izinVer,sonuc,kutu,gorulur,nodeda,yazili,giden,dilim,kcal,kart,cizim,gir,duzelt,bosalt,yapistir,tur,donus,okunan,icerik,tabloDugme,tabloEkle,tabloYeniden,formKaydet,kirp,kaydet,kayitAcUI,eslestir,kapali,acik,acikBesin};
 };
 module.exports={kur,KOD,IC,BASKA,tablo,FOTOLAR,oku,satirli,ADRES,COK,SORU,HATA,IZIN,ek};
