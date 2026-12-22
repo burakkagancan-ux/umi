@@ -136,5 +136,11 @@ module.exports=async a=>{
     const l=p.locator('#son .kkayit .kin').first();await l.waitFor({state:'attached',timeout:8000});const ad=await l.textContent();ok(ad==='Zortbulus Gofret',m('Son Okutulanlar\'da ürün adı yok: '+ad));
   })}
 
+  // E5. Tablo metni harfsiz satırla (yalnız sayı) başlıyorsa o satır da tablonundur, içerik katkısına girmez
+  await durum('E5 tablo sayı satırıyla başlıyor',{kopru:{metinOku:[oku(IC2,.95),oku('100\n'+tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);ok(/\n100\n/.test(await kutu(p)),m('ön koşul: sayı satırı kutuda yok'));await duzelt(p,'palm','palmm');
+    if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===IC2.replace('palm','palmm'),m('/urun metni düzeltilmiş içerik değil: '+g.slice(0,200)))}
+  });
+
   suzgecDenetle();
 };
