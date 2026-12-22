@@ -164,6 +164,22 @@ module.exports=async a=>{
     await icerik(p,'palm',w);await tabloEkle(p,450);const k=await kutu(p)+'\nsüt';await cizim(p,()=>gir(p,k));
     if(await acik(p,m,w,''))ok(giden(w,'/urun')[0].govde.metin.trim()===k,m('/urun metni kutunun tamamı değil: '+giden(w,'/urun')[0].govde.metin.slice(-120)));
   });
+  // Z2. Aynı tablo fotoğrafının yeniden okuması kullanıcının yazdığı hiçbir sözcüğü silmez: tablo kısmına sözcük yazılmışsa kutu değişmez, değerler formda gelir
+  const sonuctaVar=(p,s)=>p.evaluate(s=>document.getElementById('sonuc').textContent.toLocaleLowerCase('tr').includes(s),s);
+  const YAZILAN=[['alt satıra süt',k=>k+'\nsüt','süt'],['satır sonuna süt',k=>k+' süt','süt'],['tablonun içine fındık',k=>k.replace('Yağ 20 g,','Yağ 20 g, fındık,'),'fındık'],['tabloda geçen sözcük alta',k=>k+'\nYağ']];
+  for(const [ad,yap,madde] of YAZILAN)await durum('Z2 '+ad,{kopru:{metinOku:[oku(IC2,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);if(madde)ok(!await sonuctaVar(p,madde),m('ön koşul: madde yazılmadan önce de sonuçta'));
+    const k=yap(await kutu(p));await cizim(p,()=>gir(p,k));if(madde)ok(await sonuctaVar(p,madde),m('ön koşul: yazılan madde sonuçta yok'));
+    await p.click('#cropreset');ok(await formda(p,451),m('okunan değerler formda gelmedi'));ok(await kutu(p)===k,m('kutu değişti: '+(await kutu(p)).slice(-170)));
+    if(madde)ok(await sonuctaVar(p,madde),m('yazılan maddenin uyarısı kalktı'));
+  });
+  // Köken: doğrulanmamış tablo, sözcük kutuda kaldığı için kapalı kalır; ikisi de doğrulanmışsa formdan kaydedilen tablo gider
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('Z2 köken '+guven+ek(izin),{izin,kopru:{metinOku:[oku(IC2,.95),oku(tablo(450),guven),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await ilkIcerik(p,m,w,izin);await tabloEkle(p,450);const k=await kutu(p)+'\nsüt';await cizim(p,()=>gir(p,k));
+    await p.click('#cropreset');const f=await formda(p,451);ok(f,m('okunan değerler formda gelmedi'));if(f)await formKaydet(p,451);
+    if(guven<.9)return kapali(p,m,w);if(izin||await acik(p,m,w,izin))await tabloGitti(w,m,451);
+  });
+  await ikiz('araya satır yazıldı',k=>k.replace(IC2,IC2+'\nsüt'),[IC2,'süt',tablo(451)]);
 
   suzgecDenetle();
 };
