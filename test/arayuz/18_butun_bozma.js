@@ -1,0 +1,63 @@
+// Arayüz testi, 18. grup: altı hat birleştikten sonraki bozma turu (22.12.2026): hatların kesişen yolculukları. Süren barkod araması, doğrulanmamış
+// okuma, sonuca dönüş, tür değişimi, yerel tarayıcı ve yedek paylaşımı birbirinin ekranını ezmemeli, engelini kaldırmamalı.
+// Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
+const {newPage,watch,yerlesince}=require('./ortak.js');
+const {pngBoyut}=require('../kabul/_okuma_ortak.js');
+const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+const KOD='8699999123450',FOTO=pngBoyut(1200,1600);
+const YOK={govde:{bulundu:false}},HATA={durum:503,govde:{error:'x',kod:'off_hata'}};
+const URUN={govde:{bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:'İçindekiler: Buğday unu, süt tozu, emülgatör (E322).'}};
+const IC='İçindekiler: Buğday unu, şeker, palm yağı, süt tozu, emülgatör (E322).',METIN='İçindekiler: Şeker, fındık, E250.';
+const foto=n=>({ver:{yol:'/f'+n+'.png',kaynak:'f'+n,boyut:[1200,1600],sure:200}}),oku=(text,guven)=>({ver:{text,guven,kutu:[],kutu_surum:1,boyut:[1200,1600]}});
+const kapi=()=>{let ac;const soz=new Promise(r=>{ac=r});return {soz,ac}};
+
+module.exports=async({br,B,opt,ok})=>{
+  // o.urun / o.off: sırayla verilen yanıtlar (son yanıt yinelenir; kapi: söz çözülünce); o.kopru: yerel köprü taklidi; o.eksik: 503 verilen dosya ve kaç kez
+  const durum=async(ad,o,fn)=>{
+    const ctx=await br.newContext({...opt,serviceWorkers:'block',reducedMotion:'reduce'}),errs=[],w={urun:0,off:0,posts:[],eksik:0};
+    if(o.init)await ctx.addInitScript(o.init);
+    if(o.kopru)await ctx.addInitScript(K=>{const P={},say={};
+      ['durum','isit','tara','sec','metinOku','barkodOku','ayarlar'].forEach(ad=>{P[ad]=async()=>{const l=K[ad]||[{}],i=say[ad]=(say[ad]||0)+1,x=l[Math.min(i-1,l.length-1)];
+        await new Promise(r=>setTimeout(r,30));if(x.asili)await new Promise(r=>{window.__birak=r});
+        if(x.red)throw Object.assign(new Error(x.red),{code:x.red});return x.ver}});
+      window.Capacitor={isNativePlatform:()=>true,convertFileSrc:y=>location.origin+'/__yerel__'+y,Plugins:{YerelOku:P}}},
+      {durum:[{ver:{tarayici:true,secici:true}}],isit:[{ver:{saglam:true}}],barkodOku:[{ver:{kodlar:[]}}],...o.kopru});
+    const p=await newPage(ctx);watch(p,errs);
+    await p.route(/\/__yerel__\//,r=>r.fulfill({status:200,contentType:'image/png',body:FOTO}));
+    if(o.eksik)await p.route('**/data/'+o.eksik[0]+'*',r=>++w.eksik<=o.eksik[1]?r.fulfill({status:503,body:'x'}):r.continue());
+    await p.route('**/*workers.dev/**',async r=>{const q=r.request(),y=new URL(q.url()).pathname,m=q.method();
+      if(m==='OPTIONS')return r.fulfill({status:204,headers:CORS});
+      const k=m==='GET'&&(y.match(/^\/(urun|off)\//)||[])[1];let v={govde:y==='/'?{text:IC}:{ok:true,n:1}};
+      if(k){const l=o[k]||[YOK];v=l[Math.min(w[k]++,l.length-1)];if(v.kapi)await v.kapi}else if(m==='POST')w.posts.push(y);
+      return r.fulfill({status:v.durum||200,contentType:'application/json',headers:CORS,body:JSON.stringify(v.govde)}).catch(()=>{})});
+    const hazir=()=>p.waitForFunction(k=>typeof IDX!=='undefined'&&!!IDX&&!document.getElementById('m-koz').disabled&&(!k||!!YEREL.yetenek),!!o.kopru,{timeout:20000});
+    try{await p.goto(B+'ocr.html');await hazir();await fn(p,m=>ad+': '+m,w,hazir);ok(!errs.filter(e=>!/503/.test(e)).length,ad+': sayfa hatası: '+errs.join(' | '))}
+    catch(e){ok(false,ad+' durdu: '+e.message.split('\n')[0])}finally{await ctx.close()}};
+  const oku1=(p,f,ms)=>yerlesince(()=>p.evaluate(f),ms||4000,400);
+  const ara=async p=>{await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForSelector('#sonuc .bkaynak button')};
+  const dugme=(p,ad)=>p.locator('#sonuc .bkaynak').getByRole('button',{name:ad,exact:true});
+  const gir=(p,m,tur)=>p.evaluate(([m,tur])=>{const e=document.getElementById('metin');e.value=m;e.dispatchEvent(new InputEvent('input',{inputType:tur}))},[m,tur||'insertFromPaste']);
+  const sonuc=p=>p.waitForSelector('#sonuc .resbar',{timeout:15000});
+
+  // 1. "Yeniden dene" sürerken kullanıcı başka bir şey yaptı: geç gelen yanıt (ürün ya da yine hata) onun ekranını ezmez
+  for(const [ad,yap,bekle] of [
+    ['yapıştırma',p=>gir(p,METIN),METIN],
+    ['yazma',p=>gir(p,METIN,'insertText'),METIN],
+    ['ana düğmeden fotoğraf',async p=>{await p.setInputFiles('#dosya',{name:'a.png',mimeType:'image/png',buffer:FOTO})},IC]])
+    for(const [son,yanit] of [['ürün',URUN],['hata',HATA]]){const K=kapi();
+      await durum('1 '+ad+', geç '+son,{urun:[HATA,{...yanit,kapi:K.soz}],off:[HATA,{...HATA,kapi:K.soz}]},async(p,m,w)=>{
+        await ara(p);await dugme(p,'Yeniden dene').click();await p.waitForFunction(()=>/aranıyor/.test(document.getElementById('st').textContent));
+        await yap(p);await sonuc(p);
+        const yanitlar=p.waitForResponse(r=>/\/off\//.test(r.url()));K.ac();await yanitlar;
+        const s=await oku1(p,()=>document.getElementById('metin').value+'||'+document.getElementById('st').textContent+'||'+!!document.querySelector('#sonuc .resbar'));
+        ok(s.startsWith(bekle+'||')&&s.endsWith('||true'),m('geç gelen yanıt ekranı ezdi: '+s));
+        ok(!/aranıyor/.test(s),m('durum satırında "aranıyor" kaldı: '+s));
+      })}
+  // Geçersiz barkod okutuldu: arama bırakılır ama kartın düğmesi kapalı kalmaz
+  await durum('1 geçersiz barkod',{urun:[HATA,{...HATA,kapi:new Promise(()=>{})}],off:[HATA]},async(p,m)=>{
+    await ara(p);await dugme(p,'Yeniden dene').click();await p.evaluate(()=>barkodIsle('8699999123451'));
+    ok(await dugme(p,'Yeniden dene').isEnabled(),m('"Yeniden dene" kapalı kaldı'));
+    ok(/Geçersiz barkod/.test(await p.textContent('#st')),m('geçersiz barkod söylenmedi'));
+  });
+
+};

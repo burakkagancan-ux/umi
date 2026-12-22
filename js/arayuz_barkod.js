@@ -89,14 +89,25 @@ function barkodAra(kod,iz){
 }
 /* Barkod bulundu: sırayla ara, sonucu göster */
 var BARKOD_ISTEK=0;               // son okutulan barkodun sıra numarası: yavaş gelen eski aramanın yanıtı yenisinin ekranını ezmesin (C-10 bozma turu)
+/* Süren arama ("aranıyor", kartın "Yeniden dene"si) bırakılır: kullanıcı arada başka bir şey yaptı (metin yazdı/yapıştırdı, yeni fotoğraf seçti,
+   kayıt açtı, geçersiz barkod okuttu). Geç gelen yanıt onun ekranını ezmez, kartın düğmesi kapalı kalmaz (bozma turu 22.12.2026) */
+var BARKOD_SUREN=null;            // {kod, dugme: basılan "Yeniden dene" ya da null}
+function barkodBirak(){
+  var s=BARKOD_SUREN;if(!s)return;
+  ++BARKOD_ISTEK;BARKOD_SUREN=null;
+  if(s.dugme)s.dugme.disabled=false;
+  if(ST.textContent===t("barkod.araniyor",{kod:s.kod}))ST.textContent=s.dugme&&s.dugme.isConnected?t("barkod.aranamadi_durum",{kod:s.kod}):"";
+}
 function barkodIsle(ham,ops){
+  barkodBirak();
   var kod=barkodNorm(ham),no=++BARKOD_ISTEK,t0=Date.now(),iz={},olc=!(ops&&ops.olcum===false);
   if(!kod){ST.textContent=t("barkod.gecersiz",{kod:barkodTemiz(ham)});return}
   var ks=barkodKisitli(ham);if(ks){barkodKisitliGoster(kod,ks,null);return}   // C-10: aranmaz, katkı ve aranan bildirimi yok
   ST.textContent=t("barkod.araniyor",{kod:kod});
+  BARKOD_SUREN={kod:kod,dugme:ops&&ops.dugme||null};
   // Ölçüm (C-20/C-21): sonuç ekrana çizildikten sonra; yerini yeni okutma alan arama sayılmaz. Okutma olmayan açılış (Topluluk "Bu ürün
   // elimde": ops.olcum false) sayılmaz; bulunamadıysa ve bir kaynak yanıt vermediyse (ağ hatası, zaman aşımı) "bulunamadı" denemez, sayılmaz
-  barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r,!!iz.hata);
+  barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;BARKOD_SUREN=null;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r,!!iz.hata);
     if(olc&&(var_||!iz.hata)){olcumSure("b",t0);olcumBarkodUlke(var_)}});
 }
 /* Ürünü tanımlamayan barkod (C-10; tür js/barkod.js barkodKisitli): açıklama kartı. Barkod unutulur (BARKOD yok, bekleyen kayıt silinir),
@@ -157,9 +168,9 @@ function barkodYokKart(kod,tur,bildir){
   d.appendChild(el("div","how",t("barkod.kod",{kod:kod})));
   var row=el("div","row"),y=null,b=el("button",A?"alt":null,t("barkod.foto_cek")),g=el("button","alt",t("foto.dosya"));b.type=g.type="button";
   // Yeniden deneme sürerken fotoğraf istenirse bekleyen arama bırakılır: geç gelen yanıt çekilen fotoğrafı silmesin
-  function foto(inp){if(y&&y.disabled){++BARKOD_ISTEK;y.disabled=false;ST.textContent=t("barkod.aranamadi_durum",{kod:kod})}barkodKartFoto(inp)}
+  function foto(inp){barkodBirak();barkodKartFoto(inp)}
   b.onclick=function(){foto("foto")};g.onclick=function(){foto("dosya")};
-  if(A){y=el("button",null,t("ocr.tekrar"));y.type="button";y.onclick=function(){y.disabled=true;barkodIsle(kod)};row.appendChild(y)}
+  if(A){y=el("button",null,t("ocr.tekrar"));y.type="button";y.onclick=function(){y.disabled=true;barkodIsle(kod,{dugme:y})};row.appendChild(y)}
   row.appendChild(b);row.appendChild(g);d.appendChild(row);box.appendChild(d);
   ST.textContent=t(A?"barkod.aranamadi_durum":"barkod.yok_durum",{kod:kod});
   barkodKartGoster(d);
@@ -182,10 +193,11 @@ function barkodKartFoto(inp){if(BARKOD){BARKOD.kart=Date.now();BARKOD.t=BARKOD.k
 function barkodFotoIste(inp){if(typeof fotoIste==="function")fotoIste(inp,{barkod:false,ipucu:t("barkod.foto_cek")});else $(inp).click()}
 /* Ekrana kayıtlı ürün ya da eski tarama konuyor (kayitSonuc, sonAcHak): önceki ürünün barkodu ona bağlanmaz (yoksa içeriği o barkodla
    katkıya önerilirdi), süren arama da ekranı ezmez (bozma turu 22.12.2026; test/arayuz/18_kayit_profil.js G8) */
-function barkodUnut(){++BARKOD_ISTEK;BARKOD=null;barkodBekleSil();ST.textContent=""}
+function barkodUnut(){barkodBirak();BARKOD=null;barkodBekleSil();ST.textContent=""}
 function barkodKartIptal(){if(BARKOD)BARKOD.kart=false}   // dosya seçici kapatıldı: sonraki ana düğme fotoğrafı eşleşmez
 /* Fotoğraf seçildi (fotoSec, besinFotoSecildi'den sonra): kart düğmesiyle ya da besin tablosu için istendiyse barkod kalır, yoksa unutulur */
 function barkodFotoSecim(){
+  barkodBirak();
   if(!BARKOD)return;
   if(BARKOD.kart&&Date.now()-BARKOD.kart<BARKOD_KART_SURE||BESIN_EKLE){BARKOD.kart=false;return}
   BARKOD=null;barkodBekleSil();
@@ -284,7 +296,7 @@ function barkodEslestir(ham,tx,kart){
   var kod=barkodNorm(ham);
   if(!kod){ST.textContent=t("barkod.gecersiz",{kod:barkodTemiz(ham)});return}
   if($("metin").value.trim()!==tx){barkodIsle(kod);return}   // arada metin değişti: olağan barkod akışı
-  ++BARKOD_ISTEK;   // bekleyen olağan arama sonuçlanınca bu ekranı ezmesin
+  barkodBirak();   // bekleyen olağan arama sonuçlanınca bu ekranı ezmesin
   var ks=barkodKisitli(ham);if(ks){barkodKisitliGoster(kod,ks,kart);return}   // C-10: içerik bu barkoda bağlanmaz
   var B=BARKOD={kod:kod,r:null,ad:"",metin:null,t:Date.now(),foto:true,katki:false,sonradan:true};
   if(kart)kart.remove();

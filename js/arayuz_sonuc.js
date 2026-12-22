@@ -258,7 +258,7 @@ var RUN_T=null,YAPISTI=false;
 $("metin").addEventListener("paste",function(){YAPISTI=true;setTimeout(function(){YAPISTI=false},0)});
 $("metin").addEventListener("input",function(e){
   var yap=(e.inputType==="insertFromPaste"||YAPISTI)&&!!this.value.trim();YAPISTI=false;
-  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);
+  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
   SONUC_KAYDIR=yap?Date.now():0;
   if(!yap){RUN_T=setTimeout(run,600);return}
   this.blur();ST.textContent="";run();
