@@ -382,6 +382,20 @@ body:is(.sonuclu,.fotolu) .giris label.camera .cambtn{min-height:0;padding:0;fon
 body:is(.sonuclu,.fotolu) .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
 body:is(.sonuclu,.fotolu) .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
 body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giris button.dosya svg{width:22px;height:22px;margin:0}
+/* Yatay telefon (kısa ekran): beş giriş eylemi tek satırda. Dikey düzenle fotoğraf kartı ve altındakiler alt menünün arkasında kalıyordu
+   (22.12.2026; ölçüldü 568x320: kart 176–300, Galeriden 308–356, menünün üstü 253). Sonuç varken üstteki dörtlü ızgara geçerlidir */
+@media (orientation:landscape) and (max-height:430px){
+.w{padding-top:calc(6px + var(--ust))}.sub.vaat{display:none}.seg{margin-top:8px}   /* Kozmetikte "Ürün Tipi" satırı da sığsın (568x320) */
+.giris{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.giris>.hero,.giris>.ikinci,.giris>.row.baglar{display:contents}
+.giris>#cropwrap,.giris>#cropbar,.giris #ornek{grid-column:1/-1}
+.giris label.camera,.giris label.dosya,.giris button.dosya,.giris .baglar button.alt{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.giris label.camera .camt{display:none}
+.giris label.camera .camic{width:auto;height:auto;background:none}
+.giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
+.giris .baglar button.alt{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.giris .baglar svg,.giris label.dosya svg,.giris button.dosya svg{width:22px;height:22px;margin:0;stroke:var(--ok)}
+}
 
 /* Umi Premium (18.12.2026): Profilim satırı, aile profilleri, satın alma ekranı. Güvenlik bilgisi hiçbir yerde kilitlenmez */
 .premkutu{margin:6px 0 12px}
