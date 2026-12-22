@@ -71,7 +71,7 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
     private var sayac = 0                    // kilit ile
     private var secCagri: CAPPluginCall?     // yalnız ana iş parçacığında
     private var secDiller: [String] = []
-    private var secVazgec = "Cancel"         // perdedeki düğmenin yazısı: sayfa kendi dilinde gönderir (i18n ortak.vazgec)
+    private var secVazgec = "Cancel"         // perdedeki düğmenin yazısı: sayfa kendi dilinde gönderir (i18n sec.vazgec)
     private var perde: UIView?
     private var yuklemeBirak: (() -> Void)?  // süren galeri yüklemesini "Vazgeç" ile bırakır; yalnız ana iş parçacığında
     /// Bir Vision işi bu kadar süredir bitmediyse takılmış sayılır (ms): yeni okuma beklemeden MESGUL döner.

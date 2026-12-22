@@ -184,6 +184,7 @@
  "tara.isik": "Flashlight",
  "tara.barkod": "Barcode found: open product",
  "sec.hata": "The photo couldn't be opened. Try again.",
+ "sec.vazgec": "Cancel",
  "foto.tumunu": "Select all",
  "gida.adi.aciklama": "The limit is the amount that can be taken every day over a lifetime without an expected health risk, and it applies to the total from all sources in a day. Because the amount is not on the label, how much comes from this product cannot be calculated.",
  "gida.adi.adi": "Acceptable daily intake (ADI)",

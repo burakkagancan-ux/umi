@@ -4,8 +4,8 @@
    Köprü: window.Capacitor.Plugins.YerelOku (uygulama/ios-kaynak/YerelOkuEklentisi.swift)
      durum() → {tarayici, secici}                          yerel kamera tarayıcısı / galeri seçici var mı (eski kabukta işlev yok)
      isit({diller}) → {saglam, …}                          açılışta bir kez: modeli yükler, kendini sınar (saglam false: o oturumda cihaz okuması yok)
-     tara({diller, yazi, barkod}) → {yol, kaynak, boyut, sure} | {barkod} | {iptal}      hata kodu KAMERA_IZIN, TARAYICI_HATA
-     sec({diller}) → {yol, kaynak, boyut, sure} | {iptal}                                 hata kodu SECICI_HATA
+     tara({diller, yazi, barkod}) → {yol, kaynak, boyut, sure} | {barkod} | {iptal}      hata kodu KAMERA_IZIN, TARAYICI_HATA, GECICI
+     sec({diller, yazi}) → {yol, kaynak, boyut, sure} | {iptal}                           hata kodu SECICI_HATA, GECICI (bu seferlik: yol kapanmaz)
      metinOku({kaynak, diller, kirp?}) ya da metinOku({image: base64 JPEG, diller}) → {text, guven 0–1, kutu_surum: 1, kutu, boyut}
      barkodOku({image}) → {kodlar: [{deger, tur}]}         ayarlar() → sistem ayarlarında uygulamanın sayfası
    Kural (21.12.2026, kullanıcı: "google a gidiyor buna native bir çözüm sağlamamız lazım 1 saniyen kısa sürede okuması gerekli minimum

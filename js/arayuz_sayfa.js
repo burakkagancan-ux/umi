@@ -92,8 +92,9 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
    Yeni kabukta (durum() tarayici/secici true) "Fotoğraf çek" telefonun kamerasını uygulamanın içinde açar, "Galeriden" sistemin fotoğraf
    seçicisini. Fotoğraf telefonda kalır: köprüden base64 geçmez (kaynak adıyla okunur), ekranda önizleme dosyasından gösterilir.
    Web'de, eski kabukta, yetenek yokken, model kendini sınayamadıysa ya da tarayıcı/seçici hata verdikten sonra dosya girdisi kullanılır
-   (okuma.md §1). İzin dışındaki hata o yolu oturum boyunca kapatır: sonraki dokunuş sistemin kendi kamerasını/seçicisini açar. */
-var YEREL={yetenek:null,bozuk:false,taraKapali:false,secKapali:false,kaynak:null,acik:null};
+   (okuma.md §1). İzin dışındaki hata o yolu oturum boyunca kapatır: sonraki dokunuş sistemin kendi kamerasını/seçicisini açar. Bu seferlik
+   hata (köprü kodu GECICI: ekran meşguldü, tek kare bozuktu, iCloud fotoğrafı inmedi) yolu kapatmaz; aynı yolda art arda ikincisi kapatır. */
+var YEREL={yetenek:null,bozuk:false,taraKapali:false,secKapali:false,kaynak:null,acik:null,gecici:{foto:0,dosya:0}};
 // yetenek: durum() yanıtı {tarayici, secici} (gelene kadar null); bozuk: isit saglam:false dedi (bu oturumda cihaz okuması yok);
 // kaynak: ekrandaki fotoğrafın telefondaki adı {ad, yol} (dosya girdisinden geldiyse null); acik: yanıtı beklenen tarayıcı/seçici isteği {inp, t}
 function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; model ısınır ve kendini sınar (ilk okuma beklemesin)
@@ -130,14 +131,15 @@ function yerelFotoIste(inp,ayar){
   var K=yerelKopru(),kam=inp==="foto",dil=yerelDiller(DIL.kod),barkod=kam&&ayar.barkod!==false;
   if(barkod&&typeof barkodOffYukle==="function")barkodOffYukle();   // gömülü barkod verisi nişan alınırken insin (C-21)
   Promise.resolve().then(function(){
-    if(!kam)return K.sec({diller:dil});
+    if(!kam)return K.sec({diller:dil,yazi:{vazgec:t("sec.vazgec")}});   // vazgec: fotoğraf inerken çıkan perdedeki düğme
     return K.tara({diller:dil,barkod:barkod,yazi:{ipucu:ayar.ipucu||$("camtxt").textContent,cek:t("foto.cek"),kapat:t("ortak.kapat"),
       isik:t("tara.isik"),barkod:t("tara.barkod"),hata:t("tara.cekilemedi"),okunuyor:t("ocr.okunuyor_cihaz")}});
   }).then(function(r){
     if(YEREL.acik===is)YEREL.acik=null;else if(OKU.n!==n0)return;   // askıda sayılmış isteğin geç yanıtı: arada gelen fotoğrafı ezmesin
     if(!r||r.iptal){fotoIptal();return}
-    if(kam&&r.barkod){fotoIptal();if(typeof barkodIsle==="function")barkodIsle(String(r.barkod));return}   // tarayıcı barkod gördü: ürün aranır, fotoğraf okunmaz
+    if(kam&&r.barkod){YEREL.gecici.foto=0;fotoIptal();if(typeof barkodIsle==="function")barkodIsle(String(r.barkod));return}   // tarayıcı barkod gördü: ürün aranır, fotoğraf okunmaz
     if(typeof r.kaynak!=="string"||!r.kaynak||typeof r.yol!=="string"||!r.yol)throw new Error("YEREL_YANIT");
+    YEREL.gecici[kam?"foto":"dosya"]=0;
     yerelFotoGeldi(r);
   }).catch(function(e){
     if(YEREL.acik!==is)return;YEREL.acik=null;fotoIptal();
@@ -145,8 +147,9 @@ function yerelFotoIste(inp,ayar){
       durumEylem(t("tara.izin"),t("tara.ayarlar"),function(){if(typeof K.ayarlar==="function")Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){})});
       durumGoster();return;
     }
-    if(kam)YEREL.taraKapali=true;else YEREL.secKapali=true;
-    durumEylemKaldir();ST.textContent=t(kam?"tara.hata":"sec.hata");durumGoster();
+    var gec=!!e&&e.code==="GECICI"&&++YEREL.gecici[kam?"foto":"dosya"]<2;   // bu seferlik hata: yol açık kalır, yeniden denenir
+    if(!gec){if(kam)YEREL.taraKapali=true;else YEREL.secKapali=true}
+    durumEylemKaldir();ST.textContent=t(kam?(gec?"tara.cekilemedi":"tara.hata"):"sec.hata");durumGoster();
   });
 }
 function fotoBirak(){var im=$("pre");if(im.src&&im.src.indexOf("blob:")===0)URL.revokeObjectURL(im.src)}
