@@ -118,4 +118,11 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===0,m('metin düzeltilince not kalkmadı'));
   });
 
+  // 7. "Yeniden dene" klavyeyle basıldı: kart yeniden çizilince odak sayfanın başına düşmez, durum satırındadır
+  await durum('7',{urun:[HATA],off:[HATA]},async(p,m,w)=>{
+    await ara(p);await dugme(p,'Yeniden dene').focus();await p.keyboard.press('Enter');
+    ok(await oku1(p,()=>document.activeElement.id+'|'+!!document.querySelector('#sonuc button:disabled'))==='st|false',m('odak kayboldu'));
+    ok(w.urun===2,m('yeniden aranmadı'));
+  });
+
 };
