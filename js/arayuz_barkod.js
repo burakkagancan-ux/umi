@@ -178,7 +178,8 @@ function barkodYokKart(kod,tur,bildir){
   function foto(inp){barkodBirak();barkodKartFoto(inp)}
   b.onclick=function(){foto("foto")};g.onclick=function(){foto("dosya")};
   if(A){y=el("button",null,t("ocr.tekrar"));y.type="button";y.onclick=function(){
-    if(document.activeElement===y){ST.tabIndex=-1;ST.focus({preventScroll:true})}   // düğme kapanıyor, kart yeniden çizilecek: odak sayfanın başına düşmesin (durumEylem gibi)
+    if(document.activeElement===y){ST.textContent=t("barkod.araniyor",{kod:kod});ST.classList.remove("bilgi");ST.tabIndex=-1;   // tür değişince satır "…yüklendi" ile gizlidir, odak alamıyordu
+      ST.focus({preventScroll:true})}   // düğme kapanıyor, kart yeniden çizilecek: odak sayfanın başına düşmesin (durumEylem gibi)
     y.disabled=true;barkodIsle(kod,{dugme:y})};row.appendChild(y)}
   row.appendChild(b);row.appendChild(g);d.appendChild(row);box.appendChild(d);
   ST.textContent=t(A?"barkod.aranamadi_durum":"barkod.yok_durum",{kod:kod});

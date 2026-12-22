@@ -221,4 +221,11 @@ module.exports=async({br,B,opt,ok})=>{
     await p.reload();await hazir();ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('sonuc').textContent)),m('yenilemede eski kart geri geldi'));
   });
 
+  // 15. Tür değişti, sonra "Yeniden dene": arama sürerken de odak durum satırında, "aranıyor" görünür
+  {const K=kapi();await durum('15',{urun:[HATA,{...HATA,kapi:K.soz}],off:[HATA]},async(p,m)=>{
+    await ara(p);await p.click('#m-koz');await p.waitForFunction(()=>!!KIDX&&document.getElementById('st').classList.contains('bilgi'));
+    await dugme(p,'Yeniden dene').focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>/aranıyor/.test(document.getElementById('st').textContent));
+    const s=await oku1(p,()=>document.activeElement.id+'|'+(document.getElementById('st').offsetHeight>0));K.ac();ok(s==='st|true',m('odak kayboldu: '+s));
+  })}
+
 };
