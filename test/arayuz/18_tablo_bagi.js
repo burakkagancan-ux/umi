@@ -41,5 +41,16 @@ module.exports=async a=>{
     const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.every(x=>x===IC),m('/urun metni yalnız içerik değil: '+JSON.stringify(g).slice(0,200)));
   });
 
+  // R3. Tablo kısmı yalnız, sözcükleriyle o tablonun baş ya da son kısmıysa (sonu ya da başı silinmiş, sayıları düzeltilmiş) yeni okumayla
+  // değişir. Geri kalan her durumda kutu değişmez, okunan değerler formda gelir
+  for(const [ad,yap,form] of [['a yerine "Yağ" yazıldı',k=>k.replace(tablo(450),'Yağ'),true],['b yerine "Tuz" yazıldı',k=>k.replace(tablo(450),'Tuz'),true],
+    ['c ikiz tablonun başı silindi',k=>k.replace('Besin değerleri 100 g için: Enerji 450 kcal, ',''),false],['d tablonun ortası silindi',k=>k.replace('Doymuş yağ 8 g, ',''),true]])
+    await durum('R3'+ad,{kopru:{metinOku:[oku(IC2,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+      await icerik(p,'palm',w);await tabloEkle(p,450);const k=await cevir(p,yap);
+      if(form){await p.click('#cropreset');ok(await formda(p,451),m('okunan değerler formda gelmedi'));const y=await kutu(p);return ok(y===k,m('kutu değişti: '+JSON.stringify(y.slice(IC2.length,IC2.length+140))))}
+      await cizim(p,()=>p.click('#cropreset'));const y=await kutu(p);ok(y===IC2+'\n\n'+tablo(451),m('kutu içerik + yeni tablo değil: '+y.slice(0,200)));
+      ok(await p.evaluate(()=>document.getElementById('sheet').hidden),m('form açıldı'));
+    });
+
   suzgecDenetle();
 };
