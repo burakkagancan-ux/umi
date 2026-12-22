@@ -164,7 +164,21 @@ function openSheet(title,how,body,ret,cls,kapaninca){
   if(how)sb.appendChild(el("div","how",how));sb.appendChild(body);
   SHEET_RET=ret||null;$("sheet").hidden=false;sheetArka(true);document.body.style.overflow="hidden";$("sheet-x").focus();
 }
-function closeSheet(){if($("sheet").hidden)return;sheetTemizle();$("sheet").hidden=true;sheetArka(false);document.body.style.overflow="";if(SHEET_RET)SHEET_RET.focus()}
+/* Kapanışta odak açan öğeye döner. Açan öğe sayfa açıkken yeniden çizildiyse (geç gelen barkod yanıtı besin kartını yeniler) ya da artık
+   görünmüyorsa odak kaybolmasın: aynı sınıflı, aynı adlı (aria-label ve yazı), görünür TEK eş öğeye; eşi yoksa ya da birden çoksa (hangisi
+   olduğu bilinemez) "Sonuç" başlığına, o görünmüyorsa sayfa başlığına verilir. Ad yalnız yazıdan okunsaydı bütün bilgi düğmeleri ("i") ve
+   yazısız simge düğmeleri birbirinin eşi sayılır, odak başka maddenin düğmesine giderdi. Başlığa verilirken sayfa kaydırılmaz (sekizinci
+   inceleme, 22.12.2026). */
+function sheetOdakDon(r){
+  var gor=function(x){return !!x&&x.isConnected&&x.getClientRects().length>0},ad=function(x){return (x.getAttribute("aria-label")||"")+"\n"+x.textContent};
+  if(!r)return;
+  if(gor(r)){r.focus();return}
+  var es=[].filter.call(document.getElementsByTagName(r.tagName),function(x){return x.className===r.className&&ad(x)===ad(r)&&gor(x)});
+  if(es.length===1){es[0].focus();return}
+  var h=[$("sonuch"),document.querySelector("h1")].filter(gor)[0];
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+}
+function closeSheet(){if($("sheet").hidden)return;sheetTemizle();$("sheet").hidden=true;sheetArka(false);document.body.style.overflow="";sheetOdakDon(SHEET_RET)}
 /* Alt sayfa açıkken arkadaki sayfa (aria-modal) erişilemez: ekran okuyucu ve klavye yalnızca alt sayfada gezer (21.10.2026; Son Okutulanlar
    listesi alt sayfanın arkasında kalıyordu) */
 function sheetArka(on){document.querySelectorAll("body>.w,body>nav.tabbar").forEach(function(x){x.inert=on;if(on)x.setAttribute("aria-hidden","true");else x.removeAttribute("aria-hidden")})}

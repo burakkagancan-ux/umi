@@ -296,11 +296,14 @@ function barkodBesinBag(tx){
    sonra eklenmiş tablo metni (fotoğraflar arasında boş satır); metin sonradan elle bozulsa da saklı kalır (barkodIcerikAyir), yeni içerik
    fotoğrafında silinir (barkodFoto). Tabanı içerikle ya da bağlı metinle (BARKOD.ek) karşılaştırmak yetmiyordu: ikinci fotoğraf yeniden okununca, ya da
    metni kısmen silinip yeniden okununca, ilk tablo fotoğrafının metni içerik katkısına giriyordu (bağımsız incelemeler 22.12.2026).
-   Sonradan eşleştirmede ad araması sürerken içerik henüz atanmamıştır (barkodSonra atar): tablo o sırada gelirse de bağlanır (yoksa içerik
-   sorusu tabloyu da içerik diye yolluyordu). İçerik değiştiyse yanıtlanmamış soru yeni metin için yeniden kurulur. */
+   Fotoğraftan okunan üründe tablo her zaman bağlanır: kutu o ürünün metnidir (barkodSonra her çizimde öyle sayar). O anda içerik henüz
+   atanmamış (sonradan eşleştirmede ad araması sürüyor), kutu boşaltılmış ya da hiçbir madde tanınmadığı için içerik güncellenmemiş olabilir;
+   bağlanmayınca sonradan tablonun üstüne yazılan içeriğin sorusu tabloyu da içerik diye yolluyordu (sekizinci inceleme, 22.12.2026).
+   Barkodla bulunan üründe tablo yalnız barkodun ekranındaki metne eklendiyse bağlanır. İçerik değiştiyse yanıtlanmamış soru yeni metin
+   için yeniden kurulur. */
 function barkodBesinEk(eski,ek,taban){
   var B=BARKOD;if(!B)return;
-  if(!(B.foto&&B.icerik==null)&&!eski.some(barkodEkranda))return;
+  if(!B.foto&&!eski.some(barkodEkranda))return;
   B.ek=String(ek||"").trim();
   if(!B.foto)return;
   var tb=String(taban||"").trim(),i=barkodTabloBasi(tb,B.tablo),ic=i>0&&tb.slice(0,i).trim()||tb;
@@ -428,7 +431,8 @@ function barkodEslestir(ham,tx,kart){
     var bk=$("sonuc").querySelector(".res.besin");if(bk&&B.kat.length&&typeof besinKart==="function")bk.replaceWith(besinKart($("metin").value));   // arama sürerken metin düzeltilmiş olabilir: kart ekrandaki metinle çizilir
     ST.textContent=t("barkod.eslesti",{kod:kod});
     // Yazma sürüyorsa katkı önerisi şimdi kurulmaz: "her zaman kaydet" tercihinde yarım yazılmış metin gidiyor, tamamlanmış hali bir daha
-    // gitmiyordu. Yazma bitince çizilen sonuç (run) aynı işi son metinle yapar.
+    // gitmiyordu. Yazma bitince çizilen sonuç (run), ya da tablo okuması beklemeyi baştan başlattıysa bekleme dolunca barkodErtelenen,
+    // aynı işi son metinle yapar.
     if(typeof runBekliyor==="function"&&runBekliyor())return;
     barkodSonra();
   });
@@ -508,9 +512,19 @@ function barkodGonder(B,tx){
 }
 /* Okuma hatasının düğmesi (durumEylem) de ekrandaysa adları ayrılır */
 function barkodTekrarAd(b){b=b||document.querySelector(".gonder button");if(b)b.textContent=t(ST_EYLEM?"barkod.katki_tekrar":"ocr.tekrar")}
+/* "Yeniden dene" hiçbir şey yollamadı (ürün, tablo ya da metin değişti; köken kapandı): kartın yerine nedeni yazılır. Durum satırına
+   yazılmaz: satır o anda ekranın dışında olabilir, yazı değişince okuma hatasının iletisi ve düğmesi de kalkar (durumEylem). Basılan
+   düğme kalktığı için odak nota verilir: klavye ve ekran okuyucu sayfanın başına düşmesin (sekizinci inceleme, 22.12.2026). Not kalıcı
+   değildir, sonuç yeniden çizilince kalkar. */
+function barkodTekrarDustu(kart){
+  var n=el("div","res u bkaynak how",t("barkod.tekrar_dustu")),odak=kart.contains(document.activeElement);
+  n.setAttribute("role","status");kart.replaceWith(n);
+  if(odak){n.tabIndex=-1;n.focus({preventScroll:true})}
+}
 /* yer: yerine geçilecek kart (soru); yoksa önceki gönderim kartı, o da ekranda değilse özetin altı */
 function barkodGonderimCiz(B,yer){
   var G=B.gonderim,u=G.urun,b=G.besin,var_=function(d){return !!(u&&u.durum===d||b&&b.durum===d)},eski=yer||G.kart,yeni=[];
+  if(yer&&G.kart&&G.kart!==yer)G.kart.remove();   // soru kartının yerine çizilirken önceki gönderim kartı sahipsiz kalmasın: ekranda iki "Yeniden dene" oluyordu (sekizinci inceleme, 22.12.2026)
   G.kart=null;
   if(var_("bekle")){
     G.kart=el("div","res u bkaynak gonder");G.kart.setAttribute("role","status");G.kart.appendChild(el("div","ln",t("barkod.gonderiliyor")));yeni.push(G.kart);
@@ -523,13 +537,18 @@ function barkodGonderimCiz(B,yer){
       y.onclick=function(){
         // Ürün değişti ya da köken kapandı: istek yollanmaz, kart kalkar (sonuçsuz "Yeniden dene" döngüsü olmasın). Kart saklanır: köken
         // yeniden açılırsa (aynı tablo fotoğrafı doğrulanmış okunursa) sonraki çizimde yerine konur (barkodGonderimYerles).
-        if(B!==BARKOD||barkodSupheli()){if(G.kart)G.kart.remove();return}
+        var kart=y.parentNode;
+        if(B!==BARKOD||barkodSupheli()){barkodTekrarDustu(kart);return}
         // Başka kökende hazırlanmış parça (olağan akışta kalmaz: yeni okuma gönderimi sıfırlar) yollanmaz, düşer. Gidemeyen tablo da
         // ekrandaki gönderilebilir tablo değilse düşer (tercih "kaydetme"ye çevrilip tablo formda düzeltilmiş, yoldayken düzeltilen tablonun
         // isteği sonradan düşmüş, metin değişmiş ama henüz çizilmemiş olabilir): "Yeniden dene" ekranda olmayan tabloyu yollamaz. Başka
-        // türe geçilmişse tablo ekranda değildir ama değişmemiştir de (barkodBesinKatki orada dokunmaz): ilk gönderimdeki gövde gider.
-        var no=barkodKokNo(),tb=MODE==="gida"?JSON.stringify(barkodBesinAl()||null):null;
-        ["urun","besin"].forEach(function(ad){var p=G[ad];if(!p||p.durum!=="hata")return;if(p.no!==no||(ad==="besin"&&tb!=null&&p.iz!==tb))delete G[ad];else barkodParcaYolla(B,ad)});
+        // türde tablo ekranda değildir, okunamaz da (barkodBesinAl yalnız Gıda'da): kutudaki metin, ekrandaki tablonun bu gövdeyle aynı
+        // olduğu son andakiyle (p.tx; barkodBesinGonder) aynıysa tablo da aynıdır, ilk gövde gider; metin değiştiyse düşer (Gıda'ya
+        // dönülünce ekrandaki tablo yeniden değerlendirilir).
+        // Sekizinci incelemeden önce başka türde düzeltilen ya da silinen tablonun eski gövdesi gidiyordu.
+        var no=barkodKokNo(),gida=MODE==="gida",tb=gida?JSON.stringify(barkodBesinAl()||null):null,kutu=$("metin").value.trim(),dustu=false,gitti=false;
+        ["urun","besin"].forEach(function(ad){var p=G[ad];if(!p||p.durum!=="hata")return;if(p.no!==no||(ad==="besin"&&(gida?p.iz!==tb:p.tx!==kutu))){delete G[ad];dustu=true}else{barkodParcaYolla(B,ad);gitti=true}});
+        if(dustu&&!gitti)barkodTekrarDustu(kart);   // hiçbir şey gitmedi: nedeni kartın yerinde (kart belgeden çıktı, aşağıdaki çizim yerine bir şey koymaz)
         barkodGonderimCiz(B)};
       G.kart.appendChild(y);yeni.push(G.kart);
     }else if(b&&!b.soylendi&&!tk)yeni.push(el("div","res u bkaynak how",t("barkod.besin_gitti",{kod:B.kod})));
@@ -596,7 +615,8 @@ function barkodKatki(){
   if(barkodSupheli())return;
   if(B.katki){barkodGonderimYerles(B);if(B.soru&&!B.soru.isConnected)sonucAlt(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucAlt(B.uygunDegil);return}
   // Yazma sürüyor (analiz yazmanın bitmesini bekliyor; o sırada çizilen sonuç: tablo fotoğrafı okundu, tür değişti): öneri yarım metinle
-  // kurulmaz, "her zaman kaydet" tercihinde yarım metin gitmez; yazma bitince çizilen sonuçta kurulur (js/arayuz_sonuc.js runBekliyor)
+  // kurulmaz, "her zaman kaydet" tercihinde yarım metin gitmez; yazma bitince çizilen sonuçta, sonuç zaten çizilmişse (tablo okuması
+  // beklemeyi baştan başlattı) bekleme dolunca barkodErtelenen ile kurulur (js/arayuz_sonuc.js runBekliyor, runBekleyen)
   if(typeof runBekliyor==="function"&&runBekliyor())return;
   B.katki=true;B.uygunDegil=null;
   barkodGonderimYerles(B);   // içerik değişip öneri baştan kurulurken de: gidemeyen tablonun kartı ("uygun değil" içerikte, tercih "her zaman") kayboluyordu
@@ -641,8 +661,10 @@ function barkodBesinAl(){
 function barkodBesinGonder(B){
   if(barkodSupheli())return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
-  var k=JSON.stringify(p),G=B.gonderim=B.gonderim||{};if(G.besin&&G.besin.iz===k)return 1;
-  G.besin={yol:"/besin",govde:{kod:B.kod,besin:p,kim:katkiciKimlik()||undefined},iz:k,no:barkodKokNo()};
+  // tx: ekrandaki tablonun bu gövdeyle aynı olduğu son anda kutudaki metin ("Yeniden dene" başka türde buna bakar). Aynı tablo yeniden
+  // değerlendirilince de yenilenir: içerik Gıda'da düzeltilip tablo aynı kaldıysa başka türde gereksiz yere düşmesin.
+  var k=JSON.stringify(p),G=B.gonderim=B.gonderim||{},kutu=$("metin").value.trim();if(G.besin&&G.besin.iz===k){G.besin.tx=kutu;return 1}
+  G.besin={yol:"/besin",govde:{kod:B.kod,besin:p,kim:katkiciKimlik()||undefined},iz:k,no:barkodKokNo(),tx:kutu};
   barkodParcaYolla(B,"besin");
   return 2;
 }

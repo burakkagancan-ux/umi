@@ -112,6 +112,7 @@
  "barkod.katki_hata": "Katkınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
  "barkod.katki_tekrar": "Katkıyı yeniden gönder",
  "barkod.besin_hata": "Besin tablosu gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+ "barkod.tekrar_dustu": "Yeniden gönderilmedi: ekrandaki bilgi değişti.",
  "barkod.tesekkur_baslik": "Teşekkürler!",
  "barkod.tesekkur_metin": "İçerik barkodla kaydedildi. Bu ürünü okutan bir sonraki kişi fotoğraf çekmeden sonucu görecek.",
  "barkod.tesekkur_besin": "İçerik ve besin tablosu barkodla kaydedildi. Bu ürünü okutan bir sonraki kişi fotoğraf çekmeden sonucu görecek.",
