@@ -20,6 +20,21 @@ module.exports=async a=>{
     if(guven<.9){await yok(p,m,w,450);w.gov.length=0;await donus(p,hazir);return yok(p,m,w,450,'dönüşte ')}
     if(!izin)await acikBesin(p,m,w,izin,450);   // "her zaman kaydet": aynı doğrulanmış tablo ilk okumada gitti
   });
+  // A2. Tablo yeniden çekilirken (ya da sonra çerçevesi değişip yeniden okunurken) içerik elle düzeltildi: tablo metni içeriğin yerine geçmez,
+  // doğrulanmamış içeriğin kökeni açılmaz
+  const yarida={
+    'okuma sürerken düzeltme':async p=>{await tabloDugme(p,'Tablonun fotoğrafını yeniden çek');await p.waitForFunction(()=>!!window.__birak.metinOku);await duzelt(p,'palm','palmm');await p.evaluate(()=>__birak.metinOku())},
+    'okuma sürerken tür değişimi':async p=>{await tabloDugme(p,'Tablonun fotoğrafını yeniden çek');await p.waitForFunction(()=>!!window.__birak.metinOku);await p.click('#m-koz');
+      await p.waitForFunction(()=>document.getElementById('m-koz').getAttribute('aria-checked')==='true'&&!document.querySelector('#sonuc .res.besin')&&!!document.querySelector('#sonuc .resbar'),null,{timeout:20000});await p.evaluate(()=>__birak.metinOku())},
+    'düzeltmeden sonra çerçeve':async p=>{await tabloYeniden(p,451);await p.click('#sheet-x');await duzelt(p,'palm','palmm');await p.click('#cropreset')}};
+  for(const y of Object.keys(yarida))for(const guven of [.65,.95])for(const izin of IZIN)await durum('A2 '+y+' '+guven+ek(izin),{izin,kopru:{metinOku:[oku(T(450),guven),{...oku(tablo(451),.95),asili:!/sonra/.test(y)}]}},async(p,m,w)=>{
+    await icerik(p,'450 kcal');if(guven<.9)await kapali(p,m,w,'yeniden çekimden önce ');
+    await yarida[y](p);const x=/tür/.test(y)?T(450):T(450).replace('palm','palmm');
+    const ezildi=await gorulur(p,()=>!/palm/.test(document.getElementById('metin').value),null,3000);ok(!ezildi,m('tablo metni içeriğin yerine yazıldı: '+(await kutu(p)).slice(0,60)));
+    if(guven>.9)return;
+    if(/tür/.test(y))await p.click('#m-gida');
+    await cizim(p,()=>gir(p,x,'insertFromPaste')).catch(()=>{});ok(await kutu(p)===x,m('ön koşul: içerik kutuda değil'));await kapali(p,m,w,'içerik geri yazılınca ');
+  });
   // D1. Kapalıyken kaydedilen form değeri, ürün sonradan açılsa ve formda yeniden kaydedilse de gitmez; "Okunan değerlere dön" okunanı açar
   for(const izin of IZIN)await durum('D1 sınama dönmeden kayıt'+ek(izin),{izin,kopru:{isit:[{asili:true,ver:{saglam:true}}],metinOku:[oku(T(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
     await icerik(p,'450 kcal');await tabloYeniden(p,451);await formKaydet(p,451);ok(!giden(w).length,m('ön koşul: sınama dönmeden istek gitti'));
