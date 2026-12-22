@@ -1,0 +1,3 @@
+/* Üretilir: uygulama/arac/xcode_ekle.py IZIN (elle düzenlenmez) */
+"NSCameraUsageDescription" = "Umi içindekiler listesini ve barkodu kamerayla okur. Fotoğraf telefonunuzda okunur; telefonunuz yazıyı okuyamazsa fotoğraf yazı tanıma için sunucumuza gönderilir ve saklanmaz.";
+"NSPhotoLibraryAddUsageDescription" = "Umi, sonuç kartını yalnızca paylaşırken Görüntüyü Kaydet'i seçtiğinizde fotoğraflarınıza kaydeder. Fotoğraflarınızı okumaz.";
