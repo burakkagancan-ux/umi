@@ -110,4 +110,12 @@ module.exports=async({br,B,opt,ok})=>{
       ok(s==='Yedek dosyası paylaşıldı.|false|1',m('paylaşımın sonucu ekranda yok: '+s));
     });
 
+  // 6. "Okuma net değil" notu metin elle düzeltilene kadar durur (okuma.md §4): sonuca dönüşte ve tür değişince de
+  for(const a of ['dönüş','tür'])await durum('6 '+a,{urun:[HATA],off:[HATA],kopru:{tara:[foto(1)],metinOku:[oku(IC,.65)]}},async(p,m,w,hazir)=>{
+    await p.evaluate(()=>fotoIste('foto'));await p.waitForSelector('#sonuc .okunot');await adim[a](p,hazir);
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===1,m('orta güvenli okumanın notu kayboldu'));
+    await gir(p,IC+' Tuz.','insertText');await p.waitForFunction(()=>histLoad().some(x=>/Tuz/.test(x.text)));
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===0,m('metin düzeltilince not kalkmadı'));
+  });
+
 };

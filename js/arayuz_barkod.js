@@ -229,13 +229,14 @@ function barkodSakla(tx){
   var B=BARKOD,b=null;
   if(barkodEkranda(tx))b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil,soru:null,besinSoru:null,uygunDegil:null,kart:false});
   if(!b&&tx.trim()!==BARKOD_FOTO_METIN)return null;
-  return {b:b,foto:BARKOD_FOTO_METIN,dogrulanmadi:barkodSupheli()};
+  return {b:b,foto:BARKOD_FOTO_METIN,dogrulanmadi:barkodSupheli(),not:typeof OKU!=="undefined"&&OKU.not};
 }
 function barkodGeriYukle(o){
   var b=o.b,tx=$("metin").value.trim();
   if(typeof o.foto==="string")BARKOD_FOTO_METIN=o.foto;
   // İşaret metne bağlanır (OKU.suphe), son okumaya değil: dönüşten sonra eklenen tablo fotoğrafı engeli kaldırmasın
   if(o.dogrulanmadi===true&&tx&&typeof OKU!=="undefined")OKU.suphe.push({n:OKU.n,tx:tx});
+  if(o.not===true&&tx&&typeof OKU!=="undefined")OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
   if(!BARKOD_AYAR.acik||!b||typeof b!=="object"||!barkodGecerli(b.kod)||barkodKisitli(b.kod))return;
   if(b.foto?typeof b.icerik!=="string":!(b.r&&typeof b.r==="object"&&typeof b.metin==="string"))return;
   BARKOD=b;
