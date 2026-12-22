@@ -162,5 +162,13 @@ module.exports=async a=>{
   // F5c. Belgede önce gelen, aynı yazılı gizli bir düğme odak almaz
   await formKapat('F5c gizli eş','Escape',true);
 
+  // F5d. Açan öğe belgede ama artık görünmüyorsa odak başlığa gider (es: eklenen aynı yazılı görünür düğme sayısı)
+  const gizlendi=(ad,es)=>durum(ad,{},async(p,m)=>{
+    await cizim(p,()=>gir(p,NITRIT));await bilgiAc(p,m);
+    const o=await p.evaluate(n=>{const a=window.__acan,s=document.getElementById('sonuc'),l=[];for(let i=0;i<n;i++)l.push(s.appendChild(a.cloneNode(true)));a.hidden=true;a.style.display='none';return {gizli:a.isConnected&&!a.getClientRects().length,es:l.filter(k=>k.getClientRects().length).length}},es);
+    ok(o.gizli&&o.es===es,m('ön koşul: açan öğe gizli, '+es+' eş görünür değil: '+JSON.stringify(o)));await basligaGitti(p,m);
+  });
+  await gizlendi('F5d açan öğe gizlendi',0);
+
   suzgecDenetle();
 };
