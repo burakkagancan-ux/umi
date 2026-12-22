@@ -131,7 +131,7 @@ function yerelAskida(){
   YEREL.acik=null;if(a.inp==="foto")YEREL.taraKapali=true;else YEREL.secKapali=true;
 }
 // Seçim yapılmadan kapandı: kart ve besin tablosu istekleri biter (bir sonraki ana düğme fotoğrafı onlara bağlanmasın)
-function fotoIptal(){if(typeof barkodKartIptal==="function")barkodKartIptal();if(BESIN_EKLE&&BESIN_EKLE.n==null)BESIN_EKLE=null}
+function fotoIptal(){if(typeof barkodKartIptal==="function")barkodKartIptal();if(BESIN_EKLE&&BESIN_EKLE.n==null)BESIN_EKLE=BESIN_EKLE.onceki||null}   // ekrandaki fotoğraf tablo fotoğrafıysa bağı geri gelir
 function yerelFotoIste(inp,ayar){
   if(YEREL.acik)return;   // çift dokunuş ikinci pencere açmasın
   var is=YEREL.acik={inp:inp,t:Date.now()},n0=OKU.n,m0=$("metin").value;
@@ -201,7 +201,7 @@ $("foto").oncancel=$("dosya").oncancel=fotoIptal;
 /* Açılamayan dosya: önizleme kapanır; önceki ürünün sonucu bu dosyanınki sanılmasın diye kalkar (okuma hatasıyla aynı kural: besin tablosu
    eki ve barkod kartı aynı ürüne aittir, onlarda kalır) */
 function fotoAcilamadi(){
-  var ek=!!BESIN_EKLE&&BESIN_EKLE.n===OKU.n;
+  var ek=!!besinEkBagi(OKU.n);
   fotoTemizle();
   if(!ek&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
   durumEylemKaldir();ST.textContent=t("foto.acilamadi");durumGoster();
@@ -210,7 +210,7 @@ function fotoAcilamadi(){
 function fotoTemizle(){
   var im=$("pre");fotoBirak();im.onload=im.onerror=null;im.removeAttribute("src");YEREL.kaynak=null;
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();document.body.classList.remove("fotolu");
-  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil kutudaki metne aittir: burada değişmez
+  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
   if(OKU.iptal)OKU.iptal();mesgulBitti();
 }
 /* Okuma sürerken durum: #st (ekran okuyucuya duyurulur) ve fotoğrafın üstünde görünen şerit (#okudur, aria-hidden). Durum satırı fotoğrafın
@@ -260,22 +260,25 @@ function prep(img,on){
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır, bekleyen işi (Google isteği,
    köprü beklemesi) bırakılır ve yeniden okunur. Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
 var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,kok:{no:0,s:false,c:false,ts:false,tc:false},t0:null,not:false,iptal:null};
-// kok: kutudaki metnin okuma kökeni (aşağıda); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
+// kok: ekrandaki ürünün okuma kökeni (aşağıda); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
 // not: "okuma net değil" notu gösterilir (orta güvenli cihaz okuması); iptal: süren okumanın bekleyen işini bırakır (yeni fotoğraf beklemesin)
 /* Okuma kökeni (kural 1: doğrulanmamış okuma topluluk veritabanına gitmez; okuma.md §6). Köken metne değil ekrandaki ürüne bağlıdır: elle
    düzeltme, kırpma önerisi, kutuyu boşaltıp yeniden yazma ya da yapıştırma, tür değişimi, kayıt ve fotoğrafın kalkması kökeni DEĞİŞTİRMEZ.
    (22.12.2026'ya dek işaret metnin kendisine bağlıydı ve kutuda alt dize olarak aranıyordu: üç bozma turunda ve bağımsız incelemede metni
    değiştiren her yol ayrı bir sızıntı çıkardı.)
    s: içeriğe doğrulanmamış okuma karıştı (orta güven, "doğrulanamadı"); c: içerik cihazda okundu; ts, tc: eklenen besin tablosu fotoğrafının
-   son okuması için aynısı (aynı fotoğrafın çerçevesi değişip yeniden okununca yenilenir; yeni tablo fotoğrafı istenince içeriğe katılır).
+   son okuması için aynısı (aynı fotoğrafın çerçevesi değişip yeniden okununca yenilenir; yeni tablo fotoğrafı eklenince içeriğe katılır).
    no: köken numarası; katkı isteği hazırlandığı kökene bağlıdır (okuKatkiAcik).
    Köken yalnız kutunun tamamı başka kaynakla değişince yenilenir (okuKokYeni): içerik fotoğrafının okuması yazılınca (fotoOku yaz), barkodla
-   bulunan ürün (barkodGoster), kayıtlı ürün (kayitSonuc) ya da eski tarama (sonAcHak) kutuya konunca. Başka hiçbir yerde temizlenmez. */
+   bulunan ürün (barkodGoster), kayıtlı ürün (kayitSonuc) ya da eski tarama (sonAcHak) kutuya konunca. Başka hiçbir yerde temizlenmez.
+   Kayıtlı ürün ve eski tarama köken taşımaz, barkod bağları da yoktur: tek çıkışları ters sıradır (barkodEslestir) ve o, metnin geldiği son
+   içerik fotoğrafının kökenini, sonradan eklenen tablolarınkiyle birlikte, ürüne katar (okuKokEkle; js/arayuz_barkod.js BARKOD_FOTO_KOK). */
 function okuKokYeni(s,c){OKU.kok={no:OKU.kok.no+1,s:!!s,c:!!c,ts:false,tc:false}}
 function okuKokTablo(s,c){OKU.kok.ts=!!s;OKU.kok.tc=!!c}
-function okuKokKat(){var k=OKU.kok;k.s=k.s||k.ts;k.c=k.c||k.tc;k.ts=k.tc=false}   // yeni tablo fotoğrafı istendi (besinFotoIste): önceki tablonun metni artık tabanın parçası
-/* Başka bir okumanın kökeni bu ürüne katılır (ters sıra, barkodEslestir: eşleşen metin son içerik fotoğrafının metnidir). Bilinmeyen köken kapalıdır. */
-function okuKokEkle(k){var o=OKU.kok;if(!k||k.s!==false)o.s=true;if(!k||k.c!==false)o.c=true}
+function okuKokKat(){var k=OKU.kok;k.s=k.s||k.ts;k.c=k.c||k.tc;k.ts=k.tc=false}   // yeni tablo fotoğrafı ilk kez eklenirken (besinEkMetin): kutuda duran önceki tablonun metni artık tabanın parçası
+/* Başka bir okumanın kökeni bu ürüne katılır, hiçbir bayrağı açmaz (ters sıra, barkodEslestir: eşleşen metin son içerik fotoğrafının
+   metnidir; o ürüne sonradan eklenen tablonun bayrağı da gelir). Bilinmeyen köken kapalıdır. */
+function okuKokEkle(k){var o=OKU.kok;if(!k||k.s!==false||k.ts===true)o.s=true;if(!k||k.c!==false||k.tc===true)o.c=true}
 function okuCihazli(){return OKU.kok.c||OKU.kok.tc}
 function okuKokTemiz(){var k=OKU.kok;return !(k.s||k.ts||k.c||k.tc)}   // hiçbir okuma bayrağı yok: saklanacak köken bilgisi de yok (barkodSakla)
 /* Bir okumanın kökeni açık mı: doğrulanmış ve, cihazda okunduysa, model bu yüklemede kendini sağlam buldu (YEREL.saglam; sınama dönmediyse,
@@ -308,7 +311,7 @@ function fotoOku(){
   function gecerli(){return n===OKU.n&&!OKU.bekle}
   // Yeni fotoğrafın okuması başlarken önceki ürünün metni ve sonucu kalkar: okuma (Google ya da doğrulama) sürerken eski alerjen sonucu yeni
   // ürünün sanılmasın (okuma.md §4; bozma turu 17.12.2026 B7). Besin tablosu eki ve barkod kartı aynı ürüne aittir, kalır (hata() ile aynı koşul).
-  if(!OKU.okundu&&!(BESIN_EKLE&&BESIN_EKLE.n===n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
+  if(!OKU.okundu&&!besinEkBagi(n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
   // kaynak (C-21 süre ölçümü): "c" ekrandaki metin cihazın okuması, "g" Google'ın; yok: ölçülmez (Tesseract). not: "okuma net değil" notu
   function yaz(tx,msj,V,dogrulanmadi,kaynak,not){
     if(!gecerli())return;
@@ -317,13 +320,15 @@ function fotoOku(){
     if(V&&MODE==="gida"&&BESIN_SOZ)tx=besinKonumSec(tx,V,BESIN_SOZ);
     var kok={s:!!dogrulanmadi,c:kaynak==="c"};   // bu okumanın kökeni (OKU.kok'un açıklaması; okuma.md §6)
     // Besin tablosunun fotoğrafı: okunan metin içerik metninin sonuna eklenir, aynı tarama güncellenir (js/arayuz_besin.js)
-    var yo=besinYenidenOku(n,tx,kok),tablo=!!BESIN_EKLE&&BESIN_EKLE.n===n;
+    if(besinEkBagi(n)&&typeof runBekleyen==="function")runBekleyen();   // tablo kutudaki metne eklenir: yazılıp henüz analiz edilmemiş düzeltme varsa önce o işlenir
+    var E=besinEkBagi(n),yo=besinYenidenOku(n,tx,kok),tablo=!!E;
     // Tablo fotoğrafı içerik metninin yanına gelir: içeriğin notu kalır. Yeniden çekilen tablonun metni kutuya yazılmaz: kökeni formla taşınır
     // (besinYenidenOku), ürünün kökenine dokunmaz. Doğrulanmamış yeniden çekim içerik katkısını kapatmaz; değerleri ise katkıya gitmez.
-    OKU.not=tablo?!!BESIN_EKLE.not||(yo==null&&!!not):!!not;
+    OKU.not=tablo?!!E.not||(yo==null&&!!not):!!not;
     if(yo!=null){OKU.okundu=true;ST.textContent=yo;return}
     var ek=besinEkMetin(n,tx);
-    if(ek!=null){okuKokTablo(kok.s,kok.c);besinEkUygula(ek);$("metin").value=ek;HSCAN=false;HOCR=true;OKU.okundu=true;ST.textContent=besinEkMesaj(ek,msj);run();return}
+    // Boş dönen tablo okuması (çerçeve boş alana kaydı) hiçbir şeyi doğrulamaz: tablonun kökeni olduğu gibi kalır (içerikte de böyle, aşağıda)
+    if(ek!=null){if(String(tx||"").trim())okuKokTablo(kok.s,kok.c);besinEkUygula(ek,n);$("metin").value=ek;HSCAN=false;HOCR=true;OKU.okundu=true;ST.textContent=besinEkMesaj(ek,msj);run();return}
     // Yeni içerik okuması kutunun tamamını değiştirir: köken yenilenir. Aynı fotoğrafın yeniden okuması boş dönerse yenilenmez: boş alan
     // seçip kutuyu elle doldurmak doğrulanmamış okumayı aklamaz.
     if(String(tx||"").trim()||!OKU.okundu)okuKokYeni(kok.s,kok.c);
@@ -345,7 +350,7 @@ function fotoOku(){
     // Yeni fotoğraf okunamadı (ör. aylık tavan): önceki ürünün metni ve sonucu kalmasın, kullanıcı onu bu ürününki sanmasın. Besin tablosu
     // eki ve barkod kartı aynı ürüne aittir, onlarda kalır. Mesaj fotoğrafın altında ekran dışında kalabilir: görünür yere kaydırılır.
     // (C-19 bozma turu 17.12.2026, O-1 ve O-2; test/arayuz/1_acilis_barkod_besin.js "okuma hatası")
-    if(!OKU.okundu&&!(BESIN_EKLE&&BESIN_EKLE.n===n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
+    if(!OKU.okundu&&!besinEkBagi(n)&&!BARKOD&&$("metin").value){$("metin").value="";$("sonuc").replaceChildren()}
     if(tekrar)durumEylem(m,t("ocr.tekrar"),function(){okuIste(0)});else{durumEylemKaldir();ST.textContent=m}
     durumGoster();
   }

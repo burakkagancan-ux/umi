@@ -4,7 +4,10 @@
    → barkoddan gelen Open Food Facts değerleri. "Tablonun fotoğrafını ekle": okunan tablo metni içerik metninin sonuna eklenir,
    aynı tarama güncellenir (kayıt ve geçmişle birlikte saklanır). Kayıtlı üründe gösterilen tablo kaynağıyla birlikte saklanır (kayıt.besin). */
 var BESIN_SOZ=null;    // besinSozluk(data/besin.json)
-var BESIN_EKLE=null;   // {taban: fotoğraftan önceki metin, n: fotoğrafın OKU.n'i (seçilince), t}
+/* Besin tablosu fotoğrafının isteği ve bağı: {n: fotoğrafın OKU.n'i (seçilene dek null), t: istek anı, yeniden: tablo yeniden çekiliyor,
+   taban: tablonun eklendiği metin (tablo İLK eklendiği anda kutudan alınır, istek anında değil: besinEkMetin), son: eklenmiş son metin,
+   not: içeriğin "okuma net değil" notu, onceki: yeni istek beklerken ekrandaki önceki tablo fotoğrafının bağı (besinFotoIste)} */
+var BESIN_EKLE=null;
 var BESIN_EKLE_SURE=5*60000;
 function besinYukle(){
   if(BESIN_SOZ)return Promise.resolve(BESIN_SOZ);
@@ -86,7 +89,7 @@ function besinKart(tx){
   }else if(G.neden==="birim"){
     d.appendChild(el("div","ln",t("besin.birim_sor")));
     var row=el("div","row");
-    ["g","ml"].forEach(function(b){var x=el("button","alt",t("besin.birim_"+b));x.type="button";x.onclick=function(){besinElleKaydet(tx,{b:K.k.b,lt:K.k.lt,birim:b});d.replaceWith(besinKart(tx))};row.appendChild(x)});
+    ["g","ml"].forEach(function(b){var x=el("button","alt",t("besin.birim_"+b));x.type="button";x.onclick=function(){besinElleKaydet(tx,{b:K.k.b,lt:K.k.lt,birim:b},besinFormTemiz(K,besinKokAn()));d.replaceWith(besinKart(tx))};row.appendChild(x)});   // değerler değişmez, yalnız birim eklenir: açıklık basıldığı andaki kökenden (kapalı kaydedilmiş değer kapalı kalır)
     d.appendChild(row);
   }
   if(K.istisna){   // A-08: renk gösterilmeyen ürün tipi, nedeni ve kaynağı
@@ -139,25 +142,41 @@ function besinIkonDugme(cls,ad,yol){
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+yol+'</svg>';
   b.setAttribute("aria-label",t(ad));b.title=t(ad);return b;
 }
-function besinFotoIste(tx,inp,yeniden){BESIN_EKLE={taban:tx,n:null,t:Date.now(),son:null,yeniden:!!yeniden};
-  if(typeof okuKokKat==="function")okuKokKat();   // taban artık kutunun tamamı: önceki tablo fotoğrafının kökeni içeriğe katılır (js/arayuz_sayfa.js)
+/* Ekrandaki fotoğraf da bir tablo fotoğrafıysa bağı saklanır (onceki): yeni istek beklerken ya da vazgeçilince o fotoğrafın yeniden okuması
+   yine tabloya yazılır (yoksa içerik sayılıp içerik metninin yerine geçiyordu). Tablonun ekleneceği metin burada saklanmaz: istek ile fotoğraf
+   arasında kutu başka bir okumayla değişebilir (çerçevenin süren okuması, bulunan barkod) ve istek anındaki kopya, eski ürünün metnini yeni
+   ürünün kökenine geri taşırdı (bağımsız inceleme 22.12.2026, kural 1). tx kullanılmaz; çağıranların imzası için durur. */
+function besinFotoIste(tx,inp,yeniden){
+  var E=BESIN_EKLE,onceki=!E?null:E.n==null?E.onceki||null:typeof OKU!=="undefined"&&E.n===OKU.n?E:null;
+  BESIN_EKLE={taban:null,n:null,t:Date.now(),son:null,yeniden:!!yeniden,onceki:onceki};   // köken burada değişmez: önceki tablonun kökeni, yeni tablo eklendiği anda içeriğe katılır (besinEkMetin)
   if(typeof fotoIste==="function")fotoIste(inp,{barkod:false,ipucu:t(yeniden?"besin.foto_yeniden":"besin.foto_ekle")});else $(inp).click()}   // uygulamada yerel tarayıcı/seçici (js/arayuz_sayfa.js)
 /* Fotoğraf seçildi (fotoSec, OKU.n arttıktan sonra): bekleyen istek bu fotoğrafa bağlanır; başka bir fotoğraf istek biter */
 function besinFotoSecildi(){
   if(!BESIN_EKLE)return;
-  if(BESIN_EKLE.n==null&&Date.now()-BESIN_EKLE.t<BESIN_EKLE_SURE)BESIN_EKLE.n=OKU.n;else BESIN_EKLE=null;
+  if(BESIN_EKLE.n==null&&Date.now()-BESIN_EKLE.t<BESIN_EKLE_SURE){BESIN_EKLE.n=OKU.n;BESIN_EKLE.onceki=null}else BESIN_EKLE=null;
 }
-/* Okunan metin tablo fotoğrafına aitse eklenmiş metin, değilse null. n: okunan fotoğrafın OKU.n'i */
+/* n numaralı fotoğrafın tablo bağı: kendisine bağlı istek ya da, yeni bir istek fotoğrafını beklerken, ekrandaki önceki tablo fotoğrafının bağı.
+   Bağı olan fotoğrafın metni hiçbir durumda içerik metninin yerine yazılmaz (fotoOku yaz). */
+function besinEkBagi(n){
+  var E=BESIN_EKLE;if(!E)return null;
+  if(E.n===n)return E;
+  return E.n==null&&E.onceki&&E.onceki.n===n?E.onceki:null;
+}
+/* Okunan metin tablo fotoğrafına aitse eklenmiş metin, değilse null. n: okunan fotoğrafın OKU.n'i. Taban, tablo ilk eklendiği anda KUTUDAKİ
+   metindir: kutu her zaman ekrandaki ürünün kökenine aittir, istek anındaki kopya olmayabilir. O anda kutuda duran önceki tablonun kökeni
+   içeriğe katılır ve kalıcılaşır (okuKokKat; istek anında değil burada: istek beklerken önceki tablo fotoğrafı yeniden okunmuş, istekten
+   vazgeçilmiş olabilir). Aynı fotoğraf yeniden okununca (çerçeve) taban aynı kalır: yeni tablo metni eskisinin yerine geçer. */
 function besinEkMetin(n,tx){
-  if(!BESIN_EKLE||BESIN_EKLE.n!==n||BESIN_EKLE.yeniden)return null;
-  var taban=BESIN_EKLE.taban.trim();return (taban?taban+"\n\n":"")+String(tx||"").trim();
+  var E=besinEkBagi(n);if(!E||E.yeniden)return null;
+  if(E.son==null){if(typeof okuKokKat==="function")okuKokKat();E.taban=$("metin").value}
+  var taban=String(E.taban||"").trim();return (taban?taban+"\n\n":"")+String(tx||"").trim();
 }
 /* Tablo metne eklendi (fotoOku yaz, kutu değişmeden önce): ekrandaki metin kayıtlı bir üründeyse kayıt yeni metne taşınır, tablosu
    ve özeti yenilenir (kayıt metne bağlıdır; yoksa "Kaydet" ikinci bir kayıt açardı). Çerçeve değişip tablo yeniden okununca son metinle
    bulunur. Barkodun ekranındaysa tablo barkoda da bağlanabilir (js/arayuz_barkod.js barkodBesinEk). */
-function besinEkUygula(ek){
-  if(!BESIN_EKLE)return;
-  var eski=[BESIN_EKLE.taban,BESIN_EKLE.son].filter(function(x){return x!=null});BESIN_EKLE.son=ek;
+function besinEkUygula(ek,n){
+  var E=besinEkBagi(n);if(!E)return;
+  var eski=[E.taban,E.son].filter(function(x){return x!=null});E.son=ek;
   if(typeof barkodBesinEk==="function")barkodBesinEk(eski,ek);
   if(typeof kayitLoad!=="function"||MODE!=="gida")return;
   var a=kayitLoad(),k=null;
@@ -170,14 +189,15 @@ function besinEkUygula(ek){
 }
 /* Tablonun yeniden çekilen fotoğrafı okundu: metin değişmez, okunan değerler düzeltme formunda onaya gelir (kaydedilince elle değer
    sayılır; barkoda ancak okuma doğrulanmışsa bağlanabilir: kok bu okumanın kökeni {s, c}, formla taşınır, besinFormTemiz).
-   Döner: null (bu fotoğraf tablo için değil) ya da durum mesajı. Çerçeve değişip yeniden okununca form yenilenir. */
+   Döner: null (bu fotoğraf tablo için değil) ya da durum mesajı. Çerçeve değişip yeniden okununca form yenilenir. Değerler o anda kutudaki
+   metne bağlanır (okuma sürerken metin düzeltildiyse düzeltilmiş metne); tablo için istenen fotoğrafın metni hiçbir durumda içeriğin yerine
+   yazılmaz: ekranda besin kartı yoksa (kutu boşaltıldı) okuma düşer. */
 function besinYenidenOku(n,tx,kok){
-  if(!BESIN_EKLE||BESIN_EKLE.n!==n||!BESIN_EKLE.yeniden)return null;
-  var taban=BESIN_EKLE.taban,kart=$("sonuc").querySelector(".res.besin");
-  if(!kart||$("metin").value.trim()!==taban.trim()){BESIN_EKLE=null;return null}
-  var k=BESIN_SOZ?besinAyristir(tx,BESIN_SOZ):null;
+  var E=besinEkBagi(n);if(!E||!E.yeniden)return null;
+  var metin=$("metin").value,kart=$("sonuc").querySelector(".res.besin");
+  var k=kart&&metin.trim()&&BESIN_SOZ?besinAyristir(tx,BESIN_SOZ):null;
   if(!k)return t("besin.foto_okunamadi");
-  closeSheet();besinForm(taban,{k:k,kaynak:"etiket",kok:kok||{s:true,c:true}},kart.querySelector("button"),kart,t("besin.yeniden_not"));
+  closeSheet();besinForm(metin,{k:k,kaynak:"etiket",kok:kok||{s:true,c:true}},kart.querySelector("button"),kart,t("besin.yeniden_not"));
   return t("besin.yeniden_okundu");
 }
 function besinEkMesaj(metin,msj){return BESIN_SOZ&&!besinAyristir(metin,BESIN_SOZ)?t("besin.foto_okunamadi"):msj}
@@ -189,12 +209,14 @@ function besinElleKaydet(tx,k,temiz){
   if(typeof barkodBesinKatki==="function"&&barkodEkranda(tx))barkodBesinKatki();   // düzeltilen tablo barkoda bağlanabilir
   return true;
 }
-/* Formdan kaydedilen değerler topluluk veritabanına katkıya açık mı (kural 1; okuma.md §6): ürünün okuma kökeni açık olmalı; form yeniden
-   çekilen tablodan açıldıysa o okuma doğrulanmış olmalı (K.kok); önceden kapalı kaydedilmiş değerler formda yeniden kaydedilince açılmaz
-   (yalnız doğrulanmış yeni okuma ya da "okunan değerlere dön" açar). Kayıt bu bilgiyle saklanır (besin_elle temiz): tür değişimi, ürün
-   kaydı, sonuca dönüş ya da aynı metnin sonradan başka yoldan ekrana gelmesi değerleri açmaz. */
-function besinFormTemiz(K,no){
-  if(typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()||no!==OKU.kok.no)return false;   // no: formun açıldığı köken (form açıkken ürün değiştiyse kapalı)
+/* Formdan (ya da kartın birim düğmesinden) kaydedilen değerler topluluk veritabanına katkıya açık mı (kural 1; okuma.md §6): ürünün okuma
+   kökeni değerler ekrana geldiğinde de (an.acik) kaydedilirken de açık ve aynı (an.no) olmalı; form yeniden çekilen tablodan açıldıysa o okuma
+   doğrulanmış olmalı (K.kok); önceden kapalı kaydedilmiş değerler yeniden kaydedilince açılmaz (yalnız doğrulanmış yeni okuma ya da "okunan
+   değerlere dön" açar). Kayıt bu bilgiyle saklanır (besin_elle temiz): tür değişimi, ürün kaydı, sonuca dönüş ya da aynı metnin sonradan
+   başka yoldan ekrana gelmesi kapalı kaydedilmiş değeri açmaz. */
+function besinKokAn(){var v=typeof OKU!=="undefined"&&OKU&&OKU.kok&&typeof okuDogrulanmadi==="function";return {no:v?OKU.kok.no:null,acik:v&&!okuDogrulanmadi()}}
+function besinFormTemiz(K,an){
+  if(!an||an.acik!==true||typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()||an.no!==OKU.kok.no)return false;   // an: değerlerin ekrana geldiği andaki köken (o sırada kapalıysa ya da ürün değiştiyse kapalı)
   if(K.kaynak==="elle"&&!K.temiz)return false;
   return !K.kok||okuKokAcik(K.kok.s,K.kok.c);
 }
@@ -203,7 +225,7 @@ function besinFormTemiz(K,no){
 function besinForm(tx,K,ret,kart,not){
   // Form açıkken sonuç yeniden çizilmiş olabilir (geç inen liste, bağlantı gelmesi): değer o anda ekrandaki kartta yenilenir
   function kartYenile(){var k=kart.isConnected?kart:$("metin").value.trim()===tx.trim()&&$("sonuc").querySelector(".res.besin");if(k)k.replaceWith(besinKart(tx))}
-  var body=el("div","kform bform"),b=K.k.b,lt=K.k.lt||{},inp={},kokNo=typeof OKU!=="undefined"&&OKU&&OKU.kok?OKU.kok.no:null;
+  var body=el("div","kform bform"),b=K.k.b,lt=K.k.lt||{},inp={},an=besinKokAn();
   if(not)body.appendChild(el("div","ln",not));
   body.appendChild(el("div","how",t("besin.form.not")));
   var bs=el("div","row brad"),birim=K.k.birim==="ml"?"ml":K.k.birim==="g"?"g":"";
@@ -229,7 +251,7 @@ function besinForm(tx,K,ret,kart,not){
     if(hata){msg.textContent=t("besin.form.gecersiz",{ad:t("besin.alan."+hata)});inp[hata].focus();return}
     if(!birim){msg.textContent=t("besin.form.birim_sec");return}
     if(BESIN_ALAN.every(function(a){return nb[a]==null})){msg.textContent=t("besin.form.bos");return}
-    if(!besinElleKaydet(tx,{b:nb,lt:nlt,birim:birim},besinFormTemiz(K,kokNo))){msg.textContent=t("kayit.form.yer_yok");return}
+    if(!besinElleKaydet(tx,{b:nb,lt:nlt,birim:birim},besinFormTemiz(K,an))){msg.textContent=t("kayit.form.yer_yok");return}
     closeSheet();kartYenile();
   };
   body.appendChild(go);body.appendChild(msg);

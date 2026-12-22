@@ -68,7 +68,13 @@ export function yerelYetenek(d){return {tarayici:!!d&&d.tarayici===true,secici:!
 export function yerelBozuk(r){return !!r&&r.saglam===false}
 /* isit() yanıtı: model kendini sınadı ve sağlam. Cihaz okuması ancak bu açık yanıttan sonra topluluk veritabanına katkıya açılır (yanıt yok,
    hata, eski kabuk, bozuk yanıt: kapalı; okuma yine çalışır). okuma.md §6 */
-export function yerelSaglam(r){return !!r&&r.saglam===true}
+export function yerelSaglam(r){
+  if(!r||r.saglam!==true)return false;
+  // Sayılar verildiyse onlar da tutmalı: sınama görüntüsü çizilemeyince kabuk "hüküm yok" anlamında saglam:true, beklenen:0 döner
+  // (uygulama/ios-kaynak/YerelOkuma.swift); sınanmamış model katkıyı açmaz
+  if(typeof r.beklenen==="number"&&(r.beklenen<=0||r.bulunan!==r.beklenen))return false;
+  return true;
+}
 
 /* Kırpma çerçevesi (x, y, w, h; görüntüye oranla 0–1) → eklentinin beklediği [x0, y0, x1, y1]; çerçeve bütün görüntüyse null (kirp gönderilmez) */
 export function yerelKirp(c){

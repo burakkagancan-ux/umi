@@ -38,6 +38,9 @@ ok(!yerelBozuk({saglam:true})&&!yerelBozuk({})&&!yerelBozuk(null)&&!yerelBozuk(u
 ok(yerelSaglam({saglam:true})===true&&yerelSaglam({saglam:true,bulunan:6,beklenen:6,ms:40})===true,'isit saglam:true → cihaz okuması katkıya açılır');
 ok(!yerelSaglam({saglam:false})&&!yerelSaglam({})&&!yerelSaglam(null)&&!yerelSaglam(undefined)&&!yerelSaglam({saglam:1})&&!yerelSaglam({saglam:'true'})&&!yerelSaglam('x')&&!yerelSaglam(true),'isit: saglam:true dışındaki yanıt katkıyı açmaz');
 ok([{saglam:true},{saglam:false},{},null,{saglam:1}].every(r=>!(yerelSaglam(r)&&yerelBozuk(r))),'isit: bir yanıt hem sağlam hem bozuk sayılmaz');
+// Sınama görüntüsü çizilemeyince kabuk "hüküm yok" anlamında saglam:true, beklenen:0 döner (YerelOkuma.swift): sınanmamış model katkıyı açmaz
+ok(!yerelSaglam({saglam:true,bulunan:0,beklenen:0,ms:0})&&!yerelSaglam({saglam:true,bulunan:4,beklenen:6})&&!yerelSaglam({saglam:true,beklenen:6})&&!yerelSaglam({saglam:true,bulunan:0,beklenen:-1}),'isit: sayılar verildiyse tutmalı (beklenen > 0 ve bulunan = beklenen); tutmuyorsa katkı açılmaz');
+ok(!yerelBozuk({saglam:true,bulunan:0,beklenen:0}),'isit: hüküm yok yanıtı cihaz okumasını kapatmaz (yalnız katkıyı açmaz)');
 
 // Kırpma çerçevesi → [x0,y0,x1,y1] (0–1); tam çerçeve ve bozuk değer null (kirp gönderilmez, fotoğrafın tamamı okunur)
 const yakin=(a,b)=>!!a&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);

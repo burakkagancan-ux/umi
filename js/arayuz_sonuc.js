@@ -261,9 +261,12 @@ $("metin").addEventListener("input",function(e){
   var yap=(e.inputType==="insertFromPaste"||YAPISTI)&&!!this.value.trim();YAPISTI=false;
   HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
   SONUC_KAYDIR=yap?Date.now():0;
-  if(!yap){RUN_T=setTimeout(run,600);return}
-  this.blur();ST.textContent="";run();
+  if(!yap){RUN_T=setTimeout(function(){RUN_T=null;run()},600);return}
+  RUN_T=null;this.blur();ST.textContent="";run();
 });
+/* Yazma beklemesindeki analiz hemen yapılır: ardından gelen iş (okunan tablo fotoğrafının metne eklenmesi, js/arayuz_sayfa.js fotoOku)
+   ekrandaki metnin sonucuyla, kaydıyla ve barkod bağıyla çalışsın */
+function runBekleyen(){if(RUN_T==null)return;clearTimeout(RUN_T);RUN_T=null;run()}
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
    "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */
