@@ -57,6 +57,14 @@ module.exports=async a=>{
     ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));const g=await nodeda(()=>giden(w,'/besin').length>0,yanit?1500:8000);
     ok(yanit?!g:g,m(yanit?'"Hayır" denen tablo /besin\'e gitti':'tablo içerikle birlikte gitmedi'));
   });
+  // B5. Tablo gönderimi hata aldı, tablo doğrulanmamış okumayla değişti: ekranda olmayan tablonun "Yeniden dene"si kalkar
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('B5 eski tablonun hatası '+guven+ek(izin),{izin,besin:[503,200],kopru:{metinOku:[oku(IC+'\n'+tablo(450),.95),oku(tablo(451),guven)]}},async(p,m,w)=>{
+    await icerik(p,'450 kcal',w);if(!izin){ok(await yazili(p,SORU),m('ön koşul: soru çıkmadı'));await kart(p,'Kaydet').first().click()}
+    ok(await yazili(p,/Besin tablosu gönderilemedi/),m('ön koşul: tablo hatası kartı çıkmadı'));dilim(w);await tabloYeniden(p,451);await formKaydet(p,451);
+    if(guven>.9){ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===451)),m('doğrulanmış yeni tablo gitmedi'));return}
+    const v=await dugmeVar(p,'Yeniden dene');ok(!v,m('eski tablonun "Yeniden dene" kartı duruyor'));if(v)await kart(p,'Yeniden dene').first().click();
+    ok(!await nodeda(()=>giden(w,'/besin').length>0,1500),m('/besin\'e gitti: '+giden(w,'/besin').map(kcal)));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
