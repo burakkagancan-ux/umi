@@ -200,11 +200,14 @@ module.exports=async a=>{
     await basligaGitti(p,m);ok(await p.evaluate(()=>!document.activeElement.matches('button.info')),m('odak öteki maddenin bilgi düğmesinde'));
   });
 
+  // Asılı tablo okuması boş bırakılır; bittiği son durum iletisinden okunur ("Okuma doğrulanıyor…" ara yazısı Google yedeği yanıtlanmadan da çıkar)
+  const bosBirak=async(p,m)=>{const son=()=>/besin değeri tablosu okunamadı/.test(document.getElementById('st').textContent);ok(!await p.evaluate(son),m('ön koşul: "okunamadı" iletisi okumadan önce de ekranda'));
+    await birak(p,'metinOku');ok(await gorulur(p,son,null,15000),m('ön koşul: boş okuma bitmedi'))};
   // G1. Boş dönen tablo okuması hiçbir bağı değiştirmez: kutu boşken dönse de sonradan yazılan içerik katkısı tablo fotoğrafının metnini taşımaz. İkiz: kutu boşaltılmadan
   for(const bos of [true,false])await durum('G1 '+(bos?'kutu boşken boş okuma':'ikiz kutu boşalmadı'),{google:[''],kopru:{metinOku:[oku(IC,.95),oku(KAMP,.95),asili(oku('',.95))]}},async(p,m,w)=>{
     const dolu=IC+'\n\n'+KAMP;await icerik(p,'palm',w);ok(await yazili(p,SORU),m('ön koşul: içerik sorusu yok'));await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Kampanya');
     ok(await kutu(p)===dolu&&await yazili(p,SORU),m('ön koşul: kutu içerik + kampanya değil ya da soru yok'));await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');if(bos)await bosalt(p);
-    await p.evaluate(()=>{window.__st=document.getElementById('st').textContent});await birak(p,'metinOku');ok(await gorulur(p,()=>{const s=document.getElementById('st').textContent;return s!==window.__st&&!/okunuyor/.test(s)},null,15000),m('ön koşul: boş okuma bitmedi'));
+    await bosBirak(p,m);
     ok((await kutu(p)).trim()===(bos?'':dolu),m('ön koşul: boş okuma kutudaki metni değiştirdi'));if(bos)await cizim(p,()=>gir(p,dolu));
     const s=await yazili(p,SORU);ok(s,m('içerik sorusu ekranda değil'));if(s)await soruKaydet(p,ICSORU);
     const git=await nodeda(()=>giden(w,'/urun').length>0,3000);if(git)await nodeda(()=>giden(w,'/urun').length>1,500);const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('içerik yalnız kendi metniyle bir kez gitmedi: '+JSON.stringify(g)));
