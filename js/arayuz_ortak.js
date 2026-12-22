@@ -131,6 +131,7 @@ function markaCiz(box){
 /* Liste yükleniyorsa boş. y._m: sonucun metni */
 function markaDoldur(y){
   var br=BRANDS?findBrands(y._m,BRANDS):[];y.textContent="";
+  if(y._m===$("metin").value)LASTBR=br;   // geç gelen liste: ekrandaki sonucun marka eşleşmesi de güncellenir
   if(br.length)y.appendChild(brandCard(br));
   else if(BRANDS_YOK)y.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
   return br.length;

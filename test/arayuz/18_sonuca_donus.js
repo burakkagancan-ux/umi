@@ -162,7 +162,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.goto(B+'ansiklopedi.html');ok(await p.isVisible('#sonucadon'),m('tanınmayan metinde "Sonuca dön" yok'));
     await p.goto(B+'ocr.html');await p.waitForSelector('#sonuc .bosmsg',{timeout:8000}).catch(()=>{});ok(await p.inputValue('#metin')===YOK,m('tanınmayan metin kayboldu'));
     await p.route('**/data/kozmetik*.json',r=>r.abort());await p.click('#m-koz');await yap(KOZ);
-    await p.waitForFunction(()=>document.getElementById('sonuc').textContent===t('koz.yuklenemedi'),null,{timeout:8000});
+    await p.waitForSelector('#sonuc .verieksik',{timeout:15000});   // inemeyen liste: "yüklenemedi" kartı (18_veri_eksik.js); yeniden denemeler ~3,5 sn sürer
     await p.goto(B+'yontem.html');await p.unrouteAll({behavior:'ignoreErrors'});ok(await p.isVisible('#sonucadon'),m('liste inmeyince metin kayboldu'));
   });
 };
