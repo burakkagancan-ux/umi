@@ -1,17 +1,21 @@
 // Capacitor köprüsü: JavaScript'te window.Capacitor.Plugins.YerelOku (js/yerel_oku.js ve js/arayuz_sayfa.js kullanır).
 //   durum()                            → {tarayici, secici, surum}
-//   tara({diller, yazi, barkod})       → {yol, kaynak, boyut, sure} | {barkod} | {iptal: true}      hata kodu: KAMERA_IZIN, TARAYICI_HATA
-//   sec({diller})                      → {yol, kaynak, boyut, sure} | {iptal: true}                 hata kodu: SECICI_HATA
+//   tara({diller, yazi, barkod})       → {yol, kaynak, boyut, sure} | {barkod} | {iptal: true}      hata kodu: KAMERA_IZIN, TARAYICI_HATA, GECICI
+//   sec({diller, yazi})                → {yol, kaynak, boyut, sure} | {iptal: true}                 hata kodu: SECICI_HATA, GECICI
 //   metinOku({kaynak, diller, kirp?})  → {text, boyut, kutu_surum: 1, kutu, guven, gecis, plan, sure, ilk}   hata kodu: KAYNAK_YOK, MESGUL
 //   metinOku({image: base64, diller})  → aynı biçim (sayfanın dosya girdisinden gelen fotoğraf)
 //   barkodOku({image | kaynak})        → {kodlar: [{deger, tur}]}
 //   isit({diller})                     → {saglam, bulunan, beklenen, ms}
 //   ayarlar()                          → uygulamanın Ayarlar sayfasını açar (kamera izni)
+// GECICI: bu seferlik hata (ekran meşgul, tek bozuk fotoğraf, inmeyen iCloud fotoğrafı): sayfa yolu kapatmaz, yeniden denenebilir.
+// *_HATA: yol bu cihazda çalışmıyor; sayfa oturum boyunca dosya girdisine döner.
 // Fotoğraf telefondan çıkmaz (ağ yok). Akış (belgeler/mimari/okuma.md §4):
 //   - tara/sec fotoğrafı alır almaz okumayı BAŞLATIR (sayfa önizlemeyi çizerken Vision çalışır) ve sayfaya bir "kaynak" belirteci döner;
 //     sayfanın metinOku({kaynak}) çağrısı o okumanın sonucunu alır. Fotoğraf base64 olarak sayfaya gidip geri gelmez.
 //   - Bütün Vision işleri tek sırada (kuyruk): Vision metin tanımayı zaten sıraya dizer; ayrıca bir iş takılırsa (22.12.2026'da Mac'te
 //     üç kez görüldü, okuma.md §5) sonraki çağrılar beklemez, MESGUL döner ve sayfa sunucu yoluna geçer.
+//   - Fotoğrafın hazırlığı (yön, küçültme, önizleme dosyası) ve tara/sec'in yanıtı ayrı sırada (dosyaKuyruk): Vision sırası doluyken
+//     (açılıştaki ısınma, takılmış iş) kamera ekranı ve galeri perdesi yine kapanır (bozma turu 22.12.2026).
 import AVFoundation
 import Capacitor
 import Foundation
@@ -25,15 +29,21 @@ import VisionKit
 public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
     public let identifier = "YerelOkuEklentisi"
     public let jsName = "YerelOku"
-    public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "durum", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "tara", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "sec", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "metinOku", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "barkodOku", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "isit", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "ayarlar", returnType: CAPPluginReturnPromise),
-    ]
+    public let pluginMethods: [CAPPluginMethod] = {
+        var l: [CAPPluginMethod] = [
+            CAPPluginMethod(name: "durum", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "tara", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "sec", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "metinOku", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "barkodOku", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "isit", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "ayarlar", returnType: CAPPluginReturnPromise),
+        ]
+        #if DEBUG
+        l.append(CAPPluginMethod(name: "denemeKaynak", returnType: CAPPluginReturnPromise))   // simülatör öz-sınaması; mağaza derlemesinde yok
+        #endif
+        return l
+    }()
 
     /// Elde tutulan son fotoğraf (kamera ya da galeri). Yalnız `kuyruk` içinde okunur ve yazılır.
     private final class Kaynak {
@@ -53,7 +63,7 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
     }
 
     private let kuyruk = DispatchQueue(label: "umi.yerel-oku", qos: .userInitiated)          // Vision: tek sıra
-    private let dosyaKuyruk = DispatchQueue(label: "umi.yerel-oku.dosya", qos: .userInitiated)   // önizleme dosyası: okumayla aynı anda
+    private let dosyaKuyruk = DispatchQueue(label: "umi.yerel-oku.dosya", qos: .userInitiated)   // fotoğrafın hazırlığı ve önizleme dosyası: okumayla aynı anda
     private var kaynak: Kaynak?              // yalnız kuyruk içinde
     private var isinma: [String: Any]?       // yalnız kuyruk içinde: ısınma ve sağlık denetimi oturumda bir kez
     private let kilit = NSLock()
@@ -61,17 +71,37 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
     private var sayac = 0                    // kilit ile
     private var secCagri: CAPPluginCall?     // yalnız ana iş parçacığında
     private var secDiller: [String] = []
+    private var secVazgec = "Cancel"         // perdedeki düğmenin yazısı: sayfa kendi dilinde gönderir (i18n ortak.vazgec)
     private var perde: UIView?
+    private var yuklemeBirak: (() -> Void)?  // süren galeri yüklemesini "Vazgeç" ile bırakır; yalnız ana iş parçacığında
     /// Bir Vision işi bu kadar süredir bitmediyse takılmış sayılır (ms): yeni okuma beklemeden MESGUL döner.
     private static let takilma = 6000.0
+    /// Galeriden seçilen fotoğrafın inmesi için süre sınırı (sn; iCloud'daki fotoğraf, ağ yavaş ya da yok). Seçildi; cihazda doğrulanmadı.
+    private static let yuklemeSure = 30.0
+
+    /// Galeri yüklemesinin durumu: yanıt tek kez verilir; süre sınırı ve "Vazgeç" yalnız indirme sürerken geçerlidir.
+    private final class Yukleme {
+        private let k = NSLock()
+        private var asama = 0   // 0: iniyor, 1: indi (hazırlanıyor), 2: yanıt verildi
+        /// İndirme bitti, hazırlığa geçilir. Yanıt çoktan verildiyse (süre doldu, vazgeçildi) yanlış.
+        func indi() -> Bool { k.lock(); defer { k.unlock() }; if asama != 0 { return false }; asama = 1; return true }
+        /// İndirme sürerken bırakma (süre sınırı, vazgeç). İndirme bittiyse yanlış: hazırlık kısa sürer, yanıt ondan gelir.
+        func birak() -> Bool { k.lock(); defer { k.unlock() }; if asama != 0 { return false }; asama = 2; return true }
+        /// Hazırlık bitti, yanıt verilir.
+        func bitti() -> Bool { k.lock(); defer { k.unlock() }; if asama != 1 { return false }; asama = 2; return true }
+    }
 
     override public func load() {
         // Önceki oturumdan kalan önizleme dosyaları
         dosyaKuyruk.async { try? FileManager.default.removeItem(at: YerelOkuEklentisi.onizlemeKlasor) }
-        // Bellek daralınca ya da uygulama arka plana geçince tam kare bırakılır (kırpma çalışma görüntüsünden sürer)
+        // Bellek daralınca ya da uygulama arka plana geçince tam kare bırakılır (kırpma çalışma görüntüsünden sürer); bellek uyarısında
+        // galeriden gelen özgün dosya da bırakılır
         for ad in [UIApplication.didReceiveMemoryWarningNotification, UIApplication.didEnterBackgroundNotification] {
             NotificationCenter.default.addObserver(forName: ad, object: nil, queue: nil) { [weak self] _ in
-                self?.kuyruk.async { self?.kaynak?.kare = nil }
+                self?.kuyruk.async {
+                    self?.kaynak?.kare = nil
+                    if ad == UIApplication.didReceiveMemoryWarningNotification { self?.kaynak?.veri = nil }
+                }
             }
         }
     }
@@ -117,10 +147,13 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
             kuyruk.async {
                 guard let k = self.kaynak, k.ad == ad else { call.reject("fotoğraf artık elde değil", "KAYNAK_YOK"); return }
                 if let kirp {
-                    // Kırpma: tam çözünürlükten kesilir (çalışma görüntüsünden değil), sonra çalışma boyuna indirilir
+                    // Kırpma: tam çözünürlükten kesilir (çalışma görüntüsünden değil), sonra çalışma boyuna indirilir.
+                    // Tam boy görüntünün açılması da bütçeden düşülür: toplam süre bütçeyi aşmasın.
+                    let t0 = YerelOkuma.simdi()
                     guard let parca = YerelOkuma.kirp(k.tam(), oran: kirp) else { call.reject("kırpma geçersiz", "KIRP_HATA"); return }
                     let im = YerelOkuma.sigdir(parca, enUzun: YerelOkuma.enUzun)
-                    call.resolve(self.calis { YerelOkuma.metin(im, diller: diller) })
+                    let butce = max(250, YerelOkuma.butceMs - (YerelOkuma.simdi() - t0))
+                    call.resolve(self.calis { YerelOkuma.metin(im, diller: diller, butceMs: butce) })
                     return
                 }
                 call.resolve(self.kaynakOku(k, diller, butce: YerelOkuma.butceMs))
@@ -155,25 +188,52 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
         let anahtar = diller.joined(separator: ",")
         if let r = k.sonuc[anahtar] { return r }
         let r = calis { YerelOkuma.metin(k.calisma, diller: diller, butceMs: butce) }
-        k.sonuc[anahtar] = r
+        if r["hata"] == nil { k.sonuc[anahtar] = r }   // Vision hata verdiyse saklanmaz: aynı fotoğrafta "Yeniden dene" yeniden okur
         return r
     }
 
-    /// Yeni fotoğraf: belirteç üretir, önizlemeyi yazıp `bitti`yi çağırır ve okumayı hemen başlatır. Yalnız kuyruk içinde.
+    /// Yeni fotoğraf: belirteç üretir, okumayı Vision sırasına koyar, önizlemeyi yazar ve sayfaya dönecek yanıtı verir (önizleme
+    /// yazılamadıysa nil). Yalnız `dosyaKuyruk` içinde çağrılır: Vision sırası doluyken de (açılıştaki ısınma, takılmış bir iş) çağrı
+    /// döner; sayfa o durumda metinOku'dan MESGUL alır ya da kendi süre sınırıyla sunucu yoluna geçer. (22.12.2026 bozma turu: hazırlık
+    /// Vision sırasındayken, ısınma sürerken çekilen fotoğrafta kamera ekranı donmuş karede kalıyor, Kapat çalışmıyordu.)
     /// `basla`: fotoğrafın istendiği an (deklanşör ya da seçim; ms): sayfaya dönen `sure` ve okuma bütçesi buradan sayılır.
-    private func yeniKaynak(calisma: CGImage, veri: Data?, kare: (CGImage, UInt32)?, diller: [String], basla: Double,
-                            bitti: @escaping ([String: Any]?) -> Void) {
+    private func yeniKaynak(calisma: CGImage, veri: Data?, kare: (CGImage, UInt32)?, diller: [String], basla: Double) -> [String: Any]? {
         kilit.lock(); sayac += 1; let ad = "k\(sayac)-\(UUID().uuidString.prefix(8))"; kilit.unlock()
-        let k = Kaynak(ad: ad, calisma: calisma, veri: veri, kare: kare)
-        kaynak = k
-        dosyaKuyruk.async {
-            guard let yol = YerelOkuEklentisi.onizlemeYaz(calisma, ad: ad) else { bitti(nil); return }
-            bitti(["yol": yol, "kaynak": ad, "boyut": [calisma.width, calisma.height], "sure": Int((YerelOkuma.simdi() - basla).rounded())])
+        // Sıra takılıysa okuma sıraya konmaz: fotoğraflar (kare başına onlarca MB) hiç koşmayacak işlerde birikmesin. Sayfa metinOku'dan
+        // MESGUL ya da KAYNAK_YOK alır ve önizleme dosyasıyla sunucu yoluna geçer.
+        if !takildi {
+            let k = Kaynak(ad: ad, calisma: calisma, veri: veri, kare: kare)
+            kuyruk.async {
+                self.kaynak = k
+                // Okuma bütçesi fotoğrafın istendiği andan sayılır: çekim, küçültme ve sırada bekleme uzun sürdüyse yakınlaştırma
+                // geçişlerine daha az süre kalır
+                let butce = max(250, min(YerelOkuma.butceMs, 900 - (YerelOkuma.simdi() - basla)))
+                _ = self.kaynakOku(k, diller, butce: butce)
+            }
         }
-        // Okuma bütçesi fotoğrafın istendiği andan sayılır: çekim ve küçültme uzun sürdüyse yakınlaştırma geçişlerine daha az süre kalır
-        let butce = max(250, min(YerelOkuma.butceMs, 900 - (YerelOkuma.simdi() - basla)))
-        _ = kaynakOku(k, diller, butce: butce)
+        guard let yol = YerelOkuEklentisi.onizlemeYaz(calisma, ad: ad) else { return nil }
+        return ["yol": yol, "kaynak": ad, "boyut": [calisma.width, calisma.height], "sure": Int((YerelOkuma.simdi() - basla).rounded())]
     }
+
+    #if DEBUG
+    /// Simülatör öz-sınaması (uygulama/test/simulator_test.sh): simülatörde kamera yoktur, sistem seçicisi de betikle sürülemez. Verilen
+    /// görüntü galeriden seçilmiş gibi aynı yoldan geçer (hazırlık → yeniKaynak → önizleme dosyası → sayfaya yanıt); sayfa onu
+    /// yerelFotoGeldi ile karşılar. Yalnız Debug derlemede (test/kabuk.js denetler).
+    @objc func denemeKaynak(_ call: CAPPluginCall) {
+        let diller = dilleriAl(call)
+        guard let b64 = call.getString("image"), let veri = Data(base64Encoded: b64, options: .ignoreUnknownCharacters) else {
+            call.reject("görüntü yok", "GORUNTU_HATA"); return
+        }
+        let basla = YerelOkuma.simdi()
+        dosyaKuyruk.async {
+            guard let calisma = YerelOkuma.goruntu(veri: veri, enUzun: YerelOkuma.enUzun),
+                  let r = self.yeniKaynak(calisma: calisma, veri: veri, kare: nil, diller: diller, basla: basla) else {
+                call.reject("fotoğraf açılamadı", "GECICI"); return
+            }
+            call.resolve(r)
+        }
+    }
+    #endif
 
     // MARK: kamera tarayıcısı
 
@@ -184,7 +244,7 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
         Task { @MainActor in
             guard #available(iOS 16.0, *), DataScannerViewController.isSupported else { call.reject("tarayıcı yok", "TARAYICI_HATA"); return }
             guard await YerelOkuEklentisi.kameraIzni() else { call.reject("kamera izni yok", "KAMERA_IZIN"); return }
-            guard let ev = self.bridge?.viewController, ev.presentedViewController == nil else { call.reject("ekran meşgul", "TARAYICI_HATA"); return }
+            guard let ev = self.bridge?.viewController, ev.presentedViewController == nil else { call.reject("ekran meşgul", "GECICI"); return }
             let t = UmiTarayici(yazi: yazi, barkodGoster: barkod)
             t.modalPresentationStyle = .fullScreen
             t.modalTransitionStyle = .crossDissolve
@@ -196,14 +256,14 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
                 case .izin: ekran.dismiss(animated: true); call.reject("kamera izni yok", "KAMERA_IZIN")
                 case .hata(let m): ekran.dismiss(animated: true); call.reject(m, "TARAYICI_HATA")
                 case .foto(let foto, let basildi):
-                    guard let cg = foto.cgImage else { ekran.dismiss(animated: true); call.reject("kare alınamadı", "TARAYICI_HATA"); return }
+                    guard let cg = foto.cgImage else { ekran.dismiss(animated: true); call.reject("kare alınamadı", "GECICI"); return }
                     let yon = YerelOkuEklentisi.exifYon(foto.imageOrientation)
-                    self.kuyruk.async {
+                    // Hazırlık dosya sırasında: Vision sırası doluyken de ekran kapanır ve çağrı döner (yeniKaynak)
+                    self.dosyaKuyruk.async {
                         let calisma = YerelOkuma.dik(cg, yon: yon, enUzun: YerelOkuma.enUzun)
-                        self.yeniKaynak(calisma: calisma, veri: nil, kare: (cg, yon), diller: diller, basla: basildi) { r in
-                            if let r { call.resolve(r) } else { call.reject("önizleme yazılamadı", "TARAYICI_HATA") }
-                            DispatchQueue.main.async { ekran.dismiss(animated: true) }
-                        }
+                        let r = self.yeniKaynak(calisma: calisma, veri: nil, kare: (cg, yon), diller: diller, basla: basildi)
+                        if let r { call.resolve(r) } else { call.reject("önizleme yazılamadı", "TARAYICI_HATA") }
+                        DispatchQueue.main.async { ekran.dismiss(animated: true) }
                     }
                 }
             }
@@ -240,9 +300,10 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
     @objc func sec(_ call: CAPPluginCall) {
         let diller = dilleriAl(call)
         Task { @MainActor in
-            guard self.secCagri == nil, let ev = self.bridge?.viewController, ev.presentedViewController == nil else {
-                call.reject("ekran meşgul", "SECICI_HATA"); return
+            guard self.secCagri == nil, self.yuklemeBirak == nil, let ev = self.bridge?.viewController, ev.presentedViewController == nil else {
+                call.reject("ekran meşgul", "GECICI"); return
             }
+            if let v = call.getObject("yazi")?["vazgec"] as? String, !v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { self.secVazgec = v }
             var ayar = PHPickerConfiguration()
             ayar.filter = .images
             ayar.selectionLimit = 1
@@ -262,28 +323,38 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
         secCagri = nil
         guard let saglayici = results.first?.itemProvider else { call.resolve(["iptal": true]); return }
         let diller = secDiller, basla = YerelOkuma.simdi()
-        bekleniyor(true)   // iCloud'daki fotoğraf inerken ekran boş kalmasın
-        saglayici.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] veri, _ in
-            guard let self else { return }
-            guard let veri else {
-                DispatchQueue.main.async { self.bekleniyor(false) }
-                call.reject("fotoğraf yüklenemedi", "SECICI_HATA"); return
-            }
-            self.kuyruk.async {
-                guard let calisma = YerelOkuma.goruntu(veri: veri, enUzun: YerelOkuma.enUzun) else {
-                    DispatchQueue.main.async { self.bekleniyor(false) }
-                    call.reject("fotoğraf açılamadı", "SECICI_HATA"); return
+        let durum = Yukleme()
+        bekleniyor(true)   // iCloud'daki fotoğraf inerken ekran boş kalmasın; perdede "Vazgeç" var
+        let ilerleme = saglayici.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] veri, _ in
+            guard let self, durum.indi() else { return }   // süre doldu ya da vazgeçildi: yanıt verildi
+            // Hazırlık dosya sırasında: Vision sırası doluyken de perde kalkar ve çağrı döner (yeniKaynak)
+            self.dosyaKuyruk.async {
+                var yanit: [String: Any]?, ileti = "fotoğraf yüklenemedi", kod = "GECICI"   // tek fotoğrafın hatası yolu kapatmaz
+                if let veri {
+                    if let calisma = YerelOkuma.goruntu(veri: veri, enUzun: YerelOkuma.enUzun) {
+                        // Bütçe yüklemeden sonra başlar: iCloud'dan inme süresi okuma süresi değildir
+                        yanit = self.yeniKaynak(calisma: calisma, veri: veri, kare: nil, diller: diller, basla: YerelOkuma.simdi())
+                        if yanit == nil { ileti = "önizleme yazılamadı"; kod = "SECICI_HATA" }
+                    } else { ileti = "fotoğraf açılamadı" }
                 }
-                // Bütçe yüklemeden sonra başlar: iCloud'dan inme süresi okuma süresi değildir
-                self.yeniKaynak(calisma: calisma, veri: veri, kare: nil, diller: diller, basla: YerelOkuma.simdi()) { r in
-                    DispatchQueue.main.async { self.bekleniyor(false) }
-                    if var r {
-                        r["sure"] = Int((YerelOkuma.simdi() - basla).rounded())
-                        call.resolve(r)
-                    } else { call.reject("önizleme yazılamadı", "SECICI_HATA") }
-                }
+                guard durum.bitti() else { return }
+                DispatchQueue.main.async { self.yuklemeBirak = nil; self.bekleniyor(false) }
+                if var r = yanit {
+                    r["sure"] = Int((YerelOkuma.simdi() - basla).rounded())
+                    call.resolve(r)
+                } else { call.reject(ileti, kod) }
             }
         }
+        // İndirme sürerken bırakma: perdedeki "Vazgeç" ya da süre sınırı (eskiden ağ yokken perde uygulamayı süresiz kilitliyordu)
+        let birak: (Bool) -> Void = { [weak self] vazgecildi in
+            guard durum.birak() else { return }
+            ilerleme.cancel()
+            self?.yuklemeBirak = nil
+            self?.bekleniyor(false)
+            if vazgecildi { call.resolve(["iptal": true]) } else { call.reject("fotoğraf yüklenemedi", "GECICI") }
+        }
+        yuklemeBirak = { birak(true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + YerelOkuEklentisi.yuklemeSure) { birak(false) }
     }
 
     /// Seçici aşağı çekilerek kapatılırsa (didFinishPicking gelmeyebilir) çağrı "iptal" ile kapanır.
@@ -293,21 +364,39 @@ public class YerelOkuEklentisi: CAPPlugin, CAPBridgedPlugin, PHPickerViewControl
         call.resolve(["iptal": true])
     }
 
-    /// Fotoğraf yüklenirken web görünümünün üstünde dönen gösterge; çeyrek saniyeden kısa süren yüklemede hiç görünmez.
-    /// Yalnız ana iş parçacığından çağrılır.
+    /// Fotoğraf yüklenirken web görünümünün üstünde dönen gösterge ve "Vazgeç" düğmesi; çeyrek saniyeden kısa süren yüklemede hiç
+    /// görünmez. Yalnız ana iş parçacığından çağrılır.
     private func bekleniyor(_ ac: Bool) {
         if !ac { perde?.removeFromSuperview(); perde = nil; return }
         guard perde == nil, let v = bridge?.viewController?.view else { return }
         let p = UIView(frame: v.bounds)
         p.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        p.backgroundColor = UIColor.black.withAlphaComponent(0.25)
+        p.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         p.alpha = 0
+        p.accessibilityViewIsModal = true   // ekran okuyucu perdenin arkasındaki sayfaya geçmesin
         let d = UIActivityIndicatorView(style: .large)
         d.color = .white
-        d.center = CGPoint(x: p.bounds.midX, y: p.bounds.midY)
-        d.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
         d.startAnimating()
-        p.addSubview(d)
+        var b = UIButton.Configuration.filled()
+        b.title = secVazgec
+        b.baseBackgroundColor = UIColor.black.withAlphaComponent(0.7)
+        b.baseForegroundColor = .white
+        b.cornerStyle = .capsule
+        b.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 22, bottom: 12, trailing: 22)
+        let dugme = UIButton(configuration: b, primaryAction: UIAction { [weak self] _ in self?.yuklemeBirak?() })
+        dugme.titleLabel?.adjustsFontForContentSizeCategory = true
+        let yigin = UIStackView(arrangedSubviews: [d, dugme])
+        yigin.axis = .vertical
+        yigin.alignment = .center
+        yigin.spacing = 20
+        yigin.translatesAutoresizingMaskIntoConstraints = false
+        p.addSubview(yigin)
+        NSLayoutConstraint.activate([
+            yigin.centerXAnchor.constraint(equalTo: p.centerXAnchor), yigin.centerYAnchor.constraint(equalTo: p.centerYAnchor),
+            yigin.leadingAnchor.constraint(greaterThanOrEqualTo: p.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            yigin.trailingAnchor.constraint(lessThanOrEqualTo: p.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            dugme.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+        ])
         v.addSubview(p)
         perde = p
         UIView.animate(withDuration: 0.2, delay: 0.25, options: [.allowUserInteraction]) { p.alpha = 1 }

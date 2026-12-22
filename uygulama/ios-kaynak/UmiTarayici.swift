@@ -1,7 +1,7 @@
 // Uygulama içi tarayıcı (C-21, belgeler/mimari/okuma.md §4 ve §6): sistem kamerası sayfası yerine tek ekran.
 //   - İçerik listesi: deklanşöre basılır; fotoğraf "Fotoğrafı Kullan" adımı olmadan köprüye verilir, telefonda okunur (YerelOkuEklentisi.tara).
-//   - Barkod: görüş alanına girince altta "Ürünü aç" düğmesi çıkar; kendiliğinden kapanmaz (içerik listesinin yanında basılı barkod,
-//     listeyi çekmek isteyeni barkod yoluna sürüklemesin).
+//   - Barkod: görüş alanına girince altta "Ürünü aç" düğmesi çıkar; ekran kendiliğinden kapanmaz (içerik listesinin yanında basılı barkod,
+//     listeyi çekmek isteyeni barkod yoluna sürüklemesin). Barkod görüş alanından çıkınca düğme kısa süre sonra kalkar.
 // Kamera, odak, yön ve iki parmakla yakınlaştırma Apple'ın DataScannerViewController'ındadır (iOS 16+); burada yalnız üstündeki düğmeler
 // ve akış var. Simülatörde kamera yoktur (isSupported yanlış): köprünün durum() yanıtı tarayici: false olur, sayfa dosya girdisini
 // kullanır (js/arayuz_sayfa.js).
@@ -46,6 +46,10 @@ final class UmiTarayici: UIViewController, DataScannerViewControllerDelegate {
     private var bildirildi = false
     private var cekiliyor = false
     private var barkodKod: String?
+    private var barkodSil: DispatchWorkItem?
+    /// Barkod görüş alanından çıktıktan sonra düğmenin kalma süresi (sn): kamera oynarken yanıp sönmesin, parmak düğmeye yetişsin; ama
+    /// barkodu görünmeyen başka ürüne dönülünce eski ürünü açmasın. Seçildi; cihazda doğrulanmadı.
+    private static let barkodKalma = 3.0
 
     private let cekDugme = UIButton(type: .custom)
     private let kapatDugme = UIButton(type: .system)
@@ -82,6 +86,14 @@ final class UmiTarayici: UIViewController, DataScannerViewControllerDelegate {
         view.addSubview(tarayici.view)
         tarayici.didMove(toParent: self)
         duzenKur()
+        NotificationCenter.default.addObserver(self, selector: #selector(etkinOldu), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    /// Arka plandan dönüldü: tarama durmuşsa yeniden başlar; fener arka planda söner, düğmesi de öyle görünür.
+    @objc private func etkinOldu() {
+        isikGoster(AVCaptureDevice.default(for: .video)?.torchMode == .on)
+        guard viewIfLoaded?.window != nil, !bildirildi, !cekiliyor, !tarayici.isScanning else { return }
+        try? tarayici.startScanning()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -253,6 +265,7 @@ final class UmiTarayici: UIViewController, DataScannerViewControllerDelegate {
         let basildi = YerelOkuma.simdi()
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         cekDugme.isEnabled = false
+        barkodSil?.cancel(); barkodSil = nil
         barkodDugme.isHidden = true
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -277,16 +290,20 @@ final class UmiTarayici: UIViewController, DataScannerViewControllerDelegate {
 
     func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { barkodBak(allItems) }
     func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { barkodBak(allItems) }
+    func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) { barkodBak(allItems) }
 
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
         if case .cameraRestricted = error { bildir(.izin) } else { bildir(.hata("kamera kullanılamıyor")) }
     }
 
     /// Görüş alanındaki ilk geçerli barkod (yalnız rakam, 8–14 hane; js/yerel_oku.js yerelBarkod ile aynı ölçüt) düğmede gösterilir.
+    /// Geçerli barkod kalmadıysa düğme `barkodKalma` sonra kalkar: birinci ürünün barkodu görüldükten sonra barkodu görünmeyen ikinci
+    /// ürüne dönülünce düğme birinci ürünü açıyordu (bozma turu 22.12.2026).
     private func barkodBak(_ ogeler: [RecognizedItem]) {
         guard barkodGoster, !cekiliyor, !bildirildi else { return }
         for o in ogeler {
             guard case .barcode(let b) = o, let kod = b.payloadStringValue, UmiTarayici.barkodGecerli(kod) else { continue }
+            barkodSil?.cancel(); barkodSil = nil
             if kod != barkodKod {
                 barkodKod = kod
                 var c = barkodDugme.configuration
@@ -299,6 +316,15 @@ final class UmiTarayici: UIViewController, DataScannerViewControllerDelegate {
             }
             return
         }
+        guard barkodKod != nil, barkodSil == nil else { return }
+        let sil = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.barkodSil = nil
+            self.barkodKod = nil
+            self.barkodDugme.isHidden = true
+        }
+        barkodSil = sil
+        DispatchQueue.main.asyncAfter(deadline: .now() + UmiTarayici.barkodKalma, execute: sil)
     }
 
     static func barkodGecerli(_ s: String) -> Bool {

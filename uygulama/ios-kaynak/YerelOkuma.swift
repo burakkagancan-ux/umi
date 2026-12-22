@@ -5,13 +5,13 @@
 // Okuma düzeni (22.12.2026 ölçümü, okuma.md §5; 100 gerçek Türkçe etiket, Mac):
 //   1. Bütün fotoğraf "accurate" düzeyde, dil düzeltmesi açık okunur; kutular ve güven bu okumadan. Bu geçiş her zaman yapılır.
 //   2. Uzun kenar boyunca %20 binen iki yarım ayrıca okunur; bütün okumada olmayan satırlar metnin sonuna eklenir (küçük yazı).
-//      Ölçümde 3 geçiş, eski 2x2 düzeninin 5 geçişiyle aynı düzeyde bulgu kaçırdı (23–25'e karşı 23; 212 bulguda), fazla uyarı 10'dan 6'ya
-//      indi, süre ortancası 410'dan 318 ms'ye düştü.
+//      Ölçümde 3 geçiş, eski 2x2 düzeninin 5 geçişiyle aynı sayıda bulgu kaçırdı (Umi analizinde 23'e 23; 212 bulguda), fazla uyarı
+//      10'dan 5'e indi, süre ortancası 410'dan 372 ms'ye düştü (okuma.md §6; ham çıktı olc_duzen.txt).
 //   3. Zaman bütçesi (butceMs): bir yarım, ancak o ana dek geçen süre + geçiş ortalaması bütçeyi aşmıyorsa başlatılır. Yavaş telefonda
 //      okuma tek geçişle biter; hızlı telefonda üçü de koşar. Kaç geçiş yapıldığı yanıtta (gecis) döner.
 //   - "otomatik dil" kullanılmaz (17.12.2026 ölçümünde bir fotoğrafta takıldı). Geçişler sırayla koşar: Vision metin tanımayı kendi içinde
 //     tek kuyruğa dizer, aynı anda verilen istekler hız kazandırmaz (22.12.2026'da dispatch_apply ile verilenler kilitlendi).
-// Çıktı Worker'ın yanıt biçimidir: {text, boyut, kutu_surum: 1, kutu, guven} + {gecis, plan, sure, ilk};
+// Çıktı Worker'ın yanıt biçimidir: {text, boyut, kutu_surum: 1, kutu, guven} + {gecis, plan, sure, ilk}; Vision hata verdiyse ayrıca {hata: true};
 //   kutu: [sözcük, x0,y0,x1,y1,x2,y2,x3,y3, blok, satır_sonu] (worker/src/index.js visionKutular ile aynı sıra: sol üstten saat yönünde, piksel).
 //   js/besin.js ve js/foto.js bu biçimi okur. guven: satır güveni × harf sayısı toplamı / toplam harf (0–1); karar js/yerel_oku.js'te.
 import CoreGraphics
@@ -143,7 +143,8 @@ enum YerelOkuma {
         let W = Double(im.width), H = Double(im.height)
         var plan = parcalar(im.width, im.height)
         guard let istek = oku(im, dl) else {
-            return ["text": "", "boyut": [Int(W), Int(H)], "kutu_surum": 1, "kutu": [[Any]](), "guven": 0.0,
+            // Vision hata verdi: boş metin (sayfa sunucu yoluna geçer); `hata` ile işaretlenir ki sonuç saklanmasın (YerelOkuEklentisi.kaynakOku)
+            return ["text": "", "boyut": [Int(W), Int(H)], "kutu_surum": 1, "kutu": [[Any]](), "guven": 0.0, "hata": true,
                     "gecis": 1, "plan": 1 + plan.count, "sure": Int((saat() - t0).rounded()), "ilk": Int((saat() - t0).rounded())]
         }
         var satir: [String] = [], kutu: [[Any]] = []

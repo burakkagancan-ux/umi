@@ -1,10 +1,12 @@
-// iOS kabuğuna (Capacitor) bağlı iki klasik betik kapısı. Çalıştır: node test/kabuk.js
+// iOS kabuğuna (Capacitor) bağlı kapılar: iki klasik betik kapısı ve Swift'teki öz-sınama kapısı. Çalıştır: node test/kabuk.js
 //  1. js/magaza.js yerelTest(): test bayrakları (?magaza=sahte, ?ornek=1) yalnız yerel geliştirme sunucusunda (http/https + localhost)
 //     geçerli. Uygulamanın adresi de capacitor://localhost'tur; orada kapalı olmalı (denetim IOS-07: mağaza derlemesinde sahte mağaza
 //     bayrağıyla ücretsiz Premium açılabiliyordu).
 //  2. js/tema.js: elle seçilen tema durum çubuğuna (saat, pil) bildirilir (denetim IOS-06: telefon açık temadayken uygulamada Koyu
 //     seçilince koyu zeminde koyu yazı kalıyordu). Capacitor çekirdeğinin SystemBars eklentisi: DARK = koyu zemin/açık yazı,
 //     LIGHT = açık zemin/koyu yazı, DEFAULT = telefona göre. Web'de (Capacitor yok ya da yerel değil) çağrı yapılmaz, sayfa kırılmaz.
+//  3. Swift (uygulama/ios-kaynak): simülatör öz-sınamasının kapıları (-yerelDeneme, -faIzinDeneme argümanları, köprünün denemeKaynak
+//     yöntemi) yalnız Debug derlemede vardır (#if DEBUG); mağaza derlemesine sızarsa sayfadaki herhangi bir betik köprüye görüntü verebilir.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 let fail=0,n=0;const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA',m)}};
 const J=f=>fs.readFileSync(path.join(__dirname,'..','js',f),'utf8');
@@ -93,6 +95,35 @@ t=tema({tema:'koyu'},()=>({isNativePlatform:()=>true,Plugins:{}}),false);
 ok(!t.hata&&t.kok.oz['data-tema']==='koyu','eklenti kayıtlı değilse (eski kabuk) tema yine uygulanır');
 t=tema({tema:'koyu'},()=>({isNativePlatform(){throw new Error('x')}}),false);
 ok(!t.hata&&t.kok.oz['data-tema']==='koyu','köprü hata verirse tema yine uygulanır');
+
+// ---- 3. Swift: öz-sınama kapıları yalnız #if DEBUG içinde
+// Sözün, yorum olmayan satırlarda #if DEBUG ... (#else | #endif) dışında geçtiği satır numaraları; ic: içeride geçtiği satır sayısı
+function debugDisi(kaynak,soz){
+  const yigin=[],dis=[];let ic=0;
+  kaynak.split('\n').forEach((l,i)=>{
+    const s=l.trim();
+    if(/^#if\b/.test(s)){yigin.push(/^#if\s+DEBUG\s*(\/\/.*)?$/.test(s));return}
+    if(/^#(else|elseif)\b/.test(s)){if(yigin.length)yigin[yigin.length-1]=false;return}
+    if(/^#endif\b/.test(s)){yigin.pop();return}
+    if(s.startsWith('//')||!l.includes(soz))return;
+    if(yigin.some(Boolean))ic++;else dis.push(i+1);
+  });
+  return {dis,ic};
+}
+const SW=f=>fs.readFileSync(path.join(__dirname,'..','uygulama','ios-kaynak',f),'utf8');
+let d=debugDisi('a\n#if DEBUG\nlet x = "-deneme"\n#endif\nb','-deneme');
+ok(d.dis.length===0&&d.ic===1,'denetim: #if DEBUG içindeki söz içeride sayılır '+JSON.stringify(d));
+d=debugDisi('#if DEBUG\nx\n#else\nlet x = "-deneme"\n#endif','-deneme');
+ok(d.dis.length===1&&d.dis[0]===4,'denetim: #else kolundaki söz dışarıda sayılır '+JSON.stringify(d));
+d=debugDisi('#if DEBUG\n#if os(iOS)\nx\n#endif\nlet x = "-deneme"\n#endif\nlet y = "-deneme"\n// "-deneme"','-deneme');
+ok(d.ic===1&&d.dis.length===1&&d.dis[0]===7,'denetim: iç içe #if, dışarıdaki söz ve yorum satırı ayrılır '+JSON.stringify(d));
+[['UmiViewController.swift','-yerelDeneme',1],['UmiViewController.swift','-faIzinDeneme',1],['UmiViewController.swift','static let deneme',1],
+ ['YerelOkuEklentisi.swift','denemeKaynak',2]].forEach(([dosya,soz,enAz])=>{
+  const r=debugDisi(SW(dosya),soz);
+  ok(r.dis.length===0,dosya+': "'+soz+'" #if DEBUG dışında (satır '+r.dis.join(', ')+'): mağaza derlemesine girer');
+  ok(r.ic>=enAz,dosya+': "'+soz+'" #if DEBUG içinde en az '+enAz+' kez bekleniyordu, bulunan '+r.ic+' (denetim boşa dönmesin)');
+});
+
 setTimeout(()=>{
   ok(yakalanmayan===0,'reddeden setStyle yakalanmamış söz bırakmaz ('+yakalanmayan+')');
   process.removeListener('unhandledRejection',say);
