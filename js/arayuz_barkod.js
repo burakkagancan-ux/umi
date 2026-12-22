@@ -238,7 +238,7 @@ function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_
 function barkodSakla(tx){
   var B=BARKOD,b=null;
   if(barkodEkranda(tx))b=Object.assign({},B,{katki:!!B.katki&&!B.soru&&!B.uygunDegil,soru:null,besinSoru:null,uygunDegil:null,kart:false});
-  if(!b&&tx.trim()!==BARKOD_FOTO_METIN)return null;
+  if(!b&&tx.trim()!==BARKOD_FOTO_METIN&&!barkodSupheli()&&!(typeof OKU!=="undefined"&&OKU.not))return null;   // tablosu eklenmiş okuma: not ve işaret kaybolmasın
   return Object.assign({b:b,foto:BARKOD_FOTO_METIN},typeof okuSakla==="function"?okuSakla():{});
 }
 function barkodGeriYukle(o){

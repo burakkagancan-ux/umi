@@ -228,4 +228,10 @@ module.exports=async({br,B,opt,ok})=>{
     const s=await oku1(p,()=>document.activeElement.id+'|'+(document.getElementById('st').offsetHeight>0));K.ac();ok(s==='st|true',m('odak kayboldu: '+s));
   })}
 
+  // 16. Barkodsuz orta güvenli okumaya tablo eklendi, sonuca dönüldü: "okuma net değil" notu durur
+  await durum('16',{kopru:{tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.65),oku(TABLO,.95)]}},async(p,m,w,hazir)=>{
+    await p.evaluate(()=>fotoIste('foto'));await p.waitForSelector('#sonuc .okunot');await adim.tablo(p);await p.waitForSelector('#sonuc .okunot');await adim['dönüş'](p,hazir);
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'|'+okuDogrulanmadi())==='1|true',m('not ya da işaret dönüşte kayboldu'));
+  });
+
 };
