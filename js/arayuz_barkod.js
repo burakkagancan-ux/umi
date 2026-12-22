@@ -108,7 +108,14 @@ function barkodIsle(ham,ops){
   // Ölçüm (C-20/C-21): sonuç ekrana çizildikten sonra; yerini yeni okutma alan arama sayılmaz. Okutma olmayan açılış (Topluluk "Bu ürün
   // elimde": ops.olcum false) sayılmaz; bulunamadıysa ve bir kaynak yanıt vermediyse (ağ hatası, zaman aşımı) "bulunamadı" denemez, sayılmaz
   barkodAra(kod,iz).then(function(r){if(no!==BARKOD_ISTEK)return;BARKOD_SUREN=null;var var_=!!(r&&!r.icerikYok);if(var_)barkodGoster(kod,r);else barkodYok(kod,r,!!iz.hata);
-    if(olc&&(var_||!iz.hata)){olcumSure("b",t0);olcumBarkodUlke(var_)}});
+    if(olc&&(var_||!iz.hata)){olcumSure("b",t0);olcumBarkodUlke(var_)}
+  }).catch(function(e){   // beklenmeyen hata: "aranıyor" ve kapalı düğme kalmaz, kart yeniden denemeyi sunar; çizilmiş sonuç silinmez
+    if(typeof console!=="undefined")console.error(e);
+    if(no!==BARKOD_ISTEK)return;
+    barkodBirak();
+    if(BARKOD&&BARKOD.kod===kod&&BARKOD.r&&barkodEkranda($("metin").value)&&$("sonuc").querySelector(".resbar"))return;
+    barkodYok(kod,null,true);
+  });
 }
 /* Ürünü tanımlamayan barkod (C-10; tür js/barkod.js barkodKisitli): açıklama kartı. Barkod unutulur (BARKOD yok, bekleyen kayıt silinir),
    Worker'a hiçbir istek gitmez. Mağaza içi barkodda kartın fotoğraf düğmeleri olağan taramayı başlatır, fotoğraf bu barkodla eşleşmez.
@@ -307,7 +314,7 @@ function barkodEslestir(ham,tx,kart){
   var B=BARKOD={kod:kod,r:null,ad:"",metin:null,t:Date.now(),foto:true,katki:false,sonradan:true};
   if(kart)kart.remove();
   ST.textContent=t("barkod.araniyor",{kod:kod});
-  barkodAra(kod).then(function(r){
+  barkodAra(kod).catch(function(e){if(typeof console!=="undefined")console.error(e);return null}).then(function(r){   // ad bulunamasa da eşleşme sürer
     if(B!==BARKOD)return;
     B.ad=r?barkodAd(r):"";B.kat=r&&r.kat||[];
     // A-08: besin kartı barkoddan önce çizildi; ürün tipi kategoriden bilinince kart yeniden çizilir

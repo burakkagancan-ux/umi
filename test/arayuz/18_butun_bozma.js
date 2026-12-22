@@ -199,4 +199,18 @@ module.exports=async({br,B,opt,ok})=>{
       ok(s===METIN+'|false',m('geç yanıt ekranı ezdi: '+s));
     })}
 
+  // 13. Arama beklenmedik biçimde düştü: "aranıyor" ve kapalı düğme kalmaz, kart yeniden denemeyi sunar
+  for(const [ad,boz] of [['arama',()=>{barkodAra=()=>Promise.reject(new Error('/503/ deneme'))}],
+    ['gösterim',()=>{barkodAra=()=>Promise.resolve({kod:'x',kaynak:'urun',tur:'gida',metin:{tr:'İçindekiler: su'}});barkodGoster=()=>{throw new Error('/503/ deneme')}}]])
+    await durum('13 '+ad,{urun:[HATA],off:[HATA]},async(p,m)=>{
+      await ara(p);await p.evaluate(boz);await dugme(p,'Yeniden dene').click();
+      const s=await oku1(p,()=>document.getElementById('st').textContent+'|'+[...document.querySelectorAll('#sonuc .bkaynak button')].filter(b=>b.textContent==='Yeniden dene'&&!b.disabled).length);
+      ok(/aranamadı/.test(s)&&s.endsWith('|1'),m('arama takılı kaldı: '+s));
+    });
+  await durum('13 eşleştirme',{kopru:{tara:[foto(1)],metinOku:[oku(IC,.95)]}},async(p,m)=>{
+    await fotoCek(p);await p.evaluate(()=>{barkodAra=()=>Promise.reject(new Error('/503/ deneme'))});
+    await p.click('#sonuc .beslestir button');await p.locator('form.belle input').fill(KOD);await p.locator('form.belle button').click();
+    ok(!/aranıyor/.test(await oku1(p,()=>document.getElementById('st').textContent)),m('"aranıyor" kaldı'));ok(await katkiSoru(p),m('eşleşme tamamlanmadı'));
+  });
+
 };
