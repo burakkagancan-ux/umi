@@ -84,6 +84,16 @@ module.exports=async a=>{
   // B8. Modelin sınaması hiç sözcük aramadıysa (beklenen 0) ya da eksik bulduysa olumlu sayılmaz
   for(const [v,acilir] of [[{saglam:true,bulunan:0,beklenen:0,ms:0}],[{saglam:true,bulunan:4,beklenen:6}],[{saglam:true,bulunan:6,beklenen:6},true],[{saglam:true},true]])
     for(const izin of IZIN)await durum('B8 '+JSON.stringify(v)+ek(izin),{izin,kopru:{isit:[{ver:v}],metinOku:[oku(IC,.95)]}},async(p,m,w)=>{await icerik(p,'palm',w);return acilir?acik(p,m,w,izin):kapali(p,m,w)});
+  // B9. Tablo okunurken içerik elle düzeltildi, yazma beklemesi dolmadan okuma bitti: düzeltme silinmez, katkıya düzeltilmiş metin gider
+  for(const izin of IZIN)await durum('B9 okunurken düzeltme'+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(izin?await nodeda(()=>giden(w,'/urun').length===1):await yazili(p,URUNSORU),m('ön koşul: içerik katkıya açılmadı'));
+    await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');
+    await p.evaluate(()=>{const e=document.getElementById('metin');e.value=e.value.replace('palm','palmm');e.dispatchEvent(new InputEvent('input',{inputType:'insertText'}));__birak.metinOku()});
+    await okunan(p,'450 kcal');ok(/palmm/.test(await kutu(p)),m('tablo okuması elle düzeltmeyi sildi'));
+    if(izin){ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('tablo katkıya gitmedi'));return}   // içerik düzeltmeden önce gitti
+    if(!await acik(p,m,w,izin))return;const g=giden(w,'/urun')[0].govde.metin;
+    ok(/palmm/.test(g)&&!/kcal/.test(g),m('giden içerik düzeltilmiş metin değil: '+g.slice(0,120)));ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('tablo katkıya gitmedi'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
