@@ -34,6 +34,8 @@ module.exports=async({br,B,opt,ok})=>{
     const hazir=()=>p.waitForFunction(k=>typeof IDX!=='undefined'&&!!IDX&&!document.getElementById('m-koz').disabled&&(!k||!!YEREL.yetenek),!!o.kopru,{timeout:20000});
     try{await p.goto(B+'ocr.html');await hazir();await fn(p,m=>ad+': '+m,w,hazir);ok(!errs.filter(e=>!/503/.test(e)).length,ad+': sayfa hatası: '+errs.join(' | '))}
     catch(e){ok(false,ad+' durdu: '+e.message.split('\n')[0])}finally{await ctx.close()}};
+  // Node tarafındaki koşul gerçekleşene dek yoklanır (yerlesince aynı değeri iki kez görünce döner: henüz olmamış olayı "olmadı" sayar)
+  const olunca=async(f,ms)=>{const son=Date.now()+(ms||8000);while(!f()){if(Date.now()>son)return false;await new Promise(r=>setTimeout(r,40))}return true};
   const oku1=(p,f,ms)=>yerlesince(()=>p.evaluate(f),ms||4000,400);
   const ara=async p=>{await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForSelector('#sonuc .bkaynak button')};
   const dugme=(p,ad)=>p.locator('#sonuc .bkaynak').getByRole('button',{name:ad,exact:true});
@@ -122,8 +124,9 @@ module.exports=async({br,B,opt,ok})=>{
   // 7. "Yeniden dene" klavyeyle basıldı: kart yeniden çizilince odak sayfanın başına düşmez, durum satırındadır
   await durum('7',{urun:[HATA],off:[HATA]},async(p,m,w)=>{
     await ara(p);await dugme(p,'Yeniden dene').focus();await p.keyboard.press('Enter');
+    // Arama sürerken düğme kapalıdır ve değer sabit durur: önce aramanın bittiği beklenir
+    ok(await olunca(()=>w.urun===2),m('yeniden aranmadı'));await p.waitForFunction(()=>!!document.querySelector('#sonuc .bkaynak button')&&!document.querySelector('#sonuc button:disabled'));
     ok(await oku1(p,()=>document.activeElement.id+'|'+!!document.querySelector('#sonuc button:disabled'))==='st|false',m('odak kayboldu'));
-    ok(w.urun===2,m('yeniden aranmadı'));
   });
 
   // 8. Askıda sayılan tarayıcının geç fotoğrafı, arada yapıştırılan metni ve sonucunu ezmez
@@ -166,7 +169,7 @@ module.exports=async({br,B,opt,ok})=>{
       if(ad[0]==='b')await fotoCek(p);else{await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p)}
       await yol(p,hazir);w.posts.length=0;await kayitAcUI(p,'Ürün A',IC);await eslestir(p);
       if(guven<.9)return katkisiz(p,m,w,izin);
-      ok(await yerlesince(()=>w.posts.includes('/urun'),4000,300),m('kontrol: doğrulanmış okuma katkıya gitmedi '+w.posts));
+      ok(await olunca(()=>w.posts.includes('/urun')),m('kontrol: doğrulanmış okuma katkıya gitmedi '+w.posts));
     });
 
   // 11. Modelin kendini sınaması sonucu geç gelir (saglam:false), arada ekran değişti: cihaz metni yine de doğrulanmamış sayılır
@@ -236,7 +239,8 @@ module.exports=async({br,B,opt,ok})=>{
 
   // 17. Eşleşme listesi hiç inmedi: bağlantı geri gelince yeniden istenir
   await durum('17',{eksik:['eslesmeler.json',4]},async(p,m,w)=>{
-    await gir(p,'İçindekiler: Su, koruyucu (E211), antioksidan (E300).');await sonuc(p);for(let i=0;i<120&&w.eksik<4;i++)await new Promise(r=>setTimeout(r,100));await yerlesince(()=>p.evaluate(()=>COMBO),1500,400);
+    await gir(p,'İçindekiler: Su, koruyucu (E211), antioksidan (E300).');await sonuc(p);await p.waitForFunction(()=>COMBO_YOK===true,null,{timeout:20000});   // 'online' dinleyicisi ancak bundan sonra iş yapar
+    
     ok(w.eksik===4&&!await p.evaluate(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent)),m('ön koşul: liste inmiş ('+w.eksik+')'));
     await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     ok(await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
