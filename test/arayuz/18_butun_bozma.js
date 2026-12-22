@@ -133,4 +133,11 @@ module.exports=async({br,B,opt,ok})=>{
     const s=await oku1(p,()=>document.getElementById('metin').value);ok(s===METIN,m('geç gelen fotoğraf yapıştırılan metni sildi: '+s));
   });
 
+  // 9. Eşleşme listesi ilk istekte inmedi: yeniden denenir, "Birlikte Dikkat" uyarısı sessizce düşmez
+  await durum('9',{eksik:['eslesmeler.json',2]},async(p,m,w)=>{
+    await gir(p,'İçindekiler: Su, koruyucu (E211), antioksidan (E300).');await sonuc(p);
+    await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:10000}).catch(()=>{});
+    ok(await p.evaluate(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent)),m('E211 + E300 uyarısı yok (istek '+w.eksik+')'));
+  });
+
 };

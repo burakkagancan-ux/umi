@@ -45,7 +45,8 @@ window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l}
 var PATHS=["data/e_kodlari.json","e_kodlari.json"];
 /* Sonuçtan sonra inen eşleşme/marka listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
 function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
-var COMBO=null;getJson("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){COMBO=null});
+// Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
+var COMBO=null;getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){COMBO=null});
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJson("data/ulke.json").then(function(j){
   ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
