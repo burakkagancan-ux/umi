@@ -314,5 +314,16 @@ module.exports=async a=>{
       g.dispatchEvent(new Event('change',{bubbles:true}));const e=d.isConnected;d.click();return n===1&&e},png),m('ön koşul: dosya verilmedi ya da düğme basıştan önce kalktı'));
     ok(!await nodeda(()=>giden(w).some(x=>x.govde.kod===KOD),1500),m('eski ürünün katkısı gitti: '+istekler(w)));ok(await gorulur(p,()=>/fındık/.test(document.getElementById('metin').value)),m('ön koşul: yeni fotoğraf okunmadı'));
   });
+
+  // H1, H2. Ürün katkıya kapalıyken (tablo model sınaması dönmeden cihazda yeniden okundu) Gıda'da yapılan değişiklik, ürün başka türde yeniden açılınca da sayılır.
+  // Kurulum: içerik ve tablo(450) Google yedeğinden gelir, içerik kaydedilir, tablo 503 alır; aynı tablo cihazda yeniden okunur (ürün kapanır); degis: kapalıyken yapılan; Kozmetik; model sınaması olumlu döner
+  const kapaliyken=(ad,degis,sonra)=>durum(ad,{izin:'evet',besin:[503,200],google:[IC,tablo(450)],kopru:{isit:[{asili:true,ver:{saglam:true}}],metinOku:[oku('x',.2),oku('x',.2),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').some(x=>x.kod===200||x.kod===201)),m('ön koşul: içerik kaydedilmedi'));await tabloEkle(p,450);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde),k=await kutu(p);
+    await bekliyor(p,'isit');await p.click('#cropreset');ok(await gorulur(p,()=>!document.querySelector('#sonuc .gonder')&&!!document.querySelector('#sonuc .res.besin')),m('ön koşul: yeniden okuma kartı kaldırmadı (ürün kapanmadı)'));
+    ok(await kutu(p)===k,m('ön koşul: yeniden okuma kutuyu değiştirdi'));dilim(w);if(degis)await degis(p);await kozmetik(p);ok(!await gonderKart(p).count(),m('ön koşul: sınama dönmeden kart geri geldi'));
+    await birak(p,'isit');await tekrarBekle(p);ok(!giden(w,'/besin').length,m('ön koşul: basılmadan tablo gitti: '+istekler(w)));dilim(w);await sonra(p,m,w,ilk)});
+  // H1. Kapalıyken formda düzeltilen tablonun eski gövdesi "Yeniden dene" ile gitmez; kartın yerine not yazılır
+  await kapaliyken('H1 kapalıyken form düzeltmesi',async p=>{await tabloDugme(p,FORM);await p.locator('.bform input[data-alan=kcal]').fill('460');await formKaydet(p,460)},async(p,m,w)=>{
+    await yerTut(p);await tekrar(p).first().focus();await p.keyboard.press('Enter');ok(!await nodeda(()=>giden(w,'/besin').length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT)});
   suzgecDenetle();
 };
