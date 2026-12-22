@@ -219,5 +219,13 @@ module.exports=async a=>{
     await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
   });
 
+  // G3. Tablo formda düzeltildiyse başka türde "Yeniden dene" düzeltilmeden önceki tabloyu yollamaz. İkiz: düzeltilmediyse ilk gövde gider
+  for(const degisti of [true,false])await durum('G3 '+(degisti?'tablo formda düzeltildi':'ikiz tablo düzeltilmedi'),{izin:'evet',besin:[503,200],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await bulunanGitmedi(p,w);const ilk=JSON.stringify(giden(w,'/besin')[0].govde),once=await kutu(p);if(degisti)await tercihVeTablo(p);else await tercihHayir(p);await tekrarBekle(p);await kozmetik(p);
+    ok(await tekrar(p).count()===1&&await kutu(p)===once,m('ön koşul: Kozmetik\'te kart yok ya da kutu değişti'));dilim(w);await yerTut(p);await tekrar(p).first().click();
+    if(!degisti)return ilkGitti(p,m,w,ilk);
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+  });
+
   suzgecDenetle();
 };
