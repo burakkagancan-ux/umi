@@ -75,14 +75,16 @@ enum YerelOkuma {
         if yon <= 1 || yon > 8 { return k < 1 ? (ciz(w, h) { $0.draw(im, in: CGRect(x: 0, y: 0, width: w, height: h)) } ?? im) : im }
         let W = CGFloat(w), H = CGFloat(h)
         return ciz(w, h) { c in
-            // Hedef uzayı: köşe sol alt. Her yön için kaynak dikdörtgeni (0,0,sw,sh) hedefe taşıyan dönüşüm.
+            // Hedef uzayı: köşe sol alt. Her yön için kaynak dikdörtgeni (0,0,sw,sh) hedefe taşıyan dönüşüm. EXIF yönü, kayıtlı dizinin
+            // 0. satırının ve 0. sütununun sahnede nereye düştüğünü söyler (5: sol/üst, 7: sağ/alt). 22.12.2026'ya dek 5 ile 7 yer
+            // değiştirmişti (aynalı ve yan kare baş aşağı çıkıyordu); test/yerel_okuma/main.swift sekiz yönü Apple'ın ImageIO'suyla karşılaştırır.
             switch yon {
             case 2: c.translateBy(x: W, y: 0); c.scaleBy(x: -1, y: 1)                                     // yatay ayna
             case 3: c.translateBy(x: W, y: H); c.rotate(by: .pi)                                          // 180
             case 4: c.translateBy(x: 0, y: H); c.scaleBy(x: 1, y: -1)                                     // dikey ayna
-            case 5: c.translateBy(x: 0, y: H); c.rotate(by: -.pi / 2); c.translateBy(x: CGFloat(sw), y: 0); c.scaleBy(x: -1, y: 1)   // ayna + saat yönünde 90
+            case 5: c.concatenate(CGAffineTransform(a: 0, b: -1, c: -1, d: 0, tx: W, ty: H))               // köşegen ayna: (u, v) → (W - v, H - u)
             case 6: c.translateBy(x: 0, y: H); c.rotate(by: -.pi / 2)                                     // saat yönünde 90
-            case 7: c.translateBy(x: W, y: 0); c.rotate(by: .pi / 2); c.translateBy(x: CGFloat(sw), y: 0); c.scaleBy(x: -1, y: 1)    // ayna + saat yönünün tersine 90
+            case 7: c.concatenate(CGAffineTransform(a: 0, b: 1, c: 1, d: 0, tx: 0, ty: 0))                 // ters köşegen ayna: (u, v) → (v, u)
             default: c.translateBy(x: W, y: 0); c.rotate(by: .pi / 2)                                     // 8: saat yönünün tersine 90
             }
             c.draw(im, in: CGRect(x: 0, y: 0, width: sw, height: sh))
@@ -93,6 +95,7 @@ enum YerelOkuma {
     static func kirp(_ im: CGImage, oran: [Double]) -> CGImage? {
         guard oran.count == 4, oran.allSatisfy({ $0.isFinite }) else { return nil }
         let x0 = min(max(oran[0], 0), 1), y0 = min(max(oran[1], 0), 1), x1 = min(max(oran[2], 0), 1), y1 = min(max(oran[3], 0), 1)
+        guard x1 > x0, y1 > y0 else { return nil }   // ters çerçeve: CGRect eksi genişliği sessizce düzeltir, yanlış yer kırpılırdı
         let W = Double(im.width), H = Double(im.height)
         let r = CGRect(x: (x0 * W).rounded(), y: (y0 * H).rounded(), width: ((x1 - x0) * W).rounded(), height: ((y1 - y0) * H).rounded())
         guard r.width >= 8, r.height >= 8 else { return nil }
@@ -264,10 +267,15 @@ enum YerelOkuma {
         guard let im = sinamaGoruntu() else { return ["saglam": true, "bulunan": 0, "beklenen": 0, "ms": 0] }   // çizilemedi: hüküm yok
         let r = oku(im, gecerliDiller(diller))
         _ = barkod(im)
-        let okunan = sade((r?.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " "))
-        let bulunan = sinamaBeklenen.filter { satir in satir.contains { okunan.contains($0) } }.count
+        let bulunan = sinamaBulunan((r?.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " "))
         return ["saglam": r != nil && bulunan == sinamaBeklenen.count, "bulunan": bulunan, "beklenen": sinamaBeklenen.count,
                 "ms": Int((simdi() - t0).rounded())]
+    }
+
+    /// Okunan metinde sınama etiketinin kaç satırı bulundu (satır başına iki sözcükten biri yeter; büyük/küçük harf ve boşluk önemsiz)
+    static func sinamaBulunan(_ okunan: String) -> Int {
+        let o = sade(okunan)
+        return sinamaBeklenen.filter { satir in satir.contains { o.contains($0) } }.count
     }
 
     // MARK: yardımcılar
