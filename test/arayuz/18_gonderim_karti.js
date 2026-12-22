@@ -210,5 +210,14 @@ module.exports=async a=>{
     const git=await nodeda(()=>giden(w,'/urun').length>0,3000);if(git)await nodeda(()=>giden(w,'/urun').length>1,500);const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('içerik yalnız kendi metniyle bir kez gitmedi: '+JSON.stringify(g)));
   });
 
+  // G2. Gıda'da yalnız içerik düzeltildiyse, içerik sorusu beklerken ya da "Hayır" denmişken de başka türde "Yeniden dene" gidemeyen tabloyu ilk gövdesiyle yollar
+  for(const [ad,bicim] of [['a soruya Hayır','hayir'],['b soru yanıtsız',''],['c önce Gıda\'da yeniden denendi','gida']])await durum('G2'+ad,{besin:bicim==='gida'?[503,503,200]:[503,200],kopru:{metinOku:[oku(UYGUNSUZ,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await soruKaydet(p,TABLOSORU);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);
+    await cizim(p,async()=>gir(p,(await kutu(p)).replace(UYGUNSUZ,IC)));ok(await kutu(p)===IC+'\n\n'+tablo(450)&&await yazili(p,SORU)&&await adet(p,ICSORU)===1&&await tekrar(p).count()===1,m('ön koşul: içerik sorusu ve tablonun kartı yan yana değil'));
+    if(bicim==='hayir'){await p.locator('#sonuc .bkaynak',{hasText:ICSORU}).getByRole('button',{name:'Hayır',exact:true}).click({timeout:8000});ok(await gorulur(p,s=>!document.getElementById('sonuc').textContent.includes(s),ICSORU),m('ön koşul: soru "Hayır"la kalkmadı'))}
+    if(bicim==='gida'){dilim(w);await tekrar(p).first().click();ok(await nodeda(()=>giden(w,'/besin').some(x=>x.kod===503))&&giden(w).length===1,m('ön koşul: Gıda\'da tablo yeniden denenmedi: '+istekler(w)));await tekrarBekle(p)}
+    await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await tekrar(p).first().click();await ilkGitti(p,m,w,ilk);
+  });
+
   suzgecDenetle();
 };
