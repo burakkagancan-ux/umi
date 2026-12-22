@@ -103,7 +103,8 @@ function veriEksik(mod){
   box.textContent="";box.appendChild(k);kisiselBulunan(box,mod);
   if(mod==="gida")markaCiz(box);
   b.onclick=function(){VERI_ODAK=true;veriTekrar()};
-  if(VERI_ODAK){VERI_ODAK=false;b.focus()}   // yeniden deneme de düştü: odak kaybolan düğmeden yenisine geçer
+  if(VERI_ODAK&&document.activeElement===document.body)b.focus();   // düğme kayboldu: odak yenisine; yazanınki alınmaz
+  VERI_ODAK=false;
 }
 function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister

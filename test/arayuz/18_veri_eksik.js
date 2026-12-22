@@ -20,6 +20,8 @@ module.exports=async({br,B,opt,ok})=>{
     return {ctx,p,errs,istek,yaz:m=>p.evaluate(m=>{document.getElementById('metin').value=m;HSCAN=HOCR=true;run()},m)};
   }
 
+  const yazP=(p,m)=>p.evaluate(m=>{document.getElementById('metin').value=m;HSCAN=HOCR=true;run()},m);
+
   // 1) Bileşen verisi yok: kart, geçmiş kaydı yok, güvence yazısı yok; ikinci deneme de düşünce kart ve odak geri gelir; başarıda tek kayıt
   {const bozuk={bilesenler:true},{ctx,p,errs,yaz}=await ac(bozuk,'gida',{al:['milk'],alOzel:['fındık']});
     await yaz(GIDA);ok(await gor(p,KART),'gıda: bileşen verisi yokken kart çizilir');
@@ -98,4 +100,14 @@ module.exports=async({br,B,opt,ok})=>{
     await yaz(GIDA);ok(await p.locator('#sonuc .markayok').count()===1,'liste alınamadı: sonuçta tek satır');
     bozuk.tagsis=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     ok(await p.waitForSelector('#sonuc .markayok',{state:'detached',timeout:8000}).then(()=>true,()=>false),'bağlantı geri gelince satır kalkar');await ctx.close()}
+
+  // 7) Yeniden deneme sürerken metin kutusuna geçen kullanıcının odağı alınmaz (bozma turu); başarılı denemeden sonra da
+  {const bozuk={bilesenler:true,kozmetik_inci:true},{ctx,p,yaz}=await ac(bozuk);
+    const kutuda=()=>p.evaluate(()=>{document.getElementById('okunan').open=true;const m=document.getElementById('metin');m.focus();return document.activeElement===m}),odak=()=>p.evaluate(()=>document.activeElement.id);
+    await yaz(GIDA);await gor(p,KART);await tekrar(p).click();
+    ok(await kutuda()&&!await p.locator(KART).count(),'odak ölçümü: deneme sürerken metin kutusunda');
+    ok(await gor(p,KART)&&await odak()==='metin','düşen deneme yazan kullanıcının odağını almaz: '+await odak());
+    bozuk.bilesenler=false;await tekrar(p).click();await gor(p,'#sonuc .resbar');
+    await p.evaluate(()=>setMode('koz',false));await kutuda();
+    ok(await gor(p,KART)&&await odak()==='metin','başarılı denemeden sonra başka türün kartı da odağı almaz: '+await odak());await ctx.close()}
 };
