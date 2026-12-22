@@ -17,6 +17,7 @@
 //   GET  /yonetim/api/islem?sayfa=N     İşlem Kaydı: silmeler, kaç satır, geri alındı mı
 //   POST /yonetim/api/geri              {islem} o silmeyi geri alır (satırlar aynı numarayla geri yazılır, sayaçlara fark uygulanır)
 //   GET  /yonetim/api/olcum             A-03 ölçümü: son 60 günün günlük toplamları (D1 olcum + paylaşım sayacı KV) ve son 7 günün özeti
+import { duz, jsonOku } from "./govde.js";
 import { barkodGecerli, besinGrupla, grupla, kisitliKosul, toplamFark, urunSec } from "./barkod.js";
 import { OLCUM_AYAR, olcumGun, olcumOzet } from "../../js/olcum.js";
 // C-19: Google faturasının ayı (Pasifik saati) "YYYY-AA"; index.js'teki tavan sayacı ve yönetim görünümü aynı işlevi kullanır
@@ -248,21 +249,21 @@ export async function yonetimApi(request, env, db, yol, R) {
     return R(200, { kim: p[1], katki: k.filter((s) => s.kim === p[1]).length, besin: b.filter((s) => s.kim === p[1]).length, urunler: ozetler(k, b) });
   }
   if (request.method === "POST" && p[0] === "sil" && p.length === 1) {
-    let j;
-    try { const raw = await request.text(); if (raw.length > 500) return R(413, { error: "Geçersiz istek." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
+    const { j, durum } = await jsonOku(request, 500);
+    if (durum) return R(durum, { error: "Geçersiz istek." });
     let r;
     if (j && (j.tablo === "katki" || j.tablo === "besin") && Number.isInteger(j.id) && j.id > 0)
       r = await silVeKaydet(db, "satir", { tablo: j.tablo, id: j.id }, [[j.tablo, "id = ?", j.id]]);
-    else if (j && j.tablo === "aranan" && barkodGecerli(String(j.kod || "")))
+    else if (j && j.tablo === "aranan" && barkodGecerli(duz(j.kod)))
       r = await silVeKaydet(db, "aranan", { kod: String(j.kod) }, [["aranan", "kod = ?", String(j.kod)]]);
-    else if (j && !j.tablo && KATKICI_RE.test(String(j.kim || "")))
+    else if (j && !j.tablo && KATKICI_RE.test(duz(j.kim)))
       r = await silVeKaydet(db, "katkici", { kim: j.kim }, [["katki", "kim = ?", j.kim], ["besin", "kim = ?", j.kim]]);
     else return R(400, { error: "Geçersiz silme isteği." });
     return R(200, { silindi: r.n, islem: r.islem || null });
   }
   if (request.method === "POST" && p[0] === "geri" && p.length === 1) {
-    let j;
-    try { const raw = await request.text(); if (raw.length > 200) return R(413, { error: "Geçersiz istek." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
+    const { j, durum } = await jsonOku(request, 200);
+    if (durum) return R(durum, { error: "Geçersiz istek." });
     if (!j || !Number.isInteger(j.islem) || j.islem < 1) return R(400, { error: "Geçersiz işlem." });
     return geriAl(db, j.islem, R);
   }

@@ -166,7 +166,9 @@ ok(sayac("2027-12") === 0, "geçersiz ağ sınırında aylık sayaç yazılmaz")
   const r = await oku(env({ OCR_AY_TAVAN: "100", OCR_AG_GUN: "3", KATKI_TUZ: TUZ, URUNLER: bozuk }));
   ok(r.s === 503 && r.j.kod === "gecici" && google === 0, "ağ sınırında D1 çöktü: 503 gecici", r); }
 // Yönetim görünümü: bugün okuma yapan ve sınırı dolduran ağ sayısı, açık/kapalı
-{ simdi = Date.parse("2027-10-10T13:00:00Z");   // 8.8.8.8 ve 8.8.4.4 birer okuma (önceki günlerin satırları silindi)
+{ simdi = Date.parse("2027-10-10T13:00:00Z");   // 8.8.8.8 bir okuma (önceki günlerin satırları silindi); tavana takılan 8.8.4.4 sayılmaz (W-14)
+  ok(agSayi("2027-10-10").c === 1, "tavan doluyken gelen ağın günlük hakkı harcanmadı", agSayi("2027-10-10"));
+  await oku(env({ OCR_AY_TAVAN: "100", OCR_AG_GUN: "5", KATKI_TUZ: TUZ }), "8.8.4.4");
   const api = async (o) => (await (await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { Authorization: "Bearer " + ANAHTAR } }), env(o))).json()).ocr.ag;
   const a = await api({ OCR_AY_TAVAN: "100", OCR_AG_GUN: "5", KATKI_TUZ: TUZ }), a1 = await api({ OCR_AY_TAVAN: "100", OCR_AG_GUN: "1", KATKI_TUZ: TUZ });
   ok(a && a.gun === "2027-10-10" && a.sinir === 5 && a.acik === true && a.ag === 2 && a.dolan === 0, "yönetim: bugün 2 ağ, sınır 5'te dolan yok", a);

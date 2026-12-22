@@ -2,7 +2,9 @@
 // Görev: ocr.html'den gelen fotoğrafı Google Cloud Vision'a gönderip okunan metni döndürmek.
 //
 // İstek:  POST { "image": "<base64 JPEG/PNG, data: öneki olmadan>" }
-// Yanıt:  200 { "text": "..." }  |  4xx/5xx { "error": "Türkçe açıklama" }  |  503 { error, "kod": "tavan" } aylık Google tavanı dolu (C-19)
+// Yanıt:  200 { "text": "..." }  |  4xx/5xx { "error": "Türkçe açıklama", "kod": "…" }
+//         kod: sik (429, ağın dakikalık sınırı) | yogun (429, ortak sınır ya da Google kotası) | buyuk (413) | bicim (400/415) | sure (504)
+//              gecici (500/502/503) | tavan (503, aylık Google tavanı, C-19) | kisi (429, ağın günlük sınırı) | koken (403)
 //
 // Gizlilik: fotoğraf ve okunan metin hiçbir yere yazılmaz, kayda (log) geçirilmez.
 // Hata kaydı (Workers Logs, 15.10.2026): yalnızca kayit() satırları; olay adı ve kısa ayrıntı. IP, fotoğraf, metin, barkod ve
@@ -11,8 +13,8 @@
 // Ortam (Cloudflare panelinde / wrangler.toml):
 //   VISION_KEY      gizli (secret)  Google Cloud Vision API anahtarı
 //   ALLOWED_ORIGIN  değişken/gizli  https://burakkagancan-ux.github.io (virgülle birden çok adres verilebilir)
-//   IP_LIMIT        rate limit      IP başına dakikada en fazla istek (wrangler.toml)
-//   GLOBAL_LIMIT    rate limit      tüm kullanıcılar için dakikada en fazla istek (Cloudflare konumu başına)
+//   IP_LIMIT        rate limit      ağ başına (IPv4 adresi, IPv6 /64) dakikada en fazla istek (wrangler.toml); aşağıdaki IP sınırları da böyle
+//   GLOBAL_LIMIT    rate limit      tüm kullanıcılar için dakikada Google'a gidecek en fazla istek (Cloudflare konumu başına)
 //   SAYAC           KV (isteğe bağlı) anonim paylaşım sayacı; bağlı değilse /sayac istekleri sayılmadan 204 döner
 //   SAYAC_LIMIT     rate limit      paylaşım sayacı için IP başına sınır
 //   OLCUM_LIMIT     rate limit      ölçüm (/olcum) için IP başına sınır (yoksa SAYAC_LIMIT)
@@ -27,6 +29,7 @@
 // Barkod (08.10.2026):
 //   GET  /off/:barkod   Open Food Facts / Open Beauty Facts / Open Products Facts'te arar (kullanıcının IP'si üçüncü tarafa gitmez;
 //                       yanıt 1 gün önbellekte). 200 {bulundu, db, ad, marka, t, metin:{dil: metin}}
+//                       Hiçbiri bulmadıysa ve biri bile yanıt veremediyse 503 {error, kod: "off_hata"}, önbelleğe yazılmaz
 //   GET  /urun/:barkod  kendi veritabanımız: aynı barkoda gelen katkılar benzerliğe göre gruplanır; farklı zamanlarda gelen iki
 //                       benzer katkı "doğrulanmış" sayılır. 200 {bulundu, tur, dil, metin, t, dogrulandi, sayi}
 //   POST /urun          {kod, tur, dil, metin, kim?} katkı (yalnızca kullanıcının açık izniyle gönderilir). IP, cihaz ya da kişisel bilgi saklanmaz.
@@ -52,13 +55,15 @@
 //   YONETIM_ANAHTARI (en az 32 karakter; panelde Secret) ile açılır; tanımlı değilse yönetim kapalı (404). CORS başlığı yok.
 //
 // Paylaşım sayacı: POST /sayac?t=s|d (gövdesiz) günlük toplamı bir artırır (s: paylaşım menüsü, d: indirme).
-//   Ürün, metin, IP ya da kişisel bilgi saklanmaz; anahtar yalnızca "g:YYYY-AA-GG:t". GET /sayac son 60 günün toplamlarını döndürür.
+//   Ürün, metin, IP ya da kişisel bilgi saklanmaz; anahtar yalnızca "g:YYYY-AA-GG:t". GET /sayac son 60 günün toplamlarını yalnız
+//   yönetim anahtarıyla döndürür (Authorization: Bearer; yoksa 401 ve KV okunmaz, W-11).
 //
 // Ölçüm (A-03, 16.10.2026): POST /olcum?o=a|n|t|d7|d30[&k=f|b|y&m=gida|koz|tem][&ilk=YYYY-AA-GG] (gövdesiz) D1 `olcum` tablosunda
 //   (gun, ad) satırını bir artırır: a günlük açan cihaz, n yeni cihaz, t:<kaynak>:<tür> tarama, d7/d30 geri dönüş (gun = ilk kullanım günü).
 //   Kimlik, ürün, metin, barkod ve IP yazılmaz; bilinmeyen değer 400 (js/olcum.js olcumAnahtar). Okuma yalnızca yönetim sayfasından.
 //   KV yerine D1: ücretsiz katmanda KV günde 1.000, D1 100.000 yazma; UPSERT eşzamanlı istekte de sayıyı kaybetmez.
 
+import { duz, jsonOku } from "./govde.js";
 import { kurucu } from "./kurucu.js";
 import { barkodGecerli, besinKatki, besinOff, besinSec, katkiOzet, kisitliKosul, sozcukler, toplamFark, toplulukSay, urunSec } from "./barkod.js";
 import { YONETIM_CSP, YONETIM_CSS, YONETIM_HTML, YONETIM_JS, ocrAy, ocrGun, sayacGunler, toplamUygula, yonetimApi, yonetimYetki } from "./yonetim.js";
@@ -76,18 +81,21 @@ const KISITLI = { error: "Bu barkod bir ürünü tanımlamaz (mağaza içi, yay�
 const TAVAN = { error: "Bu ayın fotoğraf okuma kapasitesi doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz.", kod: "tavan" };
 // Tavan denetlenemedi (D1 yok/hata, değer geçersiz): yine Google'a gidilmez ama kullanıcıya "ay doldu" denmez (bozma turu 17.12.2026, D-1)
 const GECICI = { error: "Fotoğraf okuma şu an kullanılamıyor. Biraz sonra yeniden deneyin ya da barkodu okutun.", kod: "gecici" };
-async function ocrTavanAyir(env) {
+// ayir false: yalnız yoklar, yazmaz (W-04, W-14: dolu tavanda ne ağın günlük hakkı ne ortak dakikalık hak harcanır). Kesin sınır yine
+// ayir true'daki tek UPSERT'tür; yoklama ile ayırma arasına başka istek girerse tavan aşılmaz.
+async function ocrTavan(env, ayir) {
   if (env.OCR_AY_TAVAN === undefined) return { ok: true };
   const tavan = Number(env.OCR_AY_TAVAN);
-  if (!Number.isInteger(tavan) || tavan < 1) { kayit("tavan_gecersiz", String(env.OCR_AY_TAVAN).slice(0, 20)); return { ok: false, yanit: GECICI }; }
-  if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, yanit: GECICI }; }
+  if (!Number.isInteger(tavan) || tavan < 1) { kayit("tavan_gecersiz", String(env.OCR_AY_TAVAN).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
+  if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
   try {
-    const db = await d1(env);
-    const r = await db.prepare("INSERT INTO ocr_ay (ay, n) VALUES (?, 1) ON CONFLICT(ay) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
-      .bind(ocrAy(Date.now()), tavan).first();
-    if (!r) { kayit("tavan_doldu"); return { ok: false, yanit: TAVAN }; }
-    return { ok: true, n: r.n };
-  } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, yanit: GECICI }; }
+    const db = await d1(env), ay = ocrAy(Date.now());
+    let yer;
+    if (ayir) yer = await db.prepare("INSERT INTO ocr_ay (ay, n) VALUES (?, 1) ON CONFLICT(ay) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(ay, tavan).first();
+    else { const r = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first(); yer = !r || r.n < tavan; }
+    if (!yer) { kayit("tavan_doldu"); return { ok: false, durum: 503, yanit: TAVAN }; }
+    return { ok: true };
+  } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, durum: 503, yanit: GECICI }; }
 }
 
 // C-19 ek, ağ başına günlük sınır (kullanıcı kararı 17.12.2026: tek kişi aylık tavanı tek başına dolduramasın). OCR_AG_GUN (wrangler.toml
@@ -98,11 +106,11 @@ async function ocrTavanAyir(env) {
 // değer geçersizse ya da D1 çalışmıyorsa Google'a gidilmez (GECICI, aylık tavanla aynı). OCR_AG_GUN × 31 < OCR_AY_TAVAN (test/ocr_tavan_ayar.js).
 const KISI = { error: "Bugün bu bağlantıdan yapılabilecek fotoğraf okuma sayısı doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz; yarın yeniden deneyebilirsiniz.", kod: "kisi" };
 export function agSinirAcik(env) { return env.OCR_AG_GUN !== undefined && !!env.KATKI_TUZ && String(env.KATKI_TUZ).length >= 32; }
-async function ocrAgAyir(env, request) {
+async function ocrAg(env, request, ayir) {   // ayir: ocrTavan ile aynı
   if (env.OCR_AG_GUN === undefined) return { ok: true };
   const sinir = Number(env.OCR_AG_GUN);
   if (!Number.isInteger(sinir) || sinir < 1) { kayit("ag_sinir_gecersiz", String(env.OCR_AG_GUN).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
-  if (!agSinirAcik(env)) { kayit("ag_sinir_tuz_yok"); return { ok: true }; }
+  if (!agSinirAcik(env)) { if (ayir) kayit("ag_sinir_tuz_yok"); return { ok: true }; }
   if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) { kayit("ag_ip_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
@@ -112,6 +120,11 @@ async function ocrAgAyir(env, request) {
     const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("ocr:" + agOnek(ip) + ":" + gun)));
     const iz = [...h.slice(0, 8)].map((x) => x.toString(16).padStart(2, "0")).join("");
     const db = await d1(env);
+    if (!ayir) {
+      const v = await db.prepare("SELECT n FROM ocr_ag WHERE gun = ? AND iz = ?").bind(gun, iz).first();
+      if (v && v.n >= sinir) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
+      return { ok: true };
+    }
     const r = await db.prepare("INSERT INTO ocr_ag (gun, iz, n) VALUES (?, ?, 1) ON CONFLICT(gun, iz) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
       .bind(gun, iz, sinir).first();
     if (!r) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
@@ -180,17 +193,15 @@ function reply(env, origin, status, obj, extra) {
 }
 
 async function sayac(request, env, allowed, R) {
-  if (request.method === "GET") {
+  if (request.method === "GET") {   // W-11: her okuma onlarca KV işlemidir; yalnız yönetim anahtarıyla, anahtar denemesi de sınırlı
+    if (!(await sinirda(env.BARKOD_LIMIT, "yonetim:" + agAnahtar(request)))) return R(429, { error: "Çok sık istek. Biraz sonra tekrar deneyin." }, { "Retry-After": "60" });
+    if (await yonetimYetki(env, request) !== "tamam") return R(401, { error: "Paylaşım sayıları yönetim sayfasındadır." });
     if (!env.SAYAC) return R(200, { gunler: {}, not: "Sayaç bağlı değil." });
     return R(200, { gunler: await sayacGunler(env.SAYAC) });
   }
   if (request.method !== "POST") return R(405, { error: "Yalnızca POST isteği kabul edilir." });
   if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor." });
-  if (env.SAYAC_LIMIT) {
-    const ip = request.headers.get("CF-Connecting-IP") || "bilinmiyor";
-    const { success } = await env.SAYAC_LIMIT.limit({ key: "sayac:" + ip });
-    if (!success) return new Response(null, { status: 429 });
-  }
+  if (!(await sinirda(env.SAYAC_LIMIT, "sayac:" + agAnahtar(request)))) return new Response(null, { status: 429 });
   if (!env.SAYAC) return new Response(null, { status: 204 });
   const t = new URL(request.url).searchParams.get("t") === "d" ? "d" : "s";
   const key = "g:" + new Date().toISOString().slice(0, 10) + ":" + t;
@@ -204,11 +215,7 @@ async function olcum(request, env, allowed, R) {
   if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor." });
   // Kendi sınırı (OLCUM_LIMIT, dakikada 60): barkod başına 3 olay (t, s, u) gider; paylaşım sayacının 10'u art arda okutmada ve ortak
   // IP'de (CGNAT) 4. barkodu düşürüyordu (C-21 bozma turu B5). Bağlama yoksa eski sınır. IP saklanmaz, yalnızca sınırın anahtarı.
-  const lim = env.OLCUM_LIMIT || env.SAYAC_LIMIT;
-  if (lim) {
-    const { success } = await lim.limit({ key: "olcum:" + (request.headers.get("CF-Connecting-IP") || "bilinmiyor") });
-    if (!success) return new Response(null, { status: 429 });
-  }
+  if (!(await sinirda(env.OLCUM_LIMIT || env.SAYAC_LIMIT, "olcum:" + agAnahtar(request)))) return new Response(null, { status: 429 });
   const a = olcumAnahtar(new URL(request.url).searchParams, Date.now());
   if (!a) return R(400, { error: "Geçersiz ölçüm." });
   if (!env.URUNLER) return new Response(null, { status: 204 });
@@ -219,6 +226,7 @@ async function olcum(request, env, allowed, R) {
 
 // ---------- Barkod ----------
 const OFF_TIMEOUT_MS = 3_000;
+const OFF_EK_SURE_MS = 400;            // ilk isabetten sonra daha öncelikli veritabanına tanınan ek süre (seçildi, doğrulanmadı)
 const OFF_CACHE_SN = 86_400;           // bulunan ürün 1 gün, bulunamayan 6 saat önbellekte
 const OFF_UA = "Umi/1.0 (https://github.com/burakkagancan-ux/umi; barkod sorgusu)";
 const OFF_DB = [["food", "world.openfoodfacts.org"], ["beauty", "world.openbeautyfacts.org"], ["products", "world.openproductsfacts.org"]];
@@ -234,10 +242,15 @@ const KATKICI_RE = /^[0-9a-f]{32}$/;   // js/barkod.js katkiciGecerli ile aynı
 export function agOnek(ip) {
   ip = String(ip || "").trim().toLowerCase();
   if (!ip.includes(":")) return ip;
+  const v4 = ip.match(/^(?:::|(?:0{1,4}:){5})ffff:(?:(\d{1,3}(?:\.\d{1,3}){3})|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/);   // IPv4 eşlemeli (::ffff:1.2.3.4): ağ IPv4 adresidir, /64'te hepsi tek anahtar olurdu
+  if (v4) return v4[1] || [v4[2], v4[3]].map((x) => parseInt(x, 16)).map((n) => (n >> 8) + "." + (n & 255)).join(".");
   const [bas, son = ""] = ip.split("::"), b = bas ? bas.split(":") : [], s2 = ip.includes("::") && son ? son.split(":") : [];
   const tam = ip.includes("::") ? [...b, ...Array(Math.max(0, 8 - b.length - s2.length)).fill("0"), ...s2] : b;
   return tam.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
+// Hız sınırı anahtarı (W-04): IPv6'da /64, yoksa aynı bağlantı adres değiştirerek her sınırı aşar. Saklanmaz, yalnız sınırın anahtarı.
+function agAnahtar(request) { return agOnek(request.headers.get("CF-Connecting-IP")) || "bilinmiyor"; }
+async function sinirda(lim, key) { return !lim || (await lim.limit({ key })).success; }   // bağlama yoksa sınır yok
 async function katkiIz(env, request, kod) {
   const tuz = env.KATKI_TUZ, ip = request.headers.get("CF-Connecting-IP");
   if (!tuz || String(tuz).length < 32 || !ip) return null;
@@ -246,40 +259,69 @@ async function katkiIz(env, request, kod) {
   return [...h.slice(0, 8)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// Bir veritabanının yanıtı: {p: ürün} buldu | {yok: true} ürünü tanımıyor (404 ya da status 0) | {hata: neden} yanıt veremedi (W-01).
+// "Yok" ile "yanıt veremedi" ayrılır: ikincisi bulunamadı diye gösterilmez ve önbelleğe girmez.
+async function offSor(alan, kod, f, signal) {
+  try {
+    const r = await fetch(`https://${alan}/api/v2/product/${kod}?fields=${f}`, { headers: { "User-Agent": OFF_UA }, signal });
+    if (r.status === 404) return { yok: true };
+    if (!r.ok) return { hata: r.status };
+    const j = await r.json();
+    if (j && j.status === 1 && j.product) return { p: j.product };
+    return j && j.status === 0 ? { yok: true } : { hata: "bicim" };
+  } catch (e) { return { hata: signal.aborted ? "sure" : (e && e.name) || "ag" }; }
+}
+
+// Üç veritabanı birlikte sorulur; öncelik gıda, kozmetik, temizlik (OFF_DB sırası). İsabetten daha öncelikli olanların hepsi yanıtladıysa
+// hemen, yanıtlamadıysa en çok OFF_EK_SURE_MS sonra dönülür (W-02: asılı kalan bir veritabanı bulunan ürünü 3 sn bekletmesin).
+// İsabet yokken erken vazgeçilmez. Dönen: {i: OFF_DB sırası ya da -1, durum: [her veritabanının yanıtı; null = bitmedi]}
+async function offYaris(kod, f) {
+  const ctrl = new AbortController(), durum = OFF_DB.map(() => null);
+  const timer = setTimeout(() => ctrl.abort(), OFF_TIMEOUT_MS);
+  let ek;
+  try {
+    return await new Promise((coz) => {
+      const bak = (sureDoldu) => {
+        const i = durum.findIndex((s) => s && s.p);
+        if (i < 0) { if (durum.every(Boolean)) coz({ i, durum: [...durum] }); return; }
+        if (sureDoldu || durum.slice(0, i).every(Boolean)) coz({ i, durum: [...durum] });
+        else if (!ek) ek = setTimeout(() => bak(true), OFF_EK_SURE_MS);
+      };
+      OFF_DB.forEach(([, alan], i) => offSor(alan, kod, f, ctrl.signal).then((s) => { durum[i] = s; bak(false); }));
+    });
+  } finally { clearTimeout(timer); clearTimeout(ek); ctrl.abort(); }   // bekleyen istekler bırakılır
+}
+
+// Dönen: {hata: true} (hiçbiri bulmadı ve en az biri yanıt veremedi) | {j: yanıt, kesin: daha öncelikli veritabanlarının hepsi "yok" dedi}
 async function offAra(kod) {
   const f = "code,product_name,product_name_tr,product_name_en,brands,lang,last_modified_t,ingredients_text,nutriments,quantity,categories_tags," + OFF_DIL.map((d) => "ingredients_text_" + d).join(",");
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), OFF_TIMEOUT_MS);
-  try {
-    const sonuc = await Promise.all(OFF_DB.map(async ([db, alan]) => {
-      try {
-        const r = await fetch(`https://${alan}/api/v2/product/${kod}?fields=${f}`, { headers: { "User-Agent": OFF_UA }, signal: ctrl.signal });
-        if (!r.ok) return null;
-        const j = await r.json();
-        return j && j.status === 1 && j.product ? [db, j.product] : null;
-      } catch { return null; }
-    }));
-    const hit = sonuc.find(Boolean);   // sıra: gıda, kozmetik, temizlik
-    if (!hit) return { bulundu: false };
-    const [db, p] = hit, metin = {};
-    for (const d of OFF_DIL) { const v = String(p["ingredients_text_" + d] || "").trim(); if (v) metin[d] = v.slice(0, 4000); }
-    const genel = String(p.ingredients_text || "").trim(), lang = String(p.lang || "");
-    if (genel && /^[a-z]{2}$/.test(lang) && !metin[lang]) metin[lang] = genel.slice(0, 4000);
-    let marka = p.brands || ""; if (Array.isArray(marka)) marka = marka.join(",");
-    return { bulundu: true, db, ad: String(p.product_name_tr || p.product_name || p.product_name_en || "").slice(0, 200),
-      marka: String(marka).split(",")[0].trim().slice(0, 100), t: Number(p.last_modified_t || 0) * 1000, metin,
-      besin: db === "food" ? besinOff(p.nutriments, p.quantity) : null,
-      // A-08: ürün tipi (renk gösterilmeyen tipler) uygulamada kaynak/besin_istisna.json ile bulunur; burada yalnızca etiketler
-      kat: db === "food" && Array.isArray(p.categories_tags) ? p.categories_tags.filter((x) => typeof x === "string" && x.length <= 80).slice(0, 60) : [] };
-  } finally { clearTimeout(timer); }
+  const { i, durum } = await offYaris(kod, f);
+  if (i < 0) {
+    const hatali = durum.map((s, n) => (s.hata ? OFF_DB[n][0] + ":" + s.hata : "")).filter(Boolean);
+    if (!hatali.length) return { j: { bulundu: false }, kesin: true };
+    kayit("off_hata", hatali.join(" "));   // barkod yazılmaz
+    return { hata: true };
+  }
+  const db = OFF_DB[i][0], p = durum[i].p, metin = {};
+  for (const d of OFF_DIL) { const v = String(p["ingredients_text_" + d] || "").trim(); if (v) metin[d] = v.slice(0, 4000); }
+  const genel = String(p.ingredients_text || "").trim(), lang = String(p.lang || "");
+  if (genel && /^[a-z]{2}$/.test(lang) && !metin[lang]) metin[lang] = genel.slice(0, 4000);
+  let marka = p.brands || ""; if (Array.isArray(marka)) marka = marka.join(",");
+  return { kesin: durum.slice(0, i).every((s) => s && s.yok), j: { bulundu: true, db, ad: String(p.product_name_tr || p.product_name || p.product_name_en || "").slice(0, 200),
+    marka: String(marka).split(",")[0].trim().slice(0, 100), t: Number(p.last_modified_t || 0) * 1000, metin,
+    besin: db === "food" ? besinOff(p.nutriments, p.quantity) : null,
+    // A-08: ürün tipi (renk gösterilmeyen tipler) uygulamada kaynak/besin_istisna.json ile bulunur; burada yalnızca etiketler
+    kat: db === "food" && Array.isArray(p.categories_tags) ? p.categories_tags.filter((x) => typeof x === "string" && x.length <= 80).slice(0, 60) : [] } };
 }
 
 async function off(request, kod, R) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const key = new Request("https://onbellek.tagsis/off/" + kod);
   if (cache) { const c = await cache.match(key); if (c) return R(200, await c.json()); }
-  const j = await offAra(kod);
-  if (cache) await cache.put(key, new Response(JSON.stringify(j), { headers: { "Cache-Control": "max-age=" + (j.bulundu ? OFF_CACHE_SN : OFF_CACHE_SN / 4) } }));
+  const { hata, j, kesin } = await offAra(kod);
+  if (hata) return R(503, { error: "Ürün veritabanına şu an ulaşılamıyor. Biraz sonra yeniden deneyin.", kod: "off_hata" });
+  // Kısa süre: bulunamayan ürün ve daha öncelikli bir veritabanı yanıt vermeden dönülen ürün
+  if (cache) await cache.put(key, new Response(JSON.stringify(j), { headers: { "Cache-Control": "max-age=" + (j.bulundu && kesin ? OFF_CACHE_SN : OFF_CACHE_SN / 4) } }));
   return R(200, j);
 }
 
@@ -329,11 +371,11 @@ async function urun(request, env, kod, R) {
     return R(200, { ...urunSec(results || []), ...(besinSec(bs) || {}) });
   }
   // POST: katkı
-  let j;
-  try { const raw = await request.text(); if (raw.length > 20_000) return R(413, { error: "Metin çok uzun." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
-  const k = String((j && j.kod) || "").replace(/[^0-9]/g, ""), tur = j && j.tur, dil = String((j && j.dil) || "");
-  const metin = String((j && j.metin) || "").replace(/\s+/g, " ").trim();
-  const kim = j && j.kim != null && j.kim !== "" ? String(j.kim) : null;   // eski uygulama sürümleri kimlik göndermez
+  const { j, durum } = await jsonOku(request, 20_000);
+  if (durum) return R(durum, { error: durum === 413 ? "Metin çok uzun." : "Geçersiz istek." });
+  const k = duz(j && j.kod).replace(/[^0-9]/g, ""), tur = j && j.tur, dil = duz((j && j.dil) || "");
+  const metin = duz(j && j.metin).replace(/\s+/g, " ").trim();
+  const kim = duz(j && j.kim) || null;   // eski uygulama sürümleri kimlik göndermez
   if (!barkodGecerli(k)) return R(400, { error: "Geçersiz barkod." });
   if (barkodKisitli(k)) return R(400, { ...KISITLI, kisitli: barkodKisitli(k) });
   if (!["gida", "koz", "tem"].includes(tur)) return R(400, { error: "Geçersiz tür." });
@@ -364,10 +406,10 @@ async function urun(request, env, kod, R) {
 // (aynı izden en çok KATKI_IZ_EN_COK).
 const BESIN_BARKOD_EN_COK = 20;
 async function besinEkle(request, env, R) {
-  let j;
-  try { const raw = await request.text(); if (raw.length > 2000) return R(413, { error: "Geçersiz istek." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
-  const kod = String((j && j.kod) || "").replace(/[^0-9]/g, "");
-  const kim = j && j.kim != null && j.kim !== "" ? String(j.kim) : null;
+  const { j, durum } = await jsonOku(request, 2000);
+  if (durum) return R(durum, { error: "Geçersiz istek." });
+  const kod = duz(j && j.kod).replace(/[^0-9]/g, "");
+  const kim = duz(j && j.kim) || null;
   if (!barkodGecerli(kod)) return R(400, { error: "Geçersiz barkod." });
   if (barkodKisitli(kod)) return R(400, { ...KISITLI, kisitli: barkodKisitli(kod) });
   if (kim && !KATKICI_RE.test(kim)) return R(400, { error: "Geçersiz katkıcı kimliği." });
@@ -393,18 +435,15 @@ const TOPLULUK_CACHE_SN = 600;         // GET /topluluk yanıtı 10 dakika önbe
 const EKSIK_EN_COK = 50;               // listede en çok bu kadar barkod
 const ARANAN_OMUR_MS = 180 * 86_400_000;   // 180 gündür aranmayan barkod listeden silinir
 async function aranan(request, env, R) {
-  let j;
-  try { const raw = await request.text(); if (raw.length > 500) return R(413, { error: "Geçersiz istek." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
-  const kod = String((j && j.kod) || "").replace(/[^0-9]/g, ""), tur = j && j.tur;
+  const { j, durum } = await jsonOku(request, 500);
+  if (durum) return R(durum, { error: "Geçersiz istek." });
+  const kod = duz(j && j.kod).replace(/[^0-9]/g, ""), tur = j && j.tur;
   if (!barkodGecerli(kod)) return R(400, { error: "Geçersiz barkod." });
   if (barkodKisitli(kod)) return R(400, { ...KISITLI, kisitli: barkodKisitli(kod) });
   if (!TURLER.includes(tur)) return R(400, { error: "Geçersiz tür." });
   if (!env.URUNLER) return new Response(null, { status: 204 });
-  if (env.ARANAN_LIMIT) {   // aynı IP aynı barkodu dakikada bir kez sayar; IP yalnızca bu sınırın anahtarında, saklanmaz
-    const ip = request.headers.get("CF-Connecting-IP") || "bilinmiyor";
-    const { success } = await env.ARANAN_LIMIT.limit({ key: "aranan:" + ip + ":" + kod });
-    if (!success) return R(429, { error: "Bu barkod az önce sayıldı." });
-  }
+  // Aynı ağ aynı barkodu dakikada bir kez sayar; ağ yalnızca bu sınırın anahtarında, saklanmaz
+  if (!(await sinirda(env.ARANAN_LIMIT, "aranan:" + agAnahtar(request) + ":" + kod))) return R(429, { error: "Bu barkod az önce sayıldı." });
   const db = await d1(env);
   if (await db.prepare("SELECT 1 AS x FROM katki WHERE kod = ? LIMIT 1").bind(kod).first()) return R(200, { n: 0, icerikVar: true });
   const t = Date.now();
@@ -460,9 +499,9 @@ async function topluluk(request, env, R) {
 }
 const KATKICI_BARKOD_EN_COK = 500;     // Eklediklerim: bir kimliğin en yeni bu kadar barkodu değerlendirilir
 async function katki(request, env, R) {
-  let j;
-  try { const raw = await request.text(); if (raw.length > 1000) return R(413, { error: "Geçersiz istek." }); j = JSON.parse(raw); } catch { return R(400, { error: "Geçersiz istek." }); }
-  const kim = String((j && j.kim) || "");
+  const { j, durum } = await jsonOku(request, 1000);
+  if (durum) return R(durum, { error: "Geçersiz istek." });
+  const kim = duz(j && j.kim);
   if (!KATKICI_RE.test(kim)) return R(400, { error: "Geçersiz katkıcı kimliği." });
   const bos = { eklenen: {}, avci: {}, oncu: {}, dogrulayici: {}, urunler: [] };
   if (!env.URUNLER) return R(200, { ...bos, devreDisi: true });
@@ -481,10 +520,8 @@ async function yonetim(request, env, yol) {
   }
   const R = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { ...YONETIM_BASLIK, "Content-Type": "application/json; charset=utf-8" } });
   if (!yol.startsWith("/yonetim/api/")) return R(404, { error: "Bulunamadı." });
-  if (env.BARKOD_LIMIT) {   // anahtar denemesi de sınırlı (IP saklanmaz)
-    const { success } = await env.BARKOD_LIMIT.limit({ key: "yonetim:" + (request.headers.get("CF-Connecting-IP") || "bilinmiyor") });
-    if (!success) return R(429, { error: "Çok sık istek. Biraz sonra tekrar deneyin." });
-  }
+  // Anahtar denemesi de sınırlı (IP saklanmaz)
+  if (!(await sinirda(env.BARKOD_LIMIT, "yonetim:" + agAnahtar(request)))) return R(429, { error: "Çok sık istek. Biraz sonra tekrar deneyin." });
   const yetki = await yonetimYetki(env, request);
   if (yetki === "kapali") return R(404, { error: "Yönetim kapalı.", kapali: true });
   if (yetki !== "tamam") { kayit("yonetim_yetkisiz"); return R(401, { error: "Anahtar geçersiz." }); }
@@ -495,11 +532,7 @@ async function yonetim(request, env, yol) {
 async function barkod(request, env, allowed, R, yol) {
   if (request.method === "OPTIONS") return new Response(null, { status: allowed ? 204 : 403, headers: cors(env, request.headers.get("Origin") || "") });
   if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor." });
-  if (env.BARKOD_LIMIT) {
-    const ip = request.headers.get("CF-Connecting-IP") || "bilinmiyor";
-    const { success } = await env.BARKOD_LIMIT.limit({ key: "barkod:" + ip });
-    if (!success) { kayit("sinir_barkod"); return R(429, { error: "Çok sık sorgu yapıldı. Lütfen biraz sonra tekrar deneyin." }, { "Retry-After": "60" }); }
-  }
+  if (!(await sinirda(env.BARKOD_LIMIT, "barkod:" + agAnahtar(request)))) { kayit("sinir_barkod"); return R(429, { error: "Çok sık sorgu yapıldı. Lütfen biraz sonra tekrar deneyin." }, { "Retry-After": "60" }); }
   const p = yol.split("/").filter(Boolean);   // ["off", kod] | ["urun", kod] | ["urun"] | ["besin"] | ["katki"] | ["aranan"] | ["topluluk"]
   if (p[0] === "urun" && request.method === "POST" && p.length === 1) return urun(request, env, null, R);
   if (p[0] === "besin") return request.method === "POST" && p.length === 1 ? besinEkle(request, env, R) : R(405, { error: "Geçersiz istek." });
@@ -520,7 +553,7 @@ export default {
     try { return await isle(request, env); }
     catch (e) {
       kayit("beklenmeyen", "/" + (new URL(request.url).pathname.split("/")[1] || "") + " " + ((e && e.message) || e));
-      return reply(env, request.headers.get("Origin") || "", 500, { error: "Beklenmeyen bir hata oldu. Lütfen biraz sonra tekrar deneyin." });
+      return reply(env, request.headers.get("Origin") || "", 500, { error: "Beklenmeyen bir hata oldu. Lütfen biraz sonra tekrar deneyin.", kod: "gecici" });
     }
   },
 };
@@ -540,40 +573,35 @@ async function isle(request, env) {
     return new Response(null, { status: allowed ? 204 : 403, headers: cors(env, origin) });
   }
   if (request.method !== "POST") return R(405, { error: "Yalnızca POST isteği kabul edilir." });
-  if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor." });
+  // Hata yanıtlarında kod alanı (W-12): sik, yogun, buyuk, bicim, sure, gecici, tavan, kisi, koken; uygulama iletiyi koddan seçer
+  if (!allowed) return R(403, { error: "Bu adresten istek kabul edilmiyor.", kod: "koken" });
 
-  // 1) İstek sınırı: önce IP başına, sonra genel sınır
-  const ip = request.headers.get("CF-Connecting-IP") || "bilinmiyor";
-  if (env.IP_LIMIT) {
-    const { success } = await env.IP_LIMIT.limit({ key: "ip:" + ip });
-    if (!success) { kayit("sinir_ip"); return R(429, { error: "Çok sık okuma yapıldı. Lütfen bir dakika sonra tekrar deneyin." }, { "Retry-After": "60" }); }
-  }
-  if (env.GLOBAL_LIMIT) {
-    const { success } = await env.GLOBAL_LIMIT.limit({ key: "global" });
-    if (!success) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin." }, { "Retry-After": "60" }); }
-  }
+  // 1) Ağ başına dakikalık sınır
+  if (!(await sinirda(env.IP_LIMIT, "ip:" + agAnahtar(request)))) { kayit("sinir_ip"); return R(429, { error: "Çok sık okuma yapıldı. Lütfen bir dakika sonra tekrar deneyin.", kod: "sik" }, { "Retry-After": "60" }); }
 
   // 2) Boyut ve biçim denetimi
-  const len = Number(request.headers.get("Content-Length") || "0");
-  if (len > MAX_BODY) return R(413, { error: "Fotoğraf çok büyük. Daha küçük bir alan seçip tekrar deneyin." });
-  let raw;
-  try { raw = await request.text(); } catch { return R(400, { error: "İstek okunamadı." }); }
-  if (raw.length > MAX_BODY) return R(413, { error: "Fotoğraf çok büyük. Daha küçük bir alan seçip tekrar deneyin." });
-  let image, kutuIste;
-  try { const g = JSON.parse(raw); image = g.image; kutuIste = g.kutu === true; } catch { return R(400, { error: "Geçersiz istek." }); }
-  if (typeof image !== "string" || image.length < 100) return R(400, { error: "Fotoğraf bulunamadı." });
+  const { j: g, durum } = await jsonOku(request, MAX_BODY, MAX_BODY);
+  if (durum === 413) return R(413, { error: "Fotoğraf çok büyük. Daha küçük bir alan seçip tekrar deneyin.", kod: "buyuk" });
+  if (durum) return R(400, { error: "Geçersiz istek.", kod: "bicim" });
+  const image = g && g.image, kutuIste = !!g && g.kutu === true;
+  if (typeof image !== "string" || image.length < 100) return R(400, { error: "Fotoğraf bulunamadı.", kod: "bicim" });
   // Yalnızca JPEG (/9j/), PNG (iVBOR) ve WebP (UklGR) kabul edilir
   if (!/^(\/9j\/|iVBOR|UklGR)/.test(image) || /[^A-Za-z0-9+/=]/.test(image)) {
-    return R(415, { error: "Desteklenmeyen dosya biçimi." });
+    return R(415, { error: "Desteklenmeyen dosya biçimi.", kod: "bicim" });
   }
 
-  if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış." }); }
+  if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış.", kod: "gecici" }); }
 
-  // 3) Ağ başına günlük sınır, sonra aylık Google tavanı (C-19): ikisinden biri yer ayıramazsa Google'a gidilmez
-  const ag = await ocrAgAyir(env, request);
-  if (!ag.ok) return R(ag.durum, ag.yanit, ag.durum === 429 ? { "Retry-After": "3600" } : undefined);
-  const tv = await ocrTavanAyir(env);
-  if (!tv.ok) return R(503, tv.yanit);
+  // 3) Aylık tavan ve ağın günlük sınırı önce yazmadan yoklanır, sonra ortak dakikalık sınır, en son yer ayrılır (W-04, W-14): Google'a
+  // gitmeyecek istek hiçbir ortak ya da kişisel hakkı harcamaz. Ayırma (tek UPSERT) kesin sınırdır; biri yer ayıramazsa Google'a gidilmez.
+  const ret = (s) => R(s.durum, s.yanit, s.durum === 429 ? { "Retry-After": "3600" } : undefined);
+  let yer = await ocrTavan(env, false);   // yoklamada önce tavan: dolu ayda "yarın yeniden deneyin" denmesin
+  if (yer.ok) yer = await ocrAg(env, request, false);
+  if (!yer.ok) return ret(yer);
+  if (!(await sinirda(env.GLOBAL_LIMIT, "global"))) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin.", kod: "yogun" }, { "Retry-After": "60" }); }
+  yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
+  if (yer.ok) yer = await ocrTavan(env, true);
+  if (!yer.ok) return ret(yer);
 
   // 4) Google Cloud Vision
   const ctrl = new AbortController();
@@ -591,16 +619,16 @@ async function isle(request, env) {
       }),
       signal: ctrl.signal,
     });
-    const j = await r.json().catch(() => ({}));
-    const res = (j.responses && j.responses[0]) || {};
-    if (!r.ok || res.error) {
-      const code = r.status === 429 || (j.error && j.error.status === "RESOURCE_EXHAUSTED") ? 429 : 502;
-      if (code === 429) { kayit("vision_kota"); return R(429, { error: "Okuma kapasitesi doldu. Lütfen daha sonra tekrar deneyin." }); }
-      // Google'ın hata mesajı (ör. "API key not valid") sorun tespiti için iletilir; anahtarı içermez
-      const msg = (res.error && res.error.message) || (j.error && j.error.message) || ("HTTP " + r.status);
-      kayit("vision_hata", msg);
-      return R(502, { error: "OCR hatası: " + String(msg).slice(0, 200) });
+    // Hata yanıtının gövdesi JSON olmayabilir; başarılı yanıtın bozuk ya da yarım gövdesi "yazı yok" sayılmaz, aşağıdaki catch'e düşer (W-03)
+    const j = await r.json().catch((e) => { if (r.ok || ctrl.signal.aborted) throw e; return null; });
+    const res = j && Array.isArray(j.responses) ? j.responses[0] : null, hata = (res && res.error) || (j && j.error);
+    if (!r.ok || hata) {
+      if (r.status === 429 || (hata && hata.status === "RESOURCE_EXHAUSTED")) { kayit("vision_kota"); return R(429, { error: "Okuma kapasitesi doldu. Lütfen daha sonra tekrar deneyin.", kod: "yogun" }); }
+      // Google'ın iletisi (proje numarası, fatura durumu içerebilir) yalnız günlüğe; kullanıcıya gitmez (W-12)
+      kayit("vision_hata", (hata && hata.message) || "HTTP " + r.status);
+      return R(502, GECICI);
     }
+    if (!res || typeof res !== "object") { kayit("vision_bozuk_yanit", "responses yok"); return R(502, GECICI); }
     const text = (res.fullTextAnnotation && res.fullTextAnnotation.text) || "";
     if (!kutuIste) return R(200, { text });
     // Kutular yardımcı iş: ne olursa olsun okunan metni düşürmez
@@ -609,8 +637,10 @@ async function isle(request, env) {
     catch (e) { kayit("kutu_hata", e && e.message); kt = { kutu_hata: true }; }
     return R(200, { text, ...kt });
   } catch (e) {
-    kayit(e && e.name === "AbortError" ? "vision_zaman_asimi" : "vision_ulasilamadi", e && e.message);
-    return R(504, { error: e && e.name === "AbortError" ? "Okuma zaman aşımına uğradı." : "Okuma hizmetine ulaşılamadı." });
+    if (ctrl.signal.aborted) { kayit("vision_zaman_asimi"); return R(504, { error: "Okuma zaman aşımına uğradı. Lütfen yeniden deneyin.", kod: "sure" }); }
+    // JSON hatasının iletisi gövdeden parça (okunan metin) içerebilir: yalnız adı yazılır
+    if (e instanceof SyntaxError) kayit("vision_bozuk_yanit", e.name); else kayit("vision_ulasilamadi", e && e.message);
+    return R(502, GECICI);
   } finally {
     clearTimeout(timer);
   }
