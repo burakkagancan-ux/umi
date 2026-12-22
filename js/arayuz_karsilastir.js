@@ -1,5 +1,5 @@
 /* Arayüz: aynı türden (gıda, kozmetik ya da temizlik) iki ürünü karşılaştırma ve tarama geçmişi (localStorage "taramalar" {id,t,mode,name,text,oz}; Etiket Oku'daki Son Okutulanlar da bunu gösterir, js/arayuz_son.js). Saf mantık js/karsilastir.js, ayarlar js/karsilastir_ayar.js. */
-var HCUR=null,HSCAN=true,HOCR=false,CMP_IDS=null;   // HCUR: ekrandaki taramanın kaydı; HSCAN: sonraki analiz yeni kayıt açar; HOCR: metin fotoğraftan/örnekten geldi
+var HCUR=null,HSCAN=true,HOCR=false,CMP_IDS=null;   // HCUR: ekrandaki taramanın kaydı (kutuya başka ürün koyan her yol bunu da ayarlar: hcurBul, js/arayuz_son.js); HSCAN: sonraki analiz yeni kayıt açar; HOCR: metin fotoğraftan/örnekten geldi
 // Mod değişince kutudaki metin yeni modda yeniden analiz edilir. HMOD: "gor" sekmeyle geçiş (geçmişe yazılmaz, tarama kendi türünde kalır),
 // "tasi" öneri kartıyla geçiş ("Kozmetik olarak analiz et": ekrandaki tarama yeni türe taşınır). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır.
 var HMOD=null;
@@ -10,7 +10,7 @@ var HGOR=null;
 /* Geçersiz kayıtlar (bozuk veri, eski sürüm) okurken atılır: tek bozuk kayıt açılışı ve geçmişi kullanan her işi durdurmasın (bozma turu 21.10.2026) */
 function histLoad(){return depoDizi("taramalar").filter(histGecerli)}
 function histGecerli(x){return !!x&&typeof x==="object"&&typeof x.id==="string"&&typeof x.text==="string"&&typeof x.t==="number"&&isFinite(x.t)&&(x.name==null||typeof x.name==="string")}
-function histStore(a){depoYaz("taramalar",a)}
+function histStore(a){return depoYaz("taramalar",a)}
 /* Kayıtlı ürünler de karşılaştırılabilir: kimlik geçmişte yoksa kayıtlarda aranır (js/arayuz_kayit.js) */
 function histGet(id){return histLoad().filter(function(x){return x.id===id})[0]||(typeof kayitGet==="function"?kayitGet(id):null)}
 function histRename(id,name){var a=histLoad();a.forEach(function(x){if(x.id===id)x.name=name});histStore(a);

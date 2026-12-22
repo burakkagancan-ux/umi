@@ -776,6 +776,7 @@
  "profil.bki.zayif": "Zayıf",
  "profil.boy": "Boy",
  "profil.cihazda": "Seçimleriniz yalnızca bu cihazda saklanır.",
+ "profil.kaydedilemedi": "Seçimleriniz bu cihaza kaydedilemedi; uygulama kapanınca silinir.",
  "profil.cinsiyet": "Cinsiyet",
  "profil.diger": "Diğer",
  "profil.dil": "Dil · Language",

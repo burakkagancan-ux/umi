@@ -166,6 +166,8 @@ body.mode-kayit .w>:not(#kayit){display:none!important}#kayit[hidden]{display:no
 .krow{display:flex;gap:8px;margin:4px 0 10px}.krow input{flex:1;min-width:0;min-height:44px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}.krow select{min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card)}
 button.kkayit{flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start}.kkayit .koz{font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.kkayit .kon{font-size:12px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kform textarea{min-height:60px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
+.kform>button:not(.alt){width:100%}.kform .kuyari{color:var(--red);font-size:13px;font-weight:600}.kform .kuyari:not(:empty){margin:8px 0}
+.kform .ksil{display:block;margin:16px auto 0;border-color:transparent;color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .kyedek{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
 body.mode-ekle .w>:not(#ekle){display:none!important}#ekle[hidden]{display:none}body.mode-ekle .w>#ekle:not([hidden]){display:block!important}
 /* Eklediklerim kazanımları (22.10.2026): boş ekranda "Ürün Eklediğinizde", ürün varsa "Kazanımlarınız" */
@@ -222,6 +224,8 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .pset .pbark{margin:0;padding:12px 16px 14px}.pset .pbark .pt{display:flex;align-items:center;font-size:14.5px;margin:4px 0}.pset .pbark .mut{font-size:12px}
 .pset .pbark select{margin-top:8px;width:100%;min-height:44px;border-radius:12px;background:var(--sunk);border:0}
 .pbol>.how{margin:8px 4px 0}
+/* Seçimler cihaza yazılamadı (js/arayuz_profil.js profUyari): kalıcı; Profilim kaydırılırken üstte kalır */
+.profuyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
 .plist .sorumlu{margin:0;padding:0 16px;border-top:0;font-size:13px}.plist .sorumlu p{margin:0 0 8px;color:var(--mute)}
 .plist details.gzp{padding:0 16px;font-size:13px;color:var(--mute)}.plist details.gzp ul{margin:0 0 12px;padding-inline-start:18px}.plist details.gzp li{margin:4px 0}
 /* Profilim renkleri (14.10.2026, kullanıcı isteği: "biraz daha renkli"): her kısayol ve bölüm kendi renginde; risk renkleri (kırmızı, turuncu, sarı) kullanılmaz; Aylık Özetim kahve (22.10.2026, kullanıcı seçimi: Eklediklerim ile aynı camgöbeğiydi) */

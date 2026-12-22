@@ -31,6 +31,9 @@ function sonCiz(){
   box.appendChild(el("div","how it",t("son.not",{n:SON_EN_FAZLA})));
   if(dz){var h=histLoad();h.forEach(function(y){a.forEach(function(x){if(x.id===y.id&&x.oz&&!y.oz)y.oz=x.oz})});histStore(h)}
 }
+/* Ekrana geçmiş dışından konan metnin (kayıtlı ürün) geçmişteki kaydı: aynı tür ve aynı metin varsa kimliği, yoksa null. HCUR eski üründe
+   kalırsa sonraki elle düzeltme o ürünün kaydının üstüne yazılır (INC-9, 22.12.2026) */
+function hcurBul(mode,text){var tx=(text||"").trim(),e=histLoad().filter(function(x){return (x.mode||"gida")===mode&&x.text.trim()===tx})[0];return e?e.id:null}
 /* Satır: metin kutuya konur, tür seçilir, analiz edilir. HMOD "gor": geçmişe yazılmaz; HCUR: sonra elle düzeltilirse aynı kayıt güncellenir */
 /* Geçmişi görme Premium değilken her tür için günde 5 (js/premium.js); hak yoksa satın alma ekranı, sonuç açılmaz (18.12.2026) */
 function sonAc(x,ret){premiumKapi("gecmis",x.mode||"gida",function(kalan){sonAcHak(x,kalan)},ret)}

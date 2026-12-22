@@ -74,7 +74,7 @@ function kayitForm(mode,text,ret){
   var l2=el("label","kname");l2.appendChild(el("span",null,t("kayit.form.not")));
   var nt=document.createElement("textarea");nt.maxLength=300;nt.rows=2;nt.value=k?k.note||"":"";nt.placeholder=t("kayit.form.not_ornek");l2.appendChild(nt);body.appendChild(l2);
   body.appendChild(el("div","how",t("kayit.form.tur",{tur:t(KAYIT_TUR[mode])})));
-  var msg=el("div","how");
+  var msg=el("div","kuyari");msg.setAttribute("role","alert");   // boşken de DOM'da: yazılınca ekran okuyucu duyurur
   var go=el("button",null,t(k?"kayit.form.degisiklik":"kayit.kaydet"));go.type="button";
   go.onclick=function(){
     var name=inp.value.trim();if(!name){msg.textContent=t("kayit.form.ad_ver");inp.focus();return}
@@ -85,9 +85,12 @@ function kayitForm(mode,text,ret){
     if(h&&h.name!==name)histRename(h.id,name);   // karşılaştırma ve paylaşım kartı da bu adı kullanır
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();
   };
-  body.appendChild(go);body.appendChild(msg);
-  if(k){var del=el("button","alt",t("kayit.form.sil"));del.type="button";
-    del.onclick=function(){kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
+  inp.enterKeyHint="done";
+  inp.onkeydown=function(e){if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();if(!e.repeat)go.click()};   // isComposing: yazım önerisini onaylayan Enter kaydetmesin
+  body.appendChild(msg);body.appendChild(go);
+  if(k){var del=el("button","alt ksil",t("kayit.form.sil"));del.type="button";
+    del.onclick=function(){if(!confirm(t("kayit.islem.sil_onay",{ad:k.name})))return;
+      kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
     body.appendChild(del)}
   openSheet(t(k?"kayit.form.baslik_kayitli":"kayit.form.baslik"),null,body,ret);
   setTimeout(function(){inp.focus()},50);
@@ -210,7 +213,7 @@ function kayitSonuc(k,sonra){
   kayitKapat();
   if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}
   if(CMP_IDS)closeCompare();
-  KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(sonra)PAY_SRC=null;
+  KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(sonra)PAY_SRC=null;
   if(MODE!==k.mode)setMode(k.mode,true);else run();
   if(sonra){var sec=sonra==="paylas"?"#sonuc .resbar .pay:not(.kayitb)":"#sonuc .resbar .kayitb";
     var w=setInterval(function(){var b=PAY_SRC&&PAY_SRC.mode===k.mode&&document.querySelector(sec);if(b){clearInterval(w);b.click()}},100);setTimeout(function(){clearInterval(w)},8000)}
