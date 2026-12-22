@@ -57,6 +57,35 @@ module.exports=async a=>{
     if(!izin)ok(/palmm/.test(giden(w,'/urun')[0].govde.metin),m('giden içerik düzeltilmiş metin değil'));   // "her zaman kaydet": içerik düzeltmeden önce gitti
     await tabloGitti(w,m,yeniden?451:450);
   });
+  // Kural 1 ikizleri: doğrulanmış yeni okuma, kutuda elle kalmış doğrulanmamış metni aklamaz
+  for(const [ad,yap] of [['T2d1 tablonun kopyası içerikte',k=>tablo(450)+'\n'+k],['T2d2 içerikte tek sözcük',k=>k.replace('palm','palmm')]])
+    for(const izin of IZIN)await durum(ad+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.65),oku(tablo(451),.95)]}},async(p,m,w)=>{
+      await ilkIcerik(p,m,w,izin);await tabloEkle(p,450);
+      const k=await kutu(p);await cizim(p,()=>gir(p,yap(k)));await p.click('#cropreset');await okunan(p,'451 kcal');await kapali(p,m,w);
+    });
+  // d5: tablo da içerik de elle değişmişse kutu değişmez, değerler formda gelir; katkı eski tablonun kökenine de bakar
+  for(const guven of [.65,.95])await durum('T2d5 ikisi de değişti '+guven,{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),guven),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);const k=(await kutu(p)).replace('palm','palmm').replace('450 kcal','455 kcal');await cizim(p,()=>gir(p,k));
+    await p.click('#cropreset');const f=await formda(p,451);ok(f,m('okunan değerler formda gelmedi'));ok(await kutu(p)===k,m('kutu değişti: '+(await kutu(p)).slice(0,80)));if(!f)return;
+    await formKaydet(p,451);if(guven<.9)return kapali(p,m,w);if(await acik(p,m,w,'')){tablosuz(w,m);await tabloGitti(w,m,451)}
+  });
+  // d6: yalnız tablo elle değişmişse yeni okuma onun yerine geçer, içerik aynı kalır
+  await durum('T2d6 yalnız tablo değişti',{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await duzelt(p,'450 kcal','455 kcal');await p.click('#cropreset');await okunan(p,'451 kcal');
+    const k=await kutu(p);ok(k===IC+'\n\n'+tablo(451),m('kutu içerik + yeni tablo değil: '+k.slice(0,60)+' … '+k.length));
+  });
+  // d4: kutuya dokunulmadan yeniden okuma (doğrulanmış) açar. d6k: yalnız tablo elle değişmişse o kısım tümüyle kalkar, köken yeni okumanınkidir: açık
+  for(const [ad,yap] of [['T2d4 dokunulmadı'],['T2d6k yalnız tablo değişti',true]])for(const izin of IZIN)await durum(ad+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.65),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await ilkIcerik(p,m,w,izin);await tabloEkle(p,450);if(yap)await duzelt(p,'450 kcal','455 kcal');
+    await p.click('#cropreset');await okunan(p,'451 kcal');ok(await kutu(p)===IC+'\n\n'+tablo(451),m('kutu içerik + yeni tablo değil'));await acikTablo(p,m,w,izin,451);
+  });
+  // d7: doğrulanmamış tablo boş okumayla kutudan kalktı, içerik elle düzeltildi: doğrulanmış okuma açmaz. İkiz: düzeltme yoksa açar
+  for(const duz of [true,false])for(const izin of IZIN)await durum('T2d7 boş okuma'+(duz?' ve düzeltme':', düzeltme yok')+ek(izin),{izin,google:[''],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.65),oku('',0),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await ilkIcerik(p,m,w,izin);await tabloEkle(p,450);
+    await p.click('#cropreset');await p.waitForFunction(x=>document.getElementById('metin').value.trim()===x&&!!document.querySelector('#sonuc .resbar'),IC);
+    if(duz)await duzelt(p,'palm','palmm');await p.click('#cropreset');await okunan(p,'451 kcal');if(duz)return kapali(p,m,w);
+    await acikTablo(p,m,w,izin,451);
+  });
 
   suzgecDenetle();
 };
