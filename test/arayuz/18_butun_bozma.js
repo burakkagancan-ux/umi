@@ -188,4 +188,15 @@ module.exports=async({br,B,opt,ok})=>{
     await kayitAcUI(p,'Ürün A',IC);await eslestir(p);await katkisiz(p,m,w,'');
   });
 
+  // 12. Barkod araması sürerken çerçeve değişti ya da kırpma önerisi uygulandı: geç yanıt yeni okumayı ezmez
+  for(const [ad,yap] of [['çerçeve',p=>p.click('#cropreset')],
+    ['kırpma önerisi',p=>p.evaluate(x=>{const O=KIRP_ONERI={B:{x:0,y:0,w:1,h:.5},metin:x,tam:document.getElementById('metin').value,n:KIRP_SAY};kirpUygula(O)},METIN)]]){const K=kapi();
+    await durum('12 '+ad,{urun:[{...URUN,kapi:K.soz}],off:[{...HATA,kapi:K.soz}],kopru:{tara:[foto(1)],metinOku:[oku(IC,.95),oku(METIN,.95)]}},async(p,m)=>{
+      await fotoCek(p);await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForFunction(()=>/aranıyor/.test(document.getElementById('st').textContent));
+      await yap(p);await p.waitForFunction(x=>document.getElementById('metin').value===x&&!!document.querySelector('#sonuc .resbar'),METIN);
+      const y=p.waitForResponse(r=>/\/urun\//.test(r.url()));K.ac();await y;
+      const s=await oku1(p,()=>document.getElementById('metin').value+'|'+/aranıyor/.test(document.getElementById('st').textContent));
+      ok(s===METIN+'|false',m('geç yanıt ekranı ezdi: '+s));
+    })}
+
 };

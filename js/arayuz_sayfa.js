@@ -287,7 +287,7 @@ function okuGeriYukle(o){
   if(o.dogrulanmadi===true&&tx&&!okuDogrulanmadi())OKU.suphe.push({n:0,tx:tx});   // işaret metne bağlanır, son okumaya değil: dönüşten sonra eklenen tablo fotoğrafı engeli kaldırmasın
   if(o.not===true&&tx)OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
 }
-function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
+function okuIste(ms){if(typeof barkodBirak==="function")barkodBirak();kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
   OKU.supheli=okuDogrulanmadi();OKU.cihazli=okuCihazda();
@@ -479,7 +479,7 @@ function kirpCikanlar(mode,tam,kesik){
 }
 function kirpUygula(O){
   if(!O||O!==KIRP_ONERI||O.n!==KIRP_SAY||$("metin").value!==O.tam){kirpKaldir();return}
-  kirpKaldir();
+  kirpKaldir();if(typeof barkodBirak==="function")barkodBirak();   // süren barkod araması uygulanan listeyi ezmesin
   CROP={x:O.B.x,y:O.B.y,w:O.B.w,h:O.B.h};drawCrop();
   if(okuDogrulanmadi())OKU.suphe.push({n:OKU.n,tx:O.metin.trim()});   // kısaltılan metin de doğrulanmamıştır
   $("metin").value=O.metin;HSCAN=false;HOCR=true;   // aynı tarama güncellenir (yeni kayıt açılmaz)

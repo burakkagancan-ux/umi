@@ -90,7 +90,7 @@ function barkodAra(kod,iz){
 /* Barkod bulundu: sırayla ara, sonucu göster */
 var BARKOD_ISTEK=0;               // son okutulan barkodun sıra numarası: yavaş gelen eski aramanın yanıtı yenisinin ekranını ezmesin (C-10 bozma turu)
 /* Süren arama ("aranıyor", kartın "Yeniden dene"si) bırakılır: kullanıcı arada başka bir şey yaptı (metin yazdı/yapıştırdı, yeni fotoğraf seçti,
-   kayıt açtı, geçersiz barkod okuttu). Geç gelen yanıt onun ekranını ezmez, kartın düğmesi kapalı kalmaz (bozma turu 22.12.2026) */
+   çerçeveyi değiştirdi, kırpma önerisini uyguladı, kayıt açtı, geçersiz barkod okuttu). Geç gelen yanıt onun ekranını ezmez, kartın düğmesi kapalı kalmaz (bozma turu 22.12.2026) */
 var BARKOD_SUREN=null;            // {kod, dugme: basılan "Yeniden dene" ya da null}
 function barkodBirak(){
   var s=BARKOD_SUREN;if(!s)return;
