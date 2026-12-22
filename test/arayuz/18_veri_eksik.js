@@ -1,0 +1,101 @@
+// Arayüz testi, 18. grup: denetim verisi inmeyince yanlış güvence verilmez (denetim ONYUZ-01, ONYUZ-07; 22.12.2026). Kabul testi
+// test/kabul/veri_eksik.js'in görmediği köşeler: geçmiş kaydı, tek "Yeniden dene", ikinci kez düşen deneme, kendiliğinden yeniden
+// isteme, kozmetik ve temizlik türleri, alerjen sözlüğü, marka listesinin gereksiz yeniden çizmemesi.
+// Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
+const {newPage,watch}=require('./ortak.js');
+module.exports=async({br,B,opt,ok})=>{
+  const GIDA='İçindekiler: süt tozu, fındık, asitlik düzenleyici (E330).',KOZ='Ingredients: Aqua, Glycerin, Parfum, Phenoxyethanol, Linalool.',
+    TEM='İçindekiler: %5-15 anyonik yüzey aktif maddeler, parfüm. DİKKAT. Cilt tahrişine yol açar.';
+  const GUVENCE=/bulunamadı|Özel uyarı yok|Özet/,KART='#sonuc .verieksik';
+  const tekrar=p=>p.getByRole('button',{name:'Yeniden dene',exact:true});
+  const gecmis=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('taramalar')||'[]').length);
+  const gor=(p,s,ms)=>p.waitForSelector(s,{timeout:ms||12000}).then(()=>true,()=>false);
+  // bozuk: {dosya adı: true} olanlar 503; sonradan false yapılınca dosya gelir. istek: dosya başına istek sayısı
+  async function ac(bozuk,tur,profil){
+    const ctx=await br.newContext(opt),errs=[],istek={},p=await newPage(ctx);watch(p,errs);
+    await p.addInitScript(([tur,profil])=>{if(localStorage.getItem('hazir18'))return;localStorage.setItem('hazir18','1');localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR');
+      localStorage.setItem('tur',tur);if(profil)localStorage.setItem('profil',JSON.stringify(profil))},[tur||'gida',profil||null]);
+    for(const f of Object.keys(bozuk))await p.route('**/data/'+f+'.json',r=>{istek[f]=(istek[f]||0)+1;return bozuk[f]===true||bozuk[f]>=istek[f]?r.fulfill({status:503,body:''}):r.continue()});
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>!document.getElementById('m-koz').disabled);
+    return {ctx,p,errs,istek,yaz:m=>p.evaluate(m=>{document.getElementById('metin').value=m;HSCAN=HOCR=true;run()},m)};
+  }
+
+  // 1) Bileşen verisi yok: kart, geçmiş kaydı yok, güvence yazısı yok; ikinci deneme de düşünce kart ve odak geri gelir; başarıda tek kayıt
+  {const bozuk={bilesenler:true},{ctx,p,errs,yaz}=await ac(bozuk,'gida',{al:['milk'],alOzel:['fındık']});
+    await yaz(GIDA);ok(await gor(p,KART),'gıda: bileşen verisi yokken kart çizilir');
+    const s=await p.textContent('#sonuc');
+    ok(!GUVENCE.test(s),'gıda: kartla birlikte Özet/bulunamadı yazısı yok: '+s.slice(0,200));
+    ok(/Seçtiğiniz alerjen var/.test(s)&&/fındık/i.test(s),'gıda: elle eklenen alerjen metinde varsa kartın altında yine söylenir');
+    ok(await gecmis(p)===0,'gıda: veri yokken geçmişe kayıt yazılmaz');
+    ok(/yüklenemedi/.test(await p.textContent('#st'))&&await p.locator('#st').isVisible(),'gıda: durum satırı listelerin yüklenemediğini söyler');
+    await yaz('zzqx wwkk');await gor(p,KART);
+    ok(!GUVENCE.test(await p.textContent('#sonuc')),'gıda: tanınmayan metinde de "bulunamadı" yazmaz');
+    await p.evaluate(()=>{BARKOD={kod:'8690000000000',foto:true}});await yaz(GIDA);await gor(p,KART);
+    ok(!await p.locator('#sonuc .bkaynak').count(),'gıda: veri yokken barkod akışı "tanınmadı" demez');await p.evaluate(()=>{BARKOD=null});
+    // Aynı adlı iki düğme olmaz: hangi hata sonraysa düğme onun
+    await p.evaluate(()=>durumEylem('okuma hatası',t('ocr.tekrar'),()=>{}));
+    ok(await tekrar(p).count()===1&&await p.locator('.verieksik').count()===1,'okuma hatası kartın üstüne gelince tek "Yeniden dene" kalır');
+    await yaz(GIDA);await gor(p,KART+' button');
+    ok(await tekrar(p).count()===1,'kart yeniden çizilince okuma hatasının düğmesi kalkar');
+    await p.evaluate(()=>karsOpen(null,null));   // iki kayıt yok: yalnız hata vermediği
+    await tekrar(p).click();await p.waitForSelector(KART,{state:'detached',timeout:3000}).catch(()=>{});
+    ok(await gor(p,KART),'gıda: yeniden deneme de düşerse kart geri gelir');
+    ok(await p.evaluate(()=>document.activeElement&&document.activeElement.textContent)==='Yeniden dene','gıda: odak yeni "Yeniden dene" düğmesinde');
+    bozuk.bilesenler=false;await tekrar(p).click();
+    ok(await gor(p,'#sonuc .resbar'),'gıda: dosya gelince normal sonuç çizilir');
+    ok(await gecmis(p)===1,'gıda: başarılı denemeden sonra geçmişte tek kayıt: '+await gecmis(p));
+    ok(!/yüklenemedi/.test(await p.textContent('#st')),'gıda: "yüklenemedi" durum yazısı kalkar: '+await p.textContent('#st'));
+    ok(!errs.length,'gıda: sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
+
+  // 2) Geçici hata (ilk iki istek 503): kullanıcı bir şey yapmadan sonuç gelir, kart hiç çizilmez
+  {const {ctx,p,istek,yaz}=await ac({bilesenler:2});
+    await p.evaluate(()=>{window.KG=0;new MutationObserver(()=>{if(document.querySelector('.verieksik'))KG++}).observe(document.getElementById('sonuc'),{childList:true,subtree:true})});
+    await yaz(GIDA);ok(await gor(p,'#sonuc .resbar')&&istek.bilesenler===3,'geçici hata: üçüncü istekte sonuç gelir ('+istek.bilesenler+' istek)');
+    ok(await p.evaluate(()=>KG)===0,'geçici hata: kart bir an bile çizilmez');await ctx.close()}
+
+  // 3) Katkı listesi (e_kodlari) yok: aynı kart; bağlantı geri gelince kendiliğinden düzelir
+  {const bozuk={e_kodlari:true},{ctx,p,yaz}=await ac(bozuk);
+    await yaz(GIDA);ok(await gor(p,KART)&&!GUVENCE.test(await p.textContent('#sonuc'))&&await gecmis(p)===0,'katkı listesi yokken de aynı kart, kayıt yok');
+    bozuk.e_kodlari=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    ok(await gor(p,'#sonuc .resbar'),'bağlantı geri gelince sonuç kendiliğinden çizilir');await ctx.close()}
+
+  // 4) Kozmetik ve temizlik: listelerden biri (INCI ad listesi dahil) yoksa sonuç yerine kart
+  for(const [tur,dosya,metin] of [['koz','kozmetik_inci',KOZ],['koz','kozmetik',KOZ],['tem','temizlik',TEM],['tem','kozmetik_inci',TEM]]){
+    const ad=tur+' / '+dosya,bozuk={[dosya]:true},{ctx,p,errs,yaz}=await ac(bozuk,tur);
+    await yaz(metin);ok(await gor(p,KART),ad+': kart çizilir');
+    const s=await p.textContent('#sonuc');
+    ok(/listesi yüklenemedi/.test(s)&&!GUVENCE.test(s)&&await gecmis(p)===0,ad+': güvence yazısı ve geçmiş kaydı yok: '+s.slice(0,160));
+    ok(await tekrar(p).count()===1,ad+': tek "Yeniden dene"');
+    bozuk[dosya]=false;await tekrar(p).click().catch(()=>{});
+    ok(await gor(p,'#sonuc .resbar')&&await gecmis(p)===1,ad+': yeniden deneme sonucu çizer, tek kayıt');
+    ok(!errs.length,ad+': sayfa hatası yok: '+errs.join(' | '));await ctx.close();
+  }
+  // 4b) Gıda sonucu ekrandayken kozmetiğe geçiş: kozmetik verisi yoksa eski gıda sonucu kalmaz, kart gelir
+  {const {ctx,p,yaz}=await ac({kozmetik_inci:true});
+    await yaz(GIDA);await gor(p,'#sonuc .resbar');await p.click('#m-koz');
+    ok(await gor(p,KART)&&!await p.locator('#sonuc .resbar').count(),'türe geçişte veri yoksa eski sonucun yerine kart gelir');await ctx.close()}
+
+  // 5) Alerjen sözlüğü yok: elle eklenen ad yalnız yazıldığı gibi aranır, yeşil "bulunamadı" yerine "denetlenemedi" kartı
+  for(const [tur,metin] of [['gida','İçindekiler: şeker, fındık, E330.'],['koz',KOZ]]){
+    const {ctx,p,yaz}=await ac({alerjen_sozluk:true},tur,{alOzel:['kiwi']});
+    await yaz(metin);await gor(p,'#sonuc .resbar');const s=await p.textContent('#sonuc');
+    ok(/Elle eklediğiniz adlar tam denetlenemedi/.test(s)&&!/Seçtiğiniz alerjenler metinde bulunamadı/.test(s),tur+': sözlük yokken yeşil alerjen kartı yok: '+s.slice(0,200));
+    await ctx.close();
+  }
+
+  // 6) Marka listesi: eşleşme yoksa geç gelişi sonucu yeniden çizmez; hiç gelmezse tanınmayan metinde de satır var
+  {const ctx=await br.newContext(opt),p=await newPage(ctx);let birak;const bekle=new Promise(r=>birak=r);
+    await p.addInitScript(()=>{localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR')});
+    await p.route('**/data/tagsis.json',async r=>{await bekle;await r.continue()});
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);
+    await p.evaluate(m=>{document.getElementById('metin').value=m;run();document.querySelector('#sonuc .resbar').dataset.iz='1'},GIDA);
+    ok(!/marka denetimi yapılamadı/.test(await p.textContent('#sonuc')),'liste yalnız yavaşsa "yapılamadı" yazmaz');
+    birak();await p.waitForFunction(()=>!!BRANDS);
+    ok(await p.locator('#sonuc .resbar[data-iz="1"]').count()===1,'eşleşme yoksa geç gelen liste sonucu yeniden çizmez');await ctx.close()}
+  {const bozuk={tagsis:true},{ctx,p,yaz}=await ac(bozuk);
+    await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);await yaz('zzqx wwkk');
+    ok(await gor(p,'#sonuc .markayok'),'liste alınamadı: tanınmayan metinde de satır var');
+    await yaz(GIDA);ok(await p.locator('#sonuc .markayok').count()===1,'liste alınamadı: sonuçta tek satır');
+    bozuk.tagsis=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    ok(await p.waitForSelector('#sonuc .markayok',{state:'detached',timeout:8000}).then(()=>true,()=>false),'bağlantı geri gelince satır kalkar');await ctx.close()}
+};

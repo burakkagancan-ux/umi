@@ -209,6 +209,7 @@ function barkodBesinEk(eski,ek){
 /* Her analizden sonra (run) çağrılır: kaynak kartı, geçmişte ürün adı, katkı önerisi */
 function barkodSonra(){
   if(!$("sonuc").querySelector(".resbar")){
+    if(!$("sonuc").firstElementChild||$("sonuc").querySelector(".verieksik"))return;   // veri yükleniyor ya da yüklenemedi: "tanınmadı" denemez
     // Fotoğrafta hiçbir şey tanınmadı: eşleşme bekliyor, nedeni ve çaresi söylenir (çerçeve değişince yeniden okunur)
     if(BARKOD&&BARKOD.foto&&$("metin").value.trim()&&OCR_URL)$("sonuc").appendChild(el("div","res u bkaynak how",t("barkod.uygun_degil",{kod:BARKOD.kod})));
     return;

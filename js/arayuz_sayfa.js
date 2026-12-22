@@ -2,7 +2,7 @@
 /* Açılış: veri yüklemesi ve mod, tüm betikler yüklendikten ve dil dosyası (js/dil.js, DIL_HAZIR) geldikten sonra başlar.
    Arayüz metinleri t() ile okunduğu için ekrana yazan hiçbir iş dil yüklenmeden çalışmaz. */
 getJson("data/e_aciklama.json").then(function(a){ABOUT=a.about||{}}).catch(function(){ABOUT={}});
-getJson("data/tagsis.json").then(function(b){BRANDS=buildBrands(b)}).catch(function(){BRANDS=null});
+markaYukle();   // Bakanlık marka listesi (js/arayuz_ortak.js)
 DIL_HAZIR.then(function(){
   // Sonuç gelene kadar "Sonuç" başlığı yerine fotoğraf ipuçları görünür (ocr.html .ipucu)
   new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView&&!sonucGorunur())sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
@@ -11,7 +11,7 @@ DIL_HAZIR.then(function(){
   // ya da sonuç gizli çizilir (18.12.2026, CI kabul/firebase_analitik A4; test/arayuz/15_erken_tiklama.js 3-4)
   ORNEK_B.disabled=false;   // DOM'da yalnız ?ornek=1 ile (js/arayuz_sonuc.js)
   besinYukle();
-  loadDb(0);
+  loadDb();
   setMode(MODE,false);
   sonCiz();   // Son Okutulanlar (js/arayuz_son.js); sonuç gelince gizlenir (css/ocr.css body.sonuclu)
   if(typeof barkodGeriAl==="function")barkodGeriAl();   // kamera açılırken sayfa yeniden yüklendiyse bulunamayan barkod geri gelir
@@ -215,6 +215,7 @@ var ST_EYLEM=null;
 function durumEylemKaldir(){if(ST_EYLEM){ST_EYLEM.g.disconnect();ST_EYLEM.k.remove();ST_EYLEM=null}}
 function durumEylem(m,etiket,fn){
   durumEylemKaldir();ST.textContent=m;   // önce eski gözlemci bırakılır: bu yazımı kendi değişikliği sanıp yeni düğmeyi kaldırmasın
+  if(etiket===t("ocr.tekrar")){var ve=document.querySelector("#sonuc .verieksik .steylem");if(ve)ve.remove()}   // aynı adlı iki düğme olmasın
   var k=el("div","row steylem"),b=el("button",null,etiket);b.type="button";
   // Düğme durum değişince kalkar: odak sayfanın başına düşmesin, durum satırında kalsın (klavye, ekran okuyucu)
   b.onclick=function(){if(document.activeElement===b){ST.tabIndex=-1;ST.focus({preventScroll:true})}fn()};k.appendChild(b);

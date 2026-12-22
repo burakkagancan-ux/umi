@@ -6,9 +6,10 @@ function loadK(){
   if(KIDX)return Promise.resolve(KIDX);
   if(KLOAD)return KLOAD;
   setSt("koz",t("koz.yukleniyor"));
-  KLOAD=Promise.all([getJson("data/kozmetik.json"),getJson("data/kozmetik_inci.json").catch(function(){return null})]).then(function(a){
+  // INCI ad listesi de zorunlu: o olmadan koruyucular tanınmıyor, "bulunamadı" yanlış güvence veriyordu
+  KLOAD=Promise.all([getJsonDene("data/kozmetik.json"),getJsonDene("data/kozmetik_inci.json"),sozlukYukle()]).then(function(a){
     KDB=a[0];KINCI=a[1];KIDX=buildKIndex(KDB,KINCI);if(typeof izleCiz==="function")setTimeout(izleCiz,0);   // kayıtlı kozmetik ürünler de denetlenir (js/arayuz_kayit.js)
-    setSt("koz",KINCI?t("koz.yuklendi",{n:KDB.entries.length,i:KINCI.items.length}):t("koz.yuklendi_incisiz",{n:KDB.entries.length}),true);
+    setSt("koz",t("koz.yuklendi",{n:KDB.entries.length,i:KINCI.items.length}),true);
     return KIDX;
   }).catch(function(e){KLOAD=null;setSt("koz",t("koz.yuklenemedi_st"));throw e});
   return KLOAD;
@@ -23,8 +24,8 @@ function setMode(m,save,tasi){
   $("camtxt").textContent=t("foto.kamera_"+(m==="koz"?"koz":m==="tem"?"tem":"gida"));
   if(save)depoYazMetin("tur",m);
   ST.textContent=STMSG[m]||t((m==="koz"?"koz":m==="tem"?"tem":"gida")+".yukleniyor");
-  if(m==="koz")loadK().then(function(){if($("metin").value.trim())run()},function(){});
-  else if(m==="tem")loadT().then(function(){if($("metin").value.trim())run()},function(){});
+  if(m==="koz")loadK().then(function(){if($("metin").value.trim())run()},function(){veriEksik("koz")});
+  else if(m==="tem")loadT().then(function(){if($("metin").value.trim())run()},function(){veriEksik("tem")});
   else if($("metin").value.trim())run();
 }
 $("m-gida").onclick=function(){setMode("gida",true)};

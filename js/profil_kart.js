@@ -3,16 +3,19 @@
    Arayüz kartı çizer (js/arayuz.js kartEl); paylaşım kartının kişisel satırları da buradan (kisiselSatirlar). Hiçbir zaman "uygun" denmez.
    prof: localStorage "profil" biçimi (PROF). Eskiden kartlar doğrudan DOM olarak üretiliyordu; metin ve kurallar birebir aynı. */
 import {DIL, t} from "./ceviri.js";
-import {ozelAraHepsi, ozelGoster} from "./ortak.js";
+import {ozelAraHepsi, ozelGoster, ozelSozlukYok} from "./ortak.js";
 import {hzKisa} from "./temizlik.js";
 import {kacinAra} from "./kacin.js";
 /* Kaçındıklarım (js/kacin.js): sağlık uyarısı değil, kullanıcının kendi listesi; bulunursa sarı (dikkat), bulunmazsa "onay değildir" notu.
    Bu türde aranacak bir şey yoksa (ör. yalnız silikon seçili, gıda) kart yok. Ad: hazır grup çeviriden, kendi yazdığı ad yazıldığı gibi */
 export function kacinKartVeri(metin,prof,mod){
   var r=kacinAra(metin,prof,mod);if(!r)return null;
+  if(!r.bulunan.length&&sozluksuz(prof.kacinOzel))return kartVeri("u",t("profil.ozel.sozluk_yok"),[t("profil.ozel.sozluk_yok_not")]);
   if(!r.bulunan.length)return kartVeri("g",t("kacin.yok"),[t("kacin.yok_not")]);
   return kartVeri("y",t("kacin.var"),r.bulunan.map(function(b){return (b.id?t("kacin.grup."+b.id):ozelGoster(b.ad,DIL.kod))+": "+b.l.join(", ")}).concat([t("kacin.siz")]));
 }
+/* Elle yazılan ad var ama sözlük yüklenemedi: yeşil "bulunamadı" yerine "denetlenemedi" (ONYUZ-01) */
+function sozluksuz(adlar){return !!(adlar&&adlar.length)&&ozelSozlukYok()}
 export function kartVeri(cls,title,lines){return {cls:cls,title:title,lines:lines||[]}}
 /* Paylaşım kartının kişisel satırları: yalnızca kırmızı/sarı kartlar, başlık + ilk dolu satır (satır başlıkla başlıyorsa yalnızca satır) */
 export function kisiselSatirlar(kartlar){
@@ -32,6 +35,7 @@ export function ozelKartVeri(metin,prof){
   if(!prof.alOzel.length)return null;var o=ozelSatirlar(metin,prof);
   if(o.yes.length)return kartVeri("r",t("gida.prof.alerjen_var"),o.yes.concat(o.may.length?[t("gida.prof.ayrica_icerebilir",{l:o.may.join("; ")})]:[]));
   if(o.may.length)return kartVeri("y",t("gida.prof.alerjen_icerebilir"),o.may);
+  if(sozluksuz(prof.alOzel))return kartVeri("u",t("profil.ozel.sozluk_yok"),[t("profil.ozel.sozluk_yok_not")]);
   return kartVeri("g",t("gida.prof.alerjen_yok"),[t("profil.ozel.yok_not")]);
 }
 /* Gıda: alerjen, laktoz, vegan, vejetaryen ve yaşam evresi kartları. alAd(kimlik): alerjenin görünen adı */
@@ -43,6 +47,7 @@ export function profilKartGida(S,metin,prof,alAd){
     yes=yes.concat(oz.yes);may=may.concat(oz.may);
     if(yes.length)out.push(kartVeri("r",t("gida.prof.alerjen_var"),yes.concat(may.length?[t("gida.prof.ayrica_icerebilir",{l:may.join("; ")})]:[])));
     else if(may.length)out.push(kartVeri("y",t("gida.prof.alerjen_icerebilir"),may));
+    else if(sozluksuz(prof.alOzel))out.push(kartVeri("u",t("profil.ozel.sozluk_yok"),[t("profil.ozel.sozluk_yok_not")]));
     else out.push(kartVeri("g",t("gida.prof.alerjen_yok"),[t("gida.prof.alerjen_yok_not")].concat(prof.alOzel.length?[t("profil.ozel.yok_not")]:[])));
   }
   if(prof.lactose){

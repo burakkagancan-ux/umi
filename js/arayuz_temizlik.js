@@ -8,7 +8,7 @@ function loadT(){
   if(TLOAD)return TLOAD;
   setSt("tem",t("tem.yukleniyor"));
   // Koku alerjenleri ve koruyucular kozmetik INCI listesinden tanınır
-  TLOAD=Promise.all([getJson("data/temizlik.json"),loadK()]).then(function(a){
+  TLOAD=Promise.all([getJsonDene("data/temizlik.json"),loadK()]).then(function(a){
     TDB=a[0];TIDX=buildTIndex(TDB);if(typeof izleCiz==="function")setTimeout(izleCiz,0);   // kayıtlı temizlik ürünleri de denetlenir (js/arayuz_kayit.js)
     setSt("tem",t("tem.yuklendi",{n:TDB.hazards.length,g:TDB.groups.length}),true);
     return TIDX;

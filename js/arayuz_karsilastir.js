@@ -60,7 +60,10 @@ function karsOpen(pre,ret){
     if(h){list[list.indexOf(h)]=k;if(pre===h.id)pre=k.id}else list.push(k);
   });
   if(list.length<2){ST.textContent=t("kars.az_"+KARS_TUR[mode]);return}
-  if(!karsReady(mode)){ST.textContent=t("kars.yukleniyor_"+KARS_TUR[mode]);return}
+  if(!karsReady(mode)){
+    if(mode==="gida")loadDb();else(mode==="koz"?loadK():loadT()).catch(function(){});   // önceki yükleme düştüyse yeniden istenir
+    ST.textContent=t("kars.yukleniyor_"+KARS_TUR[mode]);return
+  }
   var sel=pre&&list.some(function(x){return x.id===pre})?[pre]:[],body=el("div","kpick"),btns={};
   var cnt=el("div","how"),go=el("button",null,t("kars.dugme"));go.type="button";
   function upd(){
