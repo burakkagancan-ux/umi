@@ -98,6 +98,22 @@ module.exports=async a=>{
     await p.evaluate(()=>kayitAc());await p.locator('.kkayit:visible').first().waitFor();const n=await p.locator('.kkayit:visible').count();ok(n===1,m('kayıt listesinde '+n+' ürün'));
     await kayitAcUI(p,'Deneme');const k=await kutu(p);ok(k.trim()===IC+'\n\n'+tablo(451),m('kayıt yeni tabloya taşınmadı: '+k.slice(-170,-100)));
   });
+  // T3. Metin elle düzeltilince "Okuma net değil" notu kalkar; sonradan okunan tablo onu geri getirmez. Tablonun kendi okuması net değilse not gelir
+  const not=p=>p.locator('#sonuc .okunot').count();
+  for(const [ad,ig,duz,tg,beklenen] of [['düzeltildi',.65,true,.95,0],['düzeltilmedi',.65,false,.95,1],['düzeltildi, tablo net değil',.65,true,.65,1],['içerik net, tablo net değil',.95,false,.65,1]])
+    for(const cerceve of [false,true])await durum('T3 '+ad+(cerceve?', çerçeve':', okuma sürerken'),{kopru:{metinOku:cerceve?[oku(IC,ig),oku(tablo(450),.95),oku(tablo(451),tg)]:[oku(IC,ig),asili(oku(tablo(451),tg))]}},async(p,m,w)=>{
+      await icerik(p,'palm',w);ok(await not(p)===(ig<.9?1:0),m('ön koşul: içerik notu yanlış'));
+      if(cerceve)await tabloEkle(p,450);else{await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku')}
+      if(duz){await duzelt(p,'palm','palmm');ok(await not(p)===0,m('ön koşul: düzeltmede not kalkmadı'))}
+      if(cerceve)await p.click('#cropreset');else await birak(p,'metinOku');
+      await okunan(p,'451 kcal');const n=await not(p);ok(n===beklenen,m('"okuma net değil" notu '+n+' tane, beklenen '+beklenen));
+    });
+  // T3b. Bekleyen yeni tablo isteği (vazgeçme olayı gelmedi) varken içerik düzeltildi, ekrandaki tablonun çerçevesi değişti: not geri gelmez
+  for(const duz of [true,false])await durum('T3b bekleyen istek'+(duz?'':', düzeltme yok'),{kopru:{tara:[FOTOLAR[0],FOTOLAR[1],asili(FOTOLAR[2])],metinOku:[oku(IC,.65),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);ok(await not(p)===1,m('ön koşul: içerik notu yok'));await tabloDugme(p,'Tablonun fotoğrafını yeniden çek');await bekliyor(p,'tara');
+    if(duz){await duzelt(p,'palm','palmm');ok(await not(p)===0,m('ön koşul: düzeltmede not kalkmadı'))}
+    await p.click('#cropreset');await okunan(p,'451 kcal');const n=await not(p);ok(n===(duz?0:1),m('"okuma net değil" notu '+n+' tane'));
+  });
 
   suzgecDenetle();
 };
