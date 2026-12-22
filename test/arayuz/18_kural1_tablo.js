@@ -12,6 +12,19 @@ module.exports=async a=>{
   const dugmeVar=(p,ad)=>gorulur(p,ad=>[...document.querySelectorAll('#sonuc .bkaynak button')].some(b=>b.textContent===ad),ad,1200);
   const asili=x=>({...x,asili:true});
 
+  // B1. İçeriğin çerçevesi değişti, okuma dönmeden tablo fotoğrafı istendi; yeni içerik (T2) geldikten sonra gelen tablo eski metni (T1) geri getirmez
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('B1 eski içerik geri geldi '+guven+ek(izin),{izin,kopru:{tara:[FOTOLAR[0],asili(FOTOLAR[1])],metinOku:[oku(IC,guven),asili(oku(BASKA,.95)),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);if(guven<.9)await kapali(p,m,w,'ilk okuma ');
+    await p.click('#cropreset');await bekliyor(p,'metinOku');await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'tara');
+    await p.evaluate(()=>__birak.metinOku());await okunan(p,'fındık');dilim(w);const once=w.gov.length;
+    await p.evaluate(()=>__birak.tara());await okunan(p,'450 kcal');
+    const k=await kutu(p);ok(/fındık/.test(k)&&!/palm/.test(k),m('eski metin kutuya geri geldi: '+k.slice(0,60)));
+    if(!izin){const s=await yazili(p,SORU);ok(s,m('doğrulanmış yeni içerik sorulmadı'));if(s)await kart(p,'Kaydet').first().click()}
+    ok(await nodeda(()=>giden(w,'/besin').some(x=>kcal(x)===450)),m('doğrulanmış tablo gitmedi'));
+    ok(await nodeda(()=>w.gov.some(x=>/fındık/.test(x.govde.metin||''))),m('yeni içerik gitmedi'));
+    // T1 doğrulanmışsa "her zaman kaydet"te ilk okumada kendisi olarak gitmiştir: yalnız sonrası denetlenir
+    ok(!(guven<.9?w.gov:w.gov.slice(once)).some(x=>/palm/.test(x.govde.metin||'')),m('eski içerik katkıya gitti'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
