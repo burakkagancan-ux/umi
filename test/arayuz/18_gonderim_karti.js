@@ -330,5 +330,8 @@ module.exports=async a=>{
   const tabloIlk=async(p,m,w,ilk)=>{await tekrar(p).first().click();ok(await nodeda(()=>giden(w,'/besin').length>0,3000)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&JSON.stringify(giden(w,'/besin')[0].govde)===ilk,m('tablo ilk gövdesiyle bir kez gitmedi: '+istekler(w)));
     ok(await yazili(p,/esin tablosu barkodla (\(\d+\) )?kaydedildi/,3000),m('tablonun kaydedildiği yazılmadı'));ok(!await adet(p,NOT),m('"yeniden gönderilmedi" yazıldı'))};
   await kapaliyken('H2 kapalıyken içerik düzeltmesi',p=>duzelt(p,'(E322).','(E322), tuz.'),tabloIlk);
+
+  // H1 ikizi (koruyucu). Kapalıyken hiçbir şey değişmediyse ilk gövde gider
+  await kapaliyken('H1 ikiz değişiklik yok',null,tabloIlk);
   suzgecDenetle();
 };
