@@ -227,5 +227,19 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>0,1200),m('düzeltilmeden önceki tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
   });
 
+  // G4. "Yeniden gönderilmedi" notu, o ürün için yeni bir gönderim başlayınca kalkar
+  // Bulunan üründe tablo(450) giderken (yanıt asılı) formda doymuş yağ 30 yapılır (yağ 20: tablo gönderilemez olur), sonra istek 503 ile düşer
+  const doymusYaz=async(p,v)=>{await tabloDugme(p,FORM);await p.locator('.bform input[data-alan=doymus]').fill(v);await p.locator('.bform').getByRole('button',{name:'Kaydet',exact:true}).click();
+    await p.waitForFunction(v=>document.getElementById('sheet').hidden&&new RegExp('Doymuş yağ\\s*'+v+' g').test(document.querySelector('#sonuc .res.besin').textContent),v)};
+  const supheliDustu=async(p,m,w,s)=>{w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);await soruKaydet(p,TABLOSORU);
+    ok(await yazili(p,/Gönderiliyor…/)&&await nodeda(()=>giden(w,'/besin').length===1),m('ön koşul: tablo gönderilmiyor'));await doymusYaz(p,'30');ok(await yazili(p,/tutarlı görünmüyor/),m('ön koşul: tablo şüpheli değil'));s.b(503);await tekrarBekle(p);ok(giden(w).length===1,m('ön koşul: tek istek değil: '+istekler(w)))};
+  {const s=soz(),s2=soz();await durum('G4 yeni gönderim notu kaldırır',{besin:[s.s,s2.s],urun:BULUNAN,kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await supheliDustu(p,m,w,s);dilim(w);await yerTut(p);await tekrar(p).first().click();ok(!await nodeda(()=>giden(w).length>0,1200),m('ön koşul: şüpheli tablo gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+    await doymusYaz(p,'7');const git=()=>giden(w,'/besin').length>0;if(!await nodeda(git,1500)&&await adet(p,TABLOSORU))await soruKaydet(p,TABLOSORU);
+    ok(await nodeda(git)&&giden(w,'/besin')[0].govde.besin.b.doymus===7,m('düzeltilmiş tablo gitmedi: '+istekler(w)));ok(await yazili(p,/Gönderiliyor…/),m('ön koşul: "Gönderiliyor…" yazılmadı'));
+    ok(!await adet(p,NOT),m('not "Gönderiliyor…" ile yan yana'));s2.b(201);ok(await yazili(p,/Besin tablosu barkodla \(\d+\) kaydedildi/),m('tablonun kaydedildiği yazılmadı'));ok(!await adet(p,NOT),m('not "kaydedildi" ile yan yana'));
+    ok(!await nodeda(()=>giden(w).length>1,500),m('düzeltilmiş tablo bir kez gitmedi: '+istekler(w)));
+  })}
+
   suzgecDenetle();
 };
