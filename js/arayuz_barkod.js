@@ -15,8 +15,9 @@ var BARKOD_OFF=null;             // data/barkod_off.json (ilk barkodda yüklenir
 var BARKOD_KART_SURE=3*60000;    // kart düğmesinden sonra bu süre içinde seçilen fotoğraf eşleşir (dosya seçicinin "cancel" olayı gelmeyen eski tarayıcıda bayrak asılı kalmasın)
 var BARKOD_FOTO_SURE=10*60000;   // barkoddan sonra en çok bu süre içinde okunan etiket fotoğrafı o barkodla ilişkilendirilir
 var BARKOD_FOTO_METIN=null;      // son okunan içerik fotoğrafının metni ("Barkodu okut ve eşleştir" yalnızca ona sunulur)
-var BARKOD_FOTO_KOK=null;        // o ürünün kökeni: OKU.kok nesnesinin kendisi (js/arayuz_sayfa.js), ürün ekrandayken eklenen tabloların bayraklarını da görür;
-                                 // sonuca dönüşte katlanmış kopyası {s, c}. Eşleştirilince ürünün kökenine katılır (okuKokEkle); yoksa kapalı sayılır
+var BARKOD_FOTO_KOK=null;        // o ürünün kökeni: OKU.kok nesnesinin kendisi (js/arayuz_sayfa.js), ürün ekrandayken eklenen tabloların bayraklarını da görür.
+                                 // Sonuca dönüşte: ekrana o fotoğrafın ürünü döndüyse yine OKU.kok'un kendisi (barkodGeriYukle), başka ürün döndüyse saklanan
+                                 // katlanmış kopya {s, c}. Eşleştirilince ürünün kökenine katılır (okuKokEkle); yoksa kapalı sayılır
 var BARKOD_BEKLE="barkod_bekleyen";   // sessionStorage: bulunamayan ya da aranamayan barkod {kod, ad, tur, t, aranamadi}, fotoğraf gelene kadar
 function barkodSira(){return [DIL.kod,"tr","en"].filter(function(x,i,a){return a.indexOf(x)===i})}
 /* Worker'a giden her barkod isteği buradan geçer. Katkı (POST: /urun içerik, /besin tablo) yalnız hazırlandığı okuma kökeninde ve o köken
@@ -289,9 +290,42 @@ function barkodBesinBag(tx){
   if(barkodEkranda(tx))return BARKOD;
   return BARKOD.foto&&!BARKOD.icerik&&String(tx||"").trim()?BARKOD:null;
 }
-/* Besin tablosu metne eklendi (js/arayuz_besin.js besinEkUygula; eski: tablodan önceki metin(ler)) */
-function barkodBesinEk(eski,ek){
-  if(BARKOD&&eski.some(barkodEkranda))BARKOD.ek=String(ek||"").trim();
+/* Besin tablosu metne eklendi (js/arayuz_besin.js besinEkUygula; eski: tablodan önce ekranda duran metin(ler), taban: tablonun eklendiği metin).
+   İçerik katkısının metni tablosuz kalır: fotoğraftan okunan üründe içerik tabandır; taban içeriğin kendisi ya da içerik + önceki tablolarsa
+   (ikinci tablo fotoğrafı ve onun yeniden okuması: taban, bağlı metnin içerikle başlayan baş kısmıdır) içerik değişmez. Yalnız bağlı metnin
+   kendisi sayılırken ikinci fotoğraf yeniden okununca ilk tablonun metni içerik katkısına giriyordu (bağımsız inceleme 22.12.2026).
+   Sonradan eşleştirmede ad araması sürerken içerik henüz atanmamıştır (barkodSonra atar): tablo o sırada gelirse de bağlanır (yoksa içerik
+   sorusu tabloyu da içerik diye yolluyordu). İçerik değiştiyse yanıtlanmamış soru yeni metin için yeniden kurulur. */
+function barkodBesinEk(eski,ek,taban){
+  var B=BARKOD;if(!B)return;
+  if(!(B.foto&&B.icerik==null)&&!eski.some(barkodEkranda))return;
+  if(B.foto){
+    var tb=String(taban||"").trim(),ic=B.icerik;
+    if(ic==null||(tb!==ic&&!(!!B.ek&&tb.slice(0,ic.length)===ic&&B.ek.slice(0,tb.length)===tb))){if(ic!=null&&!B.cevap){B.katki=false;B.soru=null;B.uygunDegil=null}B.icerik=tb}
+  }
+  B.ek=String(ek||"").trim();
+}
+/* tx'in sonu, sayıları dışında kt ile aynıysa o son kısmın tx'te başladığı yer (satır başı), değilse -1. Rakam, virgül ve nokta
+   karşılaştırılmaz: tablodaki sayılar elle düzeltilmiş olabilir. Yeni bir sözcük yazılmışsa (tablonun içine, altına) tutmaz. */
+function barkodSonTablo(tx,kt){
+  var i=tx.length,j=kt.length,sayi=function(c){return c>="0"&&c<="9"||c===","||c==="."};
+  for(;;){
+    while(j>0&&sayi(kt.charAt(j-1)))j--;
+    while(i>0&&sayi(tx.charAt(i-1)))i--;
+    if(j===0)break;
+    if(i===0||tx.charAt(i-1)!==kt.charAt(j-1))return -1;
+    i--;j--;
+  }
+  return i>0&&tx.charAt(i-1)==="\n"?i:-1;
+}
+/* Tablosu eklenmiş metin (BARKOD.ek = içerik + tablo) elle değişti; içerik katkısının metni tablosuz kalır: eklenen tablo sonda duruyorsa
+   (sayıları düzeltilmiş olabilir: barkodSonTablo) içerik ondan öncesidir. Döner: yeni içerik metni ya da null (tablo kısmına sözcük yazılmış
+   ya da tablo silinmiş: neyin tablo olduğu bilinemez, metnin tamamı içerik sayılır; kullanıcının tablonun altına yazdığı madde katkıdan düşmez). */
+function barkodIcerikAyir(tx){
+  var ic=BARKOD.icerik,ek=BARKOD.ek;
+  if(ic==null||!ek||ek.length<=ic.length||ek.slice(0,ic.length)!==ic)return null;
+  var kt=ek.slice(ic.length).trim(),i=kt?barkodSonTablo(tx,kt):-1;
+  return i>0?tx.slice(0,i).trim()||null:null;
 }
 /* Her analizden sonra (run) çağrılır: kaynak kartı, geçmişte ürün adı, katkı önerisi */
 function barkodSonra(){
@@ -312,9 +346,11 @@ function barkodSonra(){
   }
   if(BARKOD.foto&&tx){
     if(!ek){
-      // İçerik değişti (elle düzeltme, kırpma önerisi): yanıtlanmamış soru ve "uygun değil" eski metne aitti, yeni metin için yeniden kurulur
-      if(BARKOD.icerik!=null&&BARKOD.icerik!==tx&&!BARKOD.cevap){BARKOD.katki=false;BARKOD.soru=null;BARKOD.uygunDegil=null}
-      BARKOD.icerik=tx;BARKOD.ek=null}
+      // İçerik değişti (elle düzeltme, kırpma önerisi): yanıtlanmamış soru ve "uygun değil" eski metne aitti, yeni metin için yeniden kurulur.
+      // Eklenen tablo sonda duruyorsa içerik ondan öncesidir, tablo bağı sürer (barkodIcerikAyir)
+      var ic=barkodIcerikAyir(tx),yeni=ic||tx;
+      if(BARKOD.icerik!=null&&BARKOD.icerik!==yeni&&!BARKOD.cevap){BARKOD.katki=false;BARKOD.soru=null;BARKOD.uygunDegil=null}
+      BARKOD.icerik=yeni;BARKOD.ek=ic?tx:null}
     if(BARKOD.ad&&!BARKOD.adVerildi){BARKOD.adVerildi=true;barkodGecmisAdi(BARKOD.ad)}
     if(BARKOD.sonradan&&!$("sonuc").querySelector(".eslnot"))sonucUst(el("div","res u bkaynak how eslnot",t("barkod.eslesti",{kod:BARKOD.kod})));   // geç gelen ad araması ikinci kez eklemesin
     barkodKatki();
@@ -360,6 +396,9 @@ function barkodEslestir(ham,tx,kart){
     // A-08: besin kartı barkoddan önce çizildi; ürün tipi kategoriden bilinince kart yeniden çizilir
     var bk=$("sonuc").querySelector(".res.besin");if(bk&&B.kat.length&&typeof besinKart==="function")bk.replaceWith(besinKart($("metin").value));   // arama sürerken metin düzeltilmiş olabilir: kart ekrandaki metinle çizilir
     ST.textContent=t("barkod.eslesti",{kod:kod});
+    // Yazma sürüyorsa katkı önerisi şimdi kurulmaz: "her zaman kaydet" tercihinde yarım yazılmış metin gidiyor, tamamlanmış hali bir daha
+    // gitmiyordu. Yazma bitince çizilen sonuç (run) aynı işi son metinle yapar.
+    if(typeof runBekliyor==="function"&&runBekliyor())return;
     barkodSonra();
   });
 }
@@ -463,7 +502,9 @@ function barkodGonderimCiz(B,yer){
       G.tesekkur=true;
       var c=barkodTesekkur(B,!!b&&b.durum==="gitti"),g=c.querySelector(".tkg");
       var bk=!b&&MODE==="gida"&&typeof besinKaynak==="function"&&typeof BESIN_SOZ!=="undefined"&&BESIN_SOZ?besinKaynak($("metin").value):null;   // sözlük inmeden tablo aranmaz
-      if(!b&&MODE==="gida"&&!(bk&&bk.okunan))g.appendChild(el("div","how",t("barkod.besin_ipucu")));   // metinde okunmuş tablo varken (gönderilemese de) "tablonun fotoğrafını ekleyin" denmez
+      // Metinde okunmuş tablo varken (gönderilemese de) "tablonun fotoğrafını ekleyin" denmez; tablo için "Hayır" dendiyse de denmez
+      // (o üründe eklenen tablo sorulmaz ve gitmez: "o da bu barkoda eklenir" sözü tutulmuyordu)
+      if(!b&&MODE==="gida"&&B.besinCevap!=="hayir"&&!(bk&&bk.okunan))g.appendChild(el("div","how",t("barkod.besin_ipucu")));
       if(G.tercih)g.appendChild(el("div","how",t("barkod.tesekkur_tercih")));
       yeni.push(c);
     }
@@ -519,6 +560,9 @@ function barkodKatki(){
   // ve gönderim kartı da çizilmez: düğmeleri engellenen isteği yollardı.
   if(barkodSupheli())return;
   if(B.katki){barkodGonderimYerles(B);if(B.soru&&!B.soru.isConnected)sonucAlt(B.soru);else if(B.uygunDegil&&!B.uygunDegil.isConnected)sonucAlt(B.uygunDegil);return}
+  // Yazma sürüyor (analiz yazmanın bitmesini bekliyor; o sırada çizilen sonuç: tablo fotoğrafı okundu, tür değişti): öneri yarım metinle
+  // kurulmaz, "her zaman kaydet" tercihinde yarım metin gitmez; yazma bitince çizilen sonuçta kurulur (js/arayuz_sonuc.js runBekliyor)
+  if(typeof runBekliyor==="function"&&runBekliyor())return;
   B.katki=true;B.uygunDegil=null;
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;
@@ -587,6 +631,8 @@ function barkodBesinKatki(){
     return;
   }
   if(B.besinSoru){if(!B.besinSoru.isConnected)sonucAlt(B.besinSoru);return}
+  // Yazma sürüyor: içerik sorusu yazma bitince kurulacak (barkodKatki) ve tabloyu da kapsayacak; o gelmeden tablo ayrı sorulmaz
+  if(typeof runBekliyor==="function"&&runBekliyor())return;
   var d=el("div","res u bkaynak"),ad=B.ad||barkodAd(B.r);
   d.appendChild(el("div","t",t("barkod.besin_soru")));
   d.appendChild(el("div","ln",t("barkod.besin_ne",{kod:B.kod})+(ad?" ("+ad+")":"")));

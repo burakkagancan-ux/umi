@@ -96,7 +96,8 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
    hata (köprü kodu GECICI: ekran meşguldü, tek kare bozuktu, iCloud fotoğrafı inmedi) yolu kapatmaz; aynı yolda art arda ikincisi kapatır. */
 var YEREL={yetenek:null,bozuk:false,saglam:null,taraKapali:false,secKapali:false,kaynak:null,acik:null,gecici:{foto:0,dosya:0}};
 // yetenek: durum() yanıtı {tarayici, secici} (gelene kadar null); bozuk: isit saglam:false dedi (bu oturumda cihaz okuması yok);
-// saglam: isit bu yüklemede saglam:true dedi (true; cihaz okuması ancak o zaman katkıya açılır: okuKokAcik), bozuk dedi (false), dönmedi (null);
+// saglam: isit bu yüklemede sağlam dedi (true; cihaz okuması ancak o zaman katkıya açılır: okuKokAcik), bozuk dedi (false), henüz dönmedi ya da
+// hüküm vermedi (null: yanıt ne bozuk ne sağlam, ör. sınama görseli çizilemedi; kabukta isit yok; js/yerel_oku.js yerelBozuk, yerelSaglam);
 // kaynak: ekrandaki fotoğrafın telefondaki adı {ad, yol} (dosya girdisinden geldiyse null); acik: yanıtı beklenen tarayıcı/seçici isteği {inp, t}
 function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; model ısınır ve kendini sınar (ilk okuma beklemesin)
   var K=yerelKopru();if(!K)return;
@@ -270,7 +271,8 @@ var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,kok:{no:0,s:false,c:
    son okuması için aynısı (aynı fotoğrafın çerçevesi değişip yeniden okununca yenilenir; yeni tablo fotoğrafı eklenince içeriğe katılır).
    no: köken numarası; katkı isteği hazırlandığı kökene bağlıdır (okuKatkiAcik).
    Köken yalnız kutunun tamamı başka kaynakla değişince yenilenir (okuKokYeni): içerik fotoğrafının okuması yazılınca (fotoOku yaz), barkodla
-   bulunan ürün (barkodGoster), kayıtlı ürün (kayitSonuc) ya da eski tarama (sonAcHak) kutuya konunca. Başka hiçbir yerde temizlenmez.
+   bulunan ürün (barkodGoster), kayıtlı ürün (kayitSonuc) ya da eski tarama (sonAcHak) kutuya konunca ve sonuca dönüşte saklanan kökenle
+   (okuGeriYukle; okunamayan köken kapalı). Başka hiçbir yerde temizlenmez.
    Kayıtlı ürün ve eski tarama köken taşımaz, barkod bağları da yoktur: tek çıkışları ters sıradır (barkodEslestir) ve o, metnin geldiği son
    içerik fotoğrafının kökenini, sonradan eklenen tablolarınkiyle birlikte, ürüne katar (okuKokEkle; js/arayuz_barkod.js BARKOD_FOTO_KOK). */
 function okuKokYeni(s,c){OKU.kok={no:OKU.kok.no+1,s:!!s,c:!!c,ts:false,tc:false}}
@@ -321,6 +323,7 @@ function fotoOku(){
     var kok={s:!!dogrulanmadi,c:kaynak==="c"};   // bu okumanın kökeni (OKU.kok'un açıklaması; okuma.md §6)
     // Besin tablosunun fotoğrafı: okunan metin içerik metninin sonuna eklenir, aynı tarama güncellenir (js/arayuz_besin.js)
     if(besinEkBagi(n)&&typeof runBekleyen==="function")runBekleyen();   // tablo kutudaki metne eklenir: yazılıp henüz analiz edilmemiş düzeltme varsa önce o işlenir
+    besinEkAyir(n);   // tablo eklendikten sonra kutu elle değiştiyse taban yeniden bulunur (bulunamazsa okuma forma gider)
     var E=besinEkBagi(n),yo=besinYenidenOku(n,tx,kok),tablo=!!E;
     // Tablo fotoğrafı içerik metninin yanına gelir: içeriğin notu kalır. Yeniden çekilen tablonun metni kutuya yazılmaz: kökeni formla taşınır
     // (besinYenidenOku), ürünün kökenine dokunmaz. Doğrulanmamış yeniden çekim içerik katkısını kapatmaz; değerleri ise katkıya gitmez.
