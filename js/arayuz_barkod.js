@@ -9,8 +9,7 @@
    Kamera: tarayıcının BarcodeDetector'ı; yoksa (iOS Safari) js/vendor/zxing (yalnızca gerekince yüklenir). */
 var BARKOD=null;                 // {kod, r: bulunan sonuç ya da null, metin: kutuya yazılan içerik, t: zaman, foto: sonrasında etiket fotoğrafı okundu, katki: öneri bitti,
                                  //  icerik: fotoğraftan okunan içerik (katkı metni), ek: besin tablosu eklenmiş metin, soru/besinSoru: yanıtlanmamış soru kartı,
-                                 //  cevap/besinCevap: "evet"|"hayir", besinGitti: kaydedildiği Worker'ca onaylanan tablo (aynısı yeniden gitmez),
-                                 //  gonderim: katkı gönderiminin durumu ve kartı (barkodGonderimCiz),
+                                 //  cevap/besinCevap: "evet"|"hayir", gonderim: katkı gönderiminin durumu ve kartı (barkodGonderimCiz),
                                  //  kart: fotoğrafın barkodun kartındaki düğmeyle istendiği an (yalnızca o fotoğraf barkodla eşleşir; BARKOD_KART_SURE)}
 var BARKOD_OFF=null;             // data/barkod_off.json (ilk barkodda yüklenir)
 var BARKOD_KART_SURE=3*60000;    // kart düğmesinden sonra bu süre içinde seçilen fotoğraf eşleşir (dosya seçicinin "cancel" olayı gelmeyen eski tarayıcıda bayrak asılı kalmasın)
@@ -179,7 +178,7 @@ function barkodFoto(){
   if(!BARKOD)return;
   if(Date.now()-BARKOD.t>BARKOD_FOTO_SURE){BARKOD=null;return}
   BARKOD.foto=true;BARKOD.katki=false;
-  ["icerik","ek","soru","cevap","besinSoru","besinCevap","besinGitti","gonderim"].forEach(function(k){BARKOD[k]=null});   // yeni içerik fotoğrafı: baştan
+  ["icerik","ek","soru","cevap","besinSoru","besinCevap","gonderim"].forEach(function(k){BARKOD[k]=null});   // yeni içerik fotoğrafı: baştan
 }
 /* Bekleyen (bulunamayan) barkod oturum deposunda: kamera açılırken sayfa yeniden yüklenirse barkodGeriAl geri getirir */
 function barkodBekleYaz(){try{sessionStorage.setItem(BARKOD_BEKLE,JSON.stringify({kod:BARKOD.kod,ad:BARKOD.ad,kat:BARKOD.kat||[],tur:MODE,t:BARKOD.t}))}catch(e){}}
@@ -344,7 +343,7 @@ function barkodParcaYolla(B,ad){
   barkodYolla(p.yol,p.govde).then(function(ok){
     if(ok&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
     if(B.gonderim!==G||G[ad]!==p)return;   // arada yeni içerik fotoğrafı okundu ya da tablo düzeltildi: eski yanıt ekranı değiştirmez
-    p.durum=ok?"gitti":"hata";if(ok&&ad==="besin")B.besinGitti=p.iz;
+    p.durum=ok?"gitti":"hata";
     barkodGonderimCiz(B);
   });
 }
@@ -466,7 +465,7 @@ function barkodBesinAl(){
 function barkodBesinGonder(B){
   if(typeof okuDogrulanmadi==="function"&&okuDogrulanmadi())return 0;   // doğrulanmamış tablo gönderilmez (barkodWorker da engeller); 0 = gitmedi, teşekkür yok
   var p=barkodBesinAl();if(!p)return 0;
-  var k=JSON.stringify(p),G=B.gonderim=B.gonderim||{};if(B.besinGitti===k||G.besin&&G.besin.iz===k)return 1;
+  var k=JSON.stringify(p),G=B.gonderim=B.gonderim||{};if(G.besin&&G.besin.iz===k)return 1;
   G.besin={yol:"/besin",govde:{kod:B.kod,besin:p,kim:katkiciKimlik()||undefined},iz:k};
   barkodParcaYolla(B,"besin");
   return 2;

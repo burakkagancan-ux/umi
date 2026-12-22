@@ -221,7 +221,7 @@ function besinForm(tx,K,ret,kart,not){
   body.appendChild(go);body.appendChild(msg);
   if(K.kaynak==="elle"){
     var geri=el("button","alt",t("besin.form.geri"));geri.type="button";
-    geri.onclick=function(){var k=besinMetinAnahtar("gida",tx);besinElleYaz(besinElleListe().filter(function(x){return x&&x.k!==k}));besinKayitYenile(tx);closeSheet();kart.replaceWith(besinKart(tx))};
+    geri.onclick=function(){var k=besinMetinAnahtar("gida",tx);besinElleYaz(besinElleListe().filter(function(x){return x&&x.k!==k}));besinKayitYenile(tx);if(barkodEkranda(tx))barkodBesinKatki();closeSheet();kart.replaceWith(besinKart(tx))};
     body.appendChild(geri);
   }
   openSheet(t("besin.form.baslik"),null,body,ret);

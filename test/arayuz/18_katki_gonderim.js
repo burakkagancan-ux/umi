@@ -102,7 +102,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(r.log.besin.length===1,'K4: kaydedilen tablo yeniden gitmez');
     await bul();await r.kaydet();
     ok(await r.var_(BHATA)&&await r.tekrar().count()===1&&!/kaydedildi/.test(await r.metin()),'K4: 429: tablo gidemedi iletisi ve düğme');
-    ok(await r.p.evaluate(()=>!BARKOD.besinGitti),'K4: gidemeyen tablo "gitti" sayılmaz');
+    ok(await r.p.evaluate(()=>BARKOD.gonderim.besin.durum==='hata'),'K4: gidemeyen tablo "gitti" sayılmaz');
     await bitir(r,'K4');}
 
   // K5: gövdesiz 204 başarıdır; yanıtsız istek süre dolunca hatadır
@@ -162,4 +162,19 @@ module.exports=async({br,B,opt,ok})=>{
     await r.p.evaluate(()=>{OKU.dogrulanmadi=false;run()});
     ok(await r.var_('besin tablosunu başka kullanıcılar için kaydedelim'),'K7: aynı tablo doğrulanınca sorulur');
     await bitir(r,'K7');}
+
+  // K8 (bozma turu): gidemeyen düzeltme geri alınınca eski, artık ekranda olmayan tablo "Yeniden dene" ile gitmez; son giden tablo ekrandakidir
+  for(const yol of ['elle','etiket']){const r=await kur({urun:[201],besin:[201,'kesik',201]});
+    await r.oku(ICERIK+'\n'+TAB);await r.kaydet();
+    ok(await olunca(async()=>tesekkur(await r.metin())),'K8 '+yol+' ön koşul: içerik ve tablo gitti');
+    const form=async v=>{await r.p.locator('#sonuc .res.besin .ikb').first().click();
+      if(v){await r.p.locator('.bform [data-alan=yag]').fill(v);await r.p.locator('.bform').getByRole('button',{name:'Kaydet',exact:true}).click()}
+      else await r.p.locator('.bform button.alt').last().click()};
+    await form('26');
+    ok(await r.var_(BHATA),'K8 '+yol+' ön koşul: düzeltilen tablo gidemedi');
+    await form(yol==='elle'?'25,1':null);
+    ok(await olunca(()=>r.log.besin.length===3),'K8 '+yol+': geri alınan değer gönderildi: '+r.log.besin.length);
+    ok(r.log.besin[r.log.besin.length-1].besin.b.yag===25.1,'K8 '+yol+': son giden tablo ekrandaki: '+r.log.besin.map(x=>x.besin.b.yag));
+    ok(await olunca(async()=>await r.tekrar().count()===0)&&!(await r.metin()).includes(BHATA),'K8 '+yol+': eski tablonun "Yeniden dene"si kalktı');
+    await bitir(r,'K8 '+yol);}
 };
