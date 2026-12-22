@@ -38,6 +38,17 @@ module.exports=async a=>{
     ok(!/fındık/i.test(await p.textContent('#sonuc'))&&!await p.locator('#sonuc .bkaynak .t').count(),m('öteki ürünün kartı ekranda'));
     ok(!/aranıyor/.test(await p.evaluate(()=>ST.textContent)),m('durum satırında "aranıyor" kaldı'));
   })}
+  // T2. Aynı tablo fotoğrafının yeniden okuması (çerçeve) yalnız o fotoğrafın eklediği tablonun yerine geçer; içerikteki elle düzeltme silinmez
+  await durum('T2a düzeltme silinmez',{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await duzelt(p,'palm yağı','palmm yağı, badem');ok(await yazili(p,/badem/i),m('ön koşul: eklenen badem sonuçta yok'));
+    await p.click('#cropreset');await okunan(p,'451 kcal');const k=await kutu(p);
+    ok(/palmm/.test(k),m('elle düzeltme silindi'));ok(!/450 kcal/.test(k)&&kez(k,'451 kcal')===1,m('eski tablo kaldı ya da yeni tablo bir kez değil: '+k.slice(-200)));
+    ok(await yazili(p,/badem/i,1500),m('elle eklenen bademin uyarısı kalktı'));
+  });
+  await durum('T2b ilk okuma boş',{google:[''],kopru:{metinOku:[oku(IC,.95),oku('',0),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');ok(await gorulur(p,([s,f])=>new RegExp(s,f).test(ST.textContent),[OKUNAMADI.source,OKUNAMADI.flags]),m('ön koşul: boş okuma bildirilmedi'));
+    await duzelt(p,'palm','palmm');await p.click('#cropreset');await okunan(p,'451 kcal');const k=await kutu(p);ok(/palmm/.test(k),m('elle düzeltme silindi'));ok(kez(k,'451 kcal')===1,m('tablo bir kez eklenmedi'));
+  });
 
   suzgecDenetle();
 };
