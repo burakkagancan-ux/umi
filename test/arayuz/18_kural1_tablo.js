@@ -81,6 +81,9 @@ module.exports=async a=>{
     const n=()=>p.evaluate(()=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>/barkoduyla eşleştirildi/.test(e.textContent)).length);
     ok(await n()===1,m('"eşleştirildi" notu '+await n()+' tane'));await acik(p,m,w,'');
   })}
+  // B8. Modelin sınaması hiç sözcük aramadıysa (beklenen 0) ya da eksik bulduysa olumlu sayılmaz
+  for(const [v,acilir] of [[{saglam:true,bulunan:0,beklenen:0,ms:0}],[{saglam:true,bulunan:4,beklenen:6}],[{saglam:true,bulunan:6,beklenen:6},true],[{saglam:true},true]])
+    for(const izin of IZIN)await durum('B8 '+JSON.stringify(v)+ek(izin),{izin,kopru:{isit:[{ver:v}],metinOku:[oku(IC,.95)]}},async(p,m,w)=>{await icerik(p,'palm',w);return acilir?acik(p,m,w,izin):kapali(p,m,w)});
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
