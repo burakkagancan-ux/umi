@@ -1,0 +1,60 @@
+// Arayüz testi, 18. grup: gönderim kartı ("Yeniden dene") ve kapanan alt sayfanın odağı (22.12.2026, sekizinci bağımsız inceleme; F1–F5).
+// Beklenen değerler kural cümlelerinden yazıldı (her bölümün başında). Yalnız davranışa bakılır (ekran, kutu, odak, ağ günlüğü); kurulum koken_ortak.js.
+// KOKEN_DURUM süzgeci burada da geçerlidir. Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
+const O=require('./koken_ortak.js'),EN=require('../../i18n/en.json');
+const {KOD,IC,tablo,oku,SORU}=O;
+const KOD2='8699999123467';   // F4c, F4d: ikinci ürünün barkodu
+const UYGUNSUZ='ABC GIDA SAN. TİC. A.Ş.\nSerin yerde saklayınız\nMüşteri hattı\nParti no\nÜretim yeri\nİçindekiler: palm yağı';   // özeti var, katkıya uygun içerik listesi değil
+const NITRIT='İçindekiler: Buğday unu, şeker, koruyucu sodyum nitrit (E250).';   // F5b, F5d, F5e: bilgi düğmesi olan madde
+const ICSORU='Bu ürünün içeriğini başka kullanıcılar için kaydedelim mi?',TABLOSORU='Bu ürünün besin tablosunu başka kullanıcılar için kaydedelim mi?';
+const NOT='Yeniden gönderilmedi: ekrandaki bilgi değişti.',NOT_EN='Not sent again: the information on screen has changed.';
+const FORM='Değerleri kontrol et ve düzelt';
+const BULUNAN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC};
+
+module.exports=async a=>{
+  const {ok}=a,{suzgecDenetle,durum,kutu,gorulur,nodeda,yazili,giden,dilim,kcal,cizim,gir,duzelt,bosalt,icerik,okunan,sonuc,tabloDugme,tabloEkle,formKaydet}=O.kur(a);
+  const asili=x=>({...x,asili:true}),bekliyor=(p,ad)=>p.waitForFunction(ad=>!!window.__birak[ad],ad),birak=(p,ad)=>p.evaluate(ad=>window.__birak[ad](),ad);
+  const soz=()=>{let b;const s=new Promise(r=>{b=r});return {s,b}};
+  const gonderKart=p=>p.locator('#sonuc .gonder');
+  const tekrar=p=>p.locator('#sonuc').getByRole('button',{name:'Yeniden dene',exact:true});
+  const tekrarBekle=async p=>{if(!await tekrar(p).first().waitFor({timeout:8000}).then(()=>true,()=>false))throw new Error('ön koşul: "Yeniden dene" kartı çıkmadı')};
+  // Sorusu s olan karttaki "Kaydet"
+  const soruKaydet=(p,s)=>p.locator('#sonuc .bkaynak',{hasText:s}).getByRole('button',{name:'Kaydet',exact:true}).click({timeout:8000});
+  const adet=(p,s)=>p.evaluate(s=>document.getElementById('sonuc').textContent.split(s).length-1,s);
+  const istekler=w=>JSON.stringify(giden(w).map(x=>[x.yol,kcal(x)]));
+  const odak=p=>p.evaluate(()=>{const e=document.activeElement;return e?e.tagName+(e.id?'#'+e.id:'')+' '+(e===document.body?'':(e.getAttribute('aria-label')||e.textContent).slice(0,60)):'yok'});
+  const kozmetik=p=>cizim(p,async()=>{await p.click('#m-koz');await p.waitForFunction(()=>document.getElementById('m-koz').getAttribute('aria-checked')==='true')});
+  // Tercih Profilim'de "Kaydetme"ye çevrilir, tablo formda 460 yapılıp kaydedilir: ekrandaki tablo artık gidemeyen gövdedeki değildir. t: arayüz dilinin yazıları
+  const tercihVeTablo=async(p,t=['Barkodlu Ürün Katkısı',FORM,'Kaydet'])=>{
+    await p.evaluate(()=>{location.hash='#profil'});await p.getByRole('combobox',{name:t[0],exact:true}).selectOption('hayir');await p.goBack();await sonuc(p);
+    await tabloDugme(p,t[1]);await p.locator('.bform input[data-alan=kcal]').fill('460');await p.locator('.bform').getByRole('button',{name:t[2],exact:true}).click();
+    await p.waitForFunction(()=>document.getElementById('sheet').hidden&&/460/.test(document.querySelector('#sonuc .res.besin').textContent))};
+  // Bulunan ürün, "her zaman kaydet", tablo(450) gidemedi: kart ekranda
+  const bulunanGitmedi=async(p,w)=>{w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);await tekrarBekle(p)};
+  // Kartın yeri işaretlenir; basıştan sonra not aynı yerde, odakta, durum satırı dokunulmamış mı
+  const yerTut=p=>p.evaluate(()=>{const g=document.querySelector('#sonuc .gonder');window.__yer={o:g.previousElementSibling,s:g.nextElementSibling,st:document.getElementById('st').textContent}});
+  const notDenetle=async(p,m,metin)=>{
+    ok(await gorulur(p,x=>[...document.querySelectorAll('#sonuc [role=status]')].some(e=>e.textContent.trim()===x),metin,3000),m('"'+metin+'" notu yok'));
+    ok(!await gonderKart(p).count(),m('gönderim kartı kalkmadı'));
+    const o=await p.evaluate(x=>{const e=[...document.querySelectorAll('#sonuc [role=status]')].find(e=>e.textContent.trim()===x),y=window.__yer;
+      return {yer:!!e&&e.previousElementSibling===y.o&&e.nextElementSibling===y.s,odak:!!e&&document.activeElement===e,st:document.getElementById('st').textContent===y.st}},metin);
+    ok(o.yer,m('not kartın yerinde değil'));ok(o.odak,m('odak notta değil: '+await odak(p)));ok(o.st,m('durum satırı değişti'));
+  };
+
+  // F1. Ekranda en çok bir gönderim kartı ("Yeniden dene") olur: gidemeyen tablonun kartı dururken içerik gönderilince de. İkiz: tercih "her zaman kaydet"
+  for(const izin of ['','evet'])await durum('F1 tek gönderim kartı'+(izin?', ikiz her zaman kaydet':''),{izin,besin:[503,201],post:[201],kopru:{metinOku:[oku(UYGUNSUZ,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await yazili(p,/içerik listesine benzemiyor/)&&!await adet(p,ICSORU),m('ön koşul: içerik "uygun değil" sayılmadı'));
+    await tabloEkle(p,450);if(!izin)await soruKaydet(p,TABLOSORU);await tekrarBekle(p);ok(await yazili(p,/Besin tablosu gönderilemedi/),m('ön koşul: tablonun hata kartı yok'));
+    await cizim(p,async()=>gir(p,(await kutu(p)).replace(UYGUNSUZ,IC)));
+    if(!izin){ok(await yazili(p,SORU)&&await tekrar(p).count()===1,m('ön koşul: içerik sorusu ve tablonun kartı yan yana değil'));await soruKaydet(p,ICSORU)}
+    ok(await nodeda(()=>giden(w,'/urun').some(x=>x.kod===201)),m('ön koşul: içerik gitmedi'));ok(await yazili(p,/Teşekkürler!/),m('ön koşul: teşekkür kartı çıkmadı'));
+    ok(giden(w,'/besin').length===1,m('tablo kendiliğinden yeniden gitti'));
+    const t=await tekrar(p).count(),g=await gonderKart(p).count();ok(t===1,m('"Yeniden dene" düğmesi '+t+' tane'));ok(g===1,m('gönderim kartı '+g+' tane'));
+    dilim(w);await tekrar(p).first().click();ok(await nodeda(()=>giden(w,'/besin').some(x=>x.kod===201))&&!await nodeda(()=>giden(w).length>1,500),m('tablo bir kez yeniden gitmedi: '+istekler(w)));
+    ok(await gorulur(p,()=>!/Gönderiliyor…/.test(document.getElementById('sonuc').textContent)),m('"Gönderiliyor…" kaldı'));
+    ok(!await adet(p,'Besin tablosu gönderilemedi'),m('tablo gittikten sonra "gönderilemedi" yazısı kaldı'));
+    const n=await adet(p,'Besin tablosu barkodla ('+KOD+') kaydedildi')+await adet(p,'İçerik ve besin tablosu barkodla kaydedildi');ok(n===1,m('tablonun kaydedildiği '+n+' kez yazıyor'));
+  });
+
+  suzgecDenetle();
+};
