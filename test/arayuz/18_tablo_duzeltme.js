@@ -180,6 +180,11 @@ module.exports=async a=>{
     if(guven<.9)return kapali(p,m,w);if(izin||await acik(p,m,w,izin))await tabloGitti(w,m,451);
   });
   await ikiz('araya satır yazıldı',k=>k.replace(IC2,IC2+'\nsüt'),[IC2,'süt',tablo(451)]);
+  // Z2-katkı. Tablo kısmında yalnız sayı düzeltildiyse içerik katkısı tablosuz kalır, yanıtlanmamış içerik sorusu yerindedir
+  await durum('Z2-katkı yalnız sayı düzeltildi',{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await duzelt(p,'450 kcal','455 kcal');ok(await yazili(p,URUNSORU),m('içerik sorusu yerinde değil'));
+    if(await acik(p,m,w,''))ok(giden(w,'/urun')[0].govde.metin===IC,m('/urun metni yalnız içerik değil: '+giden(w,'/urun')[0].govde.metin.slice(0,160)));
+  });
 
   suzgecDenetle();
 };
