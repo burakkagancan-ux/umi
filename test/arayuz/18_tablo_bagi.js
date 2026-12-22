@@ -156,5 +156,16 @@ module.exports=async a=>{
     ok(await nodeda(()=>giden(w,'/besin').length>0),m('tablo yeniden gitmedi'));ok(!await nodeda(()=>giden(w).length>1,500)&&giden(w).every(x=>JSON.stringify(x.govde)===ilk),m('aynı gövde bir kez gitmedi: '+JSON.stringify(giden(w).map(x=>[x.yol,kcal(x)]))));
   });
 
+  // E8. Hiçbir madde tanınmayan metinde, yazarken yeniden okunan tablodan sonra "uygun değil" notu bir kez yazılır
+  await durum('E8 tanınmayan metinde uygun değil notu',{kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    const say=()=>p.evaluate(([s,f])=>({not:[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length,ozet:!!document.querySelector('#sonuc .resbar'),besin:!!document.querySelector('#sonuc .res.besin')}),R(UYGUNDEGIL));
+    await icerik(p,'palm',w);await tabloEkle(p,450);await gir(p,(await kutu(p)).replace(IC,'Zortbulus kampanya'));ok(await yazili(p,UYGUNDEGIL),m('ön koşul: "uygun değil" notu çıkmadı'));
+    const o=await say();ok(o.not===1&&!o.ozet,m('ön koşul: tanınmayan metin kurulmadı: '+JSON.stringify(o)));
+    await dondur(p);await yaz(p,'kampanya','kampanyaa');await p.click('#cropreset');
+    let geldi=false;for(let i=0;i<11&&!geldi;i++){await p.clock.runFor(50);geldi=await yokla(p,()=>/451 kcal/.test(document.getElementById('metin').value),null,120)}   // en çok 550 ms: bekleme dolmaz
+    ok(geldi,m('ön koşul: tablo bekleme dolmadan yeniden okunmadı'));ok((await kutu(p)).startsWith('Zortbulus kampanyaa'),m('ön koşul: yazılan metin kutuda değil'));
+    await doldur(p);ok(!await gorulur(p,([s,f])=>[...document.querySelectorAll('#sonuc .bkaynak')].filter(e=>new RegExp(s,f).test(e.textContent)).length!==1,R(UYGUNDEGIL),800),m('"uygun değil" notu bir tane değil: '+JSON.stringify(await say())));
+  });
+
   suzgecDenetle();
 };
