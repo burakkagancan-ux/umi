@@ -8,6 +8,8 @@
 // S4: tarayıcıdan gelen fotoğrafın önizlemesi açılamazsa (404) bozuk görsel ve çerçeve ekranda kalmaz, telefondaki okuma sürer; Google'a
 //   düşülürse 5 sn beklenmeden "açılamadı" yazılır ("bağlantı kurulamadı" ve işe yaramayan "Yeniden dene" yok), sonraki fotoğraf okunur.
 // S5: OCR_URL boşken (Tesseract yedeği) önizlemesi açılamayan fotoğraf okuyucuyu kilitlemez; Tesseract yerel kaynağı da okur.
+// S6: sonuç kaydırması: orta güvenli kozmetik okumasında liste geç yüklenirse de sonuç görünür alana gelir; çerçeve sürüklenirken gelen
+//   sonuç sayfayı parmağın altından kaydırmaz; geç yüklenen önizleme, kendisi kaydıran kullanıcıyı geri çekmez.
 const {pngBoyut}=require('../kabul/_okuma_ortak.js');
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const FOTO=pngBoyut(1200,1600);
@@ -136,5 +138,33 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await olunca(async()=>{const d=await durum(p);return !d.mesgul&&/açılamadı/.test(d.st)},7000),'S5: Tesseract yolunda açılamayan önizleme okuyucuyu kilitlemez',(await durum(p)).st);
     await cek(p);ok(await okundu(p,/fındık/),'S5: Tesseract yedeği sonraki fotoğrafı okur',(await durum(p)).st);
     ok(!log.errs.length,'S5: sayfa hatası yok',log.errs.join());await ctx.close();
+  }
+  // S6
+  {
+    let ac;const liste=new Promise(r=>{ac=r});
+    const {ctx,p}=await kur(br,B,opt,{liste,vp:{width:320,height:568},kopru:{tara:[F('a')],metinOku:[M('Ingredients: Aqua, Glycerin, Parfum, Linalool.',.6)]}});
+    await p.locator('#m-koz').click();await cek(p);await okundu(p,/Aqua/);
+    ok(await p.evaluate(()=>!document.querySelector('#sonuc .ozet')),'S6 kurulum: kozmetik listesi henüz yok, sonuç çizilmedi');
+    ac();await olunca(()=>p.evaluate(()=>!!document.querySelector('#sonuc .ozet')));
+    ok(await olunca(()=>p.evaluate(()=>sonucGorunur()),2000),'S6: geç yüklenen listeden sonra orta güvenli sonuç görünür alana gelir');
+    ok((await durum(p)).not,'S6: not gerçek sonuçta durur');await ctx.close();
+  }
+  {
+    const {ctx,p}=await kur(br,B,opt,{kopru:{tara:[F('a')],metinOku:[M(A,.95,{tut:1}),M(C,.95)]}});
+    await cek(p);await olunca(()=>p.evaluate(()=>!!window.__ac.metinOku&&document.getElementById('pre').naturalWidth>0));
+    const k=await p.locator('#crop [data-h="n"]').boundingBox(),x=k.x+k.width/2,y=k.y+k.height/2;
+    await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y+60,{steps:4});
+    const y0=(await durum(p)).y;await p.evaluate(()=>window.__ac.metinOku());await okundu(p,/Buğday/);await bekleme(p,400);   // bekleme-bilerek: sayfanın KAYMADIĞI denetleniyor
+    ok((await durum(p)).y===y0,'S6: çerçeve sürüklenirken gelen sonuç sayfayı kaydırmaz',[y0,(await durum(p)).y].join());
+    await p.mouse.up();ok(await okundu(p,/fındık/),'S6: çerçeve bırakılınca seçilen alan yeniden okunur');await ctx.close();
+  }
+  {
+    let ac;const onizleme=new Promise(r=>{ac=r});
+    const {ctx,p}=await kur(br,B,opt,{onizleme,vp:{width:375,height:667},kopru:{tara:[F('a')],metinOku:[M(A,.95)]}});
+    await cek(p);await okundu(p,/Buğday/);await olunca(()=>p.evaluate(()=>sonucGorunur()));
+    await p.evaluate(()=>{window.__geri=0;const f=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){if(this.id==='sonuch')window.__geri++;return f.call(this,o)}});
+    const y1=(await durum(p)).y;await p.mouse.move(180,300);await p.mouse.wheel(0,600);await olunca(async()=>(await durum(p)).y>y1+300);
+    ac();await olunca(()=>p.evaluate(()=>document.getElementById('pre').naturalWidth>0));await bekleme(p,300);   // bekleme-bilerek: geri çekilMEdiği denetleniyor
+    ok(await p.evaluate(()=>window.__geri)===0,'S6: geç yüklenen önizleme kaydıran kullanıcıyı sonucun başına çekmez');await ctx.close();
   }
 };

@@ -57,8 +57,9 @@ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").ca
 
 /* ---------- Kırpma: okunacak alanı seçme ---------- */
 var CROP={x:0,y:0,w:1,h:1};   // görüntüye oranla (0-1)
+var CROP_SURUK=false;         // çerçevenin tutamacı şu an sürükleniyor
 function drawCrop(){var c=$("crop");c.style.left=CROP.x*100+"%";c.style.top=CROP.y*100+"%";c.style.width=CROP.w*100+"%";c.style.height=CROP.h*100+"%"}
-function resetCrop(){CROP={x:0,y:0,w:1,h:1};drawCrop()}
+function resetCrop(){CROP_SURUK=false;CROP={x:0,y:0,w:1,h:1};drawCrop()}
 $("cropreset").onclick=function(){resetCrop();okuIste(0)};
 (function(){
   var drag=null,MIN=0.08;
@@ -67,7 +68,7 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
     var h=e.target.getAttribute&&e.target.getAttribute("data-h");if(!h)return;
     e.preventDefault();e.target.setPointerCapture(e.pointerId);
     var r=$("pre").getBoundingClientRect();
-    drag={h:h,r:r,x0:e.clientX,y0:e.clientY,c:{x:CROP.x,y:CROP.y,w:CROP.w,h:CROP.h},el:e.target};
+    drag={h:h,r:r,x0:e.clientX,y0:e.clientY,c:{x:CROP.x,y:CROP.y,w:CROP.w,h:CROP.h},el:e.target};CROP_SURUK=true;
   });
   function move(e){
     if(!drag)return;e.preventDefault();
@@ -82,7 +83,7 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
     }
     CROP={x:x1,y:y1,w:x2-x1,h:y2-y1};drawCrop();drag.m=true;
   }
-  function end(){if(drag&&drag.m)okuIste(800);drag=null}   // çerçeve bırakılınca seçilen alan yeniden okunur
+  function end(){if(drag&&drag.m)okuIste(800);drag=null;CROP_SURUK=false}   // çerçeve bırakılınca seçilen alan yeniden okunur
   $("crop").addEventListener("pointermove",move);
   $("crop").addEventListener("pointerup",end);$("crop").addEventListener("pointercancel",end);
 })();
@@ -167,12 +168,15 @@ function yerelFotoGeldi(r){
   if(typeof r.sure==="number"&&r.sure>0&&r.sure<60000)OKU.t0-=r.sure;   // süre deklanşörden sayılır (C-21)
   var n=OKU.n;
   // Önizleme okumadan sonra yüklenirse sonucu aşağı iter: sonuç yeniden görünür alana alınır
-  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})};
+  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})};
   // Önizleme açılamadı: bozuk görsel ve işe yaramayan çerçeve kalkar; telefondaki kaynaktan okuma sürer (Google'a gönderilecek görüntü yok, gorsel())
   im.onerror=function(){im.onload=im.onerror=null;if(n!==OKU.n)return;YEREL.kaynak.bozuk=true;$("cropwrap").style.display="none";$("cropbar").style.display="none";mesgulBitti()};
   im.src=C&&typeof C.convertFileSrc==="function"?C.convertFileSrc(r.yol):r.yol;
   okuIste(0);   // önizlemenin yüklenmesi beklenmez: okuma telefondaki kaynaktan yapılır
 }
+// Kullanıcı bu fotoğrafın sonucunda sayfayı kendisi kaydırdı (OKU.n): geç yüklenen önizleme onu sonucun başına geri çekmez
+var KULLANICI_KAYDI=0;
+["wheel","touchmove"].forEach(function(a){window.addEventListener(a,function(){if(OKU.okundu&&!CROP_SURUK)KULLANICI_KAYDI=OKU.n},{passive:true})});
 $("foto").onchange=fotoSec;$("dosya").onchange=fotoSec;
 $("foto").oncancel=$("dosya").oncancel=fotoIptal;
 /* Açılamayan dosya: önizleme kapanır; önceki ürünün sonucu bu dosyanınki sanılmasın diye kalkar (okuma hatasıyla aynı kural: besin tablosu
@@ -246,7 +250,7 @@ function okuDogrulanmadi(){
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
-  if(!OKU.not||!$("metin").value.trim())return;
+  if(!OKU.not||!$("metin").value.trim()||sonucAraMesaj($("sonuc").textContent))return;   // "listeler yükleniyor" ara yazısına not konmaz: kaydırma bayrağı erken iniyordu
   var c=el("div","res u okunot");c.setAttribute("role","note");c.appendChild(el("div","ln",t("ocr.not_net")));
   sonucUst(c);
 }
@@ -279,8 +283,8 @@ function fotoOku(){
     var ilk=HSCAN&&!!tx.trim();
     if(ilk){rozetSay("dedektif",MODE,"f:"+rozetIz(tx),rozetGoster);olcumTarama("f",MODE)}   // aynı fotoğrafın yeniden okunması (çerçeve) sayılmaz
     // Yeni fotoğrafın sonucu görünür alana gelir (gözlemci yukarıda; denetim RF-01: özet fotoğrafın altında, ekran dışında kalıyordu).
-    // Çerçeve değişince yapılan yeniden okumada kaydırılmaz: kullanıcı çerçeveyi düzeltmeyi sürdürebilir.
-    if(HSCAN)SONUC_KAYDIR=Date.now();
+    // Çerçeve sürüklenirken (sayfa parmağın altından kaçmasın) ve çerçeve değişince yapılan yeniden okumada kaydırılmaz: kullanıcı çerçeveyi düzeltmeyi sürdürebilir.
+    if(HSCAN&&!CROP_SURUK)SONUC_KAYDIR=Date.now();
     if(typeof barkodFoto==="function")barkodFoto();ST.textContent=msj;run();
     // Süre (C-21) yalnız fotoğrafın ilk okuma denemesinin sonucu için, çizildikten sonra: yeniden okuma ilk değil (HSCAN), ilk denemesi hata
     // veren fotoğrafın sonraki okuması da sayılmaz (hata() OKU.t0'ı siler: bozma turu B6, bekleme süresi okuma süresine katılıyordu)
