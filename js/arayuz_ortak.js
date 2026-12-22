@@ -46,7 +46,10 @@ var PATHS=["data/e_kodlari.json","e_kodlari.json"];
 /* Sonuçtan sonra inen eşleşme/marka listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
 function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
 // Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
-var COMBO=null;getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){COMBO=null});
+// Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
+var COMBO=null,COMBO_YOK=false;
+function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO)COMBO_YOK=true})}
+comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJson("data/ulke.json").then(function(j){
   ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
@@ -144,6 +147,7 @@ function markaDoldur(y){
 window.addEventListener("online",function(){
   if(BRANDS_YOK)markaYukle();
   if(BILESEN_YOK)loadDb();
+  if(COMBO_YOK)comboYukle();
   if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();
   if(ozelSozlukYok())sozlukYukle().then(function(){if(!ozelSozlukYok()&&(PROF.alOzel.length||PROF.kacinOzel.length)&&$("sonuc").querySelector(".resbar"))run()});
 });

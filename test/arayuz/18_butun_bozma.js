@@ -234,4 +234,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'|'+okuDogrulanmadi())==='1|true',m('not ya da işaret dönüşte kayboldu'));
   });
 
+  // 17. Eşleşme listesi hiç inmedi: bağlantı geri gelince yeniden istenir
+  await durum('17',{eksik:['eslesmeler.json',4]},async(p,m,w)=>{
+    await gir(p,'İçindekiler: Su, koruyucu (E211), antioksidan (E300).');await sonuc(p);for(let i=0;i<120&&w.eksik<4;i++)await new Promise(r=>setTimeout(r,100));await yerlesince(()=>p.evaluate(()=>COMBO),1500,400);
+    ok(w.eksik===4&&!await p.evaluate(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent)),m('ön koşul: liste inmiş ('+w.eksik+')'));
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    ok(await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
+  });
+
 };
