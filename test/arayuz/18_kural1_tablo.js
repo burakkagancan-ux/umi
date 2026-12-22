@@ -103,6 +103,11 @@ module.exports=async a=>{
     await tabloEkle(p,450);const tam=await kutu(p);await kaydet(p);await kayitAcUI(p,'Deneme');ok(await kutu(p)===tam,m('ön koşul: kayıt tabloyla açılmadı'));
     await cizim(p,()=>gir(p,IC,'deleteByCut'));await bagla(p,m,w,tam);await sonrasi(p,m,w,izin,guven);
   });
+  // B11. Kayıttan açılan üründe tablo elle silindi, sonra sayfadan çıkılıp dönüldü; barkoda bağlandı, tablo geri yapıştırıldı
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('B11 kayıt açıkken dönüş '+guven+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),guven)]}},async(p,m,w,hazir)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await tabloEkle(p,450);const tam=await kutu(p);await kaydet(p);await kayitAcUI(p,'Deneme');
+    await cizim(p,()=>gir(p,IC,'deleteByCut'));await donus(p,hazir);ok(await kutu(p)===IC,m('ön koşul: içerik dönüşte gelmedi'));await bagla(p,m,w,tam);await sonrasi(p,m,w,izin,guven);
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
