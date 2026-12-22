@@ -65,6 +65,13 @@ module.exports=async a=>{
     const v=await dugmeVar(p,'Yeniden dene');ok(!v,m('eski tablonun "Yeniden dene" kartı duruyor'));if(v)await kart(p,'Yeniden dene').first().click();
     ok(!await nodeda(()=>giden(w,'/besin').length>0,1500),m('/besin\'e gitti: '+giden(w,'/besin').map(kcal)));
   });
+  // B6. Metinde okunmuş ama şüpheli tablo varken teşekkür kartı "tablonun fotoğrafını da ekleyin" demez; tablo yokken der
+  const suphe=tablo(450).replace(' 100 g için','');
+  for(const [ad,ic] of [['şüpheli tablo',IC+'\n'+suphe],['kontrol, tablo yok',IC]])for(const izin of IZIN)await durum('B6 '+ad+ek(izin),{izin,kopru:{metinOku:[oku(ic,.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);if(ic!==IC)ok(/450/.test(await p.textContent('#sonuc .res.besin')),m('ön koşul: tablo kartta okunmuş değil'));
+    if(!await acik(p,m,w,izin))return;await p.waitForSelector('#sonuc .tesekkur');if(ic!==IC)ok(!giden(w,'/besin').length,m('ön koşul: tablo şüpheli değil, gitti'));
+    const v=/tablonun fotoğrafını da ekleyin/.test(await p.textContent('#sonuc .tesekkur'));ok(ic===IC?v:!v,m(v?'tablo okunmuşken fotoğrafı istendi':'tablo yokken ipucu yazmadı'));
+  });
   // Q1. Doğrulanmamış tablodan sonra eklenen doğrulanmış tablo ürünü açmaz (kapalılık kalıcı); ikisi de doğrulanmışsa açıktır
   for(const guven of [.65,.95])for(const izin of IZIN)await durum('Q1 iki tablo '+guven+ek(izin),{izin:guven<.9?'':izin,kopru:{metinOku:[oku(IC,.95),oku(EK,guven),oku(tablo(450),.95)]}},async(p,m,w)=>{
     await icerik(p,'palm',w);if(guven<.9)ok(await yazili(p,SORU),m('ön koşul: içerik sorulmadı'));
