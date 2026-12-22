@@ -195,4 +195,16 @@ module.exports=async({br,B,opt,ok})=>{
     await r.tekrar().click();
     ok(await olunca(async()=>tesekkur(await r.metin()))&&r.log.urun.length===3,'K9: katkı gitti');
     await bitir(r,'K9');}
+
+  // K10 (bozma turu): Worker'ın sınırından uzun metin (4000) hiç kabul edilmez: gönderilip "bağlantınızı kontrol edin" denmez, çerçeveyi daraltması söylenir
+  {const r=await kur({urun:[400]});
+    const liste=n=>{let m='İçindekiler: şeker';for(const e of require('../../data/e_kodlari.json').ingredients){if((m+', '+e.id).length>n)break;m+=', '+e.id+(m.length<n-60?' ('+e.primary_name.replace(/[(),]/g,'')+')':'')}return m};
+    const uzun=liste(4300),kisa=liste(3990);
+    ok(uzun.length>4000&&kisa.length>3800&&kisa.length<=4000&&await r.p.evaluate(m=>barkodUygun(m),uzun),'K10 ön koşul: uzun metin içerik listesine benziyor: '+uzun.length+'/'+kisa.length);
+    await r.oku(uzun);
+    ok(await r.var_('Çerçeveyi yalnızca İçindekiler kısmını alacak biçimde daraltın'),'K10: uzun metinde çare söylenir');
+    ok(!/kaydedelim/.test(await r.metin())&&r.log.urun.length===0,'K10: uzun metin için soru ve istek yok');
+    await r.oku(kisa);
+    ok(await r.var_('içeriğini başka kullanıcılar için kaydedelim'),'K10: sınırın altında soru çıkar');
+    await bitir(r,'K10');}
 };

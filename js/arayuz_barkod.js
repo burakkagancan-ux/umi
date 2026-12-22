@@ -434,8 +434,8 @@ function barkodKatki(){
   B.katki=true;B.uygunDegil=null;
   var iz=barkodIzin();
   if(iz==="hayir"||!OCR_URL)return;
-  // İçerik listesine benzemiyorsa (ör. bütün paket okundu) sessizce düşmesin: nedeni ve çaresi söylenir
-  if(!barkodUygun(tx)){B.uygunDegil=el("div","res u bkaynak how",t("barkod.uygun_degil",{kod:B.kod}));sonucAlt(B.uygunDegil);return}
+  // İçerik listesine benzemiyorsa (ör. bütün paket okundu) ya da Worker sınırını (4000) aşıyorsa çaresi söylenir
+  if(tx.length>4000||!barkodUygun(tx)){B.uygunDegil=el("div","res u bkaynak how",t("barkod.uygun_degil",{kod:B.kod}));sonucAlt(B.uygunDegil);return}
   if(iz==="evet"){B.cevap="evet";barkodGonder(B,tx);B.gonderim.tercih=true;barkodGonderimCiz(B);return}
   var d=el("div","res u bkaynak");
   d.appendChild(el("div","t",t("barkod.katki_soru")));
