@@ -36,6 +36,16 @@ ok(bk('İçindekiler: Şeker, renklendirici (E171)')==='E171:banned_eu','E171 AB
 ok(bk('İçindekiler: Şeker, renklendirici (E123), titanyum dioksit, E171')==='E123:fda_banned,E171:banned_eu','iki katkı, E171 bir kez: '+bk('İçindekiler: Şeker, renklendirici (E123), titanyum dioksit, E171'));
 ok(bk('İçindekiler: Şeker, E102, E250, süt')==='','yasak listesinde olmayan kırmızı/sarı katkı: '+bk('İçindekiler: Şeker, E102, E250, süt'));
 ok(bk('İçindekiler: Şeker, su. Titanyum dioksit içermez.')==='','"içermez" sayılmaz: '+bk('İçindekiler: Şeker, su. Titanyum dioksit içermez.'));
+// Bozma turu (22.12.2026): etikette yalnız "paraben" yazınca altı paraben de olasıdır (E214, E215, E218, E219 AB'de izinli); hangisi olduğu bilinmeden "yasak" denmez
+for(const x of ['İçindekiler: su, koruyucu (paraben)','Ingredients: water, preservative: parabens'])ok(bk(x)==='','belirsiz paraben yasak sayılmaz: '+x+' → '+bk(x));
+ok(bk('Ingredients: water, propylparaben')==='E216:banned_eu','adıyla yazılan propilparaben: '+bk('Ingredients: water, propylparaben'));
+// Bozma turu: adı ve kodu birlikte yazılan katkının olumsuzluğu ("Titanyum dioksit (E171) içermez") ikisine de geçer
+for(const x of ['İçindekiler: şeker, su. Titanyum dioksit (E171) içermez.','İçindekiler: şeker, su. E171 (titanyum dioksit) ilave edilmemiştir.','Ingredients: sugar, water. Free from titanium dioxide (E171).','Ingredients: sugar, water. No titanium dioxide (E171).']){
+  ok(bk(x)==='','adı ve kodu birlikte olumsuz: '+x+' → '+bk(x));
+  ok(!L.analyze(x,idx).some(r=>r.ids.includes('E171')&&!r.neg),'olumsuz katkı uyarı kartı olmaz: '+x);
+}
+ok(bk('İçindekiler: şeker, titanyum dioksit (E171), su. Süt içermez.')==='E171:banned_eu','listede gerçekten olan katkı kalır');
+ok(bk('İçindekiler: şeker, titanyum dioksit (E171). İçermez: süt')==='E171:banned_eu','cümle sonundan sonraki sözcük olumsuzlamaz');
 { const bay=idx.byId;for(const id in bay){const f=(bay[id].flags||[]).filter(x=>x==='banned_eu'||x==='fda_banned');if(!f.length)continue;
   const b=ban('İçindekiler: Şeker, '+id+', su').filter(x=>x.id===id)[0];ok(b&&b.f.join()===f.join(),id+' veride yasak, Özet satırında yok') } }
 console.log(n+' durum, '+fail+' hata');process.exit(fail?1:0);
