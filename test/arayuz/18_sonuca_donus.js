@@ -67,7 +67,7 @@ module.exports=async({br,B,opt,ok})=>{
     let birak;const bekle=new Promise(r=>{birak=r});
     await p.route(/\/i18n\/tr\.json|\/data\/e_kod[^/]*\.json|\/data\/bilesenler\.json/,async r=>{await bekle;await r.continue().catch(()=>{})});
     await p.click('#sonucadon');await p.waitForFunction(()=>typeof sonucSakla==='function');
-    await p.goto(B+'yontem.html',{waitUntil:'commit'});birak();await p.unrouteAll({behavior:'ignoreErrors'});
+    await p.goto(B+'yontem.html',{waitUntil:'commit'});birak();await p.waitForLoadState('load');await p.unrouteAll({behavior:'ignoreErrors'});   // yüklenirken kaldırılırsa bekleyen istekler yutulur, sayfa asılı kalır
     await p.waitForSelector('#sonucadon:not([hidden])',{timeout:8000}).catch(()=>{});
     ok(await p.isVisible('#sonucadon'),m('veri gelmeden çıkınca sonuç kayboldu'));
     // Metin kutuya kondu, liste henüz gelmedi ("yükleniyor" yazısı): yine kaybolmaz
@@ -75,7 +75,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.route(/\/data\/e_kod[^/]*\.json/,async r=>{await bekle2;await r.continue().catch(()=>{})});
     await p.click('#sonucadon');await p.waitForFunction(()=>typeof MODE!=='undefined'&&!!document.getElementById('metin').value,null,{timeout:8000});
     ok(!await p.$('#sonuc .resbar'),m('ön koşul: liste geciktirilemedi'));
-    await p.goto(B+'yontem.html',{waitUntil:'commit'});birak2();await p.unrouteAll({behavior:'ignoreErrors'});
+    await p.goto(B+'yontem.html',{waitUntil:'commit'});birak2();await p.waitForLoadState('load');await p.unrouteAll({behavior:'ignoreErrors'});
     await p.waitForSelector('#sonucadon:not([hidden])',{timeout:8000}).catch(()=>{});
     ok(await p.isVisible('#sonucadon'),m('liste yüklenirken çıkınca sonuç kayboldu'));
     await don(p);ok(await p.inputValue('#metin')===GIDA,m('metin farklı'));
