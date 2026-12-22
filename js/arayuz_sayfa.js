@@ -106,8 +106,10 @@ function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; m
    düşülür, katkıya gitmez. Süren okuma sonucu Google'a gider (fotoOku). */
 function yerelBozulduYaz(){
   YEREL.bozuk=true;
-  if(!OKU.cihaz||$("metin").value.indexOf(OKU.cihaz.tx)<0)return;
-  OKU.suphe.push(OKU.cihaz);OKU.not=true;
+  var ekranda=okuCihazda();
+  OKU.suphe=OKU.suphe.concat(OKU.cihaz);OKU.cihaz=[];OKU.cihazli=false;   // ekranda olmayan cihaz metni de (kayıt açılmış, metin düzeltilmiş) doğrulanmamıştır
+  if(!ekranda)return;
+  OKU.supheli=OKU.not=true;
   if(!document.querySelector("#sonuc .okunot"))okuNot();
 }
 function fotoYerelMi(inp){
@@ -252,13 +254,13 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır, bekleyen işi (Google isteği,
    köprü beklemesi) bırakılır ve yeniden okunur. Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],cihaz:null,t0:null,not:false,iptal:null,supheli:false};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],cihaz:[],t0:null,not:false,iptal:null,supheli:false,cihazli:false};
 // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanmamış okuması (katkıya gitmez); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
 // not: "okuma net değil" notu gösterilir (orta güvenli cihaz okuması); iptal: süren okumanın bekleyen işini bırakır (yeni fotoğraf beklemesin)
 /* Kutudaki metin (ya da bir parçası) Google'la doğrulanmamış cihaz okuması mı: katkı (js/arayuz_barkod.js) buna bakar. dogrulanmadi yalnız son
    fotoğrafı anlatır; metin ise fotoğraf kalktıktan (kayıt, tür değişimi) ya da ürüne tablo fotoğrafı eklendikten sonra da kutuda durur ve
    doğrulanmış sanılıp gönderiliyordu (bozma turu 21.12.2026). suphe: {n: fotoğraf (OKU.n), tx: o fotoğrafın doğrulanmamış metni};
-   cihaz: kutudaki son cihaz okuması, aynı biçimde (yerelBozulduYaz) */
+   cihaz: ekrandaki ürünün cihaz okumaları, aynı biçimde (yerelBozulduYaz: model bozuk çıkarsa suphe'ye geçer) */
 function okuDogrulanmadi(){
   var m=$("metin").value;
   return OKU.dogrulanmadi||OKU.suphe.some(function(s){return m.indexOf(s.tx)>-1});
@@ -268,25 +270,27 @@ function okuDogrulanmadi(){
    taşınır; kutu boşaltılırsa taşınmaz (okuma kalmadı). supheli: son analiz edilen metin doğrulanmamıştı (okuNot). Fotoğrafın kendi işareti
    kalır: tablo yeniden okunursa düzeltilmemiş metin geri gelir. */
 function okuDuzeltildi(){
-  if(!OKU.supheli)return;
   var m=$("metin").value.trim();
-  OKU.suphe=OKU.suphe.filter(function(s){return s.n!==-1});if(m)OKU.suphe.push({n:-1,tx:m});
+  function tasi(l){return l.filter(function(s){return s.n!==-1}).concat(m?[{n:-1,tx:m}]:[])}
+  if(OKU.supheli)OKU.suphe=tasi(OKU.suphe);
+  if(OKU.cihazli)OKU.cihaz=tasi(OKU.cihaz);   // modelin sınaması düzeltmeden sonra bozuk gelirse düzeltilmiş metin de doğrulanmamıştır
 }
+function okuCihazda(){var m=$("metin").value;return OKU.cihaz.some(function(s){return m.indexOf(s.tx)>-1})}
 /* Sonuca dönüş (js/arayuz_barkod.js barkodSakla/barkodGeriYukle): işaretlerin tamamı saklanır, yalnız ekrandaki metninki değil. Metin düzeltildikten
    sonra dönülüp düzeltilmemiş kayıt açılınca ilk okuma doğrulanmış sayılıp barkodla katkıya gidiyordu (22.12.2026). n: 0 = önceki sayfanın
    fotoğrafı (yeni fotoğraflar 1'den başlar, işareti silemez), -1 = elle düzeltilmiş metin. */
 function okuIsaret(l){return (Array.isArray(l)?l:[]).filter(function(s){return s&&typeof s.tx==="string"&&s.tx.trim()}).map(function(s){return {n:s.n===-1?-1:0,tx:s.tx}})}
-function okuSakla(){return {dogrulanmadi:okuDogrulanmadi(),suphe:okuIsaret(OKU.suphe),not:OKU.not}}
+function okuSakla(){return {dogrulanmadi:okuDogrulanmadi(),suphe:okuIsaret(OKU.suphe),cihaz:okuIsaret(OKU.cihaz),not:OKU.not}}
 function okuGeriYukle(o){
   var tx=$("metin").value.trim();
-  OKU.suphe=OKU.suphe.concat(okuIsaret(o.suphe));
+  OKU.suphe=OKU.suphe.concat(okuIsaret(o.suphe));OKU.cihaz=OKU.cihaz.concat(okuIsaret(o.cihaz));
   if(o.dogrulanmadi===true&&tx&&!okuDogrulanmadi())OKU.suphe.push({n:0,tx:tx});   // işaret metne bağlanır, son okumaya değil: dönüşten sonra eklenen tablo fotoğrafı engeli kaldırmasın
   if(o.not===true&&tx)OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
 }
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
-  OKU.supheli=okuDogrulanmadi();
+  OKU.supheli=okuDogrulanmadi();OKU.cihazli=okuCihazda();
   if(!OKU.not||!$("metin").value.trim()||sonucAraMesaj($("sonuc").textContent))return;   // "listeler yükleniyor" ara yazısına not konmaz: kaydırma bayrağı erken iniyordu
   var c=el("div","res u okunot");c.setAttribute("role","note");c.appendChild(el("div","ln",t("ocr.not_net")));
   sonucUst(c);
@@ -312,7 +316,7 @@ function fotoOku(){
     // Tablo fotoğrafı içerik metninin yanına gelir: içeriğin notu ve "doğrulanmadı" bilgisi kalır. Yeniden çekilen tablonun metni kutuya yazılmaz.
     OKU.not=tablo?!!BESIN_EKLE.not||(yo==null&&!!not):!!not;
     OKU.suphe=tablo?OKU.suphe.filter(function(s){return s.n!==n}):[];
-    OKU.cihaz=kaynak==="c"&&sf&&yo==null?{n:n,tx:sf}:null;
+    OKU.cihaz=tablo?OKU.cihaz.filter(function(s){return s.n!==n}):[];if(kaynak==="c"&&sf&&yo==null)OKU.cihaz.push({n:n,tx:sf});
     if(dogrulanmadi&&sf&&yo==null)OKU.suphe.push({n:n,tx:sf});
     if(yo!=null){OKU.okundu=true;ST.textContent=yo;return}
     var ek=besinEkMetin(n,tx);

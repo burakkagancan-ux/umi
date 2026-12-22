@@ -169,4 +169,23 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await yerlesince(()=>w.posts.includes('/urun'),4000,300),m('kontrol: doğrulanmış okuma katkıya gitmedi '+w.posts));
     });
 
+  // 11. Modelin kendini sınaması sonucu geç gelir (saglam:false), arada ekran değişti: cihaz metni yine de doğrulanmamış sayılır
+  for(const [ad,yol,not] of [
+    ['düzeltme',async p=>{await duzelt(p)},true],
+    ['dönüş',async(p,hazir)=>adim['dönüş'](p,hazir),true],
+    ['tablo Google\'la',async p=>{await p.evaluate(()=>besinFotoIste(document.getElementById('metin').value,'dosya',false));await p.waitForFunction(x=>document.getElementById('metin').value.length>x.length+20,IC)},true]])
+    await durum('11 '+ad,{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam:false}}],tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.95),oku('x',.2)]}},async(p,m,w,hazir)=>{
+      await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p);ok(await katkiSoru(p),m('ön koşul: katkı sorulmadı'));
+      await yol(p,hazir);await sonuc(p);w.posts.length=0;await p.waitForFunction(()=>!!window.__birak);await p.evaluate(()=>__birak());await p.waitForFunction(()=>YEREL.bozuk);
+      ok(await oku1(p,()=>okuDogrulanmadi()),m('sınaması bozuk modelin metni doğrulanmış sayılıyor'));
+      ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===1,m('"okuma net değil" notu yok'));
+      const e=dugme(p,'Kaydet');if(await e.count()){await e.first().click();await yerlesince(()=>w.posts.length,2000,400)}
+      ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('gönderildi: '+w.posts));
+    });
+  await durum('11 kayıt',{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam:false}}],tara:[foto(1)],metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
+    await kayitlar(p);await fotoCek(p);await kayitAcUI(p,'Ürün B',METIN);await p.evaluate(()=>__birak());await p.waitForFunction(()=>YEREL.bozuk);
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'|'+okuDogrulanmadi())==='0|false',m('cihazın okumadığı ürüne not düşüldü'));
+    await kayitAcUI(p,'Ürün A',IC);await eslestir(p);await katkisiz(p,m,w,'');
+  });
+
 };
