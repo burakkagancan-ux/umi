@@ -69,5 +69,14 @@ module.exports=async a=>{
     ok(await nodeda(()=>giden(w,'/besin').length>0)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&kcal(giden(w,'/besin')[0])===450,m('tablo (450) bir kez gitmedi: '+istekler(w)));
   });
 
+  // F3. "Yeniden dene", başka türdeyken kutudaki metin gönderimden beri değiştiyse tabloyu yollamaz; kart kalkar, yerine not yazılır. İkiz: metin aynı, ilk gövde gider
+  for(const degisti of [true,false])await durum('F3 Kozmetik\'te '+(degisti?'metin değişti':'ikiz metin aynı'),{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);
+    await kozmetik(p);if(degisti)await duzelt(p,'450','460');
+    ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await yerTut(p);await tekrar(p).first().click();
+    if(!degisti)return ok(await nodeda(()=>giden(w,'/besin').length===1)&&!await nodeda(()=>giden(w).length>1,500)&&JSON.stringify(giden(w)[0].govde)===ilk,m('ilk gövde bir kez gitmedi: '+istekler(w)));
+    ok(!await nodeda(()=>giden(w).length>0,1200),m('değişen metnin eski tablosu gitti: '+istekler(w)));await notDenetle(p,m,NOT);
+  });
+
   suzgecDenetle();
 };
