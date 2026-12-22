@@ -112,4 +112,57 @@ module.exports=async({br,B,opt,ok})=>{
     if(yazar)ok(await p.evaluate(()=>scrollY)<=y&&await odak(),m('yazarken sayfa sonuca kaydı ('+y+' → '+await p.evaluate(()=>scrollY)+')'));
     else ok(await p.evaluate(()=>sonucGorunur()),m('geç gelen veride yapıştırılan metnin sonucu görünür alanda değil'));
   });
+
+  // 7. Bozma turu: dönüşte analiz açılışta koşar; marka (Bakanlık) ve eşleşme listesi gıda listesinden sonra inerse uyarıları eksik kalmaz
+  for(const f of ['tagsis','eslesmeler'])await durum('7 geç '+f,{},async(p,m)=>{
+    await p.waitForFunction(()=>BRANDS&&COMBO,null,{timeout:8000});
+    await scan(p,'gida','İçindekiler: Şeker, E211, E300, su. '+await p.evaluate(()=>Object.keys(BRANDS).filter(k=>k.length>5)[0]));
+    const oku=()=>p.evaluate(()=>JSON.stringify([LASTBR.length>0,document.getElementById('sonuc').textContent.includes(t('eslesme.baslik'))]));
+    ok(await oku()==='[true,true]',m('ön koşul: marka ya da eşleşme uyarısı yok '+await oku()));
+    await p.goto(B+'yontem.html');
+    let birak;const bekle=new Promise(r=>{birak=r});
+    await p.route('**/data/'+f+'.json',async r=>{await bekle;await r.continue().catch(()=>{})});
+    await don(p);ok(await oku()!=='[true,true]',m('ön koşul: liste geciktirilemedi'));birak();
+    await p.waitForFunction(()=>LASTBR.length&&document.getElementById('sonuc').textContent.includes(t('eslesme.baslik')),null,{timeout:8000}).catch(()=>{});
+    ok(await oku()==='[true,true]',m('dönüşte geç inen listenin uyarısı eksik kaldı '+await oku()));
+  });
+
+  // 8. Bozma turu: geçmişe işlenmeden çıkılan metin (liste inmedi, 600 ms dolmadı, türe taşınıyor) dönünce geçmişe yazılır
+  await durum('8',{},async(p,m)=>{
+    let birak;let bekle=new Promise(r=>{birak=r});
+    await p.route('**/data/kozmetik*.json',async r=>{await bekle;await r.continue().catch(()=>{})});
+    const gecmis=()=>p.evaluate(()=>histLoad().map(x=>x.mode+':'+x.text));
+    const bekleGecmis=async v=>{await p.waitForFunction(v=>JSON.stringify(histLoad().map(x=>x.mode+':'+x.text))===v,JSON.stringify(v),{timeout:5000}).catch(()=>{});return JSON.stringify(await gecmis())===JSON.stringify(v)};
+    await scan(p,'gida',KOZ);await p.evaluate(()=>setMode('koz',true,true));   // "Kozmetik olarak analiz et"
+    ok(!await p.evaluate(()=>!!KIDX),m('ön koşul: kozmetik listesi geciktirilemedi'));
+    await p.goto(B+'yontem.html');birak();await don(p);
+    ok(await bekleGecmis(['koz:'+KOZ]),m('taşınan tarama geçmişte taşınmadı '+await gecmis()));
+    await p.locator('#metin').evaluate((e,u)=>{e.value+=' Linalool.';e.dispatchEvent(new Event('input'));location.href=u},B+'ansiklopedi.html');
+    await p.waitForURL(/ansiklopedi/);await don(p);
+    ok(await bekleGecmis(['koz:'+KOZ+' Linalool.']),m('çıkmadan önceki düzeltme geçmişe yazılmadı '+await gecmis()));
+    bekle=new Promise(r=>{birak=r});await p.goto(B+'ansiklopedi.html');await p.evaluate(()=>{localStorage.removeItem('taramalar');sessionStorage.removeItem('umi_son_sonuc')});
+    await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS,null,{timeout:15000});await p.click('#m-koz');
+    await p.evaluate(v=>{const e=document.getElementById('metin');e.value=v;e.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste'}))},KOZ);
+    await p.goto(B+'yontem.html');birak();await don(p);
+    ok(await bekleGecmis(['koz:'+KOZ]),m('liste inmeden çıkılan yapıştırma geçmişe yazılmadı '+await gecmis()));
+  });
+
+  // 9. Bozma turu: oturum deposu dolunca önceki ürünün sonucu "Sonuca dön" ile yeni ürünün yerine gelmez
+  await durum('9',{},async(p,m)=>{
+    await scan(p,'gida',GIDA);await p.goto(B+'yontem.html');ok(await sakli(p)!==null,m('ön koşul: ilk sonuç saklanmadı'));
+    await p.evaluate(()=>{let n=1<<20,i=0;while(n){try{sessionStorage.setItem('dolgu'+i++,'y'.repeat(n))}catch(e){n>>=1}}});
+    await don(p);await scan(p,'gida','İçindekiler: Fındık, '+'un, su, '.repeat(200)+'E171.');await p.goto(B+'yontem.html');
+    ok(!/süt tozu/.test(await sakli(p)||''),m('dolu depoda önceki ürün saklı kaldı'));
+  });
+
+  // 10. Bozma turu: tanınmayan metin (kişisel uyarı kartı orada da çıkabilir) ve inemeyen liste: metin kaybolmaz
+  await durum('10',{},async(p,m)=>{
+    const YOK='zzxqv wqrtp blorf',yap=v=>p.evaluate(v=>{const e=document.getElementById('metin');e.value=v;e.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste'}))},v);
+    await yap(YOK);ok(await p.isVisible('#sonuc .bosmsg')&&!await p.$('#sonuc .resbar'),m('ön koşul: "bulunamadı" ekranı yok'));
+    await p.goto(B+'ansiklopedi.html');ok(await p.isVisible('#sonucadon'),m('tanınmayan metinde "Sonuca dön" yok'));
+    await p.goto(B+'ocr.html');await p.waitForSelector('#sonuc .bosmsg',{timeout:8000}).catch(()=>{});ok(await p.inputValue('#metin')===YOK,m('tanınmayan metin kayboldu'));
+    await p.route('**/data/kozmetik*.json',r=>r.abort());await p.click('#m-koz');await yap(KOZ);
+    await p.waitForFunction(()=>document.getElementById('sonuc').textContent===t('koz.yuklenemedi'),null,{timeout:8000});
+    await p.goto(B+'yontem.html');await p.unrouteAll({behavior:'ignoreErrors'});ok(await p.isVisible('#sonucadon'),m('liste inmeyince metin kayboldu'));
+  });
 };

@@ -270,16 +270,16 @@ $("metin").addEventListener("input",function(e){
 var SONUC_KAYDIR=0;
 function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")||s===t("gida.yukleniyor")}
 /* Sonuca dönüş (UX-02; belgeler/mimari/etiket_oku.md): çıkarken ekrandaki sonucun girdisi oturum deposuna yazılır, dönünce yeniden analiz edilir;
-   HGOR: geçmiş, sayımlar ve hak değişmez. Tek yazma yeri çıkıştır, metni boşaltan yollar ayrıca izlenmez. Bağlantı: js/sonuca_don.js.
+   HGOR: geçmiş, sayımlar ve hak değişmez; henüz işlenmemiş metin (yaz) dönünce geçmişe yazılır. Tek yazma yeri çıkıştır. Bağlantı: js/sonuca_don.js.
    SONUC_GERI: geri yükleme adımı bitmeden çıkılırsa saklanan silinmesin. */
 var SONUC_SAKLI="umi_son_sonuc",SONUC_GERI=false;
 function sonucSakla(){
   if(!SONUC_GERI)return;
   try{
-    var tx=$("metin").value,s=$("sonuc");
-    if(tx.trim()&&(s.querySelector(".resbar")||sonucAraMesaj(s.textContent)))
-      sessionStorage.setItem(SONUC_SAKLI,JSON.stringify({mode:MODE,text:tx,id:HCUR,barkod:typeof barkodSakla==="function"?barkodSakla(tx):null}));
-    else sessionStorage.removeItem(SONUC_SAKLI);
+    var tx=$("metin").value,x=tx.trim();
+    sessionStorage.removeItem(SONUC_SAKLI);   // depo doluysa önceki ürün kalmasın
+    var eski=!HSCAN&&HMOD==="gor"||HYAZ===MODE+"\n"+x||HGOR&&HGOR.mode===MODE&&HGOR.text===x;
+    if(x)sessionStorage.setItem(SONUC_SAKLI,JSON.stringify({mode:MODE,text:tx,id:HCUR,yaz:eski?null:{scan:HSCAN,mod:HMOD},barkod:typeof barkodSakla==="function"?barkodSakla(tx):null}));
   }catch(e){}
 }
 window.addEventListener("pagehide",sonucSakla);
@@ -293,7 +293,9 @@ function sonucGeriAl(){
   if(!o||["gida","koz","tem"].indexOf(o.mode)<0||typeof o.text!=="string"||!o.text.trim())return;
   if($("metin").value.trim()||document.body.classList.contains("fotolu"))return;   // betikler yüklenirken yeni bir tarama başladı
   MODE=o.mode;$("metin").value=o.text;
-  HSCAN=false;HMOD="gor";HCUR=typeof o.id==="string"?o.id:null;HGOR={mode:o.mode,text:o.text.trim()};
+  HCUR=typeof o.id==="string"?o.id:null;
+  if(o.yaz){HSCAN=!!o.yaz.scan;HMOD=o.yaz.mod==="tasi"?"tasi":null}
+  else{HSCAN=false;HMOD="gor";HGOR={mode:o.mode,text:o.text.trim()}}
   if(o.barkod&&typeof barkodGeriYukle==="function")barkodGeriYukle(o.barkod);
   if(!location.hash)SONUC_KAYDIR=Date.now();
 }

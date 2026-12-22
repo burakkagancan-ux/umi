@@ -6,7 +6,7 @@ var HMOD=null;
 /* HGOR: ekranda yeniden gösterilen kayıt {mode, text} (Son Okutulanlar, kayıtlı ürün, sekmeyle tür değişimi). Aynı tür + metin analizleri geçmişe ve aylık özete
    yazılmaz; yalnızca ilk histSave'i değil, veri yüklenince gelen ikinci run'ı da kapsar (bozma turu 21.10.2026: HMOD tek kullanımlıktı, bekleyen
    loadK().then(run) "elle düzeltme" sayılıp kaydı başa taşıyor, aylık özete yazıyordu). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır. */
-var HGOR=null;
+var HGOR=null,HYAZ=null;   // HYAZ: geçmişe en son işlenen "tür\nmetin" (sonucSakla)
 /* Geçersiz kayıtlar (bozuk veri, eski sürüm) okurken atılır: tek bozuk kayıt açılışı ve geçmişi kullanan her işi durdurmasın (bozma turu 21.10.2026) */
 function histLoad(){return depoDizi("taramalar").filter(histGecerli)}
 function histGecerli(x){return !!x&&typeof x==="object"&&typeof x.id==="string"&&typeof x.text==="string"&&typeof x.t==="number"&&isFinite(x.t)&&(x.name==null||typeof x.name==="string")}
@@ -21,7 +21,7 @@ function histSave(text,mode){
   mode=mode||"gida";
   var tx=(text||"").trim(),a=histLoad(),scan=HSCAN,hm=HMOD;
   if(!tx)return;
-  HSCAN=false;HOCR=false;HMOD=null;
+  HSCAN=false;HOCR=false;HMOD=null;HYAZ=mode+"\n"+tx;
   if(scan)HGOR=null;
   if(!scan&&hm==="gor"){HGOR={mode:mode,text:tx};return}
   if(!scan&&HGOR&&HGOR.mode===mode&&HGOR.text===tx)return;
