@@ -49,6 +49,14 @@ module.exports=async a=>{
     await icerik(p,'palm',w);await tabloDugme(p,'Tablonun fotoğrafını çek');ok(await gorulur(p,([s,f])=>new RegExp(s,f).test(ST.textContent),[OKUNAMADI.source,OKUNAMADI.flags]),m('ön koşul: boş okuma bildirilmedi'));
     await duzelt(p,'palm','palmm');await p.click('#cropreset');await okunan(p,'451 kcal');const k=await kutu(p);ok(/palmm/.test(k),m('elle düzeltme silindi'));ok(kez(k,'451 kcal')===1,m('tablo bir kez eklenmedi'));
   });
+  // İçerik katkısının metni tablosuzdur: tablo eklendikten sonra içerik düzeltilince de, tablo yeniden okununca da (d3: hepsi doğrulanmış, açık)
+  for(const yeniden of [false,true])for(const izin of IZIN)await durum((yeniden?'T2d3 düzeltme ve yeniden okuma':'T2c düzeltme')+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);await tabloEkle(p,450);await duzelt(p,'palm','palmm');
+    if(yeniden){await p.click('#cropreset');await okunan(p,'451 kcal');ok(/palmm/.test(await kutu(p)),m('elle düzeltme silindi'))}
+    if(!await acik(p,m,w,izin))return;tablosuz(w,m);
+    if(!izin)ok(/palmm/.test(giden(w,'/urun')[0].govde.metin),m('giden içerik düzeltilmiş metin değil'));   // "her zaman kaydet": içerik düzeltmeden önce gitti
+    await tabloGitti(w,m,yeniden?451:450);
+  });
 
   suzgecDenetle();
 };
