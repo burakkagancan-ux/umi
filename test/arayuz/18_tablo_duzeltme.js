@@ -119,6 +119,12 @@ module.exports=async a=>{
     await fotoIlk(p);await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await eslestirBasla(p);
     await birak(p,'metinOku');await okunan(p,'450 kcal');await yanitla(p,b);if(!await acik(p,m,w,izin))return;tablosuz(w,m);await tabloGitti(w,m,450);
   })}
+  // KATKI-1. Tabloya "Hayır" denmiş üründe teşekkür kartı tablo fotoğrafına çağırmaz (ikizi: 18_kural1_tablo.js "B6 kontrol, tablo yok")
+  await durum('KATKI-1 hayır denen tablo',{kopru:{metinOku:[oku(COK+', şeker\n'+tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'450 kcal',w);ok(await yazili(p,TABLOSORU)&&!await yazili(p,URUNSORU,300),m('ön koşul: yalnız tablo sorusu çıkmadı'));await kart(p,'Hayır').first().click();
+    await cizim(p,()=>gir(p,IC));ok(await yazili(p,URUNSORU),m('içerik sorulmadı'));if(!await acik(p,m,w,''))return;await p.waitForSelector('#sonuc .tesekkur');
+    ok(!IPUCU.test(await p.textContent('#sonuc .tesekkur')),m('"Hayır" denen tablonun fotoğrafı istendi'));
+  });
 
   suzgecDenetle();
 };
