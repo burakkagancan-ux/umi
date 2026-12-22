@@ -252,7 +252,7 @@ function prep(img,on){
 }
 /* Okuma: aynı anda tek okuma; sürerken yeni istek gelirse (çerçeve değişti, yeni fotoğraf) eski sonuç atılır, bekleyen işi (Google isteği,
    köprü beklemesi) bırakılır ve yeniden okunur. Aynı fotoğrafın ilk okuması yeni kayıt açar; çerçeve değişince yapılan yeniden okuma aynı kaydı günceller. */
-var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],cihaz:null,t0:null,not:false,iptal:null};
+var OKU={n:0,mesgul:false,bekle:false,okundu:false,zam:null,dogrulanmadi:false,suphe:[],cihaz:null,t0:null,not:false,iptal:null,supheli:false};
 // dogrulanmadi: kutudaki metin cihazın Google'la doğrulanmamış okuması (katkıya gitmez); t0: fotoğrafın seçildiği/çekildiği an (C-21 süre ölçümü);
 // not: "okuma net değil" notu gösterilir (orta güvenli cihaz okuması); iptal: süren okumanın bekleyen işini bırakır (yeni fotoğraf beklemesin)
 /* Kutudaki metin (ya da bir parçası) Google'la doğrulanmamış cihaz okuması mı: katkı (js/arayuz_barkod.js) buna bakar. dogrulanmadi yalnız son
@@ -263,9 +263,19 @@ function okuDogrulanmadi(){
   var m=$("metin").value;
   return OKU.dogrulanmadi||OKU.suphe.some(function(s){return m.indexOf(s.tx)>-1});
 }
+/* Metin elle düzeltildi (js/arayuz_sonuc.js "input"): doğrulanmamış okumanın işareti metnin kendisine bağlı olduğu için tek harf değişince
+   kalkıyor, orta güvenli okuma katkıya öneriliyordu (sonuca dönüşten ve tür değişiminden sonra; bozma turu 22.12.2026). İşaret yeni metne
+   taşınır; kutu boşaltılırsa taşınmaz (okuma kalmadı). supheli: son analiz edilen metin doğrulanmamıştı (okuNot). Fotoğrafın kendi işareti
+   kalır: tablo yeniden okunursa düzeltilmemiş metin geri gelir. */
+function okuDuzeltildi(){
+  if(!OKU.supheli)return;
+  var m=$("metin").value.trim();
+  OKU.suphe=OKU.suphe.filter(function(s){return s.n!==-1});if(m)OKU.suphe.push({n:-1,tx:m});
+}
 function okuIste(ms){kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
+  OKU.supheli=okuDogrulanmadi();
   if(!OKU.not||!$("metin").value.trim()||sonucAraMesaj($("sonuc").textContent))return;   // "listeler yükleniyor" ara yazısına not konmaz: kaydırma bayrağı erken iniyordu
   var c=el("div","res u okunot");c.setAttribute("role","note");c.appendChild(el("div","ln",t("ocr.not_net")));
   sonucUst(c);

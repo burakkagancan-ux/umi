@@ -60,4 +60,29 @@ module.exports=async({br,B,opt,ok})=>{
     ok(/Geçersiz barkod/.test(await p.textContent('#st')),m('geçersiz barkod söylenmedi'));
   });
 
+  // 2. Orta güvenli okuma, araya giren adım, sonra metinde tek harf düzeltme: içerik topluluk veritabanına gitmez, sorulmaz ("Her zaman kaydet" seçiliyken de)
+  const TABLO='Besin değerleri 100 g için: Enerji 450 kcal, Yağ 20 g, Doymuş yağ 8 g, Karbonhidrat 60 g, Şekerler 30 g, Protein 6 g, Tuz 0,5 g';
+  const adim={
+    'dönüş':async(p,hazir)=>{await p.goto(B+'ansiklopedi.html');await p.goto(B+'ocr.html');await hazir();await sonuc(p)},
+    'tür':async p=>{await p.click('#m-koz');await p.waitForFunction(()=>MODE==='koz'&&!!KIDX&&!!document.getElementById('sonuc').firstElementChild,null,{timeout:20000});await p.click('#m-gida');await sonuc(p)},
+    'tablo':async p=>{await p.evaluate(()=>besinFotoIste(document.getElementById('metin').value,'dosya',false));await p.waitForFunction(()=>/450 kcal/.test(document.getElementById('metin').value))}};
+  for(const yol of [['dönüş'],['tür'],['tablo'],['tür','tablo'],['tablo','dönüş']])for(const izin of ['','evet'])await durum('2 '+yol.join('+')+(izin?' (her zaman kaydet)':''),{urun:[HATA],off:[HATA],
+    kopru:{tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.65),oku(TABLO,.95)]}},async(p,m,w,hazir)=>{
+    if(izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+    await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await p.waitForSelector('#sonuc .okunot');
+    for(const a of yol)await adim[a](p,hazir);
+    ok(await p.evaluate(k=>!!BARKOD&&BARKOD.kod===k,KOD),m('ön koşul: ürün barkoda bağlı değil'));
+    await gir(p,(await p.inputValue('#metin')).replace('şeker','şekerr'),'insertText');
+    await p.waitForFunction(()=>histLoad().some(x=>/şekerr/.test(x.text)));
+    const s=await oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru'))+'|'+okuDogrulanmadi());
+    ok(s==='false|true',m('düzeltilen orta güvenli okuma katkıya açıldı '+s));
+    ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('doğrulanmamış içerik gönderildi: '+w.posts));
+  });
+  // Engel yeni üründe kalmaz: doğrulanmış okuma katkıya sorulur
+  await durum('2 yeni okuma',{urun:[HATA],off:[HATA],kopru:{tara:[foto(1),foto(2)],metinOku:[oku(IC,.65),oku(IC,.95)]}},async(p,m)=>{
+    await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await p.waitForSelector('#sonuc .okunot');await gir(p,IC+' Tuz.','insertText');
+    await p.waitForFunction(()=>histLoad().some(x=>/Tuz/.test(x.text)));await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p);
+    ok(await oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru'))),m('doğrulanmış yeni okumada katkı sorulmadı'));
+  });
+
 };
