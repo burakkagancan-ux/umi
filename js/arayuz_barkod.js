@@ -212,6 +212,8 @@ function barkodFoto(){
 }
 /* Bekleyen (bulunamayan) barkod oturum deposunda: kamera açılırken sayfa yeniden yüklenirse barkodGeriAl geri getirir */
 function barkodBekleYaz(){try{sessionStorage.setItem(BARKOD_BEKLE,JSON.stringify({kod:BARKOD.kod,ad:BARKOD.ad,kat:BARKOD.kat||[],tur:MODE,t:BARKOD.t,aranamadi:!!BARKOD.aranamadi}))}catch(e){}}
+/* Kart ekrandayken tür değişti: sayfa yeniden yüklenince barkodGeriAl eski türe dönüyor, fotoğraf yanlış türle değerlendiriliyordu */
+function barkodBekleTur(){var v=null;try{v=sessionStorage.getItem(BARKOD_BEKLE)}catch(e){}if(v&&BARKOD&&!BARKOD.r)barkodBekleYaz()}
 function barkodBekleSil(){try{sessionStorage.removeItem(BARKOD_BEKLE)}catch(e){}}
 function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_sayfa.js)
   if(!BARKOD_AYAR.acik||!$("barkodb"))return;

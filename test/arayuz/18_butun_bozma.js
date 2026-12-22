@@ -93,4 +93,10 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!/aranamadı/.test(await oku1(p,()=>document.getElementById('sonuc').textContent+document.getElementById('st').textContent)),m('yenilemede eski ürünün kartı geri geldi'));
   });
 
+  // 4. Kart ekrandayken tür değişti: yenilemede kart seçilen türle gelir (eski türe dönmez)
+  await durum('4',{urun:[HATA],off:[HATA]},async(p,m,w,hazir)=>{
+    await ara(p);await p.click('#m-koz');await p.reload();await hazir();await p.waitForSelector('#sonuc .bkaynak button');
+    ok(await oku1(p,()=>MODE)==='koz',m('yenilemede seçilen tür kayboldu'));
+  });
+
 };

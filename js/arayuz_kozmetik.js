@@ -23,6 +23,7 @@ function setMode(m,save,tasi){
   $("karsla").hidden=!KARS_AYAR.acik;
   $("camtxt").textContent=t("foto.kamera_"+(m==="koz"?"koz":m==="tem"?"tem":"gida"));
   if(save)depoYazMetin("tur",m);
+  if(typeof barkodBekleTur==="function")barkodBekleTur();   // bekleyen barkod kartı yenilemede seçilen türle gelir
   ST.textContent=STMSG[m]||t((m==="koz"?"koz":m==="tem"?"tem":"gida")+".yukleniyor");
   if($("metin").value.trim())run();   // liste yoksa kendisi ister; önceki türün sonucu yükleme boyunca kalmaz
   else if(m!=="gida")(m==="koz"?loadK():loadT()).catch(function(){});
