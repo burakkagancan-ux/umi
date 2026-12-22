@@ -1,6 +1,6 @@
 // Arayüz testi, 18. grup: katkı gönderimi (denetim INC-4, 22.12.2026). Kabul testi (test/kabul/katki_gonderim.js) yalnız /urun'u sınar; burada
 // besin tablosu (/besin), iki isteğin birlikte gidişi ve köşeler: teşekkür yalnız 2xx'ten sonra, hatada tek "Yeniden dene", yalnız gitmeyen
-// parça yeniden gider, sonuç yeniden çizilince kendiliğinden gitmez, gövdesiz 204 başarıdır, doğrulanmamış okumada düğme ve soru yoktur.
+// parça yeniden gider, sonuç yeniden çizilince kendiliğinden gitmez, gövdesiz 204 başarıdır. Doğrulanmamış okuma: 18_kural1_koken.js.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const uyu=ms=>new Promise(r=>setTimeout(r,ms));
@@ -30,7 +30,7 @@ module.exports=async({br,B,opt,ok})=>{
       return r.fulfill(c===204?{status:204,headers:CORS}:{status:c,contentType:'application/json',headers:CORS,body:'{"tamam":true}'}).catch(()=>{});
     });
     await p.goto(B+'ocr.html');await p.waitForLoadState('networkidle');
-    const oku=(tx,dogrulanmadi)=>p.evaluate(([k,m,d])=>{barkodYok(k,null);document.getElementById('metin').value=m;HSCAN=HOCR=true;OKU.dogrulanmadi=d;barkodFoto();run()},[KOD,tx,!!dogrulanmadi]);
+    const oku=tx=>p.evaluate(([k,m])=>{barkodYok(k,null);document.getElementById('metin').value=m;HSCAN=HOCR=true;barkodFoto();run()},[KOD,tx]);
     const metin=()=>p.evaluate(()=>document.getElementById('sonuc').innerText);
     const tekrar=()=>p.getByRole('button',{name:'Yeniden dene',exact:true});
     const kaydet=async()=>{const b=p.locator('#sonuc .bkaynak').getByRole('button',{name:'Kaydet',exact:true});await b.waitFor({timeout:10000});await b.click()};
@@ -139,29 +139,8 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!tesekkur(m)&&/kaydedelim/.test(m),'K6b: eski yanıt yeni soruyu değiştirmez');
     await bitir(r,'K6b');}
 
-  // K7: doğrulanmamış okuma ekrandayken engellenen istek "gönderilemedi" ya da "teşekkürler" diye sunulmaz: ne soru ne düğme çizilir
-  {const r=await kur({urun:[429]});
-    const ekle=()=>r.p.evaluate(([m,tab])=>{barkodBesinEk([m],m+'\n'+tab);document.getElementById('metin').value=m+'\n'+tab;OKU.dogrulanmadi=true;run()},[ICERIK,TAB]);
-    await r.oku(ICERIK);await r.kaydet();
-    ok(await r.var_(HATA),'K7 ön koşul: içerik gidemedi');
-    await ekle();
-    let m=await r.metin();
-    ok(!m.includes(HATA)&&!/kaydedelim/.test(m)&&await r.tekrar().count()===0,'K7: doğrulanmamış tablo eklenince "Yeniden dene" ve soru yok');
-    await r.p.evaluate(()=>{OKU.dogrulanmadi=false;run()});
-    ok(await r.var_(HATA)&&await r.tekrar().count()===1,'K7: doğrulanmış okumayla kart geri gelir');
-    await r.oku(ICERIK);
-    ok(await r.var_('içeriğini başka kullanıcılar için kaydedelim'),'K7 ön koşul: yeni okumada soru');
-    const once=r.log.urun.length+'/'+r.log.besin.length;   // tablo, okuma doğrulanınca haklı olarak gitti (cevap "evet")
-    await ekle();m=await r.metin();
-    ok(!/kaydedelim/.test(m)&&r.log.urun.length+'/'+r.log.besin.length===once,'K7: doğrulanmamış tabloda katkı sorusu yok, istek yok: '+once+' → '+r.log.urun.length+'/'+r.log.besin.length);
-    // İçeriği veritabanında bulunan ürün: doğrulanmamış tablo için ayrı soru da çıkmaz, doğrulanınca çıkar
-    await r.p.evaluate(([k,x,tab])=>{
-      BARKOD={kod:k,r:{kod:k,kaynak:'urun',tur:'gida',ad:'Deneme',marka:'',t:0,metin:{tr:x},dogrulandi:false,sayi:1},ad:'Deneme',kat:[],metin:x,dil:'tr',t:Date.now(),foto:false,katki:false};
-      OKU.dogrulanmadi=false;document.getElementById('metin').value=x;run();barkodBesinEk([x],x+'\n'+tab);document.getElementById('metin').value=x+'\n'+tab;OKU.dogrulanmadi=true;run()},[KOD,ICERIK,TAB]);
-    ok(!(await r.metin()).includes('besin tablosunu başka kullanıcılar için'),'K7: bulunan üründe doğrulanmamış tablo sorulmaz');
-    await r.p.evaluate(()=>{OKU.dogrulanmadi=false;run()});
-    ok(await r.var_('besin tablosunu başka kullanıcılar için kaydedelim'),'K7: aynı tablo doğrulanınca sorulur');
-    await bitir(r,'K7');}
+  // K7 (doğrulanmamış okuma ekrandayken ne soru ne "Yeniden dene"; aynı tablo doğrulanınca geri gelir) gerçek okuma yoluyla
+  // 18_kural1_koken.js K15 ve K16'dadır
 
   // K8 (bozma turu): gidemeyen düzeltme geri alınınca eski, artık ekranda olmayan tablo "Yeniden dene" ile gitmez; son giden tablo ekrandakidir
   for(const yol of ['elle','etiket']){const r=await kur({urun:[201],besin:[201,'kesik',201]});

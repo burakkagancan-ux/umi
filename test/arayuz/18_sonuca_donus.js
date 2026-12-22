@@ -50,18 +50,14 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.isHidden('#sonucadon')&&await sakli(p)===null,m('bulunamayan barkoddan sonra eski ürüne "Sonuca dön" sunuldu'));
   });
 
-  // 3. Barkodla eşleşen fotoğraf metni: yanıtlanmamış katkı sorusu yeniden kurulur; doğrulanmamış okumada dönüşten sonra da sorulmaz (okuma.md §6)
-  // İşaretin iki kaynağı da (son okuma: OKU.dogrulanmadi; yalnız metin: OKU.suphe, ör. ardından tablo fotoğrafı okunmuş) saklanır ve dönüşte
-  // metne bağlı geri gelir: dönüşten sonraki doğrulanmış bir tablo okuması engeli kaldırmaz (bütünleştirme, 22.12.2026)
-  for(const [ad,isaret] of [['doğrulanmış',null],['doğrulanmamış',"son"],['doğrulanmamış (yalnız metin)',"metin"]])await durum('3 '+ad,{},async(p,m)=>{
-    const dogrulanmadi=!!isaret;
-    await p.evaluate(([x,d])=>{barkodYok('8690504012351',null);if(d==="son")OKU.dogrulanmadi=true;if(d==="metin")OKU.suphe.push({n:OKU.n,tx:x.trim()});document.getElementById('metin').value=x;HSCAN=HOCR=true;barkodFoto();run()},[await p.evaluate(()=>t('ornek.gida')),isaret]);await sonuc(p);
+  // 3. Barkodla eşleşen fotoğraf metni: yanıtlanmamış katkı sorusu dönüşte yeniden kurulur. Doğrulanmamış okumada ne çıkarken ne dönüşte sorulur:
+  // gerçek okuma yolundan 18_kural1_koken.js K14 (içerik) ve "Sözleşme e" (tablo eki)
+  await durum('3',{},async(p,m)=>{
+    await p.evaluate(x=>{barkodYok('8690504012351',null);document.getElementById('metin').value=x;HSCAN=HOCR=true;barkodFoto();run()},await p.evaluate(()=>t('ornek.gida')));await sonuc(p);
     const soru=()=>p.evaluate(()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru')));
-    ok(await soru()===!dogrulanmadi,m('ön koşul: katkı sorusu beklenen gibi değil'));
+    ok(await soru(),m('ön koşul: katkı sorusu yok'));
     await p.goto(B+'ansiklopedi.html');await don(p);
-    ok(await soru()===!dogrulanmadi,m('dönüşte katkı sorusu '+(dogrulanmadi?'çıktı':'kayboldu')));
-    ok(await p.evaluate(()=>okuDogrulanmadi())===dogrulanmadi,m('doğrulanmamış okuma işareti korunmadı'));
-    ok(await p.evaluate(()=>{OKU.dogrulanmadi=false;return okuDogrulanmadi()})===dogrulanmadi,m('işaret metne bağlı değil: sonraki doğrulanmış okuma (tablo fotoğrafı) engeli kaldırır'));
+    ok(await soru(),m('dönüşte katkı sorusu kayboldu'));
   });
 
   // 4. Dönüşte veri gelmeden yeniden çıkılırsa sonuç kaybolmaz; metni silinip beklenmeden çıkılırsa saklanan da gider

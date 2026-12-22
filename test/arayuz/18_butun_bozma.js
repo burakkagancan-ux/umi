@@ -77,8 +77,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.evaluate(k=>!!BARKOD&&BARKOD.kod===k,KOD),m('ön koşul: ürün barkoda bağlı değil'));
     await gir(p,(await p.inputValue('#metin')).replace('şeker','şekerr'),'insertText');
     await p.waitForFunction(()=>histLoad().some(x=>/şekerr/.test(x.text)));
-    const s=await oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru'))+'|'+okuDogrulanmadi());
-    ok(s==='false|true',m('düzeltilen orta güvenli okuma katkıya açıldı '+s));
+    ok(!await oku1(p,()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru'))),m('düzeltilen orta güvenli okuma katkıya soruldu'));
     ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('doğrulanmamış içerik gönderildi: '+w.posts));
   });
   // Engel yeni üründe kalmaz: doğrulanmış okuma katkıya sorulur
@@ -157,6 +156,8 @@ module.exports=async({br,B,opt,ok})=>{
     if(izin)await yerlesince(()=>w.posts.length,2500,1000);
     ok(!await katkiSoru(p),m('doğrulanmamış okuma katkıya soruldu'));ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('doğrulanmamış okuma gönderildi: '+w.posts))};
 
+  const katkilar=w=>w.posts.filter(x=>/^\/(urun|besin)/.test(x));
+
   // 10. Orta güvenli okuma, elle düzeltme, sonuca dönüş, düzeltilmemiş kaydı açma, barkodla eşleştirme: ilk okumanın işareti de dönüşte durur (okuma.md §6)
   for(const [ad,yol] of [
     ['düzelt, dönüş',async(p,hazir)=>{await duzelt(p);await adim['dönüş'](p,hazir)}],
@@ -172,23 +173,29 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await olunca(()=>w.posts.includes('/urun')),m('kontrol: doğrulanmış okuma katkıya gitmedi '+w.posts));
     });
 
-  // 11. Modelin kendini sınaması sonucu geç gelir (saglam:false), arada ekran değişti: cihaz metni yine de doğrulanmamış sayılır
-  for(const [ad,yol,not] of [
-    ['düzeltme',async p=>{await duzelt(p)},true],
-    ['dönüş',async(p,hazir)=>adim['dönüş'](p,hazir),true],
-    ['tablo Google\'la',async p=>{await p.evaluate(()=>besinFotoIste(document.getElementById('metin').value,'dosya',false));await p.waitForFunction(x=>document.getElementById('metin').value.length>x.length+20,IC)},true]])
-    await durum('11 '+ad,{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam:false}}],tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.95),oku('x',.2)]}},async(p,m,w,hazir)=>{
-      await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p);ok(await katkiSoru(p),m('ön koşul: katkı sorulmadı'));
-      await yol(p,hazir);await sonuc(p);w.posts.length=0;await p.waitForFunction(()=>!!window.__birak);await p.evaluate(()=>__birak());await p.waitForFunction(()=>YEREL.bozuk);
-      ok(await oku1(p,()=>okuDogrulanmadi()),m('sınaması bozuk modelin metni doğrulanmış sayılıyor'));
-      ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===1,m('"okuma net değil" notu yok'));
-      const e=dugme(p,'Kaydet');if(await e.count()){await e.first().click();await yerlesince(()=>w.posts.length,2000,400)}
-      ok(!w.posts.some(x=>/^\/(urun|besin)/.test(x)),m('gönderildi: '+w.posts));
+  // 11. Modelin kendini sınaması geç dönüyor, arada ekran değişti: sınama dönmeden katkı açılmaz. Bozuk dönerse hiç açılmaz ve "okuma net değil"
+  // notu düşer; sağlam dönerse soru o anda çıkar ("her zaman kaydet"te gider)
+  for(const saglam of [false,true])for(const izin of ['','evet'])for(const [ad,yol] of [
+    ['düzeltme',duzelt],
+    ['dönüş',(p,hazir)=>adim['dönüş'](p,hazir)],
+    ['tablo Google\'la',async p=>{await p.evaluate(()=>besinFotoIste(document.getElementById('metin').value,'dosya',false));await p.waitForFunction(x=>document.getElementById('metin').value.length>x.length+20,IC)}]])
+    await durum('11 '+ad+' saglam:'+saglam+(izin?', her zaman kaydet':''),{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam}}],tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.95),oku('x',.2)]}},async(p,m,w,hazir)=>{
+      if(izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+      await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await sonuc(p);await yol(p,hazir);await sonuc(p);await p.waitForFunction(()=>!!window.__birak);
+      ok(!await katkiSoru(p)&&!katkilar(w).length,m('sınama dönmeden katkı açıldı '+w.posts));
+      ok(await p.locator('#sonuc .okunot').count()===0,m('ön koşul: not sınamadan önce var'));
+      await p.evaluate(()=>__birak());
+      if(!saglam){await p.waitForSelector('#sonuc .okunot');ok(await p.locator('#sonuc .okunot').count()===1,m('birden çok not'));return katkisiz(p,m,w,izin)}
+      if(!izin){await p.waitForFunction(()=>document.getElementById('sonuc').textContent.includes(t('barkod.katki_soru')));await dugme(p,'Kaydet').first().click()}
+      ok(await olunca(()=>w.posts.includes('/urun')),m('sınama sağlam döndü, katkı gitmedi '+w.posts));
+      ok(await p.locator('#sonuc .okunot').count()===0,m('sağlam modelin metnine not düştü'));
     });
-  await durum('11 kayıt',{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam:false}}],tara:[foto(1)],metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
-    await kayitlar(p);await fotoCek(p);await kayitAcUI(p,'Ürün B',METIN);await p.evaluate(()=>__birak());await p.waitForFunction(()=>YEREL.bozuk);
-    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'|'+okuDogrulanmadi())==='0|false',m('cihazın okumadığı ürüne not düşüldü'));
-    await kayitAcUI(p,'Ürün A',IC);await eslestir(p);await katkisiz(p,m,w,'');
+  for(const izin of ['','evet'])await durum('11 kayıt'+(izin?', her zaman kaydet':''),{urun:[HATA],off:[HATA],kopru:{isit:[{asili:true,ver:{saglam:false}}],tara:[foto(1)],metinOku:[oku(IC,.95)]}},async(p,m,w)=>{
+    if(izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+    await kayitlar(p);await fotoCek(p);await kayitAcUI(p,'Ürün B',METIN);
+    await p.evaluate(()=>new Promise(r=>{__birak();setTimeout(r,0)}));   // köprü yanıtı mikro görevlerle işlenir: zamanlayıcıdan önce biter
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length)===0,m('cihazın okumadığı ürüne not düşüldü'));
+    await kayitAcUI(p,'Ürün A',IC);await eslestir(p);await katkisiz(p,m,w,izin);
   });
 
   // 12. Barkod araması sürerken çerçeve değişti ya da kırpma önerisi uygulandı: geç yanıt yeni okumayı ezmez
@@ -234,7 +241,7 @@ module.exports=async({br,B,opt,ok})=>{
   // 16. Barkodsuz orta güvenli okumaya tablo eklendi, sonuca dönüldü: "okuma net değil" notu durur
   await durum('16',{kopru:{tara:[foto(1)],sec:[foto(2)],metinOku:[oku(IC,.65),oku(TABLO,.95)]}},async(p,m,w,hazir)=>{
     await p.evaluate(()=>fotoIste('foto'));await p.waitForSelector('#sonuc .okunot');await adim.tablo(p);await p.waitForSelector('#sonuc .okunot');await adim['dönüş'](p,hazir);
-    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'|'+okuDogrulanmadi())==='1|true',m('not ya da işaret dönüşte kayboldu'));
+    ok(await oku1(p,()=>document.querySelectorAll('#sonuc .okunot').length+'')==='1',m('not dönüşte kayboldu'));
   });
 
   // 17. Eşleşme listesi hiç inmedi: bağlantı geri gelince yeniden istenir
@@ -246,12 +253,15 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
   });
 
-  // 18. Elle yazılan kısa metin ("Su") barkodla bulunan, doğrulanmış başka ürünün tablo katkısını kapatmaz; ilk okumanın işareti kalır
-  await durum('18',{urun:[HATA,{govde:{...URUN.govde,metin:URUN.govde.metin+' Su. '+TABLO}}],off:[HATA],kopru:{tara:[foto(1)],metinOku:[oku(IC,.65)]}},async(p,m)=>{
+  // 18. Doğrulanmamış okuma, ardından elle yazılan kısa metin ("Su"), barkodla bulunan başka ürünün tablo katkısını kapatmaz
+  for(const izin of ['','evet'])await durum('18'+(izin?', her zaman kaydet':''),{urun:[HATA,{govde:{...URUN.govde,metin:URUN.govde.metin+' Su. '+TABLO}}],off:[HATA],kopru:{tara:[foto(1)],metinOku:[oku(IC,.65)]}},async(p,m,w)=>{
+    if(izin)await p.evaluate(()=>localStorage.setItem('barkod_katki','evet'));
+    const BSORU='besin tablosunu başka kullanıcılar için kaydedelim mi?';
     await ara(p);await dugme(p,'İçerik listesini fotoğrafla').click();await p.waitForSelector('#sonuc .okunot');
-    await gir(p,'Su','insertText');await p.waitForFunction(()=>histLoad().some(x=>x.text.trim()==='Su'));ok(await p.evaluate(()=>okuDogrulanmadi()),m('ön koşul: işaret taşınmadı'));
+    await gir(p,'Su','insertText');await p.waitForFunction(()=>histLoad().some(x=>x.text.trim()==='Su'));await katkisiz(p,m,w,izin);
     await p.evaluate(k=>barkodIsle(k),KOD);await p.waitForFunction(()=>/450 kcal/.test(document.getElementById('metin').value));await sonuc(p);
-    ok(await oku1(p,()=>okuDogrulanmadi()+'|'+OKU.suphe.length)==='false|1',m('doğrulanmış ürün doğrulanmamış sayıldı'));
+    if(!izin){ok(await p.waitForFunction(x=>document.getElementById('sonuc').textContent.includes(x),BSORU,{timeout:6000}).then(()=>true,()=>false),m('bulunan ürünün tablosu sorulmadı'));await dugme(p,'Kaydet').first().click()}
+    ok(await olunca(()=>w.posts.includes('/besin')),m('bulunan ürünün tablosu gitmedi '+w.posts));
   });
 
   // 19. Paylaşım sözü hiç sonuçlanmadı: süre geçince yeniden çizilen ekranda düğme açılır; "zaten sürüyor" hatası sessiz kalmaz; eski sözün geç sonucu yeni paylaşımı bozmaz
