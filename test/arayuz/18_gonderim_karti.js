@@ -2,13 +2,14 @@
 // Beklenen değerler kural cümlelerinden yazıldı (her bölümün başında). Yalnız davranışa bakılır (ekran, kutu, odak, ağ günlüğü); kurulum koken_ortak.js.
 // KOKEN_DURUM süzgeci burada da geçerlidir. Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const O=require('./koken_ortak.js'),EN=require('../../i18n/en.json');
-const {KOD,IC,tablo,oku,SORU}=O;
+const {KOD,IC,BASKA,tablo,oku,SORU}=O,{pngBoyut}=require('../kabul/_okuma_ortak.js');
 const KOD2='8699999123467';   // F4c, F4d: ikinci ürünün barkodu
 const UYGUNSUZ='ABC GIDA SAN. TİC. A.Ş.\nSerin yerde saklayınız\nMüşteri hattı\nParti no\nÜretim yeri\nİçindekiler: palm yağı';   // özeti var, katkıya uygun içerik listesi değil
 const NITRIT='İçindekiler: Buğday unu, şeker, koruyucu sodyum nitrit (E250).';   // F5b, F5d, F5e: bilgi düğmesi olan madde
 const ICSORU='Bu ürünün içeriğini başka kullanıcılar için kaydedelim mi?',TABLOSORU='Bu ürünün besin tablosunu başka kullanıcılar için kaydedelim mi?';
 const NOT='Yeniden gönderilmedi: ekrandaki bilgi değişti.',NOT_EN='Not sent again: the information on screen has changed.';
 const FORM='Değerleri kontrol et ve düzelt';
+const KAMP='Kampanya kodu Zortbulus hediye çekilişi';   // G1: tablo fotoğrafından okunan, tablo olmayan metin
 const BULUNAN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC};
 
 module.exports=async a=>{
@@ -24,13 +25,17 @@ module.exports=async a=>{
   const istekler=w=>JSON.stringify(giden(w).map(x=>[x.yol,kcal(x)]));
   const odak=p=>p.evaluate(()=>{const e=document.activeElement;return e?e.tagName+(e.id?'#'+e.id:'')+' '+(e===document.body?'':(e.getAttribute('aria-label')||e.textContent).slice(0,60)):'yok'});
   const kozmetik=p=>cizim(p,async()=>{await p.click('#m-koz');await p.waitForFunction(()=>document.getElementById('m-koz').getAttribute('aria-checked')==='true')});
+  const tercihHayir=async(p,ad='Barkodlu Ürün Katkısı')=>{await p.evaluate(()=>{location.hash='#profil'});await p.getByRole('combobox',{name:ad,exact:true}).selectOption('hayir');await p.goBack();await sonuc(p)};
   // Tercih Profilim'de "Kaydetme"ye çevrilir, tablo formda 460 yapılıp kaydedilir: ekrandaki tablo artık gidemeyen gövdedeki değildir. t: arayüz dilinin yazıları
   const tercihVeTablo=async(p,t=['Barkodlu Ürün Katkısı',FORM,'Kaydet'])=>{
-    await p.evaluate(()=>{location.hash='#profil'});await p.getByRole('combobox',{name:t[0],exact:true}).selectOption('hayir');await p.goBack();await sonuc(p);
+    await tercihHayir(p,t[0]);
     await tabloDugme(p,t[1]);await p.locator('.bform input[data-alan=kcal]').fill('460');await p.locator('.bform').getByRole('button',{name:t[2],exact:true}).click();
     await p.waitForFunction(()=>document.getElementById('sheet').hidden&&/460/.test(document.querySelector('#sonuc .res.besin').textContent))};
   // Bulunan ürün, "her zaman kaydet", tablo(450) gidemedi: kart ekranda
   const bulunanGitmedi=async(p,w)=>{w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);await tekrarBekle(p)};
+  // Basıştan sonra tablo ilk gövdesiyle bir kez gitti, kaydedildiği yazıldı, not yok
+  const ilkGitti=async(p,m,w,ilk)=>{ok(await nodeda(()=>giden(w,'/besin').length>0,3000)&&!await nodeda(()=>giden(w).length>1,500)&&JSON.stringify(giden(w)[0].govde)===ilk,m('tablo ilk gövdesiyle bir kez gitmedi: '+istekler(w)));
+    ok(await yazili(p,/Besin tablosu barkodla \(\d+\) kaydedildi/,3000),m('tablonun kaydedildiği yazılmadı'));ok(!await adet(p,NOT),m('"yeniden gönderilmedi" yazıldı'))};
   // Kartın yeri işaretlenir; basıştan sonra not aynı yerde, odakta, durum satırı dokunulmamış mı
   const yerTut=p=>p.evaluate(()=>{const g=document.querySelector('#sonuc .gonder');window.__yer={o:g.previousElementSibling,s:g.nextElementSibling,st:document.getElementById('st').textContent}});
   const notDenetle=async(p,m,metin)=>{
@@ -182,7 +187,6 @@ module.exports=async a=>{
   // F5e. Aynı yazılı birden çok görünür eş varsa hiçbirine gidilmez, başlığa gidilir
   await gizlendi('F5e iki görünür eş',2);
 
-
   // F5f. Eş öğe adıyla aranır: aynı sınıflı, aynı yazılı ("i") ama erişilebilir adı başka tek görünür düğme eş değildir; odak başlığa gider
   await durum('F5f öteki maddenin bilgi düğmesi',{},async(p,m)=>{
     await cizim(p,()=>gir(p,'İçindekiler: Buğday unu, şeker, emülgatör lesitin (E322), asitlik düzenleyici sitrik asit (E330).'));
@@ -195,5 +199,16 @@ module.exports=async a=>{
     const son=await l();ok(son.length===1&&son[0][0]===once[1][0],m('ön koşul: görünür tek bilgi düğmesi öteki maddenin değil: '+JSON.stringify(son)));
     await basligaGitti(p,m);ok(await p.evaluate(()=>!document.activeElement.matches('button.info')),m('odak öteki maddenin bilgi düğmesinde'));
   });
+
+  // G1. Boş dönen tablo okuması hiçbir bağı değiştirmez: kutu boşken dönse de sonradan yazılan içerik katkısı tablo fotoğrafının metnini taşımaz. İkiz: kutu boşaltılmadan
+  for(const bos of [true,false])await durum('G1 '+(bos?'kutu boşken boş okuma':'ikiz kutu boşalmadı'),{google:[''],kopru:{metinOku:[oku(IC,.95),oku(KAMP,.95),asili(oku('',.95))]}},async(p,m,w)=>{
+    const dolu=IC+'\n\n'+KAMP;await icerik(p,'palm',w);ok(await yazili(p,SORU),m('ön koşul: içerik sorusu yok'));await tabloDugme(p,'Tablonun fotoğrafını çek');await okunan(p,'Kampanya');
+    ok(await kutu(p)===dolu&&await yazili(p,SORU),m('ön koşul: kutu içerik + kampanya değil ya da soru yok'));await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');if(bos)await bosalt(p);
+    await p.evaluate(()=>{window.__st=document.getElementById('st').textContent});await birak(p,'metinOku');ok(await gorulur(p,()=>{const s=document.getElementById('st').textContent;return s!==window.__st&&!/okunuyor/.test(s)},null,15000),m('ön koşul: boş okuma bitmedi'));
+    ok((await kutu(p)).trim()===(bos?'':dolu),m('ön koşul: boş okuma kutudaki metni değiştirdi'));if(bos)await cizim(p,()=>gir(p,dolu));
+    const s=await yazili(p,SORU);ok(s,m('içerik sorusu ekranda değil'));if(s)await soruKaydet(p,ICSORU);
+    const git=await nodeda(()=>giden(w,'/urun').length>0,3000);if(git)await nodeda(()=>giden(w,'/urun').length>1,500);const g=giden(w,'/urun').map(x=>x.govde.metin);ok(g.length===1&&g[0]===IC,m('içerik yalnız kendi metniyle bir kez gitmedi: '+JSON.stringify(g)));
+  });
+
   suzgecDenetle();
 };
