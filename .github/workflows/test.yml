@@ -48,9 +48,16 @@ jobs:
         run: python3 kabul_denetle.py "origin/${{ github.base_ref }}"
 
   # Arayüz: sayfalar gerçek tarayıcıda (Chromium) açılıp tıklanır; üç modda analiz, karşılaştırma, ansiklopedi, çevrimdışı açılış.
+  # Takım parçalara bölünüp paralel koşar (O-16, 22.12.2026): 81 dosyalık takım tek işte 15 dakikalık sınıra dayanmıştı. "i/n" parçası
+  # dosya listesinin her n dosyasından i'incisidir (test/arayuz/parca.js). Matris 1/n … n/n olmalı; eksik parça o testleri sessizce
+  # düşürür, bunu birim işindeki test/arayuz_parca.js yakalar. Süre yine uzarsa matrise parça eklenir (4 parça: "1/4" … "4/4").
   arayuz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: ["1/3", "2/3", "3/3"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,10 +69,12 @@ jobs:
         run: |
           npm i --no-save --no-package-lock playwright@1.47.2
           npx playwright install --with-deps chromium
-      - name: Arayüz testi (test/arayuz/ grupları paralel)
+      - name: Arayüz testi (test/arayuz/ grupları ve test/kabul/ paralel; bu işin parçası)
         run: node test/arayuz.js
+        env:
+          ARAYUZ_PARCA: ${{ matrix.parca }}
       - name: Süre (8 dakikayı geçerse uyarı; zaman aşımı 15, O-16)
         if: always()
         run: |
           s=$(( $(date +%s) - BASLA )); echo "Süre: $((s/60)) dk $((s%60)) sn" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$s" -gt 480 ]; then echo "::warning::Bu iş $((s/60)) dakika sürdü (sınır 15). Testleri bölüp paralel çalıştırma zamanı (YOL_HARITASI.md O-16)."; fi
+          if [ "$s" -gt 480 ]; then echo "::warning::Bu iş $((s/60)) dakika sürdü (sınır 15). Matrise parça ekleme zamanı (bu dosyada arayuz işinin matrisi; O-16)."; fi
