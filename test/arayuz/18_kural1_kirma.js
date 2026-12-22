@@ -44,6 +44,13 @@ module.exports=async a=>{
     ok(!ezildi,m('tablo metni içeriğin yerine yazıldı: '+(await kutu(p)).slice(0,60)));if(guven>.9)return;
     await cizim(p,()=>gir(p,x,'insertFromPaste')).catch(()=>{});ok(await kutu(p)===x,m('ön koşul: içerik kutuda değil'));await kapali(p,m,w,'içerik geri yazılınca ');
   });
+  // A4. Ters sıra: doğrulanmış içerik + doğrulanmamış tablo kaydedildi, kayıttan açıldı, tablo silinip barkoda bağlandı, tablo geri yapıştırıldı
+  for(const guven of [.65,.95])for(const izin of IZIN)await durum('A4 kayıttan, tablo geri yapıştırıldı '+guven+ek(izin),{izin,kopru:{metinOku:[oku(IC,.95),oku(tablo(450),guven)]}},async(p,m,w)=>{
+    await p.evaluate(()=>fotoIste('foto'));await okunan(p,'palm');await tabloEkle(p,450);const tam=await kutu(p);await kaydet(p);await kayitAcUI(p,'Deneme');
+    await cizim(p,()=>gir(p,IC,'deleteByCut'));await eslestir(p);await cizim(p,()=>gir(p,tam,'insertFromPaste'));ok(await kutu(p)===tam,m('ön koşul: tablo metni kutuda değil'));
+    if(guven<.9)return yok(p,m,w,450);
+    await acikBesin(p,m,w,izin,450);
+  });
   // D1. Kapalıyken kaydedilen form değeri, ürün sonradan açılsa ve formda yeniden kaydedilse de gitmez; "Okunan değerlere dön" okunanı açar
   for(const izin of IZIN)await durum('D1 sınama dönmeden kayıt'+ek(izin),{izin,kopru:{isit:[{asili:true,ver:{saglam:true}}],metinOku:[oku(T(450),.95),oku(tablo(451),.95)]}},async(p,m,w)=>{
     await icerik(p,'450 kcal');await tabloYeniden(p,451);await formKaydet(p,451);ok(!giden(w).length,m('ön koşul: sınama dönmeden istek gitti'));
