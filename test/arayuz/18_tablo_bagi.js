@@ -148,5 +148,13 @@ module.exports=async a=>{
     if(await acik(p,m,w,'')){const g=giden(w,'/urun')[0].govde.metin;ok(g===k.trim(),m('/urun metni kutunun tamamı değil: '+g.slice(0,200)));ok(/palm/.test(g),m('içeriğin son satırı düştü'))}
   });
 
+  // E7. Başka türe geçilmişse gidemeyen tablo "Yeniden dene" ile ilk gönderimdeki gövdesiyle gider
+  await durum('E7 Kozmetik\'te yeniden dene',{izin:'evet',besin:[503,200],urun:{bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:IC},kopru:{metinOku:[oku(tablo(450),.95)]}},async(p,m,w)=>{
+    w.okuma++;await p.evaluate(k=>barkodIsle(k),KOD);await okunan(p,'palm');await tabloEkle(p,450);ok(await gorulur(p,tekrarVar),m('ön koşul: "Yeniden dene" kartı çıkmadı'));const ilk=JSON.stringify(giden(w,'/besin')[0].govde);dilim(w);
+    await cizim(p,async()=>{await p.click('#m-koz');await p.waitForFunction(()=>document.getElementById('m-koz').getAttribute('aria-checked')==='true')});
+    const y=kart(p,'Yeniden dene');ok(await y.count()===1,m('Kozmetik\'te "Yeniden dene" kartı '+await y.count()+' tane'));if(!await y.count())return;await y.first().click();
+    ok(await nodeda(()=>giden(w,'/besin').length>0),m('tablo yeniden gitmedi'));ok(!await nodeda(()=>giden(w).length>1,500)&&giden(w).every(x=>JSON.stringify(x.govde)===ilk),m('aynı gövde bir kez gitmedi: '+JSON.stringify(giden(w).map(x=>[x.yol,kcal(x)]))));
+  });
+
   suzgecDenetle();
 };
