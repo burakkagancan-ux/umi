@@ -78,5 +78,15 @@ module.exports=async a=>{
     ok(!await nodeda(()=>giden(w).length>0,1200),m('değişen metnin eski tablosu gitti: '+istekler(w)));await notDenetle(p,m,NOT);
   });
 
+  // F3b (koruyucu). Gıda'da yalnız içerik kısmı düzeltilip tablo aynı kaldıysa, başka türde "Yeniden dene" tabloyu ilk gövdesiyle yollar
+  await durum('F3b yalnız içerik düzeltildi',{izin:'evet',besin:[503,200],kopru:{metinOku:[oku(IC,.95),oku(tablo(450),.95)]}},async(p,m,w)=>{
+    await icerik(p,'palm',w);ok(await nodeda(()=>giden(w,'/urun').length===1),m('ön koşul: içerik gitmedi'));await tabloEkle(p,450);await tekrarBekle(p);const ilk=JSON.stringify(giden(w,'/besin')[0].govde);
+    await duzelt(p,'(E322).','(E322), tuz.');ok(await kutu(p)===IC.replace('(E322).','(E322), tuz.')+'\n\n'+tablo(450),m('ön koşul: kutu düzeltilmiş içerik + aynı tablo değil'));
+    ok(!await nodeda(()=>giden(w,'/besin').length>1,800),m('içerik düzeltilince tablo kendiliğinden yeniden gitti'));ok(await tekrar(p).count()===1,m('içerik düzeltilince "Yeniden dene" '+await tekrar(p).count()+' tane'));
+    await kozmetik(p);ok(await tekrar(p).count()===1,m('ön koşul: Kozmetik\'te "Yeniden dene" '+await tekrar(p).count()+' tane'));dilim(w);await tekrar(p).first().click();
+    ok(await nodeda(()=>giden(w,'/besin').length>0)&&!await nodeda(()=>giden(w,'/besin').length>1,500)&&kcal(giden(w,'/besin')[0])===450&&JSON.stringify(giden(w,'/besin')[0].govde)===ilk,m('tablo ilk gövdesiyle bir kez gitmedi: '+istekler(w)));
+    ok(!await adet(p,NOT),m('tablo gittiği halde "yeniden gönderilmedi" yazıldı'));
+  });
+
   suzgecDenetle();
 };
