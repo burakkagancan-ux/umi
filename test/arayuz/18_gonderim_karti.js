@@ -158,5 +158,9 @@ module.exports=async a=>{
     await basligaGitti(p,m);
   })}
 
+  // `hidden` tek başına yetmez: düğmenin CSS'i display verir (o yüzden display:none da yazılır).
+  // F5c. Belgede önce gelen, aynı yazılı gizli bir düğme odak almaz
+  await formKapat('F5c gizli eş','Escape',true);
+
   suzgecDenetle();
 };
