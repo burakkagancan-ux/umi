@@ -114,6 +114,11 @@ module.exports=async a=>{
     if(duz){await duzelt(p,'palm','palmm');ok(await not(p)===0,m('ön koşul: düzeltmede not kalkmadı'))}
     await p.click('#cropreset');await okunan(p,'451 kcal');const n=await not(p);ok(n===(duz?0:1),m('"okuma net değil" notu '+n+' tane'));
   });
+  // T4. Ters sırada içerik katkısının metni yalnız içeriktir; ad araması sürerken tablo eklenmiş olsa da
+  for(const izin of IZIN){const [s,b]=bekleten();await durum('T4 aramada eklenen tablo'+ek(izin),{izin,urunBekle:s,kopru:{metinOku:[oku(IC,.95),asili(oku(tablo(450),.95))]}},async(p,m,w)=>{
+    await fotoIlk(p);await tabloDugme(p,'Tablonun fotoğrafını çek');await bekliyor(p,'metinOku');await eslestirBasla(p);
+    await birak(p,'metinOku');await okunan(p,'450 kcal');await yanitla(p,b);if(!await acik(p,m,w,izin))return;tablosuz(w,m);await tabloGitti(w,m,450);
+  })}
 
   suzgecDenetle();
 };
