@@ -15,4 +15,8 @@ function depoDizi(k){var v=depoJson(k,null);return Array.isArray(v)?v:[]}
 function depoYaz(k,v){try{depoArka().setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 /* Düz metin yazar; başarılıysa true */
 function depoYazMetin(k,s){try{depoArka().setItem(k,String(s));return true}catch(e){return false}}
+/* Oturum deposu (sessionStorage): yalnız uygulama açıkken yaşar, sayfa değişince korunur, kotası ayrıdır. Bugün yalnız cihaza yazılamayan
+   seçimler için (js/arayuz_profil.js PROF_BEKLER; "prof_bekler" {p, aile}). v null ise silinir */
+function oturumJson(k){try{return JSON.parse(sessionStorage.getItem(k)||"null")}catch(e){return null}}
+function oturumYaz(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function depoSil(k){try{depoArka().removeItem(k);return true}catch(e){return false}}

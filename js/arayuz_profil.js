@@ -20,8 +20,15 @@ function aileGecerli(){if(PROF_KIM!=="ben"&&!aileSecili()){profYukle();if(BDB&&$
 /* Yazmadan önce depodaki güncel aile kaydı okunur (iki sekme birbirinin değişikliğini ezmesin; bozma turu O1) */
 function aileTaze(){if(!AILE_BEKLER)AILE=aileTemiz(depoJson("aile",null))}   // yazılamamış değişiklik varken bellekteki geçerli
 /* Depoya yazılamayan (dolu ya da kapalı) seçimler bellekte tutulur ve kalıcı uyarı gösterilir (ONYUZ-06, 22.12.2026): PROF_BEKLER "Ben"in
-   yazılamamış kopyası, AILE_BEKLER "aile" kaydı yazılamadı. Sonraki her yazımda ve Profilim'e girişte yeniden denenir. */
+   yazılamamış kopyası, AILE_BEKLER "aile" kaydı yazılamadı. Sonraki her yazımda, sayfa açılışında ve Profilim'e girişte
+   yeniden denenir. Kopyası oturum deposunda ("prof_bekler", js/depo.js): başka sayfaya (Ansiklopedi) geçince ya da dil değişince alerji
+   seçimi sessizce kaybolmasın; uyarı "uygulama kapanınca silinir" der (bozma turu 22.12.2026) */
 var PROF_BEKLER=null,AILE_BEKLER=false;
+(function(){var b=oturumJson("prof_bekler");if(!b)return;
+  if(b.p&&typeof b.p==="object")PROF_BEKLER=b.p;
+  if(b.aile){AILE=aileTemiz(b.aile);AILE_BEKLER=true}
+  window.addEventListener("load",profDepola)})();
+function profBekleYaz(){oturumYaz("prof_bekler",PROF_BEKLER||AILE_BEKLER?{p:PROF_BEKLER,aile:AILE_BEKLER?AILE:null}:null)}
 var PROF_KIM="ben";   // PROF'un hangi profile ait olduğu (profYukle yazar; ilk çağrıdan önce tanımlı olmalı); kayıt her zaman ona gider, o anki seçime değil (bozma turu E1)
 function profYukle(){
   PROF=profBos();var u=aileSecili(),sp=u?u.p:PROF_BEKLER||depoJson("profil",null);PROF_KIM=u?u.id:"ben";
@@ -45,6 +52,7 @@ function aileYaz(){AILE_BEKLER=true;return profDepola()}
 function profDepola(){
   if(PROF_BEKLER&&profDepoYaz("profil",PROF_BEKLER))PROF_BEKLER=null;
   if(AILE_BEKLER&&profDepoYaz("aile",AILE))AILE_BEKLER=false;
+  profBekleYaz();
   document.querySelectorAll(".profuyari").forEach(profUyariYaz);
   return !PROF_BEKLER&&!AILE_BEKLER;
 }
@@ -98,7 +106,7 @@ function aileBolum(){
 function aileOdak(){setTimeout(function(){var y=document.querySelector('.aileseg [aria-checked="true"]');if(y)y.focus()},0)}
 /* Başka sekmede profil, aile ya da Premium değişirse bu sekme de güncellenir (bozma turu O1) */
 window.addEventListener("storage",function(e){if(e.key==="premium"&&typeof premiumDegisti==="function"){aileTaze();premiumDegisti();return}   // bitiş izlemesi de kurulur (yeniden sınama N1)
-  if(e.key==="aile"||e.key==="profil"){if(e.key==="aile")AILE_BEKLER=false;else PROF_BEKLER=null;   // öteki sekmenin yazdığı geçerli
+  if(e.key==="aile"||e.key==="profil"){if(e.key==="aile")AILE_BEKLER=false;else PROF_BEKLER=null;profBekleYaz();   // öteki sekmenin yazdığı geçerli
     aileTaze();aileDegisti()}});
 function aileEkleForm(ret){
   var f=document.createElement("form");f.className="aileform";

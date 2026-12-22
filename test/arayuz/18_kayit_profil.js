@@ -1,5 +1,5 @@
 // Arayüz testi, 18. grup: kayıt ve profil sağlamlığı (22.12.2026; INC-9, UX-09, ONYUZ-06). Kabul testinin (test/kabul/kayit_profil_saglam.js)
-// bakmadığı köşeler: başka türden kayıt, Enter sonrası odak, düğme yerleşimi, yer açma, depo düzelince yazma, aile üyesi, uyarının yeri.
+// bakmadığı köşeler: başka türden kayıt, Enter sonrası odak, düğme yerleşimi, yer açma, depo düzelince yazma, aile üyesi, uyarının yeri; bozma turu: sayfa değişimi, barkod bağı, yazım önerisi, odak.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const {watch:izle}=require('./ortak.js');
 const watch=p=>{const e=[];izle(p,e);return e};
@@ -135,6 +135,27 @@ module.exports=async({br,B,opt,ok})=>{
     await p.evaluate(()=>{window.DOLU='hep'});await p.locator('#kimin .kiming button').first().click();
     ok(await p.locator('#kimin .profuyari').isVisible()&&/kaydedilemedi/.test(await uyari(p,'#kimin .profuyari')),'G6: kartta uyarı yok');
     ok(!errs.length,'G6: sayfa hatası: '+errs.join(' | '));
+    await ctx.close();
+  }
+  // ---- G7 (bozma turu): yazılamayan seçim başka sayfaya (Ansiklopedi) geçip dönünce ve dil değişince (sayfa yenilenir) sessizce kaybolmaz; uyarı
+  // "uygulama kapanınca silinir" der. Depo düzelince yazılır, bekleyen kopya kalmaz
+  {
+    const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=watch(p);
+    // Yalnız cihaz deposu dolu (oturum deposunun kotası ayrı); çerez gezinmede korunur
+    await p.addInitScript(()=>{const g=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&document.cookie.includes('dolu=1'))throw new DOMException('quota','QuotaExceededError');return g.call(this,k,v)}});
+    await profilAc(p,B);await ctx.addCookies([{name:'dolu',value:'1',url:B}]);
+    await isaretle(p,0);const al=await p.evaluate(()=>PROF.al.slice());
+    await p.click('.tabbar a[data-tab="ansiklopedi"]');await p.waitForURL(/ansiklopedi/);await p.waitForFunction(()=>typeof prof==='function');
+    ok(JSON.stringify(await p.evaluate(()=>(prof()||{}).al))===JSON.stringify(al),'G7: ansiklopedi yazılamamış seçimi görmüyor');
+    await p.goto(B+'ocr.html');await p.waitForFunction(()=>karsReady('gida'));
+    ok(JSON.stringify(await p.evaluate(()=>PROF.al))===JSON.stringify(al),'G7: sayfa değişince seçim sessizce kayboldu: '+JSON.stringify(await p.evaluate(()=>PROF.al)));
+    await profilAc(p,B);
+    ok(/kaydedilemedi/.test(await uyari(p)),'G7: dönünce uyarı yok');
+    await ctx.clearCookies();await p.reload();
+    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('profil')||'{"al":[]}').al.length===1,null,{timeout:8000}).catch(()=>{});
+    ok(((await depo(p,'profil'))||{al:[]}).al.length===1,'G7: depo düzelince açılışta yazılmadı');
+    ok(await p.evaluate(()=>sessionStorage.getItem('prof_bekler'))===null,'G7: yazıldıktan sonra bekleyen kopya kaldı');
+    ok(!errs.length,'G7: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
 };
