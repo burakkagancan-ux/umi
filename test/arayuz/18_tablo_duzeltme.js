@@ -134,6 +134,15 @@ module.exports=async a=>{
     ok(await nodeda(()=>giden(w,'/urun').length>0),m('içerik gitmedi'));await nodeda(()=>giden(w,'/urun').length>1,800);
     const g=giden(w,'/urun').map(x=>(x.govde.metin.match(/palm+/)||[''])[0]);ok(g.length===1&&g[0]==='palmmm',m('son metinle bir kez gitmedi: '+JSON.stringify(g)));
   })}
+  // B1 (form). Form açıkken aynı fotoğrafın doğrulanmış yeniden okuması aynı metinle biterse formdan kaydedilen değer katkıya gider
+  // (başka ürün geldiyse gitmez: 18_kural1_koken.js "Sözleşme f ürün değişti")
+  for(const izin of IZIN)await durum('Form açıkken aynı metin yeniden okundu'+ek(izin),{izin,kopru:{metinOku:[oku(IC+'\n'+tablo(450),.95),asili(oku(IC+'\n'+tablo(450),.95))]}},async(p,m,w)=>{
+    await icerik(p,'450 kcal',w);await p.click('#cropreset');await bekliyor(p,'metinOku');
+    await tabloDugme(p,'Değerleri kontrol et ve düzelt');await p.locator('.bform input[data-alan=kcal]').fill('460');
+    w.okuma++;await cizim(p,()=>birak(p,'metinOku'));await formKaydet(p,460);
+    if(!izin){const s=await yazili(p,SORU);ok(s,m('katkı sorulmadı'));if(s)await kart(p,'Kaydet').first().click()}
+    await tabloGitti(w,m,460);
+  });
 
   suzgecDenetle();
 };
