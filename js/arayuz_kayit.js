@@ -144,14 +144,18 @@ function kayitAc(){
   var r2=el("div","row");
   var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=!all.length&&!katkiciAl()&&rozetBosMu(rozetLoad());
   ex.onclick=function(){
-    var blob=new Blob([kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad())],{type:"application/json"}),a=document.createElement("a"),d=new Date();
-    a.href=URL.createObjectURL(blob);a.download="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json";document.body.appendChild(a);a.click();
+    var js=kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad()),d=new Date(),
+        ad="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json",C=window.Capacitor;
+    ym.textContent="";
+    if(C&&typeof C.isNativePlatform==="function"&&C.isNativePlatform()){kayitYedekPaylas(js,ad,ex,ym);return}
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([js],{type:"application/json"}));a.download=ad;document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
   };
   var im=el("button","alt",t("kayit.yedek.yukle"));im.type="button";
   var fi=document.createElement("input");fi.type="file";fi.accept="application/json,.json";fi.className="vh";fi.id="kyedekdosya";
   im.onclick=function(){fi.click()};
-  var ym=el("div","how");
+  var ym=el("div","how");ym.setAttribute("role","status");
   fi.onchange=function(){
     var f=fi.files&&fi.files[0];if(!f)return;
     var rd=new FileReader();rd.onload=function(){
@@ -166,6 +170,19 @@ function kayitAc(){
   };
   r2.appendChild(ex);r2.appendChild(im);r2.appendChild(fi);yd.appendChild(r2);yd.appendChild(ym);box.appendChild(yd);
   document.body.classList.add("mode-kayit");box.hidden=false;window.scrollTo(0,0);bk.focus();
+}
+/* Uygulamada (iOS web görünümü) dosya indirme çalışmaz, düğme hiçbir şey yapmıyordu (denetim IOS-03): yedek, sistemin paylaşım sayfasıyla
+   verilir (Dosyalar'a kaydet, AirDrop, e-posta). share dokunuşun içinde, beklemeden çağrılır: kullanıcı etkinliği bitince reddedilir. JSON
+   türünü kabul etmeyen cihazda aynı dosya düz metin türüyle gider (adı .json kalır). Pencereyi kapatmak (AbortError) hata değildir;
+   paylaşım sürerken düğme kapalıdır. Kabul: test/kabul/yedek_uygulama.js */
+function kayitYedekPaylas(js,ad,dugme,durum){
+  var n=navigator,f=null,s;
+  try{["application/json","text/plain"].some(function(tur){var x=new File([js],ad,{type:tur});if(!n.canShare||n.canShare({files:[x]})){f=x;return true}})}catch(e){f=null}
+  if(!f||!n.share){durum.textContent=t("kayit.yedek.paylasilamadi");return}
+  dugme.disabled=true;
+  try{s=n.share({files:[f]})}catch(e){s=Promise.reject(e)}
+  s.then(function(){durum.textContent=t("kayit.yedek.paylasildi")},function(e){if(!e||e.name!=="AbortError")durum.textContent=t("kayit.yedek.paylasilamadi")})
+   .then(function(){dugme.disabled=false});
 }
 function kayitSuzKaydet(){depoYaz("kayit_suz",{mode:KAYIT_SUZ.mode,sira:KAYIT_SUZ.sira})}
 function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0);if(typeof izleCiz==="function")izleCiz()}   // silinen kayıt bildirimden düşer (bozma turu O5)

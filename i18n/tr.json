@@ -478,6 +478,8 @@
  "kayit.yedek.indir": "Yedek dosyası indir",
  "kayit.yedek.not": "Kayıtlar yalnızca bu cihazda saklanır. Tarayıcı verisi silinirse kaybolur; yedek dosyası alıp başka cihazda geri yükleyebilirsiniz. Rozetleriniz ve barkodla ürün eklediyseniz katkıcı numaranız da yedeğe girer.",
  "kayit.yedek.okunamadi": "Dosya okunamadı.",
+ "kayit.yedek.paylasilamadi": "Yedek dosyası bu cihazda paylaşılamadı.",
+ "kayit.yedek.paylasildi": "Yedek dosyası paylaşıldı.",
  "kayit.yedek.yukle": "Yedekten geri yükle",
  "kayit.yuklenemedi_gida": "Gıda listeleri yüklenemedi; internet bağlantısını kontrol edin.",
  "kayit.yuklenemedi_koz": "Kozmetik listeleri yüklenemedi; internet bağlantısını kontrol edin.",

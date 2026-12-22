@@ -504,6 +504,8 @@
  "kayit.yedek.indir": "Download backup file",
  "kayit.yedek.not": "Saved products are stored only on this device. They are lost if browser data is deleted; you can download a backup file and restore it on another device. Your badges, and your contributor number if you have contributed barcodes, are included in the backup.",
  "kayit.yedek.okunamadi": "The file could not be read.",
+ "kayit.yedek.paylasilamadi": "The backup file couldn't be shared on this device.",
+ "kayit.yedek.paylasildi": "Backup file shared.",
  "kayit.yedek.yukle": "Restore from backup",
  "kayit.yuklenemedi_gida": "Food lists could not be loaded; check your internet connection.",
  "kayit.yuklenemedi_koz": "Cosmetic lists could not be loaded; check your internet connection.",
