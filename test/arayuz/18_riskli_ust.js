@@ -9,6 +9,7 @@
 // R6: çiple gidilen karttan, geç yüklenen fotoğraf önizlemesi sayfayı geri çekmez.
 // R7: barkodla bulunan ürüne tablo eklenince, önizleme geç gelse de "hatırla" satırı alt menünün üstündedir.
 // R8: kozmetik özetinde sayı yalnız niteliğin bütün maddeleri o satırdaysa yazılır; satırlar ağırdan hafife, düzeyi farklı madde ayrı satırda.
+//     Temizlikte de ağır düzey önce; durumu doğrulanmamış madde çip olmaz.
 // R9: benzer yazımla ya da "içerebilir" bölümünde bulunan maddenin çipi bunu yazar, kesin bulunanınki yazmaz.
 // R10: barkodla bulunan üründe ilk çip kaydırmadan görünür, ürünün adı özetin başında, kaynak kartı özetin altındadır.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
@@ -86,15 +87,17 @@ module.exports=async({br,B,opt,ok})=>{
 
   // R5
   for(const [w,h] of [[320,568],[390,844]])for(const donuste of [false,true]){
-    const {durum,icerik,donus,cizim}=boyla(w,h);
+    const {durum,icerik,donus,cizim,duzelt}=boyla(w,h);
     await durum('R5 '+w+'x'+h+(donuste?' dönüş':''),{kopru:{metinOku:[okuma(RISKLI,.95)]}},async(p,m,ww,hazir)=>{
       await icerik(p,'palm',ww);await p.waitForSelector(HATIRLA);if(donuste){await donus(p,hazir);await p.waitForSelector(HATIRLA)}
-      await konum(p,HATIRLA);await p.evaluate(()=>{document.getElementById('okunan').open=true;scrollTo(0,0)});await p.locator('#metin').click({position:{x:60,y:15}});
+      const h1=await konum(p,HATIRLA),c1=await konum(p,'#sonuc .oz-cip');
+      if(!donuste)ok(h1.o[0]>=0&&h1.o[1]<=h1.menu&&c1.o[0]>=0&&c1.o[0]<h1.o[0],m('soru ile ilk çip aynı ekranda değil: çip '+c1.o+', hatırla '+h1.o+', menü '+h1.menu));
+      await p.evaluate(()=>{document.getElementById('okunan').open=true;scrollTo(0,0)});await p.locator('#metin').click({position:{x:60,y:15}});
       const once=await konum(p,'#metin');await cizim(p,()=>p.keyboard.type(' x'));const son=await konum(p,'#metin');
       ok(await p.locator(HATIRLA).count()===1,m('ön koşul: yazdıktan sonra soru yok'));
       ok(Math.abs(son.o[0]-once.o[0])<=2,m('yazarken metin kutusu kaydı: '+once.o+' → '+son.o));
-      // Odak kutuda değilken yeniden çizim (geç gelen liste, ayar): soru ürün başına bir kez kaydırılmıştı, sayfa yerinde kalır
-      if(!donuste){await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await cizim(p,()=>p.evaluate(()=>run()));
+      // Odak kutudan çıktıktan sonra çizilen düzeltme: soru yeni metinle baştan kurulur, ürün başına bir kez kaydırılmıştı, sayfa yerinde kalır
+      if(!donuste){await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await duzelt(p,'E621','E330');
         const y=await oku(p,()=>Math.round(scrollY));ok(await p.locator(HATIRLA).count()===1&&y<=2,m('yeniden çizimde sayfa kaydı: '+y))}});
   }
 
@@ -142,6 +145,14 @@ module.exports=async({br,B,opt,ok})=>{
     for(const [tur,metin,var_,yok] of [['koz','Ingredients: Aqua, Butylphenyl Methylpropionl, Glycerin.',/benzer yazım/,/içerebilir/],['gida','İçindekiler: un, tartrazn, su.',/benzer yazım/,/içerebilir/],
       ['gida','İçindekiler: un, su. Eser miktarda E110 içerebilir.',/içerebilir/,/benzer yazım/],['gida','İçindekiler: un, E110, su.',/E110/,/benzer yazım|içerebilir/]]){
       await yaz(tur,metin);const c=await cipler();ok(c.length===1&&var_.test(c[0])&&!yok.test(c[0]),'R9 '+metin+': '+JSON.stringify(c))}
+    // Temizlikte iki düzey: ağır olan önce, düzey sözcüğü kartınkiyle aynı
+    await yaz('tem','Tehlike! H314 Ciddi cilt yanıklarına ve göz hasarına yol açar. İçindekiler: methylisothiazolinone, limonene.');let c=await cipler();
+    ok(c.length===2&&/H314.*Ciddi tehlike$/.test(c[0])&&/METHYLISOTHIAZOLINONE.*Uyarı$/.test(c[1]),'R8: temizlikte ağır düzey önce değil '+JSON.stringify(c));
+    // "Durum doğrulanmadı" riskli sayılmaz. Veride bugün böyle madde yok (23.12.2026): düzey burada değiştirilir
+    await yaz('gida','İçindekiler: un, E100, E110.');ok((await cipler()).length===1,'ön koşul: E100 riskli görünüyor');
+    await p.evaluate(()=>{IDX.byId.E100.risk_level='unrated'});await yaz('gida','İçindekiler: un, su, E100, E110.');c=await cipler();
+    ok(await p.locator('#sonuc .res.u').count()>0,'ön koşul: durumu doğrulanmamış kart çizilmedi');
+    ok(c.length===1&&/E110/.test(c[0]),'R8: durumu doğrulanmamış madde çipte '+JSON.stringify(c));
     ok(!errs.length,'R8: sayfa hatası '+errs.join(' | '));await ctx.close();
   }
 };
