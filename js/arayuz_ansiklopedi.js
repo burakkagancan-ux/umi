@@ -257,7 +257,9 @@ function ansSayfa(r){
     dilOnbellege([p]);for(var k in v[1])AT[k]=v[1][k];return v[0];
   });
 }
-Promise.all([aGet("data/ansiklopedi.json"),DIL_HAZIR.then(ansMetin)]).then(function(v){
+/* Madde listesi alınamazsa arayüz metinleri gelince bir kez daha istenir (ağ o arada düzelmiş olabilir); ileti metinler gelmeden yazılmaz */
+function ansAc(){
+return Promise.all([aGet("data/ansiklopedi.json").catch(function(){return DIL_HAZIR.then(function(){return aGet("data/ansiklopedi.json")})}),DIL_HAZIR.then(ansMetin)]).then(function(v){
   AD=v[0];AT=v[1];AD.records.forEach(function(r){ABY[r.id]=r});AIDX=ansIndex(AD.records,AT);
   var sp=new URLSearchParams(location.search),m=sp.get("m"),id=sp.get("id"),r=null;
   if(m)r=AD.records.filter(function(x){return x.slug===m})[0]||null;
@@ -272,5 +274,13 @@ Promise.all([aGet("data/ansiklopedi.json"),DIL_HAZIR.then(ansMetin)]).then(funct
     });
   }
   showSearch();if(m||id)a$("ana").insertBefore(h("p","mut",t("ans.bulunamadi")),a$("ana").firstChild);
-}).catch(function(){a$("ana").textContent=t("ans.yuklenemedi")});
+}).catch(function(){return DIL_HAZIR.then(ansYok)});
+}
+function ansYok(){
+  var a=a$("ana"),b=h("button",null,t("ocr.tekrar")),bir=false;
+  function dene(){if(bir)return;bir=true;b.disabled=true;ansAc()}
+  a.textContent="";a.appendChild(h("p","mut",t("ans.yuklenemedi")));b.type="button";b.onclick=dene;a.appendChild(b);
+  window.addEventListener("online",dene,{once:true});
+}
+ansAc();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}

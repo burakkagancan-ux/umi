@@ -1,18 +1,26 @@
 /* Arayüz: dil dosyalarını yükler (i18n/diller.json, i18n/<dil>.json, i18n/veri/<dil>.json), <html lang dir>, dile özel yazı tipi,
    sayfadaki data-i18n işaretli metinler. Saf mantık js/ceviri.js'te. Açılış işleri DIL_HAZIR çözülünce başlar (js/arayuz_sayfa.js). */
 /* Veri ve dil dosyalarının ortak getiricisi (ONYUZ-04, belgeler/mimari/etiket_oku.md "Zayıf ağ"). Yanıtı hiç gelmeyen istek sonsuza dek
-   beklemez: başlık `sure` ms, gövde GETIR_GOVDE ms içinde gelmezse istek bırakılır (hata.sure=true). Ağdan alınamayan dosyanın bu
+   beklemez: başlık `sure` ms içinde gelmezse ya da gövdeden GETIR_GOVDE ms boyunca
+   yeni parça gelmezse istek bırakılır (hata.sure=true); yavaş ama akan gövde beklenir. Ağdan alınamayan dosyanın bu
    cihazda kayıtlı kopyası varsa o verilir. Süreler seçildi, doğrulanmadı. */
 var GETIR_SURE=8000,GETIR_GOVDE=30000;
 function jsonGetir(p,sure,ayar){
   var ac=typeof AbortController==="function"?new AbortController():null,z,o={};
   for(var k in ayar||{})o[k]=ayar[k];
   if(ac)o.signal=ac.signal;
+  var bitti=false;
   return new Promise(function(coz,at){
     function kur(ms){clearTimeout(z);z=setTimeout(function(){var h=new Error(p);h.sure=true;at(h);if(ac)ac.abort()},ms)}
     kur(sure||GETIR_SURE);
-    fetch(p,o).then(function(r){if(!r.ok)throw new Error(p);kur(GETIR_GOVDE);return r.json()}).then(coz,at);
-  }).then(function(j){clearTimeout(z);return j},function(h){clearTimeout(z);return kayitliKopya(p).catch(function(){throw h})});
+    fetch(p,o).then(function(r){if(!r.ok)throw new Error(p);kur(GETIR_GOVDE);govdeIzle(r,function(){if(!bitti)kur(GETIR_GOVDE);return !bitti});return r.json()}).then(coz,at);
+  }).then(function(j){bitti=true;clearTimeout(z);return j},function(h){bitti=true;clearTimeout(z);return kayitliKopya(p).catch(function(){throw h})});
+}
+/* Gövdenin her parçasında ilerledi() çağrılır; false dönerse izleme biter. Akış okunamayan ortamda GETIR_GOVDE bütün gövdenin sınırıdır */
+function govdeIzle(r,ilerledi){
+  if(!r.body||!r.body.getReader)return;
+  var k=r.clone().body.getReader();
+  (function oku(){k.read().then(function(x){if(!x.done&&ilerledi())oku()}).catch(function(){})})();
 }
 /* Tarayıcıda service worker'ın önbelleği; telefon uygulamasında (WKWebView) ve güvensiz bağlantıda önbellek yoktur: reddeder */
 function kayitliKopya(p){

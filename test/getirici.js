@@ -16,7 +16,7 @@ function dunya(ag,kopya){
     document:{getElementById:i=>govde.find(o=>o.id===i)||null,createElement:oge,body:{appendChild:o=>govde.push(o)}},
     fetch:(p,o)=>{const k={p,t:simdi,cache:o.cache||'',birakildi:false};istek.push(k);o.signal.addEventListener('abort',()=>{k.birakildi=true});
       const c=ag(p,istek.filter(z=>z.p===p).length,simdi)||{};if(c.asili)return new Promise(()=>{});
-      return new Promise((r,j)=>kur(()=>c.kapali?j(new TypeError('ağ yok')):r({ok:!c.durum||c.durum<300,json:()=>c.govdeAsili?new Promise(()=>{}):Promise.resolve(c.veri||{ag:p})}),c.ms||1))}};
+      return new Promise((r,j)=>kur(()=>c.kapali?j(new TypeError('ağ yok')):r({ok:!c.durum||c.durum<300,body:c.parca&&{getReader(){}},clone:()=>({body:{getReader:()=>{let i=0;return {read:()=>new Promise(z=>i<c.parca.length?kur(()=>z({done:false}),c.parca[i++]):z({done:true}))}}}}),json:()=>c.parca?new Promise(z=>kur(()=>z({ag:p}),c.toplam)):c.govdeAsili?new Promise(()=>{}):Promise.resolve(c.veri||{ag:p})}),c.ms||1))}};
   if(kopya)x.caches={match:async p=>kopya[p]&&{json:async()=>kopya[p]}};
   vm.createContext(x);vm.runInContext(KOD,x);
   const kos=async(soz,ms)=>{const s=simdi,o={bitti:false};soz.then(v=>{o.bitti=true;o.deger=v},h=>{o.bitti=true;o.hata=h});
@@ -34,6 +34,9 @@ const S={
   'geçici hata düzelir':async()=>{const d=dunya((p,i)=>i<3?{durum:503}:{}),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger&&d.istek.length===3,'üçüncü istekte gelir')},
   'geç ama gelen ağ':async()=>{const d=dunya(()=>({ms:11000})),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger,'yanıtı 11 sn süren ağda veri sonunda gelmeli')},
   'gövde askıda':async()=>{const d=dunya((p,i)=>i<2?{govdeAsili:true}:{}),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger&&o.sure<=40000,'gövdesi yarıda kalan istek bırakılıp yenilenmeli: '+o.sure)},
+  'gövde yavaş ama akıyor':async()=>{const d=dunya(()=>({parca:Array(9).fill(10000),toplam:90000})),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger&&d.istek.length===1&&!d.istek[0].birakildi,'90 sn süren ama akan gövde ilk istekte gelmeli: '+d.istek.length+' '+o.sure);
+    await d.kos(new Promise(()=>{}),60000);ok(!d.istek[0].birakildi,'biten istek bırakılmamalı')},
+  'gövde akarken durur':async()=>{const d=dunya((p,i)=>i<2?{parca:[10000,1e9],toplam:1e9}:{}),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger&&d.istek[0].birakildi&&o.sure<=60000,'durursa bırakılıp yenilenmeli: '+o.sure)},
   'kayıtlı kopya':async()=>{for(const c of [{asili:true},{durum:503},{kapali:true}]){const d=dunya(()=>c,{a:{eski:1}}),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.deger&&o.deger.eski===1&&d.istek.length===1,'kopya verilmeli: '+JSON.stringify(c))}
     const d=dunya(()=>({durum:503}),{}),o=await d.kos(d.x.getJsonDene('a'),1e6);ok(o.hata,'kopya yoksa hata')},
   'dil dosyaları: biri yeter':async()=>{const d=dunya(p=>p==='en'?{durum:503}:{}),o=await d.kos(d.x.metinGetir(['tr','en']),1e6);ok(o.deger&&o.deger[0].ag==='tr'&&JSON.stringify(o.deger[1])==='{}','gelen dil kullanılır, gelmeyen boş');ok(!d.govde.length,'ileti çıkmamalı')},
@@ -44,6 +47,14 @@ const S={
     if(yol==='online')d.olay.online.forEach(f=>f());const o=await d.kos(soz,yol==='online'?1000:16000);ok(o.deger&&!d.govde.length,yol+': metin kendiliğinden gelmeli')}},
   'ileti yinelenmez':async()=>{const d=dunya(()=>({durum:503}));await d.kos(d.x.metinGetir(['tr']),60000);ok(d.istek.length>=6,'ön koşul: birkaç tur denendi: '+d.istek.length);ok(d.govde.length===1,'ekranda tek ileti: '+d.govde.length)},
 };
+// Ansiklopedi açılışı (js/arayuz_ansiklopedi.js ansAc, ansYok): arayüz metinleri `dilMs`te gelir, madde listesi `acikMs`ten sonra
+const ANS=kes(fs.readFileSync(path.join(R,'js/arayuz_ansiklopedi.js'),'utf8'),'function aGet(p)','try{if("serviceWorker"');
+function ans(dilMs,acikMs){const d=dunya((p,i,t)=>t>=acikMs?{veri:{records:[]}}:{durum:503}),x=d.x,ana={cocuk:[],yazi:'yükleniyor',set textContent(v){ana.yazi=v;ana.cocuk=[]},get textContent(){return ana.yazi+ana.cocuk.map(c=>c.yazi).join('')},appendChild(c){ana.cocuk.push(c)}};let hazir=false;
+  Object.assign(x,{AD:null,AT:null,ABY:{},AIDX:null,URLSearchParams,location:{search:''},a$:()=>ana,h:(tag,cls,yazi)=>({tag,yazi}),t:k=>hazir?'metin:'+k:k,ansIndex:()=>({}),ansFold:s=>s,showSearch:()=>{ana.textContent='arama'},ansiklopediDil:()=>'tr',DIL:{kod:'tr'}});
+  x.DIL_HAZIR=new x.Promise(r=>x.setTimeout(()=>{hazir=true;r()},dilMs));vm.runInContext(ANS+';ansMetinGetir=function(){return Promise.resolve({})};',x);return {d,ana}}
+S['ansiklopedi: metin gelmeden ileti yok, gelince kendiliğinden açılır']=async()=>{const {d,ana}=ans(20000,15000);await d.kos(new Promise(()=>{}),19000);ok(ana.textContent==='yükleniyor','ham anahtar yazılmamalı: '+ana.textContent);await d.kos(new Promise(()=>{}),5000);ok(ana.textContent==='arama','ağ düzelince sayfa çizilmeli: '+ana.textContent)};
+S['ansiklopedi: yeniden dene']=async()=>{for(const yol of ['dugme','online']){const {d,ana}=ans(10,30000);await d.kos(new Promise(()=>{}),29990);ok(ana.textContent==='metin:ans.yuklenemedimetin:ocr.tekrar','ileti ve düğme: '+ana.textContent);await d.kos(new Promise(()=>{}),100);
+  if(yol==='dugme')ana.cocuk[1].onclick();else d.olay.online.forEach(f=>f());await d.kos(new Promise(()=>{}),5000);ok(ana.textContent==='arama',yol+': sayfa çizilmeli: '+ana.textContent)}};
 (async()=>{
   for(const[ad,f]of Object.entries(S)){const once=n;try{await f()}catch(e){ok(false,ad+': '+e.stack.split('\n').slice(0,2).join(' '))}ok(n>once,ad+': hiçbir şey denetlenmedi')}
   // Ayarlar ilk çağrıdan önce tanımlı: klasik betikte sonra tanımlanan dizi ilk çağrıda undefined'dır, veri hiç istenmez

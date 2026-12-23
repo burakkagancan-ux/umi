@@ -50,22 +50,23 @@ function dunya(){
     o.sure=simdi-s0;return o};
   const kur=(f,ms)=>{saat.push({t:simdi+(ms||0),f,no:++no});return no};
   const url=u=>new URL(typeof u==='string'?u:u.url,KOK).href,yolu=u=>new URL(url(u)).pathname.slice(5);
-  class Yanit{constructor(g,o){o=o||{};this.g=g;this.status=o.status||200;this.ok=this.status<300;this.h=o.headers||{};this.asili=o.asili;this.headers={get:k=>this.h[k]||null}}
+  class Yanit{static error(){return new Yanit('',{status:599})}
+    constructor(g,o){o=o||{};this.g=g;this.status=o.status||200;this.ok=this.status<300;this.h=o.headers||{};this.asili=o.asili;this.headers={get:k=>this.h[k]||null}}
     clone(){return new Yanit(this.g,{status:this.status,headers:this.h,asili:this.asili})}
     arrayBuffer(){return this.asili?new Promise(()=>{}):Promise.resolve(Buffer.from(this.g))}
     async text(){if(this.asili)throw new Error('gövdesi askıda yanıt okundu');return Buffer.from(this.g).toString()}async json(){return JSON.parse(await this.text())}}
   D.oku=p=>{p=p||'index.html';if(D.dosya.has(p))return D.dosya.get(p);const f=path.join(R,p);return fs.existsSync(f)?fs.readFileSync(f):null};
-  // Ağ: gecikme (ms), asili / govdeAsili / hataYol (RegExp), hata (durum kodu), kapali
+  // Ağ: gecikme (ms), yavas (RegExp: yalnız bu dosyalar `gecikme` kadar gecikir), asili / govdeAsili / hataYol (RegExp), hata (durum kodu), hataKez (kaç yanıt), etag (ek), kapali. D.bozuk: önbellek 'hata' verir ya da 'asili' kalır
   const fetch=(u,o)=>{const p=yolu(u),a=D.ag;D.gunluk.push({p,cache:(o&&o.cache)||u.cache||'',t:simdi});
     if(a.asili&&a.asili.test(p))return new Promise(()=>{});
     return new Promise((r,j)=>kur(()=>{if(a.kapali)return j(new TypeError('ag yok'));
-      if(a.hata&&(a.hataYol||/./).test(p||'/'))return r(new Yanit('hata',{status:a.hata}));
+      if(a.hata&&(a.hataYol||/./).test(p||'/')&&(a.hataKez==null||a.hataKez-->0))return r(new Yanit('hata',{status:a.hata}));
       const g=D.oku(p);if(g==null)return r(new Yanit('',{status:404}));
-      r(new Yanit(g,{headers:{ETag:'"'+ozetle(g)+'"'},asili:a.govdeAsili&&a.govdeAsili.test(p)}))},a.gecikme||0))};
+      r(new Yanit(g,{headers:{ETag:'"'+ozetle(g)+(a.etag||'')+'"'},asili:a.govdeAsili&&a.govdeAsili.test(p)}))},!a.yavas||a.yavas.test(p)?a.gecikme||0:0))};
   const kutu=m=>{const bul=(q,o)=>{const h=url(q);if(m.has(h))return m.get(h);if(o&&o.ignoreSearch){const s=x=>x.split('?')[0];for(const[k,v]of m)if(s(k)===s(h))return v}};
     return {match:async(q,o)=>{const v=bul(q,o);return v&&v.clone()},put:async(q,r)=>{m.set(url(q),r.clone())},
       add:async q=>{const r=await fetch(q);if(!r.ok)throw new TypeError('add');m.set(url(q),r)},delete:async q=>m.delete(url(q)),keys:async()=>[...m.keys()].map(x=>({url:x}))}};
-  const caches={open:async k=>{if(!D.onbellek.has(k))D.onbellek.set(k,new Map());return kutu(D.onbellek.get(k))},keys:async()=>[...D.onbellek.keys()],delete:async k=>D.onbellek.delete(k),
+  const caches={open:async k=>{if(D.bozuk==='hata')throw new Error('önbellek bozuk');if(D.bozuk)return new Promise(()=>{});if(!D.onbellek.has(k))D.onbellek.set(k,new Map());return kutu(D.onbellek.get(k))},keys:async()=>[...D.onbellek.keys()],delete:async k=>D.onbellek.delete(k),
     match:async(q,o)=>{for(const m of D.onbellek.values()){const v=await kutu(m).match(q,o);if(v)return v}}};
   // Bir sürümün servis çalışanı. olay(): dinleyiciyi çağırır, {yanit, bekleyen}
   D.calisan=metin=>{const din={},self={registration:{scope:KOK},addEventListener:(a,f)=>{din[a]=f},navigator:{languages:D.diller||['tr-TR']},skipWaiting:async()=>{C.gecti=true},clients:{claim:async()=>{C.sahip=true}},crypto:null};
@@ -84,7 +85,7 @@ function dunya(){
 // Aynı kodun yeni sürümü: verilen dosyaların içeriği değişir, CACHE ve OZET ona göre
 function yeniSurum(D,ad,dosyalar){let m=sw.replace(/const CACHE = "[^"]*"/,'const CACHE = "'+ad+'"');
   for(const[p,g]of Object.entries(dosyalar)){D.dosya.set(p,Buffer.from(g));const k=new RegExp('("'+p.replace(/[.]/g,'\\.')+'": )"[0-9a-f]+"');if(core.has(p)&&!GUN.includes(p)&&!k.test(m))throw new Error('OZET kaydı yok: '+p);m=m.replace(k,'$1"'+ozetle(g)+'"')}
-  return m}
+  D.dosya.set('sw.js',Buffer.from(m));return m}
 const AD=/const CACHE = "([^"]*)"/.exec(sw)[1],GUN=['data/tagsis.json','data/arsiv.json','data/durum.json'];
 const metni=async o=>o.deger?o.deger.text():'';
 async function kurulu(){const D=dunya(),C=D.calisan(sw);const k=await D.kos(C.olay('install').bekleyen,1e6);ok(k.bitti&&!k.hata,'sağlam ağda kurulum bitmeli: '+(k.hata&&k.hata.message));
@@ -132,7 +133,7 @@ const SENARYO={
   'ara sunucu eski dosyayı verirse':async()=>{const {D}=await kurulu();const m=yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'});D.dosya.set(JS,Buffer.from('BAYAT'));const Y=D.calisan(m),k=await D.kos(Y.olay('install').bekleyen,1e6);
     ok(k.hata&&!Y.gecti&&await D.icerik('tagsis-yeni1',JS)===null,'özeti tutmayan dosya yeni sürüme girmemeli')},
   'görsel inmezse kurulum sürer':async()=>{const D=dunya();D.ag={hata:503,hataYol:/\.(png|woff2)$|tagsis\.json/};const C=D.calisan(sw),k=await D.kos(C.olay('install').bekleyen,1e6);ok(!k.hata&&C.gecti,'simge ya da günlük veri inmedi diye kurulum düşmemeli')},
-  'kurulumda askı':async()=>{const {D}=await kurulu();D.ag={asili:/arayuz_ortak/};const Y=D.calisan(yeniSurum(D,'tagsis-yeni1',{}));const k=await D.kos(Y.olay('install').bekleyen,120000);ok(k.bitti&&k.hata,'askıda kalan dosya kurulumu sonsuza dek bekletmemeli')},
+  'kurulumda askı':async()=>{const {D}=await kurulu();D.ag={asili:/arayuz_ortak/};const Y=D.calisan(yeniSurum(D,'tagsis-yeni1',{}));const k=await D.kos(Y.olay('install').bekleyen,300000);ok(k.bitti&&k.hata,'askıda kalan dosya kurulumu sonsuza dek bekletmemeli')},
   'etkinleşme ağı beklemez':async()=>{const {D,C}=await kurulu();await D.kos(C.iste('i18n/en.json'),1000);await D.kos(C.iste('data/ansiklopedi/E322.json'),1000);await D.kos(new Promise(()=>{}),100);
     ok(await D.icerik(AD,'i18n/en.json'),'ön koşul: dinamik dosya önbellekte');const m=yeniSurum(D,'tagsis-yeni2',{'i18n/en.json':'{"yeni":1}'}),Y=D.calisan(m);D.ag={hata:503,hataYol:/tagsis\.json/};await D.kos(Y.olay('install').bekleyen,1e6);
     D.ag={asili:/./};D.gunluk.length=0;const a=await D.kos(Y.olay('activate').bekleyen,60000);ok(a.bitti&&!a.hata&&a.sure===0&&!D.gunluk.length&&Y.sahip,'etkinleşme ağa gitmeden bitmeli');
@@ -141,6 +142,31 @@ const SENARYO={
     D.ag={};const o=Y.olay('fetch',{request:{url:KOK+'ocr.html',method:'GET',mode:'navigate'},clientId:'',resultingClientId:'s9'});await D.kos(o.bekleyen,1e6);
     ok(await D.icerik('tagsis-yeni2','i18n/en.json')==='{"yeni":1}','taşınan dosya sonraki açılışta tazelenir');D.gunluk.length=0;await D.kos(Y.olay('fetch',{request:{url:KOK+'ocr.html',method:'GET',mode:'navigate'},clientId:'',resultingClientId:'s10'}).bekleyen,1e6);
     ok(!D.gunluk.some(x=>x.p==='i18n/en.json'),'tazeleme bir kez yapılır')},
+  // Aşağısı bağımsız bozma turunun bulguları (23.12.2026)
+  'yeni sürüm yayında, tek dosya yavaş ya da bir kez 503':async()=>{for(const ag of [{gecikme:2600,yavas:/arayuz_ortak/},{hata:503,hataYol:/arayuz_ortak/,hataKez:1}]){const {D,C}=await kurulu(),H='js/arayuz_sayfa.js';yeniSurum(D,'tagsis-yeni1',{'ocr.html':'YENI',[JS]:'YENIJS',[H]:'YENIH'});
+    D.ag=ag;ok(await metni(await D.kos(C.ac('ocr.html'),60000))==='YENI','ön koşul: yeni sayfa ağdan');ok(await metni(await D.kos(C.iste(JS),60000))==='YENIJS','yeni sayfanın geciken dosyası yine yeni sürüm: '+JSON.stringify(ag));
+    ok(await metni(await D.kos(C.iste(H),60000))==='YENIH','sonraki dosyalar eski sürüme düşmemeli')}},
+  'yeni sürüm yayında, dosya hiç gelmiyor':async()=>{const {D,C}=await kurulu();yeniSurum(D,'tagsis-yeni1',{'ocr.html':'YENI',[JS]:'YENIJS'});D.ag={asili:/arayuz_ortak/};await D.kos(C.ac('ocr.html'),60000);
+    const j=await D.kos(C.iste(JS),60000);ok(j.bitti&&j.sure<=15000&&await metni(j)===JSM,'son çare eski kopya, en geç 15 sn: '+j.sure)},
+  'yayındaki sürüm bilinmiyorsa yalnız o dosya kopyadan':async()=>{const {D,C}=await kurulu(),H='js/arayuz_sayfa.js';D.dosya.set(H,Buffer.from('YENIH'));D.ag={asili:/^sw\.js|arayuz_ortak/};await D.kos(C.ac('ocr.html'),60000);
+    const j=await D.kos(C.iste(JS),60000);ok(j.sure<=3000&&await metni(j)===JSM,'geciken dosya kopyadan');ok(await metni(await D.kos(C.iste(H),60000))==='YENIH','öteki dosya ağdan')},
+  'aynı sürüm yayında: bir askıdan sonra beklenmez':async()=>{const {D,C}=await kurulu();await D.kos(C.ac('ocr.html'),60000);D.ag={asili:/./};await D.kos(C.iste(JS),60000);const j=await D.kos(C.iste('js/arayuz_sayfa.js'),60000);ok(j.bitti&&j.sure===0,'kalan dosyalar beklemeden: '+j.sure)},
+  'önbellek bozuk, ağ sağlam':async()=>{for(const b of ['hata','asili']){const {D,C}=await kurulu();D.bozuk=b;const s=await D.kos(C.ac('ocr.html'),60000);ok(s.bitti&&!s.hata&&s.sure<=3000&&await metni(s)===HTML,b+': sayfa ağdan açılmalı');
+    const j=await D.kos(C.iste(JS),60000);ok(j.bitti&&!j.hata&&await metni(j)===JSM,b+': kod ağdan');D.ag={gecikme:1000};const y=await D.kos(C.ac('ocr.html'),60000);ok(y.bitti&&!y.hata&&y.sure<=3000&&await metni(y)===HTML,b+': yavaş ağda da açılmalı: '+y.sure)}},
+  'önbellek bozuk, internet yok':async()=>{for(const b of ['hata','asili']){const {D,C}=await kurulu();D.bozuk=b;D.ag={kapali:true};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.bitti&&s.deger&&s.deger.status===599,b+': boş sayfa yerine tarayıcının hata sayfası')}},
+  'yarım kurulum günlük veriyi geri götürmez':async()=>{const {D,C}=await kurulu(),G='data/tagsis.json';D.dosya.set(G,Buffer.from('{"gun":1}'));const m=yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'});D.ag={hata:503,hataYol:/^css/};const k=await D.kos(D.calisan(m).olay('install').bekleyen,1e6);ok(k.hata,'ön koşul: ilk kurulum yarım');
+    D.ag={};D.dosya.set(G,Buffer.from('{"gun":9}'));await D.kos(C.iste(G),1000);await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,G)==='{"gun":9}','ön koşul: çalışan sürümün listesi taze');
+    D.ag={hata:503,hataYol:/tagsis\.json/};const Y=D.calisan(m),k2=await D.kos(Y.olay('install').bekleyen,1e6);ok(!k2.hata,'ön koşul: kurulum tamamlandı');await D.kos(Y.olay('activate').bekleyen,1e6);
+    ok(await D.icerik('tagsis-yeni1',G)==='{"gun":9}','Bakanlık listesinin yenisi kalmalı: '+await D.icerik('tagsis-yeni1',G))},
+  'kök adres de özetle denetlenir':async()=>{const {D}=await kurulu();const m=yeniSurum(D,'tagsis-yeni1',{'index.html':'YENIINDEX'}),oku=D.oku;D.oku=p=>p===''?Buffer.from('BAYAT'):oku(p);const Y=D.calisan(m),k=await D.kos(Y.olay('install').bekleyen,1e6);
+    ok(k.hata&&!Y.gecti&&await D.icerik('tagsis-yeni1','')===null,'"./" için eski sayfa yeni sürüme girmemeli')},
+  'ETag değişir, içerik aynı':async()=>{const {D,C}=await kurulu();D.ag={gecikme:1000,etag:'-x'};await D.kos(C.ac('ocr.html'),60000);const j=await D.kos(C.iste(JS),60000);ok(j.sure===0,'yayın ETag\'i değiştirse de içerik aynıysa beklenmez: '+j.sure)},
+  'güncelleme sonrası yavaş ilk açılış: metin yeni':async()=>{const {D,C}=await kurulu(),E='i18n/en.json';await D.kos(C.iste(E),1000);await D.kos(new Promise(()=>{}),100);const Y=D.calisan(yeniSurum(D,'tagsis-yeni1',{[E]:'{"yeni":1}'}));await D.kos(Y.olay('install').bekleyen,1e6);await D.kos(Y.olay('activate').bekleyen,1e6);
+    ok(await D.icerik('tagsis-yeni1',E)!=='{"yeni":1}','ön koşul: eski metin taşındı');D.ag={gecikme:1000};await D.kos(Y.ac('ocr.html'),60000);ok(await metni(await D.kos(Y.iste(E),60000))==='{"yeni":1}','yeni kodla eski metin karışmamalı')},
+  'yeni sürümün metni eski önbelleğe yazılmaz':async()=>{const {D,C}=await kurulu(),E='i18n/en.json',eski=D.oku(E).toString();await D.kos(C.ac('ocr.html'),1000);await D.kos(C.iste(E),1000);await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,E)===eski,'ön koşul');
+    yeniSurum(D,'tagsis-yeni1',{'ocr.html':'YENI',[E]:'{"yeni":1}'});await D.kos(C.ac('ocr.html','s2'),1000);ok(await metni(await D.kos(C.iste(E,'s2'),1000))==='{"yeni":1}','yeni sayfaya yeni metin');await D.kos(new Promise(()=>{}),5000);ok(await D.icerik(AD,E)===eski,'eski sürümün metni kalmalı')},
+  'çevrimdışı iletisinin dili':async()=>{const {D}=await kurulu();D.diller=['de-DE'];const C=D.calisan(sw);await D.kos(C.iste('i18n/en.json'),1000);await D.kos(new Promise(()=>{}),100);D.ag={kapali:true};const m=await metni(await D.kos(C.ac('baska.html'),60000));
+    ok(m.includes('lang="en"')&&m.includes(JSON.parse(D.oku('i18n/en.json'))['ortak.cevrimdisi'].slice(0,12))&&m.includes('dir="auto"'),'dili inmemişse İngilizce')},
 };
 const tr=JSON.parse(fs.readFileSync(path.join(R,'i18n/tr.json'),'utf8'));
 ok(!!tr['ortak.cevrimdisi'],'ortak.cevrimdisi metni yok');
