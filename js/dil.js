@@ -1,6 +1,53 @@
 /* Arayüz: dil dosyalarını yükler (i18n/diller.json, i18n/<dil>.json, i18n/veri/<dil>.json), <html lang dir>, dile özel yazı tipi,
    sayfadaki data-i18n işaretli metinler. Saf mantık js/ceviri.js'te. Açılış işleri DIL_HAZIR çözülünce başlar (js/arayuz_sayfa.js). */
-function dilGetir(p){return fetch(p).then(function(r){if(!r.ok)throw new Error(p);return r.json()})}
+/* Veri ve dil dosyalarının ortak getiricisi (ONYUZ-04, belgeler/mimari/etiket_oku.md "Zayıf ağ"). Yanıtı hiç gelmeyen istek sonsuza dek
+   beklemez: başlık `sure` ms, gövde GETIR_GOVDE ms içinde gelmezse istek bırakılır (hata.sure=true). Ağdan alınamayan dosyanın bu
+   cihazda kayıtlı kopyası varsa o verilir. Süreler seçildi, doğrulanmadı. */
+var GETIR_SURE=8000,GETIR_GOVDE=30000;
+function jsonGetir(p,sure,ayar){
+  var ac=typeof AbortController==="function"?new AbortController():null,z,o={};
+  for(var k in ayar||{})o[k]=ayar[k];
+  if(ac)o.signal=ac.signal;
+  return new Promise(function(coz,at){
+    function kur(ms){clearTimeout(z);z=setTimeout(function(){var h=new Error(p);h.sure=true;at(h);if(ac)ac.abort()},ms)}
+    kur(sure||GETIR_SURE);
+    fetch(p,o).then(function(r){if(!r.ok)throw new Error(p);kur(GETIR_GOVDE);return r.json()}).then(coz,at);
+  }).then(function(j){clearTimeout(z);return j},function(h){clearTimeout(z);return kayitliKopya(p).catch(function(){throw h})});
+}
+/* Tarayıcıda service worker'ın önbelleği; telefon uygulamasında (WKWebView) ve güvensiz bağlantıda önbellek yoktur: reddeder */
+function kayitliKopya(p){
+  if(typeof caches==="undefined")return Promise.reject(new Error(p));
+  return caches.match(p).then(function(r){if(!r)throw new Error(p);return r.json()});
+}
+/* Artan aralıkla (bekle) yeniden dener. Süresi dolan her istekten sonra sıradaki süreye geçilir: ağ çok yavaşsa sonraki deneme daha
+   uzun bekler; süreler bitince durulur. Hepsi düşerse son hatayla reddeder. getir(süre) */
+function yenidenDene(getir,bekle,sureler){
+  return (function dene(i,a){
+    return getir(sureler[a]).catch(function(h){
+      if(h&&h.sure)a++;
+      if(i>=bekle.length||a>=sureler.length)throw h;
+      return new Promise(function(r){setTimeout(r,bekle[i])}).then(function(){return dene(i+1,a)});
+    });
+  })(0,0);
+}
+function dilGetir(p,sureler){return yenidenDene(function(s){return jsonGetir(p,s)},[300,1000],sureler)}
+/* Arayüz metinleri. Hiçbir dil dosyası alınamazsa açılış sürmez (ekrana ham anahtar yazılırdı): iki dilli kısa ileti çıkar, düğmeye
+   basınca, bağlantı gelince ya da 15 sn sonra yeniden denenir. Bu ileti çeviri dosyasından gelemez; tek sabit metin budur. */
+function metinGetir(u){
+  return Promise.all(u.map(function(p){return dilGetir(p,[8000,20000]).catch(function(){return null})})).then(function(v){
+    var k=document.getElementById("metinyok");
+    if(v.some(Boolean)){if(k)k.remove();return v.map(function(x){return x||{}})}
+    return new Promise(function(r){metinYok(r);window.addEventListener("online",r,{once:true});setTimeout(r,15000)}).then(function(){return metinGetir(u)});
+  });
+}
+function metinYok(dene){
+  var k=document.getElementById("metinyok");if(k)k.remove();
+  k=document.createElement("div");k.id="metinyok";k.setAttribute("role","alert");
+  k.style.cssText="position:fixed;inset:0 0 auto 0;z-index:99;padding:16px;text-align:center;background:#fff;color:#111;border-bottom:1px solid #111;font:16px/1.5 system-ui,sans-serif";
+  k.textContent="Uygulama yüklenemedi. Bağlantınızı kontrol edin. / The app could not be loaded. Check your connection. ";
+  var b=document.createElement("button");b.type="button";b.textContent="Yeniden dene / Try again";b.style.cssText="min-height:44px;padding:0 16px;font:inherit";
+  b.onclick=function(){b.disabled=true;dene()};k.appendChild(b);document.body.appendChild(k);
+}
 /* Dile ve sayfaya bağlı dosyalar kurulumda önbelleğe inmez (sw.js); sayfa kullandıklarını service worker'a bildirir ki internetsiz de açılsın.
    (İlk ziyarette sayfa henüz service worker'ın denetiminde değil; kendi isteği önbelleğe yazılmaz.) */
 function dilOnbellege(u){try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({onbellek:u})})}catch(e){}}
@@ -11,13 +58,14 @@ function ulke(){return ulkeSec(ulkeKayitli(),DIL.kod)}   // ULKELER'den biri ya 
    konur ki Türkiye'de menü açılışta kaymasın; dil kurulunca ve ülke değişince kesinleşir. */
 function ulkeIsaretle(u){document.documentElement.setAttribute("data-ulke",u)}
 ulkeIsaretle(ulkeSec(ulkeKayitli(),dilSec(dilKayitli(),navigator.languages||[navigator.language],["tr","en"])));
-var DIL_HAZIR=dilGetir("i18n/diller.json").catch(function(){return {diller:{tr:{ad:"Türkçe",yon:"ltr"}}}}).then(function(b){
+var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {diller:{tr:{ad:"Türkçe",yon:"ltr"},en:{ad:"English",yon:"ltr"}}}}).then(function(b){
   var bilgi=b.diller||{},destek=Object.keys(bilgi);
   var kod=dilSec(dilKayitli(),navigator.languages||[navigator.language],destek);
   var gerek=[DIL_KAYNAK,kod===DIL_KAYNAK?null:DIL_YEDEK,kod].filter(function(x,i,a){return x&&a.indexOf(x)===i});
   var u=gerek.map(function(k){return "i18n/"+k+".json"}),vu="i18n/veri/"+kod+".json";
-  var veri=kod===DIL_KAYNAK?Promise.resolve(null):dilGetir(vu).catch(function(){return null});
-  return Promise.all(u.map(function(p){return dilGetir(p).catch(function(){return {}})}).concat([veri])).then(function(v){
+  var veri=kod===DIL_KAYNAK?Promise.resolve(null):dilGetir(vu,[8000,8000]).catch(function(){return null});
+  return Promise.all([metinGetir(u),veri]).then(function(x){
+    var v=x[0].concat([x[1]]);
     var s={};gerek.forEach(function(k,i){s[k]=v[i]});
     var vd={};if(v[gerek.length])vd[kod]=v[gerek.length];
     dilKur(kod,s,bilgi,vd);dilUygula(document);ulkeIsaretle(ulke());

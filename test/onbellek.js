@@ -35,4 +35,114 @@ core.forEach(f=>{if(f!=='./')ok(fs.existsSync(path.join(R,f)),'CORE listesindeki
 const BUTCE=4.6*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
 ok(top<=BUTCE,'kurulumda inen toplam '+(top/1048576).toFixed(2)+' MB, bütçe '+(BUTCE/1048576)+' MB');
 console.log('kurulumda inen: '+(top/1048576).toFixed(2)+' MB / '+(BUTCE/1048576)+' MB');
-console.log(n+' önbellek denetimi, '+fail+' hata');process.exit(fail?1:0);
+// ---------- Servis çalışanının davranışı (ONYUZ-02, ONYUZ-05; belgeler/mimari/etiket_oku.md "Zayıf ağ") ----------
+// Gerçek sw.js, sahte ağ + önbellek + saatle koşar. Saat sanaldır: bekleme yoktur, süreler kesin ölçülür. Dosyalar depodan okunur:
+// OZET'in gerçek içerikle uyuştuğu da böylece sınanır. Sürelerin beklenen değerleri sayıyla yazılır, sw.js sabitlerinden alınmaz.
+const vm=require('vm'),crypto=require('crypto'),KOK='https://ornek.test/umi/';
+const ozetle=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,8);
+function dunya(){
+  let simdi=0,no=0;const saat=[],D={ag:{},gunluk:[],onbellek:new Map(),dosya:new Map()};
+  const tur=()=>new Promise(r=>setImmediate(r));
+  D.saat=()=>simdi;
+  // Olaylar bitene (söz çözülene) ya da en çok `ms` sanal süreye kadar ilerletir; döner {deger, sure, bitti, hata}
+  D.kos=async(soz,ms)=>{const s0=simdi,o={bitti:false};soz.then(v=>{o.bitti=true;o.deger=v},h=>{o.bitti=true;o.hata=h||new Error('?')});
+    for(;;){await tur();await tur();if(o.bitti)break;saat.sort((a,b)=>a.t-b.t||a.no-b.no);if(!saat.length||saat[0].t>s0+ms){simdi=s0+ms;break}const z=saat.shift();simdi=Math.max(simdi,z.t);z.f()}
+    o.sure=simdi-s0;return o};
+  const kur=(f,ms)=>{saat.push({t:simdi+(ms||0),f,no:++no});return no};
+  const url=u=>new URL(typeof u==='string'?u:u.url,KOK).href,yolu=u=>new URL(url(u)).pathname.slice(5);
+  class Yanit{constructor(g,o){o=o||{};this.g=g;this.status=o.status||200;this.ok=this.status<300;this.h=o.headers||{};this.asili=o.asili;this.headers={get:k=>this.h[k]||null}}
+    clone(){return new Yanit(this.g,{status:this.status,headers:this.h,asili:this.asili})}
+    arrayBuffer(){return this.asili?new Promise(()=>{}):Promise.resolve(Buffer.from(this.g))}
+    async text(){return Buffer.from(this.g).toString()}async json(){return JSON.parse(await this.text())}}
+  D.oku=p=>{p=p||'index.html';if(D.dosya.has(p))return D.dosya.get(p);const f=path.join(R,p);return fs.existsSync(f)?fs.readFileSync(f):null};
+  // Ağ: gecikme (ms), asili / govdeAsili / hataYol (RegExp), hata (durum kodu), kapali
+  const fetch=(u,o)=>{const p=yolu(u),a=D.ag;D.gunluk.push({p,cache:(o&&o.cache)||u.cache||'',t:simdi});
+    if(a.asili&&a.asili.test(p))return new Promise(()=>{});
+    return new Promise((r,j)=>kur(()=>{if(a.kapali)return j(new TypeError('ag yok'));
+      if(a.hata&&(a.hataYol||/./).test(p||'/'))return r(new Yanit('hata',{status:a.hata}));
+      const g=D.oku(p);if(g==null)return r(new Yanit('',{status:404}));
+      r(new Yanit(g,{headers:{ETag:'"'+ozetle(g)+'"'},asili:a.govdeAsili&&a.govdeAsili.test(p)}))},a.gecikme||0))};
+  const kutu=m=>{const bul=(q,o)=>{const h=url(q);if(m.has(h))return m.get(h);if(o&&o.ignoreSearch){const s=x=>x.split('?')[0];for(const[k,v]of m)if(s(k)===s(h))return v}};
+    return {match:async(q,o)=>{const v=bul(q,o);return v&&v.clone()},put:async(q,r)=>{m.set(url(q),r.clone())},
+      add:async q=>{const r=await fetch(q);if(!r.ok)throw new TypeError('add');m.set(url(q),r)},delete:async q=>m.delete(url(q)),keys:async()=>[...m.keys()].map(x=>({url:x}))}};
+  const caches={open:async k=>{if(!D.onbellek.has(k))D.onbellek.set(k,new Map());return kutu(D.onbellek.get(k))},keys:async()=>[...D.onbellek.keys()],delete:async k=>D.onbellek.delete(k),
+    match:async(q,o)=>{for(const m of D.onbellek.values()){const v=await kutu(m).match(q,o);if(v)return v}}};
+  // Bir sürümün servis çalışanı. olay(): dinleyiciyi çağırır, {yanit, bekleyen}
+  D.calisan=metin=>{const din={},self={registration:{scope:KOK},addEventListener:(a,f)=>{din[a]=f},navigator:{languages:D.diller||['tr-TR']},skipWaiting:async()=>{C.gecti=true},clients:{claim:async()=>{C.sahip=true}},crypto:null};
+    const C={gecti:false,sahip:false,self};
+    const sub={digest:async(_,b)=>new Uint8Array(crypto.createHash('sha256').update(Buffer.from(b)).digest()).buffer};self.crypto={subtle:sub};
+    class Istek{constructor(u,o){this.url=url(u);this.method='GET';Object.assign(this,o||{})}}
+    vm.runInNewContext(metin,{self,caches,fetch,crypto:self.crypto,location:{origin:'https://ornek.test'},URL,Request:Istek,Response:Yanit,Uint8Array,setTimeout:kur,Date:{now:()=>simdi},console});
+    C.olay=(ad,x)=>{const b=[];let y=null;din[ad](Object.assign({waitUntil:p=>b.push(Promise.resolve(p)),respondWith:p=>{y=Promise.resolve(p)}},x));return {yanit:y,bekleyen:Promise.all(b)}};
+    C.ac=(p,id)=>C.olay('fetch',{request:{url:KOK+p,method:'GET',mode:'navigate'},clientId:'',resultingClientId:id||'s1'}).yanit;
+    C.iste=(p,id)=>C.olay('fetch',{request:{url:KOK+p,method:'GET',mode:'cors'},clientId:id||'s1',resultingClientId:''}).yanit;
+    return C};
+  D.adlar=()=>[...D.onbellek.keys()];
+  D.icerik=async(ad,p)=>{const m=D.onbellek.get(ad),v=m&&m.get(KOK+p);return v?v.text():null};
+  return D;
+}
+// Aynı kodun yeni sürümü: verilen dosyaların içeriği değişir, CACHE ve OZET ona göre
+function yeniSurum(D,ad,dosyalar){let m=sw.replace(/const CACHE = "[^"]*"/,'const CACHE = "'+ad+'"');
+  for(const[p,g]of Object.entries(dosyalar)){D.dosya.set(p,Buffer.from(g));const k=new RegExp('("'+p.replace(/[.]/g,'\\.')+'": )"[0-9a-f]+"');if(core.has(p)&&!GUN.includes(p)&&!k.test(m))throw new Error('OZET kaydı yok: '+p);m=m.replace(k,'$1"'+ozetle(g)+'"')}
+  return m}
+const AD=/const CACHE = "([^"]*)"/.exec(sw)[1],GUN=['data/tagsis.json','data/arsiv.json','data/durum.json'];
+const metni=async o=>o.deger?o.deger.text():'';
+async function kurulu(){const D=dunya(),C=D.calisan(sw);const k=await D.kos(C.olay('install').bekleyen,1e6);ok(k.bitti&&!k.hata,'sağlam ağda kurulum bitmeli: '+(k.hata&&k.hata.message));
+  await D.kos(C.olay('activate').bekleyen,1e6);D.gunluk.length=0;return {D,C}}
+const HTML=fs.readFileSync(path.join(R,'ocr.html'),'utf8'),JS='js/arayuz_ortak.js',JSM=fs.readFileSync(path.join(R,JS),'utf8');
+const SENARYO={
+  'kurulum: bütün dosyalar, sunucudan tazesi':async()=>{const D=dunya(),C=D.calisan(sw);await D.kos(C.olay('install').bekleyen,1e6);
+    ok(C.gecti,'kurulum bitince skipWaiting');ok(D.onbellek.get(AD).size===core.size,'önbellekte '+D.onbellek.get(AD).size+' dosya, CORE '+core.size);
+    ok(D.gunluk.length===core.size&&D.gunluk.every(x=>x.cache==='reload'),'kurulum HTTP önbelleğini atlamalı (reload)')},
+  'sağlam ağ: ağdaki sürüm':async()=>{const {D,C}=await kurulu();D.dosya.set('ocr.html',Buffer.from('YENI'));D.dosya.set(JS,Buffer.from('YENIJS'));
+    ok(await metni(await D.kos(C.ac('ocr.html'),60000))==='YENI','hızlı ağda sayfa ağdan');ok(await metni(await D.kos(C.iste(JS),60000))==='YENIJS','hızlı ağda kod ağdan');
+    await D.kos(new Promise(()=>{}),1000);ok(await D.icerik(AD,JS)===JSM&&await D.icerik(AD,'ocr.html')===HTML,'yeni sürümün dosyası eski sürümün önbelleğine yazılmamalı')},
+  'askı: en geç 3 sn, sonrası beklemesiz':async()=>{const {D,C}=await kurulu();D.ag={asili:/./};
+    const s=await D.kos(C.ac('ocr.html?q=E250'),60000);ok(s.bitti&&s.sure>=2000&&s.sure<=3000&&await metni(s)===HTML,'askıda sayfa 2-3 sn içinde kopyadan: '+s.sure);
+    const j=await D.kos(C.iste(JS),60000);ok(j.bitti&&j.sure===0&&await metni(j)===JSM,'önbellekten açılan sayfanın kodu beklemeden: '+j.sure);
+    const g=await D.kos(C.iste('data/tagsis.json'),60000);ok(g.bitti&&g.sure<=3000,'günlük veri askıda kopyadan: '+g.sure);
+    ok(D.gunluk.some(x=>x.p==='data/tagsis.json'),'günlük veri ağdan sorulmalı');ok(!D.gunluk.some(x=>x.p===JS),'önbellekten açılan sayfanın kodu ağdan istenmemeli')},
+  'gövde askıda':async()=>{const {D,C}=await kurulu();D.ag={govdeAsili:/ocr\.html/};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.bitti&&s.sure<=3000&&await metni(s)===HTML,'başlık gelip gövde gelmezse kopya: '+s.sure)},
+  '503 ve 429':async()=>{for(const hata of [503,429]){const {D,C}=await kurulu();D.ag={hata};const s=await D.kos(C.ac('ocr.html'),60000);
+    ok(s.sure<100&&await metni(s)===HTML,hata+': sayfa kopyadan');ok(await metni(await D.kos(C.iste(JS),60000))===JSM,hata+': kod kopyadan')}},
+  'yalnız bir dosya 503':async()=>{const {D,C}=await kurulu();D.ag={hata:503,hataYol:/arayuz_ortak/};await D.kos(C.ac('ocr.html'),60000);ok(await metni(await D.kos(C.iste(JS),60000))===JSM,'503 dönen dosya kopyadan')},
+  'gecikme 3000':async()=>{const {D,C}=await kurulu();D.ag={gecikme:3000};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.sure<=3000&&await metni(s)===HTML,'3 sn gecikmede kopya: '+s.sure);
+    const j=await D.kos(C.iste(JS),60000);ok(j.sure===0,'kalan dosyalar beklemeden: '+j.sure)},
+  'gecikme 1000, sayfa değişmemiş':async()=>{const {D,C}=await kurulu();D.ag={gecikme:1000};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.sure===1000,'ağın yanıtı beklenir: '+s.sure);
+    const j=await D.kos(C.iste(JS),60000);ok(j.sure===0,'değişmeyen sayfanın kodu beklemeden: '+j.sure)},
+  'gecikme 1000, yeni sürüm yayında':async()=>{const {D,C}=await kurulu();D.ag={gecikme:1000};D.dosya.set('ocr.html',Buffer.from('YENI'));D.dosya.set(JS,Buffer.from('YENIJS'));
+    ok(await metni(await D.kos(C.ac('ocr.html'),60000))==='YENI','yeni sayfa ağdan');ok(await metni(await D.kos(C.iste(JS),60000))==='YENIJS','yeni sayfaya eski kod verilmemeli')},
+  'sürüm karışmaz: iki sayfa':async()=>{const {D,C}=await kurulu();D.ag={asili:/./};await D.kos(C.ac('ocr.html','eski'),60000);D.ag={};D.dosya.set('ocr.html',Buffer.from('YENI'));D.dosya.set(JS,Buffer.from('YENIJS'));
+    ok(await metni(await D.kos(C.iste(JS,'eski'),60000))===JSM,'ağ düzelse de önbellekten açılan sayfanın kodu aynı sürüm');
+    await D.kos(C.ac('ocr.html','yeni'),60000);ok(await metni(await D.kos(C.iste(JS,'yeni'),60000))==='YENIJS','öteki sayfa ağdaki sürümle')},
+  'günlük veri güncellenir':async()=>{const {D,C}=await kurulu();D.dosya.set('data/tagsis.json',Buffer.from('{"yeni":1}'));ok(await metni(await D.kos(C.iste('data/tagsis.json'),60000))==='{"yeni":1}','günlük veri ağdan');
+    await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,'data/tagsis.json')==='{"yeni":1}','günlük veri önbellekte yenilenir')},
+  'internet yok':async()=>{const {D,C}=await kurulu();D.ag={kapali:true};for(const p of ['ocr.html','index.html','ansiklopedi.html','yontem.html'])ok(await metni(await D.kos(C.ac(p),60000))===fs.readFileSync(path.join(R,p),'utf8'),'internetsiz '+p+' kendisi açılmalı');
+    const y=await D.kos(C.ac('baska.html'),60000),m=await metni(y);ok(y.deger&&y.deger.status===503&&m.includes(tr['ortak.cevrimdisi'])&&!m.includes('<script')&&m.length<2000,'kopyası olmayan sayfa yerine başka sayfa açılmamalı')},
+  'yarım kurulum':async()=>{const {D,C}=await kurulu();D.ag={hata:503,hataYol:/^(js|css|data|i18n|fonts|ocr)/};const m=yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'}),Y=D.calisan(m);
+    const k=await D.kos(Y.olay('install').bekleyen,1e6);ok(k.hata&&!Y.gecti,'yarım kurulum düşmeli, yeni sürüm devreye girmemeli');ok(D.onbellek.get(AD).size===core.size,'eski önbellek eksilmemeli');
+    D.ag={kapali:true};ok(await metni(await D.kos(C.ac('ocr.html'),60000))===HTML,'yarım kurulumdan sonra internetsiz Etiket Oku');ok(await metni(await D.kos(C.iste(JS),60000))===JSM,'eski sürümün kodu');
+    D.ag={};D.gunluk.length=0;const inen=D.onbellek.get('tagsis-yeni1').size;ok(inen>0,'inen dosyalar kalır');const k2=await D.kos(D.calisan(m).olay('install').bekleyen,1e6);
+    ok(!k2.hata&&D.gunluk.length===core.size-inen,'yeniden deneme yalnız eksikleri indirir: '+D.gunluk.length)},
+  'yarım kurulumun dosyası çalışan sürüme karışmaz':async()=>{const {D,C}=await kurulu();D.onbellek.get(AD).delete(KOK+JS);D.ag={hata:503,hataYol:/^css/};const Y=D.calisan(yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'}));await D.kos(Y.olay('install').bekleyen,1e6);
+    ok(await D.icerik('tagsis-yeni1',JS)==='YENIJS','ön koşul: yeni kod yarım önbellekte');D.ag={kapali:true};const o=await D.kos(C.iste(JS),60000);ok(await metni(o)!=='YENIJS','başka sürümün önbelleğinden dosya verilmemeli')},
+  'ara sunucu eski dosyayı verirse':async()=>{const {D}=await kurulu();const m=yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'});D.dosya.set(JS,Buffer.from('BAYAT'));const Y=D.calisan(m),k=await D.kos(Y.olay('install').bekleyen,1e6);
+    ok(k.hata&&!Y.gecti&&await D.icerik('tagsis-yeni1',JS)===null,'özeti tutmayan dosya yeni sürüme girmemeli')},
+  'görsel inmezse kurulum sürer':async()=>{const D=dunya();D.ag={hata:503,hataYol:/\.(png|woff2)$|tagsis\.json/};const C=D.calisan(sw),k=await D.kos(C.olay('install').bekleyen,1e6);ok(!k.hata&&C.gecti,'simge ya da günlük veri inmedi diye kurulum düşmemeli')},
+  'kurulumda askı':async()=>{const {D}=await kurulu();D.ag={asili:/arayuz_ortak/};const Y=D.calisan(yeniSurum(D,'tagsis-yeni1',{}));const k=await D.kos(Y.olay('install').bekleyen,120000);ok(k.bitti&&k.hata,'askıda kalan dosya kurulumu sonsuza dek bekletmemeli')},
+  'etkinleşme ağı beklemez':async()=>{const {D,C}=await kurulu();await D.kos(C.iste('i18n/en.json'),1000);await D.kos(C.iste('data/ansiklopedi/E322.json'),1000);await D.kos(new Promise(()=>{}),100);
+    ok(await D.icerik(AD,'i18n/en.json'),'ön koşul: dinamik dosya önbellekte');const m=yeniSurum(D,'tagsis-yeni2',{'i18n/en.json':'{"yeni":1}'}),Y=D.calisan(m);D.ag={hata:503,hataYol:/tagsis\.json/};await D.kos(Y.olay('install').bekleyen,1e6);
+    D.ag={asili:/./};D.gunluk.length=0;const a=await D.kos(Y.olay('activate').bekleyen,60000);ok(a.bitti&&!a.hata&&a.sure===0&&!D.gunluk.length&&Y.sahip,'etkinleşme ağa gitmeden bitmeli');
+    ok(D.adlar().join()==='tagsis-yeni2','eski önbellek silinir: '+D.adlar());ok(await D.icerik('tagsis-yeni2','i18n/en.json')&&await D.icerik('tagsis-yeni2','data/ansiklopedi/E322.json'),'açılmış sayfalar yeni sürüme taşınır');
+    ok(await D.icerik('tagsis-yeni2','data/tagsis.json'),'inmeyen günlük verinin eski kopyası taşınır');
+    D.ag={};const o=Y.olay('fetch',{request:{url:KOK+'ocr.html',method:'GET',mode:'navigate'},clientId:'',resultingClientId:'s9'});await D.kos(o.bekleyen,1e6);
+    ok(await D.icerik('tagsis-yeni2','i18n/en.json')==='{"yeni":1}','taşınan dosya sonraki açılışta tazelenir');D.gunluk.length=0;await D.kos(Y.olay('fetch',{request:{url:KOK+'ocr.html',method:'GET',mode:'navigate'},clientId:'',resultingClientId:'s10'}).bekleyen,1e6);
+    ok(!D.gunluk.some(x=>x.p==='i18n/en.json'),'tazeleme bir kez yapılır')},
+};
+const tr=JSON.parse(fs.readFileSync(path.join(R,'i18n/tr.json'),'utf8'));
+ok(!!tr['ortak.cevrimdisi'],'ortak.cevrimdisi metni yok');
+(async()=>{
+  for(const[ad,f]of Object.entries(SENARYO)){const once=n;try{await f()}catch(e){ok(false,ad+': '+e.stack.split('\n').slice(0,2).join(' '))}ok(n>once,ad+': senaryo hiçbir şey denetlemedi')}
+  console.log(Object.keys(SENARYO).length+' servis çalışanı senaryosu');
+  console.log(n+' önbellek denetimi, '+fail+' hata');process.exit(fail?1:0);
+})();

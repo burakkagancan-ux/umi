@@ -238,7 +238,7 @@ function gDagilim(hd,L){
 }
 
 /* ---------- Açılış ---------- */
-function aGet(p){return fetch(p).then(function(r){if(!r.ok)throw new Error(p);return r.json()})}
+function aGet(p){return jsonGetir(p,12000)}   // süre sınırı ve kayıtlı kopya: js/dil.js
 /* Metinler dile göre: seçili dil → İngilizce → Türkçe (anahtar bazında; dosya yoksa Türkçe). Dil js/dil.js'ten (DIL_HAZIR).
    Açılışta dizin metni (data/ansiklopedi_<dil>.json), madde açılınca o sayfanın metni (data/ansiklopedi/<dil>/<kimlik>.json). */
 /* Sıra önemli: sonraki dosya öncekinin üstüne yazar, seçili dil en sonda. Kaynak dil eksiksiz; Türkçede yedek inmez (js/dil.js gibi). */
