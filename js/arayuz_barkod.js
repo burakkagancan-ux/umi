@@ -637,8 +637,6 @@ function barkodKatki(){
   var d=el("div","res u bkaynak");
   d.appendChild(el("div","t",t("barkod.katki_soru")));
   d.appendChild(el("div","ln",t("barkod.katki_ne",{kod:B.kod})+(B.ad?" ("+B.ad+")":"")));
-  if(MODE==="gida"&&B.besinCevap!=="hayir")d.appendChild(el("div","how",t("barkod.katki_besin")));   // tablo için "Hayır" dendiyse tablo gitmez: gideceği de söylenmez
-  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
@@ -652,7 +650,9 @@ function barkodKatki(){
   };
   h.onclick=function(){if(cb.checked)barkodIzinYaz("hayir");B.cevap="hayir";B.soru=null;d.remove()};
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
-  B.soru=d;sonucAlt(d);
+  if(MODE==="gida"&&B.besinCevap!=="hayir")d.appendChild(el("div","how",t("barkod.katki_besin")));   // tablo için "Hayır" dendiyse tablo gitmez: gideceği de söylenmez
+  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
+  B.soru=d;sonucAlt(d);soruGorunsun(d);
 }
 /* Ekrandaki, etiketten okunmuş (ya da okunup formda düzeltilmiş) besin tablosu; şüpheliyse, doğrulanmamış okumadan kaydedildiyse ya da OFF'tan geliyorsa null (OFF verisi
    kendi veritabanımıza yazılmaz, ODbL ayrımı). Döner {b, lt, birim, por?} (por: porsiyondan çevrildi, yuvarlama aralığıyla; O-23).
@@ -713,7 +713,6 @@ function barkodBesinKatki(){
   var d=el("div","res u bkaynak"),ad=B.ad||barkodAd(B.r);
   d.appendChild(el("div","t",t("barkod.besin_soru")));
   d.appendChild(el("div","ln",t("barkod.besin_ne",{kod:B.kod})+(ad?" ("+ad+")":"")));
-  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
@@ -723,7 +722,8 @@ function barkodBesinKatki(){
   };
   h.onclick=function(){if(cb.checked)barkodIzinYaz("hayir");B.besinCevap="hayir";B.besinSoru=null;d.remove()};
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
-  B.besinSoru=d;sonucAlt(d);
+  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
+  B.besinSoru=d;sonucAlt(d);soruGorunsun(d);
 }
 /* Katkı önerisini çizim beklemeden yeniler: cihaz okumasının sorusu modelin sınaması olumlu dönünce sorulur (js/arayuz_sayfa.js
    yerelSaglamYaz; sonuca dönüşte ekrandaki metin sınamadan önce gelir). Kaynak kartına ve sonucun kendisine dokunmaz. */
