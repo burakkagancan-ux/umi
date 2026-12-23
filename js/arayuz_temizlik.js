@@ -116,7 +116,6 @@ function renderT(A){
   box.insertBefore(ozetKart("tem",A.hazards.map(function(x){return CMP_TRANK[x.h.level]||0}).concat(A.subs.filter(function(x){return !x.s.mix}).map(function(x){return CMP_TRANK[x.s.level]||0}))),box.firstChild);
   var ev=evKarisimKart(A);if(ev)box.appendChild(ev);   // kaydedilen ürünlerle karıştırma: kişisel kartlardan önce
   tProfileCards(S,A).forEach(function(c){box.appendChild(c)});
-  box.appendChild(tSummaryCard(S,A));
   // Kozmetik ve gıda ekranlarındaki düzen: dikkat gerektirenler kart olarak, listeler kapalı açılır bölümlerde
   var notes=A.subs.filter(function(x){return !x.s.mix});
   if(S.mix||(A.capsule&&TIDX.cap)||A.hazards.length||notes.length)box.appendChild(el("h2",null,t("tem.dikkat_baslik")));
@@ -131,14 +130,18 @@ function renderT(A){
     var C=TIDX.cap.d;
     box.appendChild(infoCard("y",veriS(C.title,"t.kapsul.baslik"),t("tem.cocuk_guvenligi"),function(pn){pn.appendChild(vEl("div","ln",C.text,"t.kapsul.metin"));pn.appendChild(srcLinks(C.sources))}));
   }
-  A.hazards.slice().sort(function(a,b){return TRANK[b.h.level]-TRANK[a.h.level]}).forEach(function(x){box.appendChild(hzCard(x))});
+  var cip=[];
+  A.hazards.slice().sort(function(a,b){return TRANK[b.h.level]-TRANK[a.h.level]}).forEach(function(x){var k=hzCard(x);box.appendChild(k);cip.push({kart:k,lv:x.h.level,bz:x.how.indexOf("benzer")>-1&&x.how.indexOf("kod")<0})});
   notes.forEach(function(x){
     var s=x.s,sm=veriMetin(s.text,"t.madde."+s.id+".metin"),m=/^(.+?\.\s.+?\.)(\s[A-ZÇĞİÖŞÜ].*)?$/.exec(sm.s),vis=m?m[1]:sm.s,rest=m&&m[2]?m[2].trim():"";   // ilk iki cümle görünür, kalanı (i) arkasında
-    box.appendChild(infoCard(TCLS[s.level],tMaddeAd(s),t(TLBL[s.level])+" · "+(s.kind==="koruyucu"?t("koz.ozet.koruyucu"):s.kind==="enzim"?t("tem.enzim"):s.kind),function(pn,d){
+    var k=infoCard(TCLS[s.level],tMaddeAd(s),t(TLBL[s.level])+" · "+(s.kind==="koruyucu"?t("koz.ozet.koruyucu"):s.kind==="enzim"?t("tem.enzim"):s.kind),function(pn,d){
       d.appendChild(vIsaret(el("div","ln",vis),sm));if(rest)pn.appendChild(vIsaret(el("div","ln",rest),sm));pn.appendChild(srcLinks(s.sources));
       s.inci.forEach(function(n){var a=tAnsBag(n,"ans",(s.inci.length>1?n+" · ":"")+t("tem.ansiklopedi"));if(a)pn.appendChild(a)});
-    }));
+    });
+    box.appendChild(k);cip.push({kart:k,lv:s.level});
   });
+  ozetCipler(box,cip.map(function(x){return {kart:x.kart,dz:t(TLBL[x.lv]),c:CLS[CMP_TRANK[x.lv]||0],k:CMP_TRANK[x.lv]||0,bz:x.bz}}).filter(function(x){return x.k>1}).sort(function(a,b){return b.k-a.k}));
+  box.appendChild(tSummaryCard(S,A));   // satır satır özet riskli maddelerin arkasında (UX-04)
   if(A.prec&&A.prec.length){
     var P=A.prec.slice().sort(function(a,b){return (b.p.aid?1:0)-(a.p.aid?1:0)});
     var pb=secBox(box,t("tem.onlemler"),P.length),pu=el("ul","klist");

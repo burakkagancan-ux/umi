@@ -160,6 +160,7 @@ function barkodGoster(kod,r){
   ST.textContent=t("barkod.bulundu",{kod:kod});
   rozetSay("dedektif",r.tur,"b:"+kod,rozetGoster);   // aynı barkod bir kez sayılır
   olcumTarama("b",r.tur);
+  SONUC_KAYDIR=Date.now();   // küçük ekranda sonuca kaydırılır, fotoğraftaki gibi (UX-04; js/arayuz_sayfa.js gözlemcisi)
   run();
 }
 /* aranamadi: içerik bulunamadı ama en az bir kaynak yanıt veremedi (hata, kopuk bağlantı, süre). Ürün veritabanında olabilir: "yok" denmez,
@@ -379,7 +380,13 @@ function barkodSonra(){
   if(!BARKOD){barkodEslestirOner();return}
   var tx=$("metin").value.trim(),ek=!!BARKOD.ek&&tx===BARKOD.ek;
   if(BARKOD.metin&&!BARKOD.foto&&(ek||tx===BARKOD.metin.trim())){
-    sonucUst(barkodKaynakKart());
+    sonucAlt(barkodKaynakKart());   // özetin altında: üstteyken riskli madde çipleri ilk ekrandan çıkıyordu (UX-04); hangi ürün olduğu özetin başında
+    var oz=$("sonuc").querySelector(".ozet");
+    if(oz){
+      // Kaynak kartı altta kaldığı için, doğrulanmamış kullanıcı kaydı olduğu burada da yazar: ilk ekranda görünür kalmalı (test R11)
+      if(BARKOD.r.kaynak==="urun"&&!BARKOD.r.dogrulandi)oz.insertBefore(el("div","oz-kayit",t("ozet.kayit_dogrulanmadi")),oz.firstChild);
+      oz.insertBefore(el("div","oz-urun",barkodAd(BARKOD.r)||t("barkod.kod",{kod:BARKOD.kod})),oz.firstChild);
+    }
     if(!BARKOD.adVerildi){BARKOD.adVerildi=true;barkodGecmisAdi(barkodAd(BARKOD.r))}
     barkodBesinKatki();
     return;
@@ -639,8 +646,6 @@ function barkodKatki(){
   var d=el("div","res u bkaynak");
   d.appendChild(el("div","t",t("barkod.katki_soru")));
   d.appendChild(el("div","ln",t("barkod.katki_ne",{kod:B.kod})+(B.ad?" ("+B.ad+")":"")));
-  if(MODE==="gida"&&B.besinCevap!=="hayir")d.appendChild(el("div","how",t("barkod.katki_besin")));   // tablo için "Hayır" dendiyse tablo gitmez: gideceği de söylenmez
-  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
@@ -654,7 +659,9 @@ function barkodKatki(){
   };
   h.onclick=function(){if(cb.checked)barkodIzinYaz("hayir");B.cevap="hayir";B.soru=null;d.remove()};
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
-  B.soru=d;sonucAlt(d);
+  if(MODE==="gida"&&B.besinCevap!=="hayir")d.appendChild(el("div","how",t("barkod.katki_besin")));   // tablo için "Hayır" dendiyse tablo gitmez: gideceği de söylenmez
+  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
+  B.soru=d;sonucAlt(d);soruGorunsun(d,"katki");
 }
 /* Ekrandaki, etiketten okunmuş (ya da okunup formda düzeltilmiş) besin tablosu; şüpheliyse, doğrulanmamış okumadan kaydedildiyse ya da OFF'tan geliyorsa null (OFF verisi
    kendi veritabanımıza yazılmaz, ODbL ayrımı). Döner {b, lt, birim, por?} (por: porsiyondan çevrildi, yuvarlama aralığıyla; O-23).
@@ -715,7 +722,6 @@ function barkodBesinKatki(){
   var d=el("div","res u bkaynak"),ad=B.ad||barkodAd(B.r);
   d.appendChild(el("div","t",t("barkod.besin_soru")));
   d.appendChild(el("div","ln",t("barkod.besin_ne",{kod:B.kod})+(ad?" ("+ad+")":"")));
-  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
   var lb=el("label","pc"),cb=document.createElement("input");cb.type="checkbox";lb.appendChild(cb);lb.appendChild(document.createTextNode(" "+t("barkod.katki_hatirla")));
   var row=el("div","row"),e=el("button",null,t("barkod.katki_evet")),h=el("button","alt",t("barkod.katki_hayir"));e.type=h.type="button";
   e.onclick=function(){
@@ -725,7 +731,8 @@ function barkodBesinKatki(){
   };
   h.onclick=function(){if(cb.checked)barkodIzinYaz("hayir");B.besinCevap="hayir";B.besinSoru=null;d.remove()};
   row.appendChild(e);row.appendChild(h);d.appendChild(row);d.appendChild(lb);
-  B.besinSoru=d;sonucAlt(d);
+  d.appendChild(el("div","how",t("barkod.katki_gizlilik")));
+  B.besinSoru=d;sonucAlt(d);soruGorunsun(d,"besin");
 }
 /* Katkı önerisini çizim beklemeden yeniler: cihaz okumasının sorusu modelin sınaması olumlu dönünce sorulur (js/arayuz_sayfa.js
    yerelSaglamYaz; sonuca dönüşte ekrandaki metin sınamadan önce gelir). Kaynak kartına ve sonucun kendisine dokunmaz. */

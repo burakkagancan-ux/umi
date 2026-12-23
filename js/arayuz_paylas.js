@@ -22,9 +22,9 @@ function sonucUst(c){var box=$("sonuc"),bar=box.querySelector(".resbar");box.ins
 /* Özetin ALTINA kart (rozet kutlaması, katkı sorusu, eşleştirme önerisi; denetim RF-02, 21.12.2026: bu kartlar özetin üstüne girip onu ilk
    ekrandan aşağı itiyordu). Özetten ve hemen ardındaki kişisel uyarı kartlarından (.res.prof: alerjen, kanser, profil) sonra; özet yoksa
    sonucUst gibi davranır. Uyarı kartları özetin hemen altında kalır, soru kartları onların önüne geçmez. */
-function sonucAlt(c){
+function sonucAlt(c,sonra){
   var box=$("sonuc"),oz=box.querySelector(".ozet");if(!oz||oz.parentNode!==box){sonucUst(c);return}
-  var s=oz.nextElementSibling;while(s&&s.classList.contains("prof"))s=s.nextElementSibling;
+  var s=oz.nextElementSibling;while(s&&(s.classList.contains("prof")||sonra&&(s.classList.contains("bkaynak")||s.classList.contains("tesekkur"))))s=s.nextElementSibling;   // sonra: katkı kartlarının da altına (rozet kutlaması soruyu alt menünün arkasına itiyordu, UX-04)
   box.insertBefore(c,s);
 }
 function paySource(){

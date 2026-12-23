@@ -236,7 +236,8 @@ module.exports=async({br,B,opt,ok,server})=>{
     ok(k&&k.t==='Besin Değerleri (100 g başına)'&&k.dz.join()==='yuksek,yuksek,yuksek,dusuk'&&k.deg.slice(0,4).join('|')==='25,1 g|16 g|30,5 g|0,1 g'&&k.deg[4]==='505 kcal','besin kartı: dört satır, düzey etiketleri, enerji renksiz: '+JSON.stringify(k));
     ok(k&&k.ad.join('|')==='Yağ|Doymuş yağ|Karbonhidrat|Şekerler|Protein|Tuz|Enerji','besin kartı: karbonhidrat ve protein de etiket sırasıyla, düzeysiz (02.11.2026): '+JSON.stringify(k&&k.ad));
     ok(k&&/okunan etiket metnindeki tablo/.test(k.metin),'kaynak satırı');
-    ok(await p.evaluate(()=>{const s=document.querySelector('#sonuc .sumbox');return s&&s.nextElementSibling&&s.nextElementSibling.classList.contains('besin')}),'kart özetin hemen altında');
+    ok(await p.evaluate(()=>{const c=[...document.querySelector('#sonuc').children],i=q=>c.findIndex(e=>e.matches(q));
+      const oz=i('.ozet'),b=i('.besin'),k=c.findIndex(e=>e.matches('.res')&&!!e.querySelector('button.info')&&!e.matches('.prof,.besin')),s=i('.sumbox');return oz>=0&&b>oz&&s>b&&(k<0||k>b)}),'besin kartı özetin altında, madde kartlarının ve satır satır özetin üstünde');
     await p.click('#sonuc .besin .info');
     ok(/Birleşik Krallık Sağlık Bakanlığı/.test(await p.textContent('#sonuc .besin .ipanel'))&&/17,5 g/.test(await p.textContent('#sonuc .besin .ipanel'))&&await p.isVisible('#sonuc .besin .ipanel a'),'(i): eşikler ve kaynak bağlantısı');
     // Porsiyon başına etiket (ABD, O-23): 100 g'a çevrilir, not yazılır, yuvarlama aralığı eşiği kesen satır düzeysiz

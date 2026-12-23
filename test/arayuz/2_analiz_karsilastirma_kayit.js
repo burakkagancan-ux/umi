@@ -18,7 +18,10 @@ module.exports=async({br,B,opt,ok,server})=>{
     // Kaydet / Paylaş çubuğu aşağı kayınca ekranın üstünde kalır
     {await p.evaluate(()=>window.scrollTo(0,document.querySelector('#sonuc').getBoundingClientRect().top+scrollY+900));
      // Okuma yerleşince (sabit 100 ms bekleyip okumak yerine; 18.12.2026 CI'da bir kez 5,8 px okundu). Durum kaydı sınıflama için mesajda (gözlem 0276).
-     const d=JSON.parse(await yerlesince(()=>p.evaluate(()=>JSON.stringify((()=>{const b=document.querySelector('#sonuc .resbar'),s=document.querySelector('#sonuc');
+     // Önce çubuğun giriş animasyonu (belir, 8 px aşağıdan, 0,28 sn) biter: yavaş CI'da kare gelmeyince iki okuma da 8 veriyordu, yerleşmiş sanıldı (23.12.2026, PR #257)
+     const d=JSON.parse(await yerlesince(()=>p.evaluate(async()=>JSON.stringify(await (async()=>{
+       await Promise.race([Promise.all(document.querySelector('#sonuc .resbar').getAnimations().map(a=>a.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]);
+       const b=document.querySelector('#sonuc .resbar'),s=document.querySelector('#sonuc');
        return {t:b.getBoundingClientRect().top,y:scrollY,hedef:s.getBoundingClientRect().top+scrollY+900,boy:document.documentElement.scrollHeight,ekran:innerHeight,
          sonucAlt:s.getBoundingClientRect().bottom,akt:document.activeElement&&document.activeElement.tagName}})())),3000,100));
      ok(d.t>=-1&&d.t<5,m+': Kaydet/Paylaş çubuğu üstte kalıyor ('+JSON.stringify(d)+')')}
