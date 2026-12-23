@@ -269,7 +269,7 @@ function runIc(){
   if(MODE==="tem"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
     if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(run,function(){veriEksik("tem")});return}
-    try{renderT(analyzeT(tx,TIDX,KIDX));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
+    try{renderT(analyzeT(tx,TIDX,KIDX,temUrunAdi(tx)));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}

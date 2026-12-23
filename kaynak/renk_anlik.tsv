@@ -1,6 +1,6 @@
 # Her maddenin veride taşıdığı renk. Elle değiştirilmez: python3 degisiklik_kaydi.py --guncelle
 # (yalnızca her fark kaynak/degisiklik_kaydi.tsv'de karşılanıyorsa yazar). Sütunlar: tür | kimlik | renk
-# kayıt satırı: 30
+# kayıt satırı: 33
 gida	E100	green
 gida	E101	green
 gida	E102	red
@@ -2727,7 +2727,12 @@ temizlik	madde:amonyak	info
 temizlik	madde:bit	yellow
 temizlik	madde:cmit	yellow
 temizlik	madde:enzim	info
+temizlik	madde:formik	info
+temizlik	madde:fosforik	info
 temizlik	madde:hcl	info
 temizlik	madde:hipoklorit	yellow
+temizlik	madde:laktik	info
 temizlik	madde:mit	yellow
 temizlik	madde:oit	yellow
+temizlik	madde:sitrik	info
+temizlik	madde:sulfamik	info

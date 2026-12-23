@@ -1608,9 +1608,14 @@
  "t.madde.bit.metin": "A preservative from the isothiazolinone group (BIT). In the EU it is classified as a skin sensitiser. It is not on the list of cosmetic preservatives (Annex V); it is used in detergents and paints.",
  "t.madde.cmit.metin": "A preservative from the isothiazolinone group (usually in a mixture with MIT). In the EU it is classified as a skin sensitiser (Skin Sens. 1A); in cosmetics it is permitted only in rinse-off products.",
  "t.madde.enzim.metin": "Enzyme. As a raw material it is a respiratory sensitiser (H334); if the finished product carries this hazard, it is given on the label as a hazard statement.",
+ "t.madde.formik.metin": "Formic acid. If mixed with bleach, chlorine gas may be released.",
+ "t.madde.fosforik.metin": "Phosphoric acid. If mixed with bleach, chlorine gas may be released.",
  "t.madde.hcl.metin": "Hydrochloric acid (spirits of salt). If mixed with bleach, chlorine gas is released.",
  "t.madde.hipoklorit.metin": "The active substance in bleach. According to Türkiye's Ministry of Health, chlorine gas forms when it is mixed with acidic products such as hydrochloric acid, and a toxic gas forms when it is mixed with ammonia.",
+ "t.madde.laktik.metin": "Lactic acid. If mixed with bleach, chlorine gas may be released.",
  "t.madde.mit.metin": "A preservative from the isothiazolinone group. Its harmonised classification in the EU is skin sensitiser (Skin Sens. 1A); it may cause contact allergy even at low concentrations. It is banned in leave-on cosmetics in the EU, and it may be used in cleaning products.",
  "t.madde.oit.metin": "A preservative from the isothiazolinone group (OIT). In the EU it is classified as a skin sensitiser.",
+ "t.madde.sitrik.metin": "Citric acid. If mixed with bleach, chlorine gas may be released.",
+ "t.madde.sulfamik.metin": "Sulfamic acid. If mixed with bleach, chlorine gas may be released.",
  "t.uzem": "In Türkiye: National Poison Information Centre (UZEM): 114."
 }

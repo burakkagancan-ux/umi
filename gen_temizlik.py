@@ -93,6 +93,8 @@ def with_w(o):
 
 GROUPS = [with_w(g) for g in GG["gruplar"]]
 SUBS = [with_w(s) for s in GG["maddeler"]]
+ASIT_KURAL = {k: ([p.replace("{W}", W) for p in v] if isinstance(v, list) else v)
+              for k, v in GG["asit_kural"].items() if k != "aciklama"}
 
 BANDS = {"b5": "%5'ten az", "b5_15": "%5-15", "b15_30": "%15-30", "b30": "%30 ve üzeri"}
 
@@ -139,6 +141,8 @@ def main():
     for s in SUBS:
         for a in s["inci"]:
             assert a in known, a
+        # INCI dizininde olmayan madde (sülfamik asit) CAS ve görünen adla tanımlanır; ikisi de yoksa ekranda adsız kalırdı
+        assert s["inci"] or (s.get("cas") and s.get("ad")), "ne INCI ne CAS+ad: " + s["id"]
     hz, seen = [], set()
     for row in H + EUH:
         code, lvl, grp, tr, en, note = row[:6]
@@ -182,7 +186,7 @@ def main():
         },
         "hazards": hz,
         "combos": [{"codes": c[0], "tr": c[1], "en": c[2]} for c in HCOMB],
-        "groups": GROUPS, "subs": SUBS, "aliases": aliases,
+        "groups": GROUPS, "subs": SUBS, "asit_kural": ASIT_KURAL, "aliases": aliases,
         "precautions": prec, "capsule": CAPSULE, "uzem": UZEM, "mix_rule": MIX_RULE,
         "ans": ans_baglari(known),
     }

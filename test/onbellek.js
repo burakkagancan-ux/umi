@@ -34,6 +34,8 @@ core.forEach(f=>{if(f!=='./')ok(fs.existsSync(path.join(R,f)),'CORE listesindeki
 // değiştirdiği için ayrı iş. Yorum kısaltarak bayt kazanmak (bir hat 452 baytı böyle kapattı) kodu okunmaz kılar, yapılmaz.
 // 23.12.2026: 4,6 → 4,7 MB. Zayıf ağ (#256) ve riskli maddeler en üstte (UX-04) birleşince toplam 4 824 854 bayt oldu, 4,6 MB sınırını 1 405
 // bayt aştı; UX-04'ün payı 9 256 bayt (türetildi: CORE dosyalarının boyu, origin/main e796971 ile birleşmiş dal). Asıl çözüm yine O-10.
+// 23.12.2026, aynı bütçenin içinde: etkin asit kuralı (U-11-asit) 26 283 bayt ekledi, toplam 4 851 137 bayt (4,63 MB; türetildi: CORE
+// dosyalarının boyu, fe1ebdd ile birleşmiş dal; çoğu js/temizlik.js 19 134 ve data/temizlik.json 6 078). Güvenlik uyarısı çevrimdışı da çalışmalı, bölünemez.
 const BUTCE=4.7*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
 ok(top<=BUTCE,'kurulumda inen toplam '+(top/1048576).toFixed(2)+' MB, bütçe '+(BUTCE/1048576)+' MB');
 console.log('kurulumda inen: '+(top/1048576).toFixed(2)+' MB / '+(BUTCE/1048576)+' MB');
