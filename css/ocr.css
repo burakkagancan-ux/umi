@@ -307,6 +307,15 @@ body:is(.sonuclu,.fotolu) .ipucu,body:is(.sonuclu,.fotolu) #son,body:is(.sonuclu
 .oz-b{font-family:var(--hf);font-weight:700;font-size:26px;line-height:1.1;margin:4px 0 2px}.oz-b.r{color:var(--hi)}.oz-b.y{color:var(--amb)}.oz-b.g{color:var(--yesil)}
 .oz-alt{color:var(--mute);font-size:14px}
 .oz-serit{display:flex;gap:3px;height:10px;margin-top:14px}.oz-serit span{flex:1;border-radius:999px;background:var(--bos)}.oz-serit .r{background:var(--hic)}.oz-serit .y{background:var(--ambc)}.oz-serit .g{background:var(--yesil)}
+/* Riskli madde çipleri (UX-04, 23.12.2026): ad ve altında düzey (simge + sözcük; anlam yalnız renkte değil). En az 44 px, uzun ad satıra bölünür */
+.oz-urun{font-weight:600;overflow-wrap:anywhere;margin-bottom:4px}
+.oz-kayit{font-size:13px;margin:-2px 0 6px}
+.oz-cipler{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.oz-cip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:44px;min-width:44px;max-width:100%;padding:6px 12px;border-radius:14px;border:1px solid var(--hi);background:var(--card);color:var(--ink);font:600 14px/1.25 var(--bf);text-align:start;overflow-wrap:anywhere}.oz-cip.y{border-color:var(--amb)}
+.oz-dz{display:flex;align-items:center;font-size:12px;color:var(--hi)}.oz-cip.y .oz-dz{color:var(--amb)}.oz-dz .ic{width:14px;height:14px;margin-inline-end:4px;vertical-align:0}
+.oz-fazla{border-color:var(--ok);color:var(--ok)}
+@media (max-height:600px){.oz-cip{padding-block:3px}.oz-cipler{gap:6px}.ozet.cipli{padding-bottom:10px}.ozet.cipli~.res.prof,.ozet.cipli~.bkaynak{margin-block:6px}#sonuc .bkaynak{padding-top:8px}#sonuc .bkaynak button{margin-top:2px}#sonuc .bkaynak .pc{margin-top:0}}   /* 320x568: üç çip, kanserojen kartı ve katkı sorusunun "hatırla" satırı aynı ekranda */
+.bkaynak .pc{padding-inline-end:36px}   /* sabit "Yukarı çık" düğmesi (48 px, sağ altta) onay yazısını örtmesin */
 .res{border-radius:16px;border-inline-start-width:1px}
 .res.u,.res.g.n{background:var(--card);border-inline-start-color:var(--line)}
 /* Uyarı ve katkı kartları türün yumuşak tonunda (22.10.2026, kullanıcı isteği): uyarı turuncu, dikkat amber, doğal yeşil; zemin türün açık tonunun kartla karışımı, çerçeve türün renginin hafif tonu.
@@ -367,7 +376,7 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 .sub.acik{margin:0 0 4px;font-size:13.5px}
 /* Ücretsizlik satırı (RF-04): açıklamanın altında tek cümle; sonuç ya da fotoğraf ekrandayken açıklamayla birlikte gizlenir */
 .sub.vaat{margin:0 0 4px;font-size:12.5px}
-#sonuch{scroll-margin-top:8px}
+#sonuch{scroll-margin-top:8px}#sonuc .res{scroll-margin-top:70px}   /* karta gidilince yapışkan .resbar (61 px) başlığı örtmesin (UX-04) */
 #sonuc .bosmsg{margin:0 0 10px}#sonuc .okduzelt{min-height:44px;padding:8px 14px}
 
 /* Sonuç varken giriş bölümü tek satır "Yeni Tarama" çubuğu (18.12.2026, tasarım; UI/UX raporu "kapsam dışı": sonuç ekranı 3,2 ekran boyuydu,
@@ -385,6 +394,7 @@ body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giri
 /* Yatay telefon (kısa ekran): beş giriş eylemi tek satırda. Dikey düzenle fotoğraf kartı ve altındakiler alt menünün arkasında kalıyordu
    (22.12.2026; ölçüldü 568x320: kart 176–300, Galeriden 308–356, menünün üstü 253). Sonuç varken üstteki dörtlü ızgara geçerlidir */
 @media (orientation:landscape) and (max-height:430px){
+.ozet.cipli{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,1.3fr);column-gap:18px;align-content:start}.ozet.cipli>*{grid-column:1}.ozet.cipli>.oz-cipler{grid-column:2;grid-row:1/span 5;margin-top:0;align-content:flex-start}   /* çipler sayının yanında: altında kalsa alt menünün arkasına düşer (568x320) */
 .w{padding-top:calc(6px + var(--ust))}.sub.vaat{display:none}.seg{margin-top:8px}   /* Kozmetikte "Ürün Tipi" satırı da sığsın (568x320) */
 .giris{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 4px}
 .giris>.hero,.giris>.ikinci,.giris>.row.baglar{display:contents}

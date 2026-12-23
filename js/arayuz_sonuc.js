@@ -31,6 +31,34 @@ function ozetKart(tur,ranks){
 /* Kilo girilmemişse günlük sınır notu sayfada bir kez (her kartta tekrar etmez) */
 function kiloNotu(){var a=el("a","kilonot",t("gida.adi.kilo_gir"));a.href="#profil";return a}
 /* Maddeleri seviyeye göre gruplar: her grubun küçük başlığı "Uyarı · 3"; kart(r) her madde için kartı üretir */
+/* Özet kartındaki çipler (UX-04, 23.12.2026): düzeyi uyarı ya da dikkat olan ilk üç maddenin adı ve düzey sözcüğü; özet "3 maddede uyarı" deyip
+   hangileri olduğunu söylemiyordu, ilk uyarı kartı 1,4–4,2 ekran aşağıdaydı. L: [{kart, dz: düzey sözcüğü, c: r|y, ad?}], kartların çizim sırasıyla;
+   ad kartın başlığından okunur (iki yerde ayrı yazılmaz). Düzey renkte değil yazıda ve simgede. bz: benzer yazımla bulundu, ib: "içerebilir"
+   bölümünde; kart gibi çip de bunu söyler, belirsiz eşleşme kesin gösterilmez. */
+var CIP_EN_COK=3;
+function ozetCipler(box,L){
+  var oz=box.querySelector(".ozet");if(!oz||!L.length)return;
+  var g=el("div","oz-cipler");g.setAttribute("role","group");g.setAttribute("aria-label",t("ozet.one_cikan"));
+  L.slice(0,CIP_EN_COK).forEach(function(x){
+    var b=el("button","oz-cip "+x.c),dz=el("span","oz-dz"),ic=el("span","ic "+x.c);b.type="button";ic.setAttribute("aria-hidden","true");
+    b.appendChild(el("span","oz-ad",x.kart.querySelector(".t").textContent));b.appendChild(document.createTextNode(" "));
+    dz.appendChild(ic);dz.appendChild(document.createTextNode(x.dz+(x.bz?" · "+t("ozet.cip_benzer"):"")+(x.ib?" · "+t("ozet.cip_icerebilir"):"")));b.appendChild(dz);
+    b.onclick=function(){kartaGit(x.kart,true)};g.appendChild(b);
+  });
+  if(L.length>CIP_EN_COK){var f=el("button","oz-cip oz-fazla",t("ozet.daha",{n:L.length-CIP_EN_COK}));f.type="button";f.onclick=function(){kartaGit(L[CIP_EN_COK].kart,false)};g.appendChild(f)}
+  oz.classList.add("cipli");oz.appendChild(g);
+}
+/* Maddenin kartına gider: kart yapışkan düğme satırının altına gelir (css .res scroll-margin-top), ac ise ayrıntısı açılır (gıdada alt sayfa,
+   kozmetik ve temizlikte kartın içi), odak kartın bilgi düğmesine geçer (alt sayfa kapanınca da oraya döner). */
+var GIDILEN=null;   // son gidilen kart, okuma numarası ve kaydırma yeri (geç önizleme kartı aşağı itince yerine almak için)
+function kartaGit(k,ac){
+  var b=k.querySelector("button.info");
+  KULLANICI_KAYDI=OKU.n;   // geç yüklenen fotoğraf önizlemesi kullanıcıyı gittiği karttan sonucun başına çekmez (js/arayuz_sayfa.js)
+  k.scrollIntoView({block:"start",behavior:"instant"});GIDILEN={k:k,n:OKU.n,y:scrollY};
+  if(b)b.focus({preventScroll:true});
+  if(!ac)return;
+  if(k._open)k._open();else if(b&&b.getAttribute("aria-expanded")!=="true")b.click();
+}
 function gruplu(box,list,rank,kart){
   var g={};list.forEach(function(r){var k=rank(r);(g[k]=g[k]||[]).push(r)});
   Object.keys(g).sort(function(a,b){return b-a}).forEach(function(k){
@@ -213,11 +241,11 @@ function render(res,br){
   box.insertBefore(ozetKart("gida",E.map(function(r){return r.rank})),box.firstChild);
   profileCards(S).forEach(function(c){box.appendChild(c)});
   if(PROF.kilo==null&&E.some(function(r){return r.ids.some(function(id){var a=IDX.byId[id].adi;return a&&a.st==="set"})}))box.appendChild(kiloNotu());
-  box.appendChild(summaryCard(S,res));
   box.appendChild(besinKart($("metin").value));   // besin değeri tablosu (js/arayuz_besin.js)
   markaCiz(box);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
   comboSection(box,findCombos(COMBO,"gida",comboItemsFood(res,IDX)));
-  if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));gruplu(box,E,function(r){return r.rank},additiveCard)}
+  if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));var cip=[];gruplu(box,E,function(r){return r.rank},function(r){var k=additiveCard(r);if(r.rank>1)cip.push({kart:k,dz:LBL(r.rank),c:CLS[r.rank],bz:r.how!=="kod"&&r.how!=="isim",ib:r.may});return k});ozetCipler(box,cip)}
+  box.appendChild(summaryCard(S,res));   // satır satır özet riskli maddelerin arkasında (UX-04)
   var B=res.filter(function(r){return r.isB&&!r.neg}),notes=B.map(function(r){return IDX.byId[r.ids[0]]}).filter(function(it){return it.note});
   if(B.length){
     var bd=secBox(box,t("gida.diger_icerik"),B.length);
