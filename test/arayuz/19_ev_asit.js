@@ -5,6 +5,8 @@ const METIN='Su, noniyonik yüzey aktif madde, sitrik asit, parfüm.';
 module.exports=async({br,B,opt,ok})=>{
   const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=[];watch(p,errs);
   const kart=()=>p.evaluate(()=>/Kaydettiğiniz Ürünlerle Karıştırmayın/i.test(document.getElementById('sonuc').textContent));
+  // Riskli maddeler üstte (UX-04): özet ile karıştırma kartı arasına başka kart girmez
+  const altinda=()=>p.evaluate(()=>{const o=document.querySelector('#sonuc .ozet'),k=o&&o.nextElementSibling;return !!k&&/Kaydettiğiniz Ürünlerle Karıştırmayın/i.test(k.textContent)&&k.getBoundingClientRect().height>40});
   const kayit=(L)=>p.evaluate(L=>localStorage.setItem('kayitli',JSON.stringify(L.map(([name,text],i)=>({id:'a'+i,t:i+1,u:i+1,mode:'tem',name:name,note:'',text:text,oz:{u:0,d:1,top:[]}})))),L);
   const ac=async()=>{await p.goto(B+'ocr.html');await p.click('[data-tur="tem"]');await p.waitForFunction(()=>typeof TIDX!=='undefined'&&TIDX&&typeof KIDX!=='undefined'&&KIDX)};
   // Sonuç çizilince döner: kutudaki metin istenen metin ve paylaş çubuğu ekranda
@@ -14,6 +16,7 @@ module.exports=async({br,B,opt,ok})=>{
   await kayit([['Beyaz A',"Su, sodyum hipoklorit (%5'ten az), sabun."]]);await ac();
   await barkod('Marka Kireç Çözücü',METIN);
   ok(await kart(),'barkod: adı kireç çözücü olan ürün, kart çıkmadı');
+  ok(await altinda(),'barkod: karıştırma kartı özetin hemen altında değil');
   await yeniden(METIN+' Gliserin.');
   ok(!await kart(),'barkod: metin değişti, ad artık bu metnin değil; kart çıkmamalı');
   await barkod('Marka Bulaşık Deterjanı',METIN);
@@ -39,6 +42,10 @@ module.exports=async({br,B,opt,ok})=>{
   ok(!await kart(),'kayıt adı "Ürün": kart çıkmamalı');
   await kayit([['Kireç Çözücü',METIN]]);await yeniden("Su, sodyum hipoklorit (%5'ten az), sabun.");
   ok(await kart(),'kayıt adı "Kireç Çözücü" oldu: kart çıkmadı');
+  // UX-04 düzeni: H kodlu üründe özet çipli; kart çiplerin altında ve ilk riskli maddeden önce
+  await yeniden("Çamaşır suyu. Su, sodyum hipoklorit (%5'ten az), sabun. H314 H400 H410 EUH031");
+  ok(await p.evaluate(()=>document.querySelectorAll('#sonuc .ozet .oz-cip').length>=3),'H kodlu ürün: özet çipleri yok');
+  ok(await altinda(),'H kodlu ürün: karıştırma kartı özetin hemen altında değil');
   ok(!errs.length,'sayfa hatası: '+errs.join(' | '));
   await ctx.close();
 };
