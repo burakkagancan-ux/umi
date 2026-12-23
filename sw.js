@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-d9cfebdeea8f";
+const CACHE = "tagsis-d65f4b3081b3";
 const CORE = [
   "./",
   "index.html",
@@ -156,7 +156,7 @@ const OZET = {
   "css/ansiklopedi.css": "f003a052",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
-  "js/arayuz_ansiklopedi.js": "ba2bb253",
+  "js/arayuz_ansiklopedi.js": "64b3b2d4",
   "css/yontem.css": "25347af2",
   "js/giris_yontem.js": "14de703b",
   "js/kopru.js": "9fbd7a45",
@@ -216,7 +216,8 @@ const SECMELI = (u) => GUNLUK.includes(u) || /\.(png|woff2)$/.test(u);
 // Süreler ms (seçildi, doğrulanmadı): SINIR ağın yanıtı için beklenen en uzun süre; YAVAS bundan geç gelen sayfa "yavaş ağ" sayılır;
 // INDIRME kurulumda dosya başına üst sınır (askıda kalan tek dosya güncellemeyi kilitlemesin; dosyalar birlikte indiğinden çok yavaş ağda
 // her biri uzun sürer); SABIR yeni sürümün sayfasında geciken dosya için SINIR'dan sonraki ek bekleme
-const SINIR = 2500, YAVAS = 600, INDIRME = 180000, SABIR = 10000;
+// (ikisinin toplamı sayfanın kendi süresinden, js/dil.js GETIR_SURE 8 sn, kısa olmalı); GUNLUK_INDIRME kurulumda günlük veri için
+const SINIR = 2500, YAVAS = 600, INDIRME = 180000, SABIR = 5000, GUNLUK_INDIRME = 30000;
 const yol = (u) => new URL(u, self.registration.scope).pathname.slice(new URL(self.registration.scope).pathname.length);
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const onbellek = () => caches.open(CACHE);
@@ -233,16 +234,21 @@ const TAZELE = "__tazele";
 self.addEventListener("install", (e) => { e.waitUntil(kur().then(() => self.skipWaiting())); });
 async function kur() {
   const c = await onbellek();
-  const al = async (u) => {
-    const res = await Promise.race([indir(u), bekle(INDIRME)]);
+  const al = async (u, sure) => {
+    const res = await Promise.race([indir(u), bekle(sure)]);
     if (!res) throw new Error("kurulum: " + u);
     await c.put(u, res);
   };
   const kod = CORE.filter((u) => !GUNLUK.includes(u));
-  const s = await Promise.allSettled(kod.map(async (u) => { if (!await c.match(u)) await al(u); }));
+  const s = await Promise.allSettled(kod.map(async (u) => { if (!await c.match(u)) await al(u, INDIRME); }));
   const eksik = kod.filter((u, i) => s[i].status === "rejected" && !SECMELI(u));
   if (eksik.length) throw new Error("kurulum yarım: " + eksik.length + " dosya");
-  await Promise.allSettled(GUNLUK.map(async (u) => { await c.delete(u); await al(u); }));
+  // İnmezse: çalışan sürümde kopyası varsa etkinleşirken o taşınsın diye buradaki silinir; başka kopya yoksa eldeki korunur
+  await Promise.allSettled(GUNLUK.map((u) => al(u, GUNLUK_INDIRME).catch(async () => { if (await baskaKopya(u)) await c.delete(u); })));
+}
+async function baskaKopya(u) {
+  for (const k of await caches.keys()) if (k !== CACHE && await (await caches.open(k)).match(u)) return true;
+  return false;
 }
 async function indir(u) {
   const res = await fetch(new Request(u, { cache: "reload" }));
@@ -288,7 +294,8 @@ async function tazele() {
 /* ---------- İstekler (ONYUZ-02) ----------
    Önce ağ, ama en çok SINIR kadar; süre dolar, bağlantı kurulamaz ya da sunucu hata (5xx, 429) verirse önbellekteki kopya.
    Sürüm karışmasın diye karar sayfa açılırken verilir. Sayfa önbellekten açıldıysa o sayfanın kod, çeviri ve veri istekleri de aynı
-   önbellekten gelir (KAYITLI). Sayfa ağdan geldiyse geciken dosyada yayındaki sürüme bakılır (SURUM: açılışta sorulan sw.js'in CACHE adı):
+   önbellekten gelir (KAYITLI). Sayfa ağdan geldiyse geciken dosyada yayındaki sürüme bakılır (SURUM: gelen sayfa kopyadan farklıysa ya da açılışta sorulan
+   sw.js'in CACHE adı başkaysa yeni; sayfa farkı, ara sunucu sw.js'i bayat verse de yeni sürümü gösterir):
    aynı sürümse kalanlar önbellekten; yeni sürümse eski kopya son çaredir, ağ SABIR kadar daha beklenir; bilinmiyorsa yalnız o dosya kopyadan.
    Bakanlık verisi (GUNLUK) her durumda önce ağdan sorulur.
    cache: "no-cache": tarayıcının HTTP önbelleği (GitHub Pages max-age=600) atlanır, her dosya sunucuya sorulur (değişmediyse 304, ucuz).
@@ -297,12 +304,19 @@ const KAYITLI = new Set();   // önbellekten açılan sayfaların istemci kimlik
 const SURUM = new Map();     // sayfa → yayındaki sürüm sözü: "ayni" | "yeni" | null (öğrenilemedi)
 const kirp = (k) => { if (k.size > 50) k.delete(k.keys().next().value); };
 function isaretle(id) { if (!id) return; KAYITLI.add(id); kirp(KAYITLI); }
-function surumSor(id) {
-  if (!id) return;
-  SURUM.set(id, fetch("sw.js", { cache: "no-cache" }).then((r) => r.ok ? r.text() : "").then((m) => {
+let sorulan = { an: 0, soz: null };
+// Yayındaki sürüm; son `ms` içinde sorulduysa aynı yanıt
+function yayin(ms) {
+  if (!sorulan.soz || Date.now() - sorulan.an >= ms) sorulan = { an: Date.now(), soz: fetch("sw.js", { cache: "no-cache" }).then((r) => r.ok ? r.text() : "").then((m) => {
     const x = /const CACHE = "([^"]+)"/.exec(m);
     return x && (x[1] === CACHE ? "ayni" : "yeni");
-  }).catch(() => null));
+  }).catch(() => null) };
+  return sorulan.soz;
+}
+function surumSor(id, farkli) {
+  if (!id) return;
+  const soz = yayin(0);
+  SURUM.set(id, Promise.resolve(farkli).then((f) => f ? "yeni" : soz));
   kirp(SURUM);
 }
 const surum = (id, ms) => Promise.race([Promise.resolve(SURUM.get(id)), bekle(ms || 0)]);
@@ -317,15 +331,18 @@ self.addEventListener("fetch", (e) => {
 async function gezinme(e) {
   const req = e.request, bas = Date.now(), ag = fetch(req, { cache: "no-cache" });
   const k = kopya(req, true);   // index.html?q=... gibi adresler için sorgu kısmı yok sayılır
-  surumSor(e.resultingClientId);
+  const kg = k.then((h) => h && h.clone().arrayBuffer()).catch(() => null);
   // Sayfa bütünüyle insin: başlık gelip gövde askıda kalırsa boş ekran yerine kopya açılır
-  const s = await Promise.race([ag.then((r) => r.clone().arrayBuffer().then((g) => ({ r, g }))).catch(() => null), bekle(SINIR)]);
+  const sayfa = Promise.race([ag.then((r) => r.clone().arrayBuffer().then((g) => ({ r, g }))).catch(() => null), bekle(SINIR)]);
+  const farkli = Promise.all([sayfa, kg]).then(([s, g]) => !!s && s.r.ok && !!g && !ayni(s.g, g));
+  surumSor(e.resultingClientId, farkli);
+  const s = await sayfa;
   const geldi = !!s && iyi(s.r);
   if (geldi && Date.now() - bas <= YAVAS) return s.r;
   const hit = await k;
   if (!hit) return ag.catch(cevrimdisi);
   // Yavaş ağda sayfa değişmemişse kalan dosyalar ağ beklenmeden aynı önbellekten gelir (ETag her yayında değişebilir, içeriğe bakılır)
-  if (geldi && !ayni(s.g, await hit.clone().arrayBuffer())) return s.r;
+  if (geldi && (!s.r.ok || await farkli)) return s.r;
   isaretle(e.resultingClientId);
   return hit;
 }
@@ -357,11 +374,11 @@ async function agdan(e) {
   return iyi(r) ? r : hit;
 }
 // Kurulumda inen dosyanın üstüne yazılmaz: önbellek tek sürüm kalır, yenisi yeni kurulumla gelir. Günlük veri her
-// zaman, dinamik dosya yayındaki sürüm bu sürümse yenilenir
+// zaman, dinamik dosya yalnız yayındaki sürümün hâlâ bu sürüm olduğu görülürse yenilenir (sayfa açıkken yeni sürüm yayınlanmış olabilir)
 async function sakla(req, y, res, id) {
   if (!res) return;
   const c = await onbellek();
-  if (!GUNLUK.includes(y) && await c.match(req) && (CORE.includes(y) || await surum(id, SINIR) === "yeni")) return;
+  if (!GUNLUK.includes(y) && await c.match(req) && (CORE.includes(y) || await surum(id, SINIR) === "yeni" || await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni")) return;
   await c.put(req, res);
 }
 // İnternet yok ve istenen sayfa bu cihazda yok: başka sayfa açılmaz, açıkça söylenir (dil: cihazın dili, inmemişse İngilizce,

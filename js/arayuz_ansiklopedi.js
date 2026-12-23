@@ -278,9 +278,9 @@ return Promise.all([aGet("data/ansiklopedi.json").catch(function(){return DIL_HA
 }
 function ansYok(){
   var a=a$("ana"),b=h("button",null,t("ocr.tekrar")),bir=false;
-  function dene(){if(bir)return;bir=true;b.disabled=true;ansAc()}
+  function dene(){if(bir)return;bir=true;b.disabled=true;window.removeEventListener("online",dene);ansAc()}
   a.textContent="";a.appendChild(h("p","mut",t("ans.yuklenemedi")));b.type="button";b.onclick=dene;a.appendChild(b);
-  window.addEventListener("online",dene,{once:true});
+  window.addEventListener("online",dene);
 }
 ansAc();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}

@@ -12,7 +12,7 @@ function dunya(ag,kopya){
   const kur=(f,ms)=>{saat.push({t:simdi+(ms||0),f,no:++no});return no},sil=z=>{const i=saat.findIndex(x=>x.no===z);if(i>=0)saat.splice(i,1)};
   const oge=()=>{const o={style:{},cocuk:[],setAttribute(a,v){o[a]=v},appendChild(c){o.cocuk.push(c)},remove(){const i=govde.indexOf(o);if(i>=0)govde.splice(i,1)}};return o};
   const x={console,Promise,Error,AbortController,setTimeout:kur,clearTimeout:sil,t:k=>k,
-    window:{addEventListener:(a,f)=>{(olay[a]=olay[a]||[]).push(f)}},
+    window:{addEventListener:(a,f)=>{(olay[a]=olay[a]||[]).push(f)},removeEventListener:(a,f)=>{olay[a]=(olay[a]||[]).filter(g=>g!==f)}},
     document:{getElementById:i=>govde.find(o=>o.id===i)||null,createElement:oge,body:{appendChild:o=>govde.push(o)}},
     fetch:(p,o)=>{const k={p,t:simdi,cache:o.cache||'',birakildi:false};istek.push(k);o.signal.addEventListener('abort',()=>{k.birakildi=true});
       const c=ag(p,istek.filter(z=>z.p===p).length,simdi)||{};if(c.asili)return new Promise(()=>{});
@@ -55,6 +55,7 @@ function ans(dilMs,acikMs){const d=dunya((p,i,t)=>t>=acikMs?{veri:{records:[]}}:
 S['ansiklopedi: metin gelmeden ileti yok, gelince kendiliğinden açılır']=async()=>{const {d,ana}=ans(20000,15000);await d.kos(new Promise(()=>{}),19000);ok(ana.textContent==='yükleniyor','ham anahtar yazılmamalı: '+ana.textContent);await d.kos(new Promise(()=>{}),5000);ok(ana.textContent==='arama','ağ düzelince sayfa çizilmeli: '+ana.textContent)};
 S['ansiklopedi: yeniden dene']=async()=>{for(const yol of ['dugme','online']){const {d,ana}=ans(10,30000);await d.kos(new Promise(()=>{}),29990);ok(ana.textContent==='metin:ans.yuklenemedimetin:ocr.tekrar','ileti ve düğme: '+ana.textContent);await d.kos(new Promise(()=>{}),100);
   if(yol==='dugme')ana.cocuk[1].onclick();else d.olay.online.forEach(f=>f());await d.kos(new Promise(()=>{}),5000);ok(ana.textContent==='arama',yol+': sayfa çizilmeli: '+ana.textContent)}};
+S['ansiklopedi: dinleyici birikmez']=async()=>{const {d,ana}=ans(10,1e9);for(let i=0;i<4;i++){await d.kos(new Promise(()=>{}),40000);ok(ana.cocuk.length===2,'ön koşul: ileti ve düğme');ana.cocuk[1].onclick()}await d.kos(new Promise(()=>{}),40000);ok((d.olay.online||[]).length===1,'her denemede yeni "online" dinleyicisi birikmemeli: '+(d.olay.online||[]).length)};
 (async()=>{
   for(const[ad,f]of Object.entries(S)){const once=n;try{await f()}catch(e){ok(false,ad+': '+e.stack.split('\n').slice(0,2).join(' '))}ok(n>once,ad+': hiçbir şey denetlenmedi')}
   // Ayarlar ilk çağrıdan önce tanımlı: klasik betikte sonra tanımlanan dizi ilk çağrıda undefined'dır, veri hiç istenmez
