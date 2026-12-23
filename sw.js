@@ -216,7 +216,7 @@ const SECMELI = (u) => GUNLUK.includes(u) || /\.(png|woff2)$/.test(u);
 // Süreler ms (seçildi, doğrulanmadı): SINIR ağın yanıtı için beklenen en uzun süre; YAVAS bundan geç gelen sayfa "yavaş ağ" sayılır;
 // INDIRME kurulumda dosya başına üst sınır (askıda kalan tek dosya güncellemeyi kilitlemesin; dosyalar birlikte indiğinden çok yavaş ağda
 // her biri uzun sürer); SABIR yeni sürümün sayfasında geciken dosya için SINIR'dan sonraki ek bekleme
-// (ikisinin toplamı sayfanın kendi süresinden, js/dil.js GETIR_SURE 8 sn, kısa olmalı); GUNLUK_INDIRME kurulumda günlük veri için
+// (ikisinin toplamı sayfanın kendi süresinden, js/dil.js GETIR_SURE 8 sn, kısa olmalı); GUNLUK_INDIRME kurulumda, cihazda kopyası olan günlük veri için
 const SINIR = 2500, YAVAS = 600, INDIRME = 180000, SABIR = 5000, GUNLUK_INDIRME = 30000;
 const yol = (u) => new URL(u, self.registration.scope).pathname.slice(new URL(self.registration.scope).pathname.length);
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -244,7 +244,10 @@ async function kur() {
   const eksik = kod.filter((u, i) => s[i].status === "rejected" && !SECMELI(u));
   if (eksik.length) throw new Error("kurulum yarım: " + eksik.length + " dosya");
   // İnmezse: çalışan sürümde kopyası varsa etkinleşirken o taşınsın diye buradaki silinir; başka kopya yoksa eldeki korunur
-  await Promise.allSettled(GUNLUK.map((u) => al(u, GUNLUK_INDIRME).catch(async () => { if (await baskaKopya(u)) await c.delete(u); })));
+  await Promise.allSettled(GUNLUK.map(async (u) => {
+    const baska = await baskaKopya(u);
+    await al(u, baska || await c.match(u) ? GUNLUK_INDIRME : INDIRME).catch(() => baska && c.delete(u));
+  }));
 }
 async function baskaKopya(u) {
   for (const k of await caches.keys()) if (k !== CACHE && await (await caches.open(k)).match(u)) return true;
@@ -285,6 +288,8 @@ async function tazele() {
   if (!not) return;
   const kalan = [];
   await Promise.all((await not.json()).map(async (u) => {
+    // Bu sürümden yenisi yayındaysa onun metni bu önbelleğe girmesin; yeni sürüm kurulunca kendi tazelemesini yapar
+    if (!GUNLUK.includes(u) && await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni") { kalan.push(u); return; }
     const r = await Promise.race([fetch(u, { cache: "no-cache" }).catch(() => null), bekle(INDIRME)]);
     if (r && r.ok) await c.put(u, r); else if (!r || r.status !== 404) kalan.push(u);
   }));
@@ -331,7 +336,7 @@ self.addEventListener("fetch", (e) => {
 async function gezinme(e) {
   const req = e.request, bas = Date.now(), ag = fetch(req, { cache: "no-cache" });
   const k = kopya(req, true);   // index.html?q=... gibi adresler için sorgu kısmı yok sayılır
-  const kg = k.then((h) => h && h.clone().arrayBuffer()).catch(() => null);
+  const kg = Promise.race([k.then((h) => h && h.clone().arrayBuffer()), bekle(SINIR)]).catch(() => null);
   // Sayfa bütünüyle insin: başlık gelip gövde askıda kalırsa boş ekran yerine kopya açılır
   const sayfa = Promise.race([ag.then((r) => r.clone().arrayBuffer().then((g) => ({ r, g }))).catch(() => null), bekle(SINIR)]);
   const farkli = Promise.all([sayfa, kg]).then(([s, g]) => !!s && s.r.ok && !!g && !ayni(s.g, g));
@@ -342,7 +347,7 @@ async function gezinme(e) {
   const hit = await k;
   if (!hit) return ag.catch(cevrimdisi);
   // Yavaş ağda sayfa değişmemişse kalan dosyalar ağ beklenmeden aynı önbellekten gelir (ETag her yayında değişebilir, içeriğe bakılır)
-  if (geldi && (!s.r.ok || await farkli)) return s.r;
+  if (geldi && (!s.r.ok || !await kg || await farkli)) return s.r;
   isaretle(e.resultingClientId);
   return hit;
 }
