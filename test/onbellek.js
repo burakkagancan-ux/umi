@@ -119,6 +119,9 @@ const SENARYO={
     await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,'data/tagsis.json')==='{"yeni":1}','günlük veri önbellekte yenilenir')},
   'internet yok':async()=>{const {D,C}=await kurulu();D.ag={kapali:true};for(const p of ['ocr.html','index.html','ansiklopedi.html','yontem.html'])ok(await metni(await D.kos(C.ac(p),60000))===fs.readFileSync(path.join(R,p),'utf8'),'internetsiz '+p+' kendisi açılmalı');
     const y=await D.kos(C.ac('baska.html'),60000),m=await metni(y);ok(y.deger&&y.deger.status===503&&m.includes(tr['ortak.cevrimdisi'])&&!m.includes('<script')&&m.length<2000,'kopyası olmayan sayfa yerine başka sayfa açılmamalı')},
+  'yalnız günlük veri gecikir: kod ağdan sürer':async()=>{const {D,C}=await kurulu();D.dosya.set('ocr.html',Buffer.from('YENI'));D.dosya.set(JS,Buffer.from('YENIJS'));D.ag={asili:/tagsis\.json/};
+    ok(await metni(await D.kos(C.ac('ocr.html'),60000))==='YENI','ön koşul: sayfa ağdan');const g=await D.kos(C.iste('data/tagsis.json'),60000);ok(g.bitti&&g.sure>=2000&&g.sure<=3000,'günlük veri kopyadan: '+g.sure);
+    ok(await metni(await D.kos(C.iste(JS),60000))==='YENIJS','ağdan açılan sayfada günlük verinin gecikmesi kodu eski sürüme düşürmemeli')},
   'yarım kurulum':async()=>{const {D,C}=await kurulu();D.ag={hata:503,hataYol:/^(js|css|data|i18n|fonts|ocr)/};const m=yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS'}),Y=D.calisan(m);
     const k=await D.kos(Y.olay('install').bekleyen,1e6);ok(k.hata&&!Y.gecti,'yarım kurulum düşmeli, yeni sürüm devreye girmemeli');ok(D.onbellek.get(AD).size===core.size,'eski önbellek eksilmemeli');
     D.ag={kapali:true};ok(await metni(await D.kos(C.ac('ocr.html'),60000))===HTML,'yarım kurulumdan sonra internetsiz Etiket Oku');ok(await metni(await D.kos(C.iste(JS),60000))===JSM,'eski sürümün kodu');

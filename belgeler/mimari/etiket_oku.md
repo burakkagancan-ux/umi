@@ -38,7 +38,7 @@ Bütün süreler seçildi, doğrulanmadı (gerçek telefon ve mobil ağda ölç�
 - Veri ve dil dosyaları (js/dil.js `jsonGetir`, `yenidenDene`): yanıtı gelmeyen istek bırakılır, varsa cihazdaki kopya verilir, yoksa yeniden denenir. Her süre dolumundan sonra sınır büyür (listeler 8, 10, 12 sn; dil dosyaları 8, 20 sn), yoksa yanıtı geç ama gelen ağda ilk açılış hiç olmazdı. Gövde sınırı 30 sn.
 - Hiçbir dil dosyası gelmezse ekrana ham anahtar yazılmaz: iki dilli sabit ileti (`metinYok`), düğmeyle, bağlantı gelince ya da 15 sn sonra yeniden denenir. Dil listesi (diller.json) gelmezse Türkçe ve İngilizce varsayılır.
 - Gıda listesi alınamamışken kullanıcı metni yeniden incelerse liste de yeniden istenir (`veriEksik`; son düşüşten 5 sn sonra).
-- Bilinen sınırlar: ağdan açılan sayfada tek bir dosya askıda kalırsa yalnız o dosya önbellekten gelir (o anda yeni sürüm yayındaysa iki sürüm bir sayfada buluşabilir; önceden de böyleydi). Önbellek dışı dosyada gövde yarıda kalırsa sınırı sayfa tarafı uygular. Telefon uygulamasında servis çalışanı yoktur, dosyalar paketten gelir.
+- Bilinen sınırlar: ağdan açılan sayfada bir kod ya da dil dosyası askıda kalırsa o dosya ve o sayfanın sonra isteyecekleri önbellekten gelir; o anda yeni sürüm yayındaysa iki sürüm bir sayfada buluşabilir (önceden de ağ kopunca böyleydi). Günlük verinin gecikmesi bunu tetiklemez. Önbellek dışı dosyada gövde yarıda kalırsa sınırı sayfa tarafı uygular. Telefon uygulamasında servis çalışanı yoktur, dosyalar paketten gelir.
 - Testler: test/kabul/zayif_ag.js (Z1–Z6, gerçek tarayıcı), test/onbellek.js (servis çalışanı senaryoları, sanal saat), test/getirici.js (ortak getirici, sanal saat).
 
 ## Veri yüklenemeyince (22.12.2026, denetim ONYUZ-01 ve ONYUZ-07)
