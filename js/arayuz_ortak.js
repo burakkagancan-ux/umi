@@ -1,5 +1,7 @@
 /* Arayüz ortak (Etiket Oku): yardımcılar (el, $, vEl), durum satırı, veri yükleme, alt sayfa, kart çizimi. Klasik betik; sayfadaki ilk arayüz dosyası.
    15.10.2026'ya kadar js/arayuz.js'in ilk bölümüydü (U-07 6. adım: arayuz_ortak, arayuz_profil, arayuz_sonuc olarak bölündü; sıra ve kod aynı). */
+/* getJsonDene ayarları (ms; seçildi, doğrulanmadı). Dosya yüklenirken çağrılır, onun için en başta: sonra tanımlanırsa ilk çağrı düşer */
+var VERI_BEKLE=[300,1000,2200],VERI_SURE=[8000,10000,12000];
 var OCR_URL="https://inapp-ocr-3a8f.burakkagancan.workers.dev";   // Cloudflare Worker adresi; boşsa telefonda Tesseract kullanılır
 var DB=null,BDB=null,ABOUT={},IDX=null,FLAGS={},BRANDS=null,ST=document.getElementById("st"),LAST=[],LASTSUM=null,LASTBR=[];
 var CLS=["g","u","y","r"],LBL_K=["risk.yok","risk.dogrulanmadi","risk.dikkat","risk.uyari"];
@@ -51,23 +53,17 @@ var COMBO=null,COMBO_YOK=false;
 function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO)COMBO_YOK=true})}
 comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
-var ULKE_VERI=null,ULKE_HAZIR=getJson("data/ulke.json").then(function(j){
+var ULKE_VERI=null,ULKE_HAZIR=getJsonDene("data/ulke.json").then(function(j){
   ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
 },function(){ULKE_VERI=null}),ULKE_GEC=false;
 /* Gıda listesi ülke verisini en çok 3 sn bekler (askıda kalan tek dosya ana listeyi kilitlemesin; bozma turu 21.10.2026) */
 function ulkeBekle(){return Promise.race([ULKE_HAZIR,new Promise(function(r){setTimeout(function(){ULKE_GEC=!ULKE_VERI;r()},3000)})])}
 function ulkeK(){return ulkeKatman(ULKE_VERI,ulke())}
 function ulkeOz(ad){return ulkeOzellik(ulkeK(),ad)}
-function getJson(p){return fetch(p,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(t("ortak.dosya_yok",{p:p}));return r.json()})}
-/* Geçici ağ hatasında birkaç kez yeniden dener (bekleme ms; seçildi, doğrulanmadı). Hepsi düşerse son hatayla reddeder */
-var VERI_BEKLE=[300,1000,2200];
-function getJsonDene(p,i){
-  i=i||0;
-  return getJson(p).catch(function(e){
-    if(i>=VERI_BEKLE.length)throw e;
-    return new Promise(function(r){setTimeout(r,VERI_BEKLE[i])}).then(function(){return getJsonDene(p,i+1)});
-  });
-}
+/* Süre sınırı ve kayıtlı kopya: js/dil.js jsonGetir */
+function getJson(p,sure){return jsonGetir(p,sure,{cache:"no-store"}).catch(function(h){var e=new Error(t("ortak.dosya_yok",{p:p}));e.sure=h&&h.sure;throw e})}
+/* Geçici ağ hatasında üç, yanıt hiç gelmiyorsa iki kez daha dener (bekleme ms; seçildi, doğrulanmadı). Hepsi düşerse son hatayla reddeder */
+function getJsonDene(p){return yenidenDene(function(s){return getJson(p,s)},VERI_BEKLE,VERI_SURE)}
 /* Elle eklenen adların dil karşılıkları; bütün türler bekler. Reddetmez: alınamazsa "denetlenemedi" kartı (js/profil_kart.js) */
 var SOZLUK_P=null;
 function sozlukYukle(){
@@ -75,12 +71,12 @@ function sozlukYukle(){
 }
 /* Gıda verisi (ONYUZ-01, belgeler/mimari/etiket_oku.md "Veri yüklenemeyince"): iki dosyadan biri eksikse dizin KURULMAZ (IDX null),
    yoksa sütlü üründe "alerjen bulunamadı" deniyordu; BILESEN_YOK ile sonuç yerine veriEksik kartı. */
-var BILESEN_YOK=false,GLOAD=null;
+var BILESEN_YOK=false,BILESEN_AN=0,GLOAD=null;
 function loadDb(){
   if(IDX||GLOAD)return;
   BILESEN_YOK=false;setSt("gida",t("gida.yukleniyor"),false,true);
   // Biçimi bozuk dosya da "yüklenemedi" sayılır
-  GLOAD=Promise.all([getJsonDene(PATHS[0]).catch(function(){return getJson(PATHS[1])}),getJsonDene("data/bilesenler.json"),sozlukYukle(),ulkeBekle()]).then(function(a){
+  GLOAD=Promise.all([getJsonDene(PATHS[0]).catch(function(e){if(e.sure)throw e;return getJson(PATHS[1])}),getJsonDene("data/bilesenler.json"),sozlukYukle(),ulkeBekle()]).then(function(a){
     IDX=buildIndex(a[0],a[1]);DB=a[0];BDB=a[1];FLAGS=(DB.meta&&DB.meta.flags)||{};
   });
   GLOAD.then(function(){
@@ -91,7 +87,7 @@ function loadDb(){
     if(MODE==="gida"&&$("metin").value.trim())run();
     if(typeof sonCiz==="function"&&!document.body.classList.contains("sonuclu"))sonCiz();   // eski kayıtların özeti artık hesaplanabilir
   },function(){
-    GLOAD=null;BILESEN_YOK=true;setSt("gida",t("gida.yuklenemedi_st"),false,true);buildProfile();
+    GLOAD=null;BILESEN_YOK=true;BILESEN_AN=Date.now();setSt("gida",t("gida.yuklenemedi_st"),false,true);buildProfile();
     if(MODE==="gida"&&$("metin").value.trim())run();
   });
 }
@@ -116,6 +112,9 @@ function veriEksik(mod){
   VERI_ODAK=false;
   // Küçük ekranda düğme alt menünün arkasında kalmasın (320x568: 562–606, menü 501). Metin kutusu kartın üstündedir: yazarken de görünür kalır
   if(yeni&&typeof barkodKartGoster==="function")barkodKartGoster(k);
+  /* Kullanıcı incelemeyi yeniden istedi: gıda listesi de yeniden istenir (kozmetik ve temizlikte run() ister). Deneme düşünce loadDb
+     sonucu kendisi çizer; o çizim yeni deneme başlatmasın diye son düşüşten sonra ara verilir (ms; seçildi, doğrulanmadı) */
+  if(mod==="gida"&&BILESEN_YOK&&Date.now()-BILESEN_AN>5000)loadDb();
 }
 function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister

@@ -193,3 +193,7 @@ Eski madde: (20.10.2026, bozma turunda görüldü; 20.10.2026'dan beri tanınan 
 ## Ev karışımı uyarısı asit olarak yalnız tuz ruhunu tanıyor (U-11-asit, 22.12.2026) — KAPANDI (23.12.2026)
 - Kayıtlı sitrik, sülfamik ya da fosforik asitli kireç çözücü varken çamaşır suyu okutulunca "Kaydettiğiniz Ürünlerle Karıştırmayın" kartı çıkmıyordu (U-11'de "veride olmayan asitler" diye açık bırakılmıştı).
 - Çözüm: beş asit okunan kaynaklarla eklendi, yalnız ürünün etkin maddesiyse sayılır. Kural, gerekçe, kaynaklar: belgeler/mimari/urun.md "Etkin asit kuralı". Testler: test/kabul/ev_karisim_asit.js, test/temizlik.js "Etkin asit", test/arayuz/19_ev_asit.js.
+
+## Zayıf ağda açılış ve veri yükleme (denetim ONYUZ-02, ONYUZ-04, ONYUZ-05) — KAPANDI (23.12.2026)
+- hiç yanıt vermeyen veri isteğinde zaman aşımı yok, "yükleniyor" kalır (koddan; ONYUZ-04); sunucu 503 dönerse service worker önbellekteki kopyayı kullanmıyor (koddan; ONYUZ-02); yarım kurulum önbelleği eksiltiyor, etkinleşme ağı bekliyor, çevrimdışı Etiket Oku yerine Liste açılıyor (ONYUZ-05).
+- Çözüm: belgeler/mimari/etiket_oku.md "Zayıf ağ". Testler: test/kabul/zayif_ag.js, test/onbellek.js.
