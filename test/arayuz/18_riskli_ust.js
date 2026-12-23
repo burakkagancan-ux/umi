@@ -12,6 +12,7 @@
 //     Temizlikte de ağır düzey önce; durumu doğrulanmamış madde çip olmaz.
 // R9: benzer yazımla ya da "içerebilir" bölümünde bulunan maddenin çipi bunu yazar, kesin bulunanınki yazmaz.
 // R11: doğrulanmamış kullanıcı kaydı özetin başında sözcükle yazar ve kaydırmadan görünür; doğrulanmış ve Open Food Facts kaydında yazmaz.
+// R12: aynı satır, küçülmüş alt menü yeniden büyüyünce de menünün üstündedir (CI 23.12.2026: 604, menü 600; satır küçük menüye göre kaydırılıyordu).
 // R10: barkodla bulunan üründe ilk çip kaydırmadan görünür, ürünün adı özetin başında, kaynak kartı özetin altındadır.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const {newPage,yerlesince,sample,ACILIS}=require('./ortak.js');
@@ -112,13 +113,38 @@ module.exports=async({br,B,opt,ok})=>{
       await birak();const son=await konum(p,'#gidilen');ok(Math.abs(son.o[0]-once.o[0])<=2,m('önizleme gelince kart yerinden oynadı: '+once.o+' → '+son.o))});
   }
 
+  // R12: ölçü, hareket açıkken ve menü küçükken de tam boyun üst kenarıdır; menünün hali değişmez
+  {
+    const ctx=await br.newContext({...opt,viewport:{width:375,height:667},locale:'tr-TR',reducedMotion:'no-preference'}),p=await newPage(ctx);
+    await p.goto(B+'ocr.html?ornek=1');await p.waitForFunction(ACILIS);
+    const ust=()=>oku(p,()=>document.querySelector('.tabbar').getBoundingClientRect().top),tam=await ust();
+    await p.evaluate(()=>document.querySelector('.tabbar').classList.add('kucuk'));const kc=await ust();
+    const o=await p.evaluate(()=>{const y=altSinir(),m=document.querySelector('.tabbar');return {y,sinif:m.className,ust:m.getBoundingClientRect().top}});
+    ok(kc>=tam+6,'R12 ölçü ön koşul: menü küçülmedi '+tam+' → '+kc);
+    ok(Math.abs(o.y-tam)<1,'R12 ölçü: '+o.y+', tam boyun üst kenarı '+tam);
+    ok(Math.abs(o.ust-kc)<1&&/\bkucuk\b/.test(o.sinif)&&!/tamboy/.test(o.sinif),'R12 ölçü menünün halini değiştirdi: '+JSON.stringify(o)+', önce '+kc);
+    await ctx.close();
+  }
+
   // R7, R10
   const URUN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:RISKLI};
   for(const [w,h] of [[320,568],[375,667],[390,844]]){
     const {durum,sonuc,tabloEkle}=boyla(w,h);
-    await durum('R7 '+w+'x'+h,{urun:URUN,kopru:{metinOku:[okuma(tablo(450),.95)]}},async(p,m)=>{
-      const birak=await gecOnizleme(p);await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);await tabloEkle(p,450);await p.waitForSelector(HATIRLA);
-      await birak();const k=await konum(p,HATIRLA);ok(k.o[0]>=0&&k.o[1]<=k.menu,m('"hatırla" satırı ekranda değil: '+k.o+', menü '+k.menu))});
+    // çapasız: tarayıcı kaydırma çapası uygulamazsa geç gelen önizleme sonucu aşağı iter; ilk çip hâlâ görünse de satır yerine alınır
+    for(const capasiz of [false,true])await durum('R7 '+w+'x'+h+(capasiz?' çapasız':''),{urun:URUN,kopru:{metinOku:[okuma(tablo(450),.95)]}},async(p,m)=>{
+      const birak=await gecOnizleme(p);if(capasiz)await p.addStyleTag({content:'*{overflow-anchor:none}'});await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);await tabloEkle(p,450);await p.waitForSelector(HATIRLA);
+      await konum(p,HATIRLA);await p.evaluate(()=>document.querySelector('.tabbar').classList.add('kucuk'));   // önizleme, menü küçükken gelir
+      // Satır menünün üstünde. Tek ayrık durum 320x568: çiplerle satır birlikte sığmaz; çipler Kaydet/Paylaş çubuğunun altına dayanmışsa satırın
+      // en çok 8 px'i (44 px'lik hedefin boş payı) menünün altında kalabilir. Öteki ekranlarda pay yok.
+      const yer=async()=>{const k=await konum(p,HATIRLA),c=await konum(p,'#sonuc .oz-cipler'),b=await konum(p,'#sonuc .resbar');
+        return {k,iyi:k.o[0]>=0&&(k.o[1]<=k.menu||w===320&&c.o[0]-b.o[1]<=8&&k.o[1]-k.menu<=8),yaz:k.o+', menü '+k.menu+', çipler '+c.o+', çubuk '+b.o}};
+      await birak();await p.waitForFunction(()=>document.getElementById('pre').naturalWidth>0&&!document.getElementById('pre').onload);
+      const k=await yer();ok(k.iyi,m('"hatırla" satırı ekranda değil: '+k.yaz));
+      // R12
+      await p.evaluate(()=>document.querySelector('.tabbar').classList.add('kucuk'));const kc=await konum(p,HATIRLA);
+      await p.evaluate(()=>document.querySelector('.tabbar').classList.remove('kucuk'));const tam=await yer();
+      ok(tam.k.menu<=kc.menu-6,m('R12 ön koşul: menü büyümedi '+kc.menu+' → '+tam.k.menu));
+      ok(tam.iyi,m('R12: menü tam boyuna dönünce "hatırla" satırı altında kaldı: '+tam.yaz))});
     await durum('R10 '+w+'x'+h,{urun:URUN,off:{bulundu:true,db:'food',ad:'Deneme Bisküvi',marka:'',metin:{}}},async(p,m)=>{
       await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);const k=await konum(p,'#sonuc .oz-cip');
       ok(k.o[0]>=0&&k.o[1]<=k.menu,m('ilk çip ekranda değil: '+k.o+', menü '+k.menu));

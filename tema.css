@@ -51,6 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabbar a span{max-height:2.6em;overflow:hidden;transition:opacity .18s ease,max-height .22s ease}
 .tabbar.kucuk a{min-height:44px;padding:4px}.tabbar.kucuk a svg{width:22px;height:22px}.tabbar.kucuk a span{opacity:0;max-height:0}
 @media (prefers-reduced-motion:reduce){.tabbar a,.tabbar a svg,.tabbar a span{transition:none}}
+.tabbar.tamboy a,.tabbar.tamboy a svg,.tabbar.tamboy a span{transition:none}   /* yalnız ölçüm anında: js/arayuz_sayfa.js altSinir */
 .tabbar a[aria-current="page"]{color:var(--ok)}
 .tabbar a[data-tab="liste"]{display:none}   /* Liste şimdilik menüde yok (12.10.2026, kullanıcı kararı); sayfa ve veri güncellemesi çalışmaya devam eder. Geri açınca: html[data-ulke="TR"] ... {display:flex} (js/dil.js) */
 /* Rozetler (js/arayuz_rozet.js; ocr.html ve ansiklopedi.html): madalya simgesi, kutlama kartı, Rozetlerim aile kartları, ekranın üstündeki küçük simge */

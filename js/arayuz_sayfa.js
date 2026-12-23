@@ -31,7 +31,15 @@ DIL_HAZIR.then(function(){
    indiği için 390x844'te kaydırma gerekmiyor, sayfa başı (başlık, tür seçici, Yeni Tarama) yerinde kalır; küçük ekranda (320x568) ve fotoğraf
    okumasından sonra (fotoğraf sonucu aşağı iter) sonuca kaydırılır (U1; denetim RF-01, 21.12.2026) */
 function ustBosluk(){return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0}   // iOS durum çubuğu (tema.css --ust)
-function altSinir(){var tb=document.querySelector(".tabbar");return tb?tb.getBoundingClientRect().top:innerHeight}
+/* Alt menünün tam boydaki üst kenarı: menü aşağı kaydırınca küçülür, yukarı kaydırınca büyür (js/alt_menu.js). Küçük haline göre yerleştirilen
+   satır menü büyüyünce altında kalıyordu (23.12.2026). Ölçüm geçişsizdir (tema.css .tabbar.tamboy), menünün o anki hali geri konur. */
+function altSinir(){
+  var tb=document.querySelector(".tabbar"),y,k;if(!tb)return innerHeight;
+  k=tb.classList.contains("kucuk");tb.classList.add("tamboy");tb.classList.remove("kucuk");
+  y=tb.getBoundingClientRect().top;
+  if(k)tb.classList.add("kucuk");tb.getBoundingClientRect();tb.classList.remove("tamboy");
+  return y;
+}
 function sonucGorunur(){
   var oz=document.querySelector("#sonuc .ozet");if(!oz)return false;
   var r=oz.getBoundingClientRect(),sh=$("sonuch"),ust=ustBosluk();
@@ -202,7 +210,10 @@ function yerelFotoGeldi(r){
   // Önizleme okumadan sonra yüklenirse sonucu aşağı iter: sonuç yeniden görünür alana alınır
   im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch"),G=GIDILEN;
     if(n===OKU.n&&G&&G.n===n&&G.k.isConnected&&G.y===scrollY&&!CROP_SURUK)G.k.scrollIntoView({block:"start",behavior:"instant"});   // çiple gidilen kart; kullanıcı sonra kaydırmadıysa yerinde kalır
-    if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView){sh.scrollIntoView({block:"start"});var sr=document.querySelector("#sonuc .bkaynak label");if(sr)soruGorunsun(sr.closest(".bkaynak"))}};
+    if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&sh&&sh.scrollIntoView){
+      if(!sonucGorunur())sh.scrollIntoView({block:"start"});
+      var sr=document.querySelector("#sonuc .bkaynak label");if(sr)soruGorunsun(sr.closest(".bkaynak"));   // ilk çip görünür kalsa da soru menünün altına itilmiş olabilir (kaydırma çapası olmayan tarayıcı)
+    }};
   // Önizleme açılamadı: bozuk görsel ve işe yaramayan çerçeve kalkar; telefondaki kaynaktan okuma sürer (Google'a gönderilecek görüntü yok, gorsel())
   im.onerror=function(){im.onload=im.onerror=null;if(n!==OKU.n)return;YEREL.kaynak.bozuk=true;$("cropwrap").style.display="none";$("cropbar").style.display="none";mesgulBitti()};
   im.src=C&&typeof C.convertFileSrc==="function"?C.convertFileSrc(r.yol):r.yol;
