@@ -200,7 +200,9 @@ function yerelFotoGeldi(r){
   if(typeof r.sure==="number"&&r.sure>0&&r.sure<60000)OKU.t0-=r.sure;   // süre deklanşörden sayılır (C-21)
   var n=OKU.n;
   // Önizleme okumadan sonra yüklenirse sonucu aşağı iter: sonuç yeniden görünür alana alınır
-  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView){sh.scrollIntoView({block:"start"});var sr=document.querySelector("#sonuc .bkaynak label");if(sr)soruGorunsun(sr.closest(".bkaynak"))}};
+  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch"),G=GIDILEN;
+    if(n===OKU.n&&G&&G.n===n&&G.k.isConnected&&G.y===scrollY&&!CROP_SURUK)G.k.scrollIntoView({block:"start",behavior:"instant"});   // çiple gidilen kart; kullanıcı sonra kaydırmadıysa yerinde kalır
+    if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView){sh.scrollIntoView({block:"start"});var sr=document.querySelector("#sonuc .bkaynak label");if(sr)soruGorunsun(sr.closest(".bkaynak"))}};
   // Önizleme açılamadı: bozuk görsel ve işe yaramayan çerçeve kalkar; telefondaki kaynaktan okuma sürer (Google'a gönderilecek görüntü yok, gorsel())
   im.onerror=function(){im.onload=im.onerror=null;if(n!==OKU.n)return;YEREL.kaynak.bozuk=true;$("cropwrap").style.display="none";$("cropbar").style.display="none";mesgulBitti()};
   im.src=C&&typeof C.convertFileSrc==="function"?C.convertFileSrc(r.yol):r.yol;

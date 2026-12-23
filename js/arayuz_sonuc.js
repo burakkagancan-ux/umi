@@ -50,10 +50,11 @@ function ozetCipler(box,L){
 }
 /* Maddenin kartına gider: kart yapışkan düğme satırının altına gelir (css .res scroll-margin-top), ac ise ayrıntısı açılır (gıdada alt sayfa,
    kozmetik ve temizlikte kartın içi), odak kartın bilgi düğmesine geçer (alt sayfa kapanınca da oraya döner). */
+var GIDILEN=null;   // son gidilen kart, okuma numarası ve kaydırma yeri (geç önizleme kartı aşağı itince yerine almak için)
 function kartaGit(k,ac){
   var b=k.querySelector("button.info");
   KULLANICI_KAYDI=OKU.n;   // geç yüklenen fotoğraf önizlemesi kullanıcıyı gittiği karttan sonucun başına çekmez (js/arayuz_sayfa.js)
-  k.scrollIntoView({block:"start",behavior:"instant"});
+  k.scrollIntoView({block:"start",behavior:"instant"});GIDILEN={k:k,n:OKU.n,y:scrollY};
   if(b)b.focus({preventScroll:true});
   if(!ac)return;
   if(k._open)k._open();else if(b&&b.getAttribute("aria-expanded")!=="true")b.click();

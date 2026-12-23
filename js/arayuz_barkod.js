@@ -379,7 +379,12 @@ function barkodSonra(){
   var tx=$("metin").value.trim(),ek=!!BARKOD.ek&&tx===BARKOD.ek;
   if(BARKOD.metin&&!BARKOD.foto&&(ek||tx===BARKOD.metin.trim())){
     sonucAlt(barkodKaynakKart());   // özetin altında: üstteyken riskli madde çipleri ilk ekrandan çıkıyordu (UX-04); hangi ürün olduğu özetin başında
-    var oz=$("sonuc").querySelector(".ozet");if(oz)oz.insertBefore(el("div","oz-urun",barkodAd(BARKOD.r)||t("barkod.kod",{kod:BARKOD.kod})),oz.firstChild);
+    var oz=$("sonuc").querySelector(".ozet");
+    if(oz){
+      // Kaynak kartı altta kaldığı için, doğrulanmamış kullanıcı kaydı olduğu burada da yazar: ilk ekranda görünür kalmalı (test R11)
+      if(BARKOD.r.kaynak==="urun"&&!BARKOD.r.dogrulandi)oz.insertBefore(el("div","oz-kayit",t("ozet.kayit_dogrulanmadi")),oz.firstChild);
+      oz.insertBefore(el("div","oz-urun",barkodAd(BARKOD.r)||t("barkod.kod",{kod:BARKOD.kod})),oz.firstChild);
+    }
     if(!BARKOD.adVerildi){BARKOD.adVerildi=true;barkodGecmisAdi(barkodAd(BARKOD.r))}
     barkodBesinKatki();
     return;

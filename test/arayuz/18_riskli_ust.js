@@ -6,11 +6,12 @@
 // R4: kozmetik özet kutusunda aynı madde bir kez yazılır, taşıdığı bütün nitelikler o satırın adındadır.
 // Bozma turundan (23.12.2026) gerileme testleri:
 // R5: katkı sorusu ekrandayken okunan metin düzeltilince sayfa kaymaz, kutu yerinde kalır (okumadan ve sonuca dönüşten sonra); kutu dışındayken yeniden çizim de kaydırmaz.
-// R6: çiple gidilen karttan, geç yüklenen fotoğraf önizlemesi sayfayı geri çekmez.
+// R6: çiple gidilen kart, geç yüklenen fotoğraf önizlemesinden sonra da yerinde kalır (tarayıcının kendi kaydırma telafisi kapalıyken; her motorda yok).
 // R7: barkodla bulunan ürüne tablo eklenince, önizleme geç gelse de "hatırla" satırı alt menünün üstündedir.
 // R8: kozmetik özetinde sayı yalnız niteliğin bütün maddeleri o satırdaysa yazılır; satırlar ağırdan hafife, düzeyi farklı madde ayrı satırda.
 //     Temizlikte de ağır düzey önce; durumu doğrulanmamış madde çip olmaz.
 // R9: benzer yazımla ya da "içerebilir" bölümünde bulunan maddenin çipi bunu yazar, kesin bulunanınki yazmaz.
+// R11: doğrulanmamış kullanıcı kaydı özetin başında sözcükle yazar ve kaydırmadan görünür; doğrulanmış ve Open Food Facts kaydında yazmaz.
 // R10: barkodla bulunan üründe ilk çip kaydırmadan görünür, ürünün adı özetin başında, kaynak kartı özetin altındadır.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const {newPage,yerlesince,sample,ACILIS}=require('./ortak.js');
@@ -105,10 +106,10 @@ module.exports=async({br,B,opt,ok})=>{
   for(const [w,h] of [[320,568],[390,844]]){
     const {durum,icerik}=boyla(w,h);
     await durum('R6 '+w+'x'+h,{kopru:{metinOku:[okuma(KOZ,.95)]}},async(p,m,ww)=>{
-      const birak=await gecOnizleme(p);await p.click('#m-koz');await p.evaluate(()=>loadK());await icerik(p,'Aqua',ww);
+      const birak=await gecOnizleme(p);await p.addStyleTag({content:'*{overflow-anchor:none}'});await p.click('#m-koz');await p.evaluate(()=>loadK());await icerik(p,'Aqua',ww);
       await p.locator('#sonuc .oz-cip').first().click();await p.evaluate(()=>{document.activeElement.closest('.res').id='gidilen'});
       const once=await konum(p,'#gidilen');ok(once.o[0]>=0&&once.o[0]<once.menu,m('ön koşul: çip karta götürmedi '+once.o));
-      await birak();const son=await konum(p,'#gidilen');ok(son.o[0]>=0&&son.o[0]<son.menu,m('önizleme gelince kart ekrandan çıktı: '+once.o+' → '+son.o))});
+      await birak();const son=await konum(p,'#gidilen');ok(Math.abs(son.o[0]-once.o[0])<=2,m('önizleme gelince kart yerinden oynadı: '+once.o+' → '+son.o))});
   }
 
   // R7, R10
@@ -124,6 +125,17 @@ module.exports=async({br,B,opt,ok})=>{
       const s=await oku(p,()=>{const oz=document.querySelector('#sonuc .ozet'),b=document.querySelector('#sonuc .bkaynak');
         return {ilk:oz.firstElementChild.textContent,ad:b.querySelector('.t').textContent,alt:!!(oz.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING),n:document.querySelectorAll('#sonuc .oz-urun').length}});
       ok(s.ilk&&s.ilk===s.ad&&s.n===1&&s.alt,m('ürün adı özetin başında ve kaynak kartı altında değil: '+JSON.stringify(s)))});
+    // R11: doğrulanmamış kullanıcı kaydı kaydırmadan belli olur (kaynak kartı altta kalsa da); doğrulanmış ve Open Food Facts kaydında bu satır yok
+    for(const [ad,metin] of [['riskli',RISKLI],['risksiz','İçindekiler: Buğday unu, su, tuz.']])
+      await durum('R11 '+ad+' '+w+'x'+h,{urun:{...URUN,dogrulandi:false,metin}},async(p,m)=>{
+        await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);ok(await p.locator('#sonuc .oz-kayit').count()===1,m('doğrulanmamış kayıt satırı yok'));
+        const k=await konum(p,'#sonuc .oz-kayit');ok(k.o[0]>=0&&k.o[1]<=k.menu,m('doğrulanmamış kayıt satırı ekranda değil: '+k.o+', menü '+k.menu));
+        ok(/doğrulanmamış/i.test(await p.locator('#sonuc .oz-kayit').textContent()),m('satır sözcükle söylemiyor'));
+        if(ad==='riskli'){const c=await konum(p,'#sonuc .oz-cip');ok(c.o[0]>=0&&c.o[1]<=c.menu,m('ilk çip ekranda değil: '+c.o+', menü '+c.menu))}});
+    await durum('R11 doğrulanmış '+w+'x'+h,{urun:URUN},async(p,m)=>{
+      await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);ok(await p.locator('#sonuc .oz-urun').count()===1&&await p.locator('#sonuc .oz-kayit').count()===0,m('doğrulanmış kayıtta doğrulanmadı satırı'))});
+    await durum('R11 OFF '+w+'x'+h,{off:{bulundu:true,db:'food',ad:'Deneme Bisküvi',marka:'',metin:{tr:RISKLI}}},async(p,m)=>{
+      await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);ok(await p.locator('#sonuc .oz-urun').count()===1&&await p.locator('#sonuc .oz-kayit').count()===0,m('Open Food Facts kaydında kullanıcı kaydı satırı'))});
   }
 
   // R8, R9
