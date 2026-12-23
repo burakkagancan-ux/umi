@@ -7,6 +7,9 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
   - ios-kaynak/ altındaki paket dosyaları (GoogleService-Info.plist, PrivacyInfo.xcprivacy) App hedefinin Resources aşamasına bağlanır
   - Info.plist: Firebase Analytics toplaması açılışta kapalı (ölçüm ayarı açıksa js/arayuz_olcum.js açar), reklam sinyali, reklam ağı
     kaydı ve IDFV kapalı; capacitor.config.json eklentiyi IDFA'sız (AnalyticsWithoutAdIdSupport) bağlar
+  - İzin açıklamaları (denetim IOS-12, cok-dil-3): i18n/diller.json'daki her dil için ios-kaynak/<dil>.lproj/InfoPlist.strings üretilir
+    (kamera ve fotoğraflara kaydetme metni dolu), tek değişken grup olarak App'in Resources aşamasına bağlanır, dil knownRegions'a girer;
+    elle değişen ya da silinen metni denetim yakalar
   - Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/ LaunchScreen.storyboard ve AcilisLogo/AcilisImza görselleri projeye
     bayt bayt kopyalanır, Capacitor'ın varsayılan Splash görseli kalkar; capacitor.config SplashScreen launchAutoHide false
 """
@@ -38,6 +41,10 @@ GERCEK = open(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pbxproj"),
 ok("GoogleService-Info.plist" not in GERCEK, "gerçek Xcode projesinde GoogleService-Info.plist bağlantısı kalmadı (eski bağ silinir)")
 yap = json.load(open(os.path.join(U, "capacitor.config.json"), encoding="utf-8"))
 ok(yap.get("experimental", {}).get("ios", {}).get("spm", {}).get("packageTraits", {}).get("@capacitor-firebase/analytics") == ["AnalyticsWithoutAdIdSupport"], "eklenti IDFA'sız bağlanır")
+VG, VG_BF = kimlik("InfoPlist.strings", "vg"), kimlik("InfoPlist.strings", "bf")
+DILLER = sorted(json.load(open(os.path.join(os.path.dirname(U), "i18n", "diller.json"), encoding="utf-8"))["diller"])
+LREF = {dl: kimlik(dl + ".lproj/InfoPlist.strings", "ref") for dl in DILLER}
+IZINLER = ("NSCameraUsageDescription", "NSPhotoLibraryAddUsageDescription")
 def res_faz(q):  # App hedefinin Resources aşamasının dosya listesi
     m = re.search(r"\n\t\t([0-9A-F]{24}) /\* Resources \*/ = \{\s*isa = PBXResourcesBuildPhase;.*?files = \((.*?)\);", q, re.S)
     return m.group(2) if m else ""
@@ -76,12 +83,20 @@ with tempfile.TemporaryDirectory() as d:
     PL = os.path.join(d, "ios", "App", "App", "Info.plist"); pl = plistlib.load(open(PL, "rb"))
     for a in [a for a in pl if a.startswith(("FIREBASE_", "GOOGLE_ANALYTICS_")) or a in ("CFBundleLocalizations", "ITSAppUsesNonExemptEncryption", "FirebaseAutomaticScreenReportingEnabled", "FirebaseDataCollectionDefaultEnabled") or a.startswith("GOOGLE_ANALYTICS_DEFAULT_ALLOW_")]: del pl[a]
     pl["FirebaseDataCollectionDefaultEnabled"] = False   # eski paketteki kaldırılmış anahtar: araç silmeli
+    for a in IZINLER: pl.pop(a, None)
+    # İzin metinleri: değişken grup bloğu, satırları, knownRegions'taki diller ve üretilmiş dosyalar silinir (araç baştan kurmalı)
+    q = re.sub(r"\n\t\t" + VG + r" /\* InfoPlist\.strings \*/ = \{.*?\n\t\t\};", "", q, flags=re.S)
+    q = "\n".join(l for l in q.split("\n") if not any(i in l for i in [VG, VG_BF] + list(LREF.values())))
+    q = re.sub(r"(knownRegions = \()(.*?)(\);)", lambda m: m.group(1) + "\n".join(l for l in m.group(2).split("\n") if l.strip().rstrip(",") not in [x for x in DILLER if x != "en"]) + m.group(3), q, count=1, flags=re.S)
+    for dl in DILLER: shutil.rmtree(os.path.join(d, "ios-kaynak", dl + ".lproj"), ignore_errors=True)
     plistlib.dump(pl, open(PL, "wb"))
     q = "\n".join(l for l in q.split("\n") if not any(i in l for i in idler))
     q = q.replace("/* Begin PBXNativeTarget section */\n", "/* Begin PBXNativeTarget section */\n" + IKINCI, 1)
     q = q.replace("/* Begin PBXSourcesBuildPhase section */\n", "/* Begin PBXSourcesBuildPhase section */\n" + ASAMA, 1)
     open(P, "w", encoding="utf-8").write(q)
     ok(all(i not in q for i in idler) and faz(q, "AAAAAAAAAAAAAAAAAAAAAAA2") is not None, "ön koşul: Umi satırları silindi, App'ten önce ikinci hedefin Sources aşaması var")
+    ok(VG not in q and VG_BF not in q and all(r not in q for r in LREF.values()) and not re.search(r"knownRegions = \([^)]*\n\s*tr,", q),
+       "ön koşul: izin metni grubu, satırları ve knownRegions'taki tr silindi")
     k, cikti = kos(d, "--denetim"); ok(k == 1 and "Swift" in cikti, "silinmiş şablonda denetim eksik der: " + cikti)
     k, cikti = kos(d); ok(k == 0, "araç koştu: " + cikti)
     q = open(P, encoding="utf-8").read()
@@ -96,6 +111,25 @@ with tempfile.TemporaryDirectory() as d:
     for a, v in [("FIREBASE_ANALYTICS_COLLECTION_ENABLED", False), ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", False),
                  ("GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED", False), ("GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", False)]:
         ok(pl.get(a) is v, "Info.plist " + a + " = " + str(pl.get(a)))
+    # İzin açıklamaları ve çevirileri
+    izin = {}
+    for dl in DILLER:
+        yol = os.path.join(d, "ios-kaynak", dl + ".lproj", "InfoPlist.strings")
+        ic = open(yol, encoding="utf-8").read() if os.path.exists(yol) else ""
+        izin[dl] = {a: (re.search(r'^"' + a + r'" = "(.*)";$', ic, re.M) or [None, ""])[1] for a in IZINLER}
+        for a in IZINLER:
+            ok(len(izin[dl][a]) >= 40, "izin metni " + dl + ": " + a + " dolu (" + str(len(izin[dl][a])) + " karakter)")
+        if shutil.which("plutil") and os.path.exists(yol):
+            ok(subprocess.run(["plutil", "-lint", yol], capture_output=True).returncode == 0, "izin metni " + dl + ": dosya biçimi geçerli (plutil)")
+        ok(q.count(LREF[dl]) == 2, dl + ".lproj/InfoPlist.strings: dosya kaydı bir kez tanımlı, değişken grupta bir kez listeli")
+        ok(re.search(r"knownRegions = \([^)]*\n\s*" + dl + r",", q) is not None, "knownRegions içinde " + dl)
+    ok(q.count(VG_BF) == 2 and VG_BF in res_faz(q), "InfoPlist.strings App'in Resources aşamasında bir kez")
+    ok(q.count(VG) == 3, "InfoPlist.strings değişken grubu bir kez tanımlı, App grubunda ve derleme satırında anılıyor (" + str(q.count(VG)) + ")")
+    ok(all(pl.get(a) == izin.get("en", {}).get(a) and pl.get(a) for a in IZINLER), "Info.plist'teki temel izin metni İngilizce çeviriyle aynı")
+    ok(all(izin.get("tr", {}).get(a) != izin.get("en", {}).get(a) for a in IZINLER) and "kamera" in izin.get("tr", {}).get(IZINLER[0], "").lower()
+       and "camera" in izin.get("en", {}).get(IZINLER[0], "").lower(), "tr ve en izin metinleri kendi dilinde")
+    ok("sunucu" in izin.get("tr", {}).get(IZINLER[0], "") and "server" in izin.get("en", {}).get(IZINLER[0], ""),
+       "kamera metni fotoğrafın sunucuya gidebildiğini söylüyor (bozma turu 17.12.2026 B8: 'yalnız telefonda' yanlış vaatti)")
     ok(open(SB, "rb").read() == open(os.path.join(AC, "LaunchScreen.storyboard"), "rb").read(), "LaunchScreen.storyboard kaynaktan kopyalandı")
     sb = open(SB, encoding="utf-8").read()
     ok('image="AcilisLogo"' in sb and 'image="AcilisImza"' in sb, "açılış ekranında logo ve imza var")
@@ -124,6 +158,12 @@ with tempfile.TemporaryDirectory() as d:
     ok("FirebaseDataCollectionDefaultEnabled" not in pl, "Firebase genel veri toplama anahtarı yok (izin sonrası veriyi sessizce engellemesin; bozma turu 3)")
     k, cikti = kos(d, "--denetim"); ok(k == 0 and cikti.endswith("tam"), "sonra denetim tam: " + cikti)
     once = open(P, encoding="utf-8").read(); kos(d); ok(open(P, encoding="utf-8").read() == once, "ikinci koşu dosyayı değiştirmez")
+    # İzin metni elle değişirse ya da dosya silinirse denetim yakalar, araç geri yazar
+    yol_tr = os.path.join(d, "ios-kaynak", "tr.lproj", "InfoPlist.strings"); asil = open(yol_tr, encoding="utf-8").read()
+    open(yol_tr, "w", encoding="utf-8").write(asil.replace("kamerayla", "x"))
+    k, cikti = kos(d, "--denetim"); ok(k == 1 and "izin metni (tr)" in cikti, "elle değişen izin metnini denetim yakalar: " + cikti)
+    os.remove(yol_tr); k, cikti = kos(d, "--denetim"); ok(k == 1 and "izin metni (tr)" in cikti, "silinen izin metnini denetim yakalar: " + cikti)
+    kos(d); ok(os.path.exists(yol_tr) and open(yol_tr, encoding="utf-8").read() == asil, "araç izin metnini geri yazar")
     # Kaynak yanlış hedefte: App'ten silinip ikinci hedefe taşınırsa denetim yakalar
     bf = kimlik(SWIFT[0], "bf"); s = open(P, encoding="utf-8").read()
     satir = f"\n\t\t\t\t{bf} /* {SWIFT[0]} in Sources */,"

@@ -7,6 +7,8 @@
 // Y5 (B2, 2. tur Y1): Google'la doğrulanamayan cihaz metni katkı izni "evet" olsa da veritabanına gitmez: ne içerik (/urun) ne metindeki
 //   besin tablosu (/besin); doğrulanmış okumada gider (kontrol).
 // Y6 (2. tur Y1): doğrulanmış içerikten sonra eklenen doğrulanamayan besin tablosu fotoğrafı /besin'e gitmez.
+// Y6b (INC-4 bozma turu, 22.12.2026): doğrulanmamış içerikten sonra okunan tablo fotoğrafı (iyi, okunamayan ya da açılamayan) ve ürünü
+//   kaydetmek engeli kaldırmaz: içerik ne sorulur ne sormadan gider.
 // Y7 (2. tur Y2): barkod köprüsü hiç dönmezse süre dolunca "okunuyor" biter, elle giriş kullanılabilir.
 // Y8 (17.12.2026, ocr_kisi yük kararsızlığının nedeni): gıda listesi okumadan sonra yüklenince "listeler yüklendi" bilgisi okuma mesajını
 //   (burada "doğrulanamadı" uyarısı) silmez; liste okumasız yüklenince bilgi yine görünür (kontrol). Web'de de aynı setSt yolu.
@@ -24,6 +26,7 @@ async function kur(br,B,opt,{cevaplar,worker={},init=null,listeBekle=null}){
     if(ini)eval(ini);
     let i=0;
     window.Capacitor={isNativePlatform:()=>true,Plugins:{YerelOku:{
+      isit:async()=>({saglam:true}),   // cihaz okuması ancak modelin sınaması sağlam dönünce katkıya açılır (askıda, bozuk, yok: 18_kural1_koken.js)
       metinOku:async()=>{const c=cv[Math.min(i,cv.length-1)];i++;await window.kopruSay();
         if(c.asla)return new Promise(()=>{});
         if(c.tut)await new Promise(r=>{window.__birak=r});   // test bırakana dek bekler (süre tahmini yok)
@@ -65,6 +68,7 @@ async function foto(p,ad){
 }
 const durum=p=>p.evaluate(()=>({st:document.getElementById('st').textContent,metin:document.getElementById('metin').value,
   sonuc:document.getElementById('sonuc').innerText,mesgul:OKU.mesgul}));
+const tesekkur=async p=>/Teşekkürler/.test(await p.locator('body').innerText());
 const IYI={text:'İçindekiler: Su, şeker, süt tozu, fındık.',guven:0.95};
 
 module.exports=async({br,B,opt,ok})=>{
@@ -113,11 +117,12 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await olunca(async()=>/fındık/.test((await durum(r.p)).metin),6000),'Y4: doğrulanan metin geldi');
     await r.ctx.close();}
 
-  // Y5: doğrulanamayan cihaz metni katkıya gitmez; doğrulanmış (yüksek güven) okumada gider (testin yolu gerçekten katkıya ulaşıyor)
+  // Y5: doğrulanmamış cihaz metni katkıya gitmez: orta güvende (0,50–0,80; Google'a gidilmez, "okuma net değil" notu) ve Google'ın yanıt
+  // veremediği düşük güvende ("doğrulanamadı"); doğrulanmış (yüksek güven) okumada gider (testin yolu gerçekten katkıya ulaşıyor)
   const ean=b=>{let s=0;[...b].forEach((c,i)=>s+=+c*(i%2?3:1));return b+((10-s%10)%10)};
   const TAB='Besin değerleri 100 g\nEnerji 1850 kJ / 442 kcal\nYağ 21 g\nDoymuş yağ 12 g\nKarbonhidrat 56 g\nŞekerler 45 g\nProtein 6,4 g\nTuz 0,35 g';
   const ICERIK='İçindekiler: Buğday unu, şeker, palm yağı, tuz, E322.';
-  for(const [guven,ad,beklenen] of [[0.55,'doğrulanamadı',0],[0.95,'kontrol: güvenli cihaz okuması',1]]){
+  for(const [guven,ad,beklenen] of [[0.55,'orta güven (okuma net değil)',0],[0.30,'doğrulanamadı',0],[0.95,'kontrol: güvenli cihaz okuması',1]]){
     const r=await kur(br,B,opt,{init:"try{localStorage.setItem('barkod_katki','evet')}catch(e){}",
       cevaplar:[{sonuc:{text:ICERIK+'\n'+TAB,guven}}],worker:{mod:'503'}});
     await r.p.getByRole('button',{name:'Barkod okut'}).click();
@@ -126,16 +131,17 @@ module.exports=async({br,B,opt,ok})=>{
     await r.p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).waitFor({timeout:25000});
     await foto(r.p,'Galeriden ya da dosyadan fotoğraf yükle');
     await olunca(async()=>/Buğday/.test((await durum(r.p)).metin),6000);
-    await olunca(()=>r.log.urun.length>=beklenen&&beklenen>0,beklenen?5000:1500);
+    // Teşekkür istek çıkınca değil yanıt dönünce yazılır: yalnız isteğe bakıp sayfayı okumak yavaş makinede düşüyordu (22.12.2026, CI)
+    await olunca(async()=>beklenen>0&&r.log.urun.length>=beklenen&&await tesekkur(r.p),beklenen?8000:1500);
     const govde=await r.p.locator('body').innerText();
     ok(r.log.urun.length===beklenen&&/Teşekkürler/.test(govde)===!!beklenen,'Y5 '+ad+': veritabanına giden katkı '+r.log.urun.length+' (beklenen '+beklenen+')');
     ok(r.log.besin.length===beklenen,'Y5 '+ad+': giden besin tablosu '+r.log.besin.length+' (beklenen '+beklenen+')');
-    if(!beklenen)ok(/doğrulanamadı/.test((await durum(r.p)).st),'Y5: doğrulanamadı notu görünüyor');
-    if(!beklenen){   // ortak çıkış noktası: ileride eklenecek her katkı POST'u barkodWorker'dan geçer, doğrulanmamışken hiçbiri gitmez
-      const once=r.log.urun.length+r.log.besin.length;
-      await r.p.evaluate(()=>Promise.all([barkodWorker('/urun',{method:'POST',body:'{}'}),barkodWorker('/besin',{method:'POST',body:'{}'})]));
-      ok(r.log.urun.length+r.log.besin.length===once,'Y5: doğrulanmamışken barkodWorker hiçbir POST göndermez');
+    if(!beklenen&&guven<0.5)ok(/doğrulanamadı/.test((await durum(r.p)).st)&&r.log.worker===1,'Y5: doğrulanamadı notu görünüyor, Google bir kez denendi (Worker '+r.log.worker+')');
+    if(!beklenen&&guven>=0.5){
+      ok(/Okuma net değil; sonuç eksik olabilir\./.test(govde)&&/telefonda/.test((await durum(r.p)).st),'Y5 '+ad+': sonuç "okuma net değil" notuyla gösterildi: '+(await durum(r.p)).st);
+      ok(r.log.worker===0,'Y5 '+ad+': Google\'a gidilmedi (Worker '+r.log.worker+')');
     }
+    // Ortak çıkış noktasının (barkodWorker) kapısı: 18_kural1_koken.js "Sözleşme a"
     await r.ctx.close();}
 
   // Y6: doğrulanmış içerik, sonra doğrulanamayan besin tablosu eki
@@ -146,13 +152,33 @@ module.exports=async({br,B,opt,ok})=>{
     await r.p.getByRole('button',{name:'Ara',exact:true}).click();
     await r.p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).waitFor({timeout:25000});
     await foto(r.p,'Galeriden ya da dosyadan fotoğraf yükle');
-    ok(await olunca(()=>r.log.urun.length===1,6000),'Y6 ön koşul: doğrulanmış içerik katkısı gitti');
+    ok(await olunca(async()=>r.log.urun.length===1&&await tesekkur(r.p),8000),'Y6 ön koşul: doğrulanmış içerik katkısı gitti, yanıtı döndü');
     const btn=r.p.getByRole('button',{name:/Galeriden ya da dosyadan/}).last();
     ok(await btn.count()>0,'Y6 ön koşul: besin tablosu kartında galeri düğmesi var');
     if(await btn.count()){const fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await btn.click();await (await fc).setFiles({name:'t.png',mimeType:'image/png',buffer:png()});
-      ok(await olunca(()=>r.p.evaluate(()=>OKU.dogrulanmadi===true),6000),'Y6 ön koşul: tablo okuması doğrulanamadı');
+      ok(await olunca(async()=>/Protein/.test((await durum(r.p)).metin)&&await r.p.locator('#sonuc .okunot').count()===1,6000),'Y6 ön koşul: tablo okundu, "okuma net değil" notu düştü');
       await olunca(()=>r.log.besin.length>0,1500);
       ok(r.log.besin.length===0,'Y6: doğrulanamayan besin tablosu eki gönderilmedi ('+r.log.besin.length+')');}
+    await r.ctx.close();}
+
+  // Y6b: doğrulanmamış içerik, sonra tablo fotoğrafı ya da "Kaydet"
+  for(const son of ['iyi','okunamadı','bozuk dosya','kaydet'])for(const izin of ['','evet']){
+    const ad='Y6b '+son+(izin?' (sormadan kaydet)':'');
+    const r=await kur(br,B,opt,{init:izin?"try{localStorage.setItem('barkod_katki','evet')}catch(e){}":null,
+      cevaplar:[{sonuc:{text:ICERIK,guven:0.3}},{sonuc:son==='iyi'?{text:TAB,guven:0.95}:{text:'',guven:0}}],worker:{mod:'503'}});
+    await r.p.getByRole('button',{name:'Barkod okut'}).click();
+    await r.p.getByLabel('Barkod numarası').first().fill(ean('869999912347'));
+    await r.p.getByRole('button',{name:'Ara',exact:true}).click();
+    await r.p.getByRole('button',{name:'İçerik listesini fotoğrafla'}).waitFor({timeout:25000});
+    await foto(r.p,'Galeriden ya da dosyadan fotoğraf yükle');
+    ok(await olunca(async()=>{const d=await durum(r.p);return !d.mesgul&&/doğrulanamadı/.test(d.st)&&/Buğday/.test(d.metin)&&await r.p.locator('#sonuc .resbar').count()===1},8000),ad+' ön koşul: içerik doğrulanamadı');
+    if(son==='kaydet')await r.p.evaluate(()=>fotoTemizle());   // ürün kaydedilince fotoğraf kalkar, sonuç ekranda kalır (js/arayuz_kayit.js)
+    else{const st=(await durum(r.p)).st,fc=r.p.waitForEvent('filechooser',{timeout:15000});fc.catch(()=>{});await r.p.getByRole('button',{name:/Galeriden ya da dosyadan/}).last().click();
+      await (await fc).setFiles({name:'t.png',mimeType:'image/png',buffer:son==='bozuk dosya'?Buffer.from('x'):png()});
+      ok(await olunca(async()=>{const d=await durum(r.p);return !d.mesgul&&d.st!==st&&(son!=='iyi'||/Protein/.test(d.metin))},10000),ad+' ön koşul: tablo fotoğrafı işlendi: '+(await durum(r.p)).st);}
+    await r.p.evaluate(()=>run());await uyu(500);   // bekleme-bilerek: gitmemesi gereken istek görünsün (profil değişince de böyle yeniden çizilir)
+    ok(r.log.urun.length+r.log.besin.length===0&&!/kaydedelim/.test((await durum(r.p)).sonuc),ad+': doğrulanmamış içerik sorulmaz, gitmez: '+r.log.urun.length+'/'+r.log.besin.length);
+    ok(!r.log.errs.length,ad+': sayfa hatası yok '+r.log.errs);
     await r.ctx.close();}
 
   // Y7: barkod köprüsü dönmüyor

@@ -16,7 +16,7 @@ label.dosya svg,button.dosya svg{width:20px;height:20px;fill:none;stroke:current
 button.dosya{font:inherit;font-weight:600}
 .bvid{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:12px;background:#000;margin:4px 0 8px}
 .bsheet .dosya{margin-top:10px}.belle input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-.bkaynak .ln a{font-weight:600}.bkaynak button{margin-top:8px}.bkaynak .pc{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.bkaynak .ln a{font-weight:600}.bkaynak button{margin-top:8px}.gonder button{min-height:44px}.gonder:focus,.tesekkur:focus{outline:none}.bkaynak .pc{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .pbark{margin-top:14px}.pbark select{margin-top:6px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 #cropwrap{position:relative;display:none;width:fit-content;max-width:100%;margin:10px auto 0;overflow:hidden;border-radius:8px;user-select:none;-webkit-user-select:none}
 img#pre{display:block;max-width:100%;max-height:60vh;-webkit-user-drag:none;pointer-events:none}
@@ -31,6 +31,16 @@ img#pre{display:block;max-width:100%;max-height:60vh;-webkit-user-drag:none;poin
 #crop .mv::after{content:"✥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111314}
 #cropbar{display:none;font-size:12px;color:var(--mute);margin:6px 0 0;gap:8px;align-items:center;flex-wrap:wrap}
 #cropbar button{font-size:12px;padding:4px 12px}
+/* Okuma sürerken fotoğrafın üstünde durum şeridi (21.12.2026; denetim RF-01): #st fotoğrafın altında, görünür alanın dışında kalıyordu.
+   Konumunu js/arayuz_sayfa.js mesgulYaz verir (kırpma alanının başı); ekran okuyucu #st'yi duyar, şerit aria-hidden. */
+.giris{position:relative}
+#okudur{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:7px 14px 7px 10px;border-radius:18px;background:rgba(17,19,20,.86);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#okudur[hidden]{display:none}
+#okudur .don{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:okudon .8s linear infinite}
+#okudurm{min-width:0;overflow-wrap:anywhere}
+@keyframes okudon{to{transform:rotate(360deg)}}
+/* Durum satırının eylem düğmesi ("Yeniden dene", "Ayarları aç"; js/arayuz_sayfa.js durumEylem) */
+.steylem{margin:8px 0 0}.steylem button{min-height:44px}
 textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .res{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .res.r{border-inline-start-color:var(--hi);background:var(--hibg)}.res.r.prof{border-inline-start-color:var(--red);background:var(--redbg)}.res.y{border-inline-start-color:var(--amb);background:var(--ambbg)}.res.u{border-inline-start-color:var(--notr)}.res.g{border-inline-start-color:var(--yesil)}
@@ -105,6 +115,8 @@ body.mode-kars .w>:not(#kars){display:none!important}#kars[hidden]{display:none}
 .kback{margin:4px 0 0}
 .ic{display:inline-block;flex:0 0 auto;width:18px;height:18px;margin-inline-end:6px;vertical-align:-3px;background:no-repeat center/contain}
 .ic.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%231F4D3A'/%3E%3Cpath d='M7.5 16.5c0-5.2 3.4-8.6 9-9-.2 5.4-3.6 8.8-9 9z' fill='%23fff'/%3E%3Cpath d='M7.5 16.5l4.6-4.6' stroke='%231F4D3A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")}   /* doğal kaynaktan: yaprak (U6, 18.12.2026; onay işareti "güvenli" okunuyordu) */
+.ic.y{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5L23 21.5H1z' fill='%238A5A00'/%3E%3Cpath d='M12 9v6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.2' r='1.4' fill='%23fff'/%3E%3C/svg%3E")}   /* dikkat üçgeni ve altındaki uyarı dairesi: 18.12.2026'da yanlışlıkla silinmişti, geri geldi (UX-01; gerileme: test/arayuz/18_simge_yukleyici.js) */
+.ic.r{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23A4470B'/%3E%3Cpath d='M12 6.5v7' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.2' r='1.5' fill='%23fff'/%3E%3C/svg%3E")}
 .ic.u{border:2px dashed var(--notr);border-radius:50%}
 .ic.n{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%238A8F8B'/%3E%3Cpath d='M7.5 12h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* Kaydet / Paylaş çubuğu (17.10.2026, kullanıcı isteği): sonuçta aşağı kayarken ekranın üstünde kalır; zemin alt menü gibi yarı saydam (bulanıklaştırma yoksa düz) */
@@ -154,6 +166,8 @@ body.mode-kayit .w>:not(#kayit){display:none!important}#kayit[hidden]{display:no
 .krow{display:flex;gap:8px;margin:4px 0 10px}.krow input{flex:1;min-width:0;min-height:44px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}.krow select{min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card)}
 button.kkayit{flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start}.kkayit .koz{font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.kkayit .kon{font-size:12px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kform textarea{min-height:60px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
+.kform>button:not(.alt){width:100%}.kform .kuyari{color:var(--red);font-size:13px;font-weight:600}.kform .kuyari:not(:empty){margin:8px 0}
+.kform .ksil{display:block;margin:16px auto 0;border-color:transparent;color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .kyedek{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
 body.mode-ekle .w>:not(#ekle){display:none!important}#ekle[hidden]{display:none}body.mode-ekle .w>#ekle:not([hidden]){display:block!important}
 /* Eklediklerim kazanımları (22.10.2026): boş ekranda "Ürün Eklediğinizde", ürün varsa "Kazanımlarınız" */
@@ -210,8 +224,11 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .pset .pbark{margin:0;padding:12px 16px 14px}.pset .pbark .pt{display:flex;align-items:center;font-size:14.5px;margin:4px 0}.pset .pbark .mut{font-size:12px}
 .pset .pbark select{margin-top:8px;width:100%;min-height:44px;border-radius:12px;background:var(--sunk);border:0}
 .pbol>.how{margin:8px 4px 0}
+/* Seçimler cihaza yazılamadı (js/arayuz_profil.js profUyari): kalıcı; Profilim kaydırılırken üstte kalır */
+.profuyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
 .plist .sorumlu{margin:0;padding:0 16px;border-top:0;font-size:13px}.plist .sorumlu p{margin:0 0 8px;color:var(--mute)}
 .plist details.gzp{padding:0 16px;font-size:13px;color:var(--mute)}.plist details.gzp ul{margin:0 0 12px;padding-inline-start:18px}.plist details.gzp li{margin:4px 0}
+.gzbag{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 8px}.gzbag a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ok)}
 /* Profilim renkleri (14.10.2026, kullanıcı isteği: "biraz daha renkli"): her kısayol ve bölüm kendi renginde; risk renkleri (kırmızı, turuncu, sarı) kullanılmaz; Aylık Özetim kahve (22.10.2026, kullanıcı seçimi: Eklediklerim ile aynı camgöbeğiydi) */
 #pd{--c-kay:#004F46;--b-kay:#E6EDEC;--c-roz:#4F4086;--b-roz:#EDECF3;--c-ekl:#007190;--b-ekl:#E6F1F4;--c-top:#005B8D;--b-top:#E6EFF4;--c-uy:#8C4C62;--b-uy:#F4EDEF;--c-ki:#005B8D;--b-ki:#E6EFF4;--c-ay:#71502F;--b-ay:#F1EEEA;--c-hk:#525C64;--b-hk:#ECEDEB}
 #kayitbar{--c:var(--c-kay);--b:var(--b-kay)}#rozetbar{--c:var(--c-roz);--b:var(--b-roz)}#eklebar{--c:var(--c-ekl);--b:var(--b-ekl)}#toplulukbar{--c:var(--c-top);--b:var(--b-top)}#aylikbar{--c:var(--c-ay);--b:var(--b-ay);grid-column:1/-1}
@@ -282,7 +299,7 @@ label.camera .cambtn{grid-column:1/-1;display:flex;align-items:center;justify-co
 .ipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ipg>div{background:var(--sunk);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.25;font-weight:500;text-align:center;min-width:0;overflow-wrap:anywhere}
 .ipg svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.sonuclu .ipucu,body.sonuclu #son,body.sonuclu #yapistir,body.sonuclu #izle,#izle[hidden],body.sonuclu #kimin,#kimin[hidden],#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
+body:is(.sonuclu,.fotolu) .ipucu,body:is(.sonuclu,.fotolu) #son,body:is(.sonuclu,.fotolu) #yapistir,body:is(.sonuclu,.fotolu) #izle,#izle[hidden],body:is(.sonuclu,.fotolu) #kimin,#kimin[hidden],#son[hidden],body:not(.sonuclu) #sonuch,body:not(.sonuclu) #sonuc{display:none}
 
 .ozet{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:6px 0 12px;box-shadow:0 1px 2px rgba(17,19,20,.04)}
 .ozet.r{background:var(--hibg);border-color:var(--hi)}.ozet.y{background:var(--ambbg);border-color:var(--amb)}.ozet.g{background:var(--yesilbg);border-color:var(--yesil)}   /* özet kartı en yüksek durumun açık tonunda (22.10.2026, kullanıcı seçimi); durum yazıda da var. Çerçeve durumun renginde: açık tonlar zemin C ile aynı parlaklıkta, kart çerçevesiz kayboluyordu (bozma turu) */
@@ -304,7 +321,7 @@ h3.grp{font:700 12px/1.3 var(--bf);text-transform:uppercase;letter-spacing:.06em
 a.kilonot{display:block;padding:12px 14px;margin:10px 0;border-radius:14px;background:var(--sunk);color:var(--ink);font-weight:500;font-size:13px;text-decoration:none}
 a.kilonot::after{content:" ›";color:var(--ok);font-weight:700}
 #st.bilgi{display:none}
-body.sonuclu label.camera{padding:10px;border-radius:20px}body.sonuclu label.camera{display:block}body.sonuclu label.camera .camic,body.sonuclu label.camera .camt{display:none}body.sonuclu label.camera .cambtn{min-height:44px;background:transparent;color:var(--onok)}
+body:is(.sonuclu,.fotolu) label.camera{padding:10px;border-radius:20px}body:is(.sonuclu,.fotolu) label.camera{display:block}body:is(.sonuclu,.fotolu) label.camera .camic,body:is(.sonuclu,.fotolu) label.camera .camt{display:none}body:is(.sonuclu,.fotolu) label.camera .cambtn{min-height:44px;background:transparent;color:var(--onok)}
 .res.sumbox{border-inline-start-color:var(--line)}
 .ptype button{min-height:40px;padding:4px 12px;font-size:12px}
 .sheet-pn{border-radius:24px 24px 0 0}.sheet-pn .chip{margin-bottom:6px}
@@ -348,21 +365,37 @@ body.mode-aylik .w>:not(#aylik){display:none!important}#aylik[hidden]{display:no
 .aykart{margin:0 0 10px}.aykart .aytur{display:flex;flex-wrap:wrap;gap:6px}.aykart .aydag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.aykart .aymad{display:flex;align-items:flex-start;gap:6px}.aykart .aymad>a,.aykart .aymad>span:not(.ic):not(.mut){flex:1;min-width:0;overflow-wrap:anywhere}.aykart .aymad .mut{font-size:12px;white-space:nowrap}.aynav .ayad:focus{outline:none}.aynav .ayad:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 /* UI/UX değerlendirmesi (17.12.2026): ana ekran açıklaması (U17), sonuca kaydırınca başlık kenara yapışmasın (U1), bulunamadı iletisi ve düzelt düğmesi (U11) */
 .sub.acik{margin:0 0 4px;font-size:13.5px}
+/* Ücretsizlik satırı (RF-04): açıklamanın altında tek cümle; sonuç ya da fotoğraf ekrandayken açıklamayla birlikte gizlenir */
+.sub.vaat{margin:0 0 4px;font-size:12.5px}
 #sonuch{scroll-margin-top:8px}
 #sonuc .bosmsg{margin:0 0 10px}#sonuc .okduzelt{min-height:44px;padding:8px 14px}
 
 /* Sonuç varken giriş bölümü tek satır "Yeni Tarama" çubuğu (18.12.2026, tasarım; UI/UX raporu "kapsam dışı": sonuç ekranı 3,2 ekran boyuydu,
    fotoğraf kartı + ikinci satır + bağlantılar sonucu aşağı itiyordu). .hero/.ikinci/.baglar display:contents: dört eylem aynı ızgarada */
-body.sonuclu .sub.acik{display:none}
-body.sonuclu .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
-body.sonuclu .giris>.hero,body.sonuclu .giris>.ikinci,body.sonuclu .giris>.row.baglar{display:contents}
-body.sonuclu .giris>#cropwrap,body.sonuclu .giris>#cropbar,body.sonuclu .giris #ornek{grid-column:1/-1}
-body.sonuclu .giris label.camera,body.sonuclu .giris label.dosya,body.sonuclu .giris button.dosya,body.sonuclu .giris #karsla{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-body.sonuclu .giris label.camera .camic{display:flex;width:auto;height:auto;background:none}
-body.sonuclu .giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
-body.sonuclu .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-body.sonuclu .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
-body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:22px;height:22px;margin:0}
+body:is(.sonuclu,.fotolu) :is(.sub.acik,.sub.vaat){display:none}
+body:is(.sonuclu,.fotolu) .giris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+body:is(.sonuclu,.fotolu) .giris>.hero,body:is(.sonuclu,.fotolu) .giris>.ikinci,body:is(.sonuclu,.fotolu) .giris>.row.baglar{display:contents}
+body:is(.sonuclu,.fotolu) .giris>#cropwrap,body:is(.sonuclu,.fotolu) .giris>#cropbar,body:is(.sonuclu,.fotolu) .giris #ornek{grid-column:1/-1}
+body:is(.sonuclu,.fotolu) .giris label.camera,body:is(.sonuclu,.fotolu) .giris label.dosya,body:is(.sonuclu,.fotolu) .giris button.dosya,body:is(.sonuclu,.fotolu) .giris #karsla{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+body:is(.sonuclu,.fotolu) .giris label.camera .camic{display:flex;width:auto;height:auto;background:none}
+body:is(.sonuclu,.fotolu) .giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
+body:is(.sonuclu,.fotolu) .giris #karsla{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+body:is(.sonuclu,.fotolu) .giris #karsla svg{width:22px;height:22px;stroke:var(--ok)}
+body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giris button.dosya svg{width:22px;height:22px;margin:0}
+/* Yatay telefon (kısa ekran): beş giriş eylemi tek satırda. Dikey düzenle fotoğraf kartı ve altındakiler alt menünün arkasında kalıyordu
+   (22.12.2026; ölçüldü 568x320: kart 176–300, Galeriden 308–356, menünün üstü 253). Sonuç varken üstteki dörtlü ızgara geçerlidir */
+@media (orientation:landscape) and (max-height:430px){
+.w{padding-top:calc(6px + var(--ust))}.sub.vaat{display:none}.seg{margin-top:8px}   /* Kozmetikte "Ürün Tipi" satırı da sığsın (568x320) */
+.giris{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.giris>.hero,.giris>.ikinci,.giris>.row.baglar{display:contents}
+.giris>#cropwrap,.giris>#cropbar,.giris #ornek{grid-column:1/-1}
+.giris label.camera,.giris label.dosya,.giris button.dosya,.giris .baglar button.alt{margin:0;min-height:56px;padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.giris label.camera .camt{display:none}
+.giris label.camera .camic{width:auto;height:auto;background:none}
+.giris label.camera .cambtn{min-height:0;padding:0;font-size:11.5px;background:none;color:var(--onok)}
+.giris .baglar button.alt{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.giris .baglar svg,.giris label.dosya svg,.giris button.dosya svg{width:22px;height:22px;margin:0;stroke:var(--ok)}
+}
 
 /* Umi Premium (18.12.2026): Profilim satırı, aile profilleri, satın alma ekranı. Güvenlik bilgisi hiçbir yerde kilitlenmez */
 .premkutu{margin:6px 0 12px}
@@ -400,14 +433,14 @@ body.sonuclu .giris label.dosya svg,body.sonuclu .giris button.dosya svg{width:2
 .premgy{width:100%}
 .premdur{margin:0;font-size:13px;color:var(--red)}.premdur:empty{display:none}
 .premkos{margin:0;font-size:11.5px;color:var(--mute)}
-.premlink{font-size:12px;color:var(--ok)}
+.premyasal{display:flex;flex-wrap:wrap;gap:0 18px}.premlink{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--ok)}
 .premkalan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .premkalan .premkalanb{min-height:36px;padding:4px 10px;font-size:12.5px}
 .pb-ai{--c:var(--ok);--b:var(--okbg)}
 #ornek[hidden]{display:none!important}   /* .baglar button.alt display:inline-flex hidden özniteliğini eziyordu */
 #profil .aile .ailesil{background:none;color:var(--red);border:1.5px solid var(--line)}
 /* Dar ekranda (320 px, büyük yazı) dört sütunda sözcükler heceden bölünüyordu: iki sütun, sözcük bölünmez (bozma turu, 18.12.2026) */
-@media (max-width:360px){body.sonuclu .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body.sonuclu .giris label,body.sonuclu .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
+@media (max-width:360px){body:is(.sonuclu,.fotolu) .giris{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.sonuclu,.fotolu) .giris label,body:is(.sonuclu,.fotolu) .giris button{overflow-wrap:normal;word-break:normal;hyphens:auto}}
 .kprof{margin:-4px 0 10px}
 /* İlk açılış kartı "Kimin İçin Bakıyorsunuz?" (js/arayuz_profil.js kiminCiz): seçim dolgu + işaretle görünür, yalnız renkle değil */
 .kimin{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}

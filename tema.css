@@ -36,6 +36,9 @@ a{color:var(--ok);font-weight:600}
 h1,h2,h3{font-family:var(--hf);font-weight:700;line-height:1.2}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+/* "Sonuca dön" (Ansiklopedi, Yöntem; js/sonuca_don.js): görünürken üst boşluğu o taşır */
+.sdon{max-width:720px;box-sizing:border-box;margin:0 auto;display:flex;align-items:center;min-height:44px;padding:calc(8px + var(--ust)) 16px 0;color:var(--ok);font-size:15px;font-weight:600;text-decoration:none}
+.sdon[hidden]{display:none}.sdon:not([hidden])+.top{padding-top:0}.sdon:focus-visible{outline:3px solid var(--ok);outline-offset:-3px}
 /* Yüzen alt menü (16.10.2026, kullanıcı isteği: "yüzen bir şey olsa daha güzel olur"): ekranın kenarlarından 12 px, altından 10 px (+ çentik payı) içeride,
    yuvarlak köşeli ve gölgeli bir hap; geniş ekranda en fazla 440 px, ortada. Sayfanın alt boşluğu (body padding-bottom) ve Yukarı çık düğmesi (js/yukari.js) buna göre. */
 .tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;max-width:440px;margin:0 auto;display:flex;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 3px rgba(17,19,20,.08),0 8px 24px rgba(17,19,20,.12);overflow:hidden}

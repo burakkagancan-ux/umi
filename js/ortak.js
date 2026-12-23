@@ -71,7 +71,10 @@ export function ozelAra(metin,ad){
    biçimle aynıysa (harf duyarsız) o kaydın bütün dillerdeki biçimleri aranır (etiketin dili arayüzün dilinden farklı olabilir) ve ad
    seçili dilde gösterilir; sözlükte yoksa yazıldığı gibi. Kayıt yine kullanıcının yazdığı addır, göç gerekmez. */
 export var OZEL_SOZLUK={};
-export function ozelSozlukKur(j){OZEL_SOZLUK={};((j&&j.k)||[]).forEach(function(k){Object.keys(k.ad).forEach(function(d){k.ad[d].forEach(function(f){OZEL_SOZLUK[ozelNorm(f)]=k})})})}
+/* Sözlük yüklenemedi (ozelSozlukKur(null)): ad yalnız yazıldığı gibi aranır, "bulunamadı" denemez (js/profil_kart.js) */
+var OZEL_YOK=false;
+export function ozelSozlukYok(){return OZEL_YOK}
+export function ozelSozlukKur(j){OZEL_YOK=!j;OZEL_SOZLUK={};((j&&j.k)||[]).forEach(function(k){Object.keys(k.ad).forEach(function(d){k.ad[d].forEach(function(f){OZEL_SOZLUK[ozelNorm(f)]=k})})})}
 export function ozelKayit(ad){return OZEL_SOZLUK[ozelNorm(ad)]||null}
 export function ozelGoster(ad,dil){var k=ozelKayit(ad);return k&&k.ad[dil]?k.ad[dil][0]:ad}
 export function ozelAyni(a,b){var x=ozelKayit(a),y=ozelKayit(b);return x||y?x===y:ozelNorm(a)===ozelNorm(b)}

@@ -113,9 +113,14 @@ module.exports=async({br,B,opt,ok,server})=>{
     await p.waitForSelector('#sonuc .rozetkut',{timeout:5000}).catch(()=>{});
     ok(/Yeni rozet/.test(await p.textContent('#sonuc .rozetkut').catch(()=>''))&&/Gözlemci/.test(await p.textContent('#sonuc .rozetkut').catch(()=>'')),'ilk barkod: "Gözlemci" kutlama kartı');
     ok(!(await p.$('#rozetsimge')),'Etiket Oku üstünde rozet simgesi yok (16.10.2026, kullanıcı kararı)');
+    // Bulunamayan barkod: iki kaynak da yanıt verip "yok" der. Kesilen sorgu (bu testlerin varsayılanı) 22.12.2026'dan beri "Şu an aranamadı"
+    // kartıdır (test/arayuz/18_aranamadi.js); "yok" kartı yalnız gerçek "bulunamadı" yanıtıyla çıkar
+    const yokYanit=r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"bulundu":false}'});
+    await p.route(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
     await p.click('#barkodb');await p.waitForSelector('#sheet:not([hidden]) .belle input');
     await p.fill('#sheet .belle input',yok);await p.click('#sheet .belle button');
     await p.waitForFunction(()=>/henüz veritabanında yok/.test((document.querySelector('#sonuc .bkaynak')||{}).textContent||''),null,{timeout:15000});
+    await p.unroute(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
     ok(await p.evaluate(()=>document.getElementById('metin').value==='')&&await p.isVisible('#sonuc .bkaynak button'),'bulunamadı: kutu boş, "İçerik listesini fotoğrafla" düğmesi');
     ok(await p.evaluate(()=>{const s=document.querySelector('#profil .pbark select');return !!s&&s.value===''&&[...s.options].map(o=>o.value).join()===',evet,hayir'}),'Hassasiyetlerim: katkı tercihi, varsayılan "her seferinde sor"');
     // Bulunamayan ürünün etiketi okununca katkı önerisi; "Kaydet" yalnızca barkod, tür, dil ve içerik metnini gönderir
@@ -150,6 +155,7 @@ module.exports=async({br,B,opt,ok,server})=>{
     for(let i=0;i<20&&!besinG.length;i++)await p.waitForTimeout(100);
     const bg=besinG[0]||{};
     ok(besinG.length===1&&Object.keys(bg).sort().join()==='besin,kim,kod'&&bg.kod===yok&&bg.kim===gonderilen.kim&&bg.besin.birim==='g'&&bg.besin.b.yag===25.1&&bg.besin.b.tuz===0.1,'içerik kaydedilmişse tablo sormadan barkoda gider: '+JSON.stringify(besinG));
+    await p.waitForFunction(()=>/Besin tablosu barkodla/.test(document.getElementById('sonuc').textContent),null,{timeout:5000}).catch(()=>{});   // metin yanıttan sonra çizilir (INC-4)
     ok(/Besin tablosu barkodla/.test(await p.textContent('#sonuc'))&&urunN===1,'tablo gitti notu; içerik yeniden gönderilmez');
     await p.evaluate(()=>run());await p.waitForTimeout(300);
     ok(besinG.length===1,'aynı tablo yeniden gönderilmez');
@@ -162,6 +168,7 @@ module.exports=async({br,B,opt,ok,server})=>{
     ok(/başka kullanıcılar için kaydedelim/.test(await p.textContent('#sonuc'))&&!besinG.length&&urunN===1,'tablo eklenince soru yerinde, izinsiz gönderim yok');
     await p.click('#sonuc .bkaynak .row button:not(.alt)');
     for(let i=0;i<20&&(!besinG.length||urunN<2);i++)await p.waitForTimeout(100);
+    await p.waitForFunction(()=>/[İi]çerik ve besin tablosu/.test(document.getElementById('sonuc').textContent),null,{timeout:5000}).catch(()=>{});   // metin yanıttan sonra çizilir (INC-4)
     ok(urunN===2&&besinG.length===1&&/[İi]çerik ve besin tablosu/.test(await p.textContent('#sonuc')),'"Kaydet": içerik ve tablo birlikte gider');
     await p.unroute(ocrYol);await p.unroute(/workers\.dev\/besin$/);
     await p.evaluate(()=>fotoTemizle());

@@ -331,6 +331,11 @@ reddeder("bir dilde eksik alan (alan kümesi kaynak dille aynı değil)", kaynak
 reddeder("alan başlığından önce metin", kaynak.replace("\n## tr\n", "\n## tr\nbaşıboş satır\n", 1), "alan başlığından önce")
 reddeder("ayraç yok", kaynak.replace("\n---\n", "\n", 1), "ayraç")
 
+# --- Uygulamadaki bağlantılar (Profilim, Umi Premium) mağaza belgesindekiyle aynı adres (denetim IOS-02) ---
+ortak = open(os.path.join("js", "arayuz_ortak.js"), encoding="utf-8").read()
+bak("js/arayuz_ortak.js UMI_SAYFA adresleri mağazadakiyle aynı",
+    'gizlilik:"%s"' % GIZLILIK in ortak and 'destek:"%s"' % DESTEK in ortak)
+
 # --- Ad aracı: belgeden yalnız adı okur, aynı ayrıştırıcıyla; çakışma tanıma ---
 r = kos(os.path.join("uygulama", "arac", "appstore_ad.py"), "--kuru")
 kuru = json.loads(r.stdout[:r.stdout.rindex("}") + 1]) if r.returncode == 0 and "}" in r.stdout else None

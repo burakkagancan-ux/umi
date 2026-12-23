@@ -241,7 +241,14 @@ export function analyze(text,idx){
   });
   // Sıralı olumsuzluk: "alkol ve domuz içermez", "koruyucu, renklendirici içermez" -> öndeki maddeler de olumsuz.
   // Virgülle bağlı zincir yalnızca içerik listesi dışında ve en çok 4 maddeyse (noktası okunmamış liste sonu yanlışlıkla olumsuz sayılmasın).
-  var byPos=kept.slice().sort(function(x,y){return x.a-y.a}),inList=function(a){for(var q=a-1;q>=0&&tok[q]!==SENT;q--)if(tok[q]===":"||tok[q]==="icindekiler"||tok[q]==="bilesenler"||tok[q]==="ingredients")return true;return false};
+  var byPos=kept.slice().sort(function(x,y){return x.a-y.a});
+  // Adı ve kodu birlikte yazılan madde ("Titanyum dioksit (E171) içermez", "free from titanium dioxide (E171)"): olumsuzluk ikisine de geçer. Yalnız ayraç içi aynı maddeyse
+  byPos.forEach(function(m,i){
+    var nx=byPos[i+1];if(!nx||tok[m.b]!=="("||nx.a!==m.b+1||tok[nx.b]!==")"||!nx.ids.some(function(id){return m.ids.indexOf(id)>-1}))return;
+    var s1=tok[nx.b+1]||"",s2=tok[nx.b+2]||"";
+    if(m.neg||negs[s1]||negs[s1+" "+s2])m.neg=nx.neg=true;
+  });
+  var inList=function(a){for(var q=a-1;q>=0&&tok[q]!==SENT;q--)if(tok[q]===":"||tok[q]==="icindekiler"||tok[q]==="bilesenler"||tok[q]==="ingredients")return true;return false};
   for(var k=byPos.length-2;k>=0;k--){
     var m=byPos[k],nx=byPos[k+1];
     if(m.neg||!nx.neg||nx.a<m.b)continue;
@@ -280,7 +287,7 @@ export function analyze(text,idx){
 export function itAd(it){return it.isB?veriS(it.name,"b."+it.id+".ad"):veriS(it.primary_name,"e."+it.id+".ad",{en:it.name_en})}
 export function summarize(res,idx){
   var bm=idx.bmeta,upfE=bm.upf_e_categories||{};
-  var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],
+  var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],ban:[],
     life:{caffeine:[],alcohol:[],alcoholTrace:[],raw:[],honey:[],sweet:[],hyper:[],phe:[],pet:[]},
     sodium:{salt:[],hidden:[],saltOrd:null}};
   var LF=o.life;
@@ -292,6 +299,10 @@ export function summarize(res,idx){
       var it=idx.byId[id],bn=itAd(it),name=it.isB?bn:(it.id+" "+bn),fl=it.flags||[];
       if(r.neg){push(o.claims,t("gida.ozet.icermez",{ad:bn}));return}
       if(!it.isB&&it.reason&&/kanserojen/.test(it.reason)&&!/Grup 3/.test(it.reason))push(o.cancer,{name:name,may:r.may});   // maddenin kendisi IARC 1/2A/2B; benzoatların benzen notu (koşula bağlı) sayılmaz
+      if(!it.isB){   // Özet'in "Başka ülkede yasak" satırı (RF-05): AB ya da ABD bayrağı; aynı katkı iki adla yazılsa da bir kez; ad belirsizse ("paraben" altı koda gider) yalnız olasıların hepsi yasaksa
+        var bf=fl.filter(function(f){return f==="banned_eu"||f==="fda_banned"});
+        if(bf.length&&r.ids.every(function(x){return (idx.byId[x].flags||[]).some(function(f){return f==="banned_eu"||f==="fda_banned"})})&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf});
+      }
       if(it.isB){
         if(r.aroma){
           fl.forEach(function(f){if(f.indexOf("allergen_")===0)al(f,"may",name+" (aroma)")});

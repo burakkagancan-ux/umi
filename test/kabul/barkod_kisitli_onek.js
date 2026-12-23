@@ -55,7 +55,8 @@ const png=()=>Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 const json=(q,o)=>q.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});
 
 // Sayfayı açar; Worker'ı taklit eder ve ürün/katkı isteklerini sayar. r.yasak: kısıtlı barkodda hiç gitmemesi gereken
-// istekler ("GET /urun/…" vb.); r.ocr: okuma isteği sayısı. Ürün sorgusu kesilir (veritabanında yok), OCR METIN'i verir.
+// istekler ("GET /urun/…" vb.); r.ocr: okuma isteği sayısı. Ürün sorgusu Worker'ın gerçek "bulunamadı" yanıtını alır
+// (GET /urun, /off → 200 {bulundu:false}; kesilen sorgu "aranamadı"dır), OCR METIN'i verir.
 async function sayfa(ctx,adres,eksik){
   const r=await ac(ctx,adres);
   r.yasak=[];r.ocr=0;
@@ -64,6 +65,7 @@ async function sayfa(ctx,adres,eksik){
     if(m==='POST'&&/"image"/.test(g)){r.ocr++;return json(q,{text:METIN})}
     if((m==='GET'&&/^\/(off|urun)\//.test(yol))||(m==='POST'&&/^\/(urun|besin|aranan)\/?$/.test(yol)))r.yasak.push(m+' '+yol);
     if(m==='POST'&&/^\/(urun|besin|aranan)\/?$/.test(yol))return json(q,{ok:true});
+    if(m==='GET'&&/^\/(off|urun)\//.test(yol))return json(q,{bulundu:false});
     if(m==='GET'&&/^\/topluluk/.test(yol)&&eksik)return json(q,{eksik});
     return q.abort();
   });

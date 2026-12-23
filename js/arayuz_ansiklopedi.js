@@ -18,7 +18,7 @@ function notr(r){return r.risk_level==="green"&&!(r.production&&r.production.cla
 function rico(r){return RICON[notr(r)?"notr":r.risk_level]}
 var PWICON='<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.5v7" style="stroke:var(--card)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.5" style="fill:var(--card)"/>';   // koyu temada da okunur: işaret kart renginde
 function tarih(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?dilTarih(Date.UTC(+m[1],m[2]-1,+m[3],12),"gun"):""}
-function prof(){return depoJson("profil",null)}
+function prof(){return (oturumJson("prof_bekler")||{}).p||depoJson("profil",null)}   // cihaza yazılamayan seçimler (js/arayuz_profil.js) önce
 function marks(){return depoDizi("yerimleri")}
 function setMarks(a){depoYaz("yerimleri",a)}
 function link(r){return "ansiklopedi.html?m="+encodeURIComponent(r.slug)}

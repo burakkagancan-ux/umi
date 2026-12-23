@@ -7,6 +7,7 @@ export var BARKOD_AYAR={
   acik:true,
   offDosya:"data/barkod_off.json",
   zamanAsimi:3500,         // Worker sorguları (ms); aşılırsa sıradaki adıma geçilir
+  gonderAsimi:15000,       // katkı gönderimi (POST /urun, /besin; ms): aşılırsa kullanıcıya "gönderilemedi" denir, bu yüzden aramadan uzun (seçildi, doğrulanmadı)
   offErken:400,            // gömülü veri bu sürede gelmezse canlı OFF beklemeden sorulur (CI'da gömülü veri geç inince /off 1,9 sn geç çıkıyordu)
   offBekle:1500,           // aramada gömülü OFF verisi en çok bu kadar beklenir, sonra canlı OFF sorulur (C-21 bozma turu B1: askıda kalan
                            // indirme bütün aramaları kilitliyordu)
@@ -104,7 +105,7 @@ export function barkodIcerikli(r,sira){return !!(r&&barkodMetin(r.metin,sira))}
 export function barkodSec(s,sira){
   var u=s.urun,d=u&&u.dogrulandi?u:null,dd=u&&!u.dogrulandi?u:null;
   var aday=[d,s.off,s.offCanli,dd].filter(Boolean);
-  for(var i=0;i<aday.length;i++)if(barkodIcerikli(aday[i],sira))return barkodKatEkle(barkodBesinEkle(aday[i],s),s);
+  for(var i=0;i<aday.length;i++)if(barkodIcerikli(aday[i],sira))return barkodAdEkle(barkodKatEkle(barkodBesinEkle(aday[i],s),s),s);
   for(i=0;i<aday.length;i++)if(aday[i].ad){var o=barkodBesinEkle(aday[i],s);if(o===aday[i]){o={};for(var k in aday[i])o[k]=aday[i][k]}o.icerikYok=true;return barkodKatEkle(o,s)}
   return null;
 }
@@ -114,6 +115,16 @@ export function barkodKatEkle(r,s){
   var b=[s.off,s.offCanli].filter(function(x){return x&&x.kat&&x.kat.length})[0];
   if(!b)return r;
   var o={};for(var k in r)o[k]=r[k];o.kat=b.kat;return o;
+}
+/* Ürün adı (INC-13): seçilen kaynak ad taşımıyorsa (topluluk kaydı yalnız içerik taşır) aynı barkodun OFF adı ve markası; sırayla gömülü OFF →
+   canlı OFF → kendi kaydımız. Adı olan kayda dokunulmaz. Kopya döner. */
+export function barkodAdEkle(r,s){
+  if(!r||r.ad)return r;
+  var b=[s.off,s.offCanli,s.urun].filter(function(x){return x&&x.ad})[0];
+  if(!b)return r;
+  var o={};for(var k in r)o[k]=r[k];o.ad=b.ad;o.marka=b.marka||r.marka||"";
+  if(b.kaynak==="off")o.adOff=b.db||"food";   // kaynak kartı adın Open Food Facts'ten geldiğini yazar (ODbL atfı)
+  return o;
 }
 /* Besin değerleri (A-02) Open Food Facts'ten ya da kullanıcıların barkoda bağladığı etiket tablosundan (Worker /urun yanıtında besin,
    besinKaynak "topluluk") gelir. Seçilen kaynakta yoksa sırayla: OFF (uygulamadaki veri → canlı sorgu) → topluluk.

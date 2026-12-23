@@ -118,7 +118,7 @@ async function tamam(br,B,opt,ok,dil){
   }finally{await ctx.close()}
 }
 
-// 6) Yeni cihaz değil: tarama yapılmış cihaz (örnek metin, sonra yeniden yükleme) ve Profilim'de seçim yapılmış cihaz
+// 6) Yeni cihaz değil: tarama yapılmış cihaz (örnek metin, sonra sayfayı yenileme) ve Profilim'de seçim yapılmış cihaz
 async function eskiCihaz(br,B,opt,ok,dil){
   const et='6 '+dil;
   {
@@ -127,7 +127,8 @@ async function eskiCihaz(br,B,opt,ok,dil){
       ok(await gorunur(baslik(p,d),6000),et+': ön koşul: temiz cihazda kart yok');
       await p.getByRole('button',{name:d.ornek}).click();
       ok(await gorunur(p.getByRole('button',{name:d.paylas}),8000),et+': ön koşul: örnek metin sonuç vermedi');
-      await p.goto(B+'ocr.html');await p.waitForLoadState('networkidle');
+      // Gerçek yenileme: aynı sekmede adrese yeniden gitmek son sonucu geri getirir, "Son Okutulanlar" yenilemede görünür
+      await p.reload();await p.waitForLoadState('networkidle');
       ok(await gorunur(p.getByText(d.son,{exact:true}),5000),et+': ön koşul: yeniden yüklemede "'+d.son+'" görünmüyor');
       ok(!await gorunur(baslik(p,d),1500),et+': tarama yapılmış cihazda kart görünüyor');
       ok(errs.length===0,et+': tarama: sayfa hatası: '+errs.join(' | '));

@@ -1,5 +1,6 @@
 // Çok dil denetimi. Çalıştır: node test/ceviri.js
 // 1) i18n/diller.json'daki her dilin dosyası var; tr ve en tr.json'daki her anahtarı içeriyor (diğer diller kapsama raporu); yer tutucular ({n}, {ad}) her dilde aynı.
+// 1b) İngilizcede {n} içeren metin tekilde de doğru (çoğul nesnesi); 1c) sayfa.vaat yayın kapısındaki reklam/hesap alanlarıyla çelişmiyor.
 // 2) Kodda (js/*.js, sayfalar) kullanılan her anahtar tanımlı; tr.json'da kullanılmayan anahtar yok.
 // 3) Arayüz dosyalarında anahtara taşınmamış Türkçe metin kalmadı (ğüşıöç taraması; bilinçli istisnalar aşağıda, gerekçesiyle).
 // 4) Sayfalardaki (ocr.html, ansiklopedi.html, index.html, yontem.html) data-i18n metinleri tr.json ile aynı (sayfa ilk açılışta Türkçe görünür, dil dosyası gelince aynı metin yazılır).
@@ -63,6 +64,32 @@ const VD=path.join(I,'veri');if(fs.existsSync(VD))for(const f of fs.readdirSync(
     const p=k.split('.'),on=['e.bayrak','k.bayrak','k.bayrak_neden','k.liste','t.grup','t.bant','t.grup_etiket'].find(x=>k.startsWith(x+'.'))||p[0],id=k.slice(on.length+1).split('.')[0];
     ok(varMi[on]&&varMi[on].has(id),'i18n/veri/'+f+': kayıt yok: '+k);
   }
+}
+// 1b) İngilizcede sayıya göre biçim (cok-dil-6, 22.12.2026): {n} içeren düz metinde çoğul ad, çoğul eylem ya da "(s)" varsa n=1'de cümle bozulur
+// ("1 older entries were…"); metin {"one":…,"other":…} olmalı. İstisna yalnız n'in 1 olamadığı yerde, nedeniyle.
+{
+  const en=oku(path.join(I,'en.json')),COGUL_ISTISNA={
+    'aile.hata.dolu':'sabit üst sınır (js/premium.js)','aile.not':'sabit üst sınır (js/premium.js)','prem.oz.aile':'sabit üst sınır (js/premium.js)',
+    'prem.doldu_gecmis':'sabit günlük hak (PREMIUM_AYAR.gunlukHak)','prem.doldu_kars':'sabit günlük hak (PREMIUM_AYAR.gunlukHak)',
+    'kars.gizlilik':'sabit geçmiş boyutu (KARS_AYAR.gecmisBoyut)','kayit.form.sinir':'sabit kayıt sınırı (KAYIT_AYAR.enFazla)','son.not':'sabit liste boyu (SON_EN_FAZLA)',
+    'profil.ozel.cok':'sabit üst sınır','kacin.cok':'sabit üst sınır',
+    'barkod.tesekkur_ay':'n=1 için ayrı anahtar (barkod.tesekkur_ay_ilk)','pay.olgu.seker_tur':'yalnız n>1 (js/paylas.js payFromFood; tek kaynakta pay.olgu.seker)',
+    'gida.yuklendi':'yüklenen listenin boyu','koz.yuklendi':'yüklenen listenin boyu','tem.yuklendi':'yüklenen listenin boyu',
+    'rozet.okur.acik_hepsi':'ansiklopedinin bütün sayfa sayısı','kars.secildi':'"1/2 products": payda 2'};
+  const EYLEM=/\{n\}[^.:;]*(?<!\byou )\b(were|are|need|have)\b/i;
+  // {n} ardında (araya en çok üç sözcük) -s ile biten ad ("of" ile başlayan "1 of your products" doğru), aynı cümlede çoğul eylem, ya da "(s)"
+  const cogulMu=s=>/\{n\}(?:\/\d)?(?! of\b)(?: [a-z]+){0,3} (?:(?!this\b|his\b|its\b|is\b|was\b|has\b)[a-z]+[^su\W]s|people|children)\b/i.test(s)||EYLEM.test(s)||/\{n\}[^.]*\w\((s|es|ies)\)/.test(s);
+  ok(cogulMu('{n} older entries were not imported')&&cogulMu('{n} seats left')&&cogulMu('{n} statement(s) need caution')&&cogulMu('{n} of {toplam} items need caution')&&!cogulMu('{n} of your saved products')&&!cogulMu('{n} selected')&&!cogulMu('{n} mg/kg body weight')&&!cogulMu('{n} this month'),'çoğul denetiminin kendisi');
+  for(const k of Object.keys(en)){
+    if(typeof en[k]==='string'){const c=cogulMu(en[k]);ok(!c||COGUL_ISTISNA[k],'en.json: n=1\'de bozuk olabilecek düz metin, {"one","other"} yapın: '+k+' ("'+en[k]+'")');ok(c||!COGUL_ISTISNA[k],'gereksiz çoğul istisnası: '+k)}
+    else ok(!('one' in en[k])||!/\{n\}/.test(en[k].one)||!EYLEM.test(en[k].one),'en.json: tekil biçim çoğul yazılmış: '+k+' ("'+en[k].one+'")');
+  }
+  for(const k of Object.keys(COGUL_ISTISNA))ok(k in en,'çoğul istisnasındaki anahtar yok: '+k);
+}
+// 1c) İlk ekrandaki vaat (sayfa.vaat, RF-04): "Reklam yok, hesap gerekmez" yalnız yayın kapısında reklam ve hesap kapalıyken doğru
+{
+  const oz=oku(path.join(R,'uygulama','yayin_kapisi.json')).ozellikler;
+  for(const k of ['reklam','hesap','kisisel_hesap'])ok(oz[k]===false,'uygulama/yayin_kapisi.json '+k+' artık kapalı değil: sayfa.vaat metni ("'+tr['sayfa.vaat']+'") yanlış oluyor, bütün dillerde değiştirin');
 }
 // JS kaynağını parçalara ayırır: dizgeler (tırnaklı), düzenli ifadeler ve yorumlar ayrılır (kaba ama bu kod tabanının yazımı için yeterli)
 function parcala(src){

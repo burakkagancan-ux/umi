@@ -1,5 +1,5 @@
 /* Temizlik ürünleri: H/EUH/P ifadeleri, deterjan içerik grupları, INCI maddeleri, özet. Saf mantık; testler de yükler. */
-import {veriS} from "./ceviri.js";
+import {t, veriS} from "./ceviri.js";
 import {isProse, kMatch} from "./kozmetik.js";
 import {lev, low, norm} from "./ortak.js";
 /* ---------- Temizlik ürünleri ---------- */
@@ -231,6 +231,11 @@ export function summarizeT(A){
   A.subs.forEach(function(x){if(x.s.kind==="koruyucu")push(o.pres,x.s.inci[0])});
   return o;
 }
+/* Madde notunun ekrandaki adı (sonuç, karşılaştırma, paylaşım kartı ortak; cok-dil-2, cok-dil-4): "Enzim: …" yalnız enzim grubunda; başka çok adlı
+   grupta (amonyak) adlar eğik çizgiyle: hangisinin yazdığı değil, grubun adları */
+export function tMaddeAd(s){return s.kind==="enzim"?t("tem.enzim_l",{l:s.inci.join(", ").toLowerCase()}):s.inci.join(" / ")}
+/* INCI adları, bulunan madde notlarının grubundaki adlar çıkarılmış: aynı madde listede iki kez yazılmasın */
+export function tInciEk(A){var g={};A.subs.forEach(function(x){x.s.inci.forEach(function(n){g[n]=1})});return A.inci.filter(function(x){return !g[x.name]})}
 /* Metin temizlik ürünü etiketine benziyor mu? */
 export function looksCleaning(text){
   var N=" "+tPrep(text)+" ",n=0;

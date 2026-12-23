@@ -12,7 +12,7 @@
 // foto_sentetik.json'daki gerçek Google Vision yanıtı ({text, boyut, kutu}) döner; isteğin kutu:true taşıdığı da
 // denetlenir. Sayaç (/olcum) istekleri kapalı kalır. Durumlar ayrı bağlamlarda paralel koşar.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,yerlesince}=require('./_ortak.js');
 
 const VERI=JSON.parse(fs.readFileSync(path.join(__dirname,'..','veri','foto_sentetik.json'),'utf8')).etiketler;
 const kayit=ad=>{const r=VERI.find(k=>k.ad===ad);if(!r)throw new Error('foto_sentetik.json: '+ad+' yok');return r};
@@ -146,7 +146,10 @@ async function d1(br,B,opt,ok){
     //    üst köşesi içeri sürüklenir (bırakınca yeniden okunur)
     await yukle(p,d,r.vision.boyut);
     const img=p.getByRole('img',{name:'Seçilen fotoğraf'});
-    const bb=await gorunur(img,3000)?await img.boundingBox():null;
+    // Okuma bitince sayfa sonuca kayabilir (fotoğraf görünür alanın üstünde kalır): fare sürüklemesinden önce fotoğraf görünür
+    // alana getirilir ve yeri yerleşene dek okunur
+    let bb=null;
+    if(await gorunur(img,3000)){await img.scrollIntoViewIfNeeded();bb=JSON.parse(await yerlesince(async()=>JSON.stringify(await img.boundingBox()),5000,400))}
     if(bb){
       const once=istekler.length;
       await p.mouse.move(bb.x+3,bb.y+3);await p.mouse.down();

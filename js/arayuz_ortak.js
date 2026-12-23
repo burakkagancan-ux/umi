@@ -10,6 +10,9 @@ function $(i){return document.getElementById(i)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 /* Sonuç ekranından ve Profilim'den yöntem sayfasına bağlantı (E-01) */
 function yontemBag(cls,anahtar){var a=el("a",cls||"yontem-bag",t(anahtar||"yontem.bag"));a.href="yontem.html";return a}
+/* Mağaza belgesindekiyle aynı adresler (test/magaza_metinleri.py denetler) */
+var UMI_SAYFA={gizlilik:"https://littlehazelnut.com/umi/gizlilik/",destek:"https://littlehazelnut.com/umi/destek/"};
+function disBag(cls,anahtar,adres){var a=el("a",cls,t(anahtar));a.href=adres;a.target="_blank";a.rel="noopener";return a}
 /* Özet kartının satırı (gıda, kozmetik, temizlik; 17.10.2026): üstte ad, altında değer (telefonda dar iki sütun 4-5 satıra kırılıyordu). Değerin düzeyi
    (r/o uyarı, y dikkat) adın önünde sonuç kartlarındaki renk + şekil simgesiyle; ekran okuyucuya düzeyin adı metin olarak. Değer metni yazı renginde, kalın. */
 function ozetSatir(d,label,val,cls){
@@ -28,18 +31,25 @@ var STMSG={gida:"",koz:"",tem:""};
 var ST_BILGI={};
 /* Bilgi yazısı ("listeler yüklendi") yalnız durum satırında yükleniyor yazısı, başka bir bilgi ya da hiçbir şey varken yazılır: liste yavaş
    telefonda okumadan sonra gelirse okuma mesajını ("doğrulanamadı; kontrol edin", tavan, hata) silmesin (17.12.2026; test/arayuz/11 Y8). */
-function setSt(mode,msg,bilgi){
+/* nazik=true: görünür, ama okuma mesajını silmez (listeler yüklenemedi) */
+function setSt(mode,msg,bilgi,nazik){
   STMSG[mode]=msg;if(bilgi)ST_BILGI[msg]=1;
   if((typeof MODE==="undefined"||!MODE?"gida":MODE)!==mode)return;
   var su=ST.textContent;
-  if(!bilgi||!su||ST_BILGI[su]||su===t(mode+".yukleniyor")||su===t("kars.yukleniyor_"+mode))ST.textContent=msg;   // karşılaştırmanın bekleme yazısı da
+  if((!bilgi&&!nazik)||!su||ST_BILGI[su]||su===t(mode+".yukleniyor")||su===t(mode+".yuklenemedi_st")||su===t("kars.yukleniyor_"+mode))ST.textContent=msg;   // karşılaştırmanın bekleme yazısı da
 }
 new MutationObserver(function(){ST.classList.toggle("bilgi",!!ST_BILGI[ST.textContent])}).observe(ST,{childList:true,characterData:true,subtree:true});
 window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l});};
 
 /* ---------- Veri yükleme ---------- */
 var PATHS=["data/e_kodlari.json","e_kodlari.json"];
-var COMBO=null;getJson("data/eslesmeler.json").then(function(j){COMBO=j.rules}).catch(function(){COMBO=null});
+/* Sonuçtan sonra inen eşleşme/marka listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
+function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
+// Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
+// Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
+var COMBO=null,COMBO_YOK=false;
+function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO)COMBO_YOK=true})}
+comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJson("data/ulke.json").then(function(j){
   ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
@@ -49,21 +59,98 @@ function ulkeBekle(){return Promise.race([ULKE_HAZIR,new Promise(function(r){set
 function ulkeK(){return ulkeKatman(ULKE_VERI,ulke())}
 function ulkeOz(ad){return ulkeOzellik(ulkeK(),ad)}
 function getJson(p){return fetch(p,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(t("ortak.dosya_yok",{p:p}));return r.json()})}
-function loadDb(i){
-  if(i>=PATHS.length){var msg=t("gida.liste_yok");setSt("gida",msg);$("sonuc").textContent=msg;return}
-  getJson(PATHS[i]).then(function(j){
-    DB=j;FLAGS=(j.meta&&j.meta.flags)||{};
-    return Promise.all([getJson("data/bilesenler.json").then(function(b){BDB=b},function(){BDB=null}),
-      getJson("data/alerjen_sozluk.json").then(ozelSozlukKur,function(){}),ulkeBekle()]);   // sözlük yoksa elle eklenen ad yalnızca yazıldığı gibi aranır
-  }).then(function(){
-    IDX=buildIndex(DB,BDB);
-    setSt("gida",BDB?t("gida.yuklendi",{n:DB.ingredients.length,b:BDB.items.length}):t("gida.yuklendi_bilesensiz",{n:DB.ingredients.length}),true);
+/* Geçici ağ hatasında birkaç kez yeniden dener (bekleme ms; seçildi, doğrulanmadı). Hepsi düşerse son hatayla reddeder */
+var VERI_BEKLE=[300,1000,2200];
+function getJsonDene(p,i){
+  i=i||0;
+  return getJson(p).catch(function(e){
+    if(i>=VERI_BEKLE.length)throw e;
+    return new Promise(function(r){setTimeout(r,VERI_BEKLE[i])}).then(function(){return getJsonDene(p,i+1)});
+  });
+}
+/* Elle eklenen adların dil karşılıkları; bütün türler bekler. Reddetmez: alınamazsa "denetlenemedi" kartı (js/profil_kart.js) */
+var SOZLUK_P=null;
+function sozlukYukle(){
+  return SOZLUK_P||(SOZLUK_P=getJsonDene("data/alerjen_sozluk.json").then(ozelSozlukKur,function(){SOZLUK_P=null;ozelSozlukKur(null)}));
+}
+/* Gıda verisi (ONYUZ-01, belgeler/mimari/etiket_oku.md "Veri yüklenemeyince"): iki dosyadan biri eksikse dizin KURULMAZ (IDX null),
+   yoksa sütlü üründe "alerjen bulunamadı" deniyordu; BILESEN_YOK ile sonuç yerine veriEksik kartı. */
+var BILESEN_YOK=false,GLOAD=null;
+function loadDb(){
+  if(IDX||GLOAD)return;
+  BILESEN_YOK=false;setSt("gida",t("gida.yukleniyor"),false,true);
+  // Biçimi bozuk dosya da "yüklenemedi" sayılır
+  GLOAD=Promise.all([getJsonDene(PATHS[0]).catch(function(){return getJson(PATHS[1])}),getJsonDene("data/bilesenler.json"),sozlukYukle(),ulkeBekle()]).then(function(a){
+    IDX=buildIndex(a[0],a[1]);DB=a[0];BDB=a[1];FLAGS=(DB.meta&&DB.meta.flags)||{};
+  });
+  GLOAD.then(function(){
+    GLOAD=null;
+    setSt("gida",t("gida.yuklendi",{n:DB.ingredients.length,b:BDB.items.length}),true);
     buildProfile();
     // Liste gelmeden analiz istendiyse (metin kutusu doluyken açılış, Son Okutulanlar'dan erken dokunuş) "henüz yüklenmedi" yazısı takılı kalmasın
     if(MODE==="gida"&&$("metin").value.trim())run();
     if(typeof sonCiz==="function"&&!document.body.classList.contains("sonuclu"))sonCiz();   // eski kayıtların özeti artık hesaplanabilir
-  }).catch(function(){if(!DB)loadDb(i+1)});
+  },function(){
+    GLOAD=null;BILESEN_YOK=true;setSt("gida",t("gida.yuklenemedi_st"),false,true);buildProfile();
+    if(MODE==="gida"&&$("metin").value.trim())run();
+  });
 }
+/* Kullanıcının kendi eklediklerinden metinde BULUNANLAR (yalnız kırmızı/sarı kart; "bulunamadı" demez) */
+function kisiselBulunan(box,mod){
+  if(typeof PROF==="undefined")return;
+  var m=$("metin").value;[ozelKartVeri(m,PROF),kacinKartVeri(m,PROF,mod)].forEach(function(v){if(v&&(v.cls==="r"||v.cls==="y"))box.appendChild(kartEl(v))});
+}
+/* Denetim verisi yüklenemedi: sonuç yerine kart ve "Yeniden dene"; altında yalnız kesin bulunanlar, geçmiş kaydı yok */
+var VERI_EKSIK={gida:"gida.bilesen_yok",koz:"koz.yuklenemedi",tem:"tem.yuklenemedi"},VERI_ODAK=false;
+function veriEksik(mod){
+  if(MODE!==mod||!$("metin").value.trim())return;
+  var box=$("sonuc"),k=card("y",t(VERI_EKSIK[mod]),[]),g=el("div","row steylem"),b=el("button",null,t("ocr.tekrar"));
+  k.classList.add("verieksik");b.type="button";g.appendChild(b);k.appendChild(g);
+  // Aynı adlı ikinci düğme kalmasın: okumanın "Yeniden dene"si (js/arayuz_sayfa.js) kalkar
+  if(typeof durumEylemKaldir==="function"&&ST_EYLEM&&ST_EYLEM.k.textContent===t("ocr.tekrar"))durumEylemKaldir();
+  var yeni=!box.querySelector(".verieksik");
+  box.textContent="";box.appendChild(k);kisiselBulunan(box,mod);
+  if(mod==="gida")markaCiz(box);
+  b.onclick=function(){VERI_ODAK=true;veriTekrar()};
+  if(VERI_ODAK&&document.activeElement===document.body)b.focus();   // düğme kayboldu: odak yenisine; yazanınki alınmaz
+  VERI_ODAK=false;
+  // Küçük ekranda düğme alt menünün arkasında kalmasın (320x568: 562–606, menü 501). Metin kutusu kartın üstündedir: yazarken de görünür kalır
+  if(yeni&&typeof barkodKartGoster==="function")barkodKartGoster(k);
+}
+function veriTekrar(){
+  if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister
+  if(BRANDS_YOK)markaYukle();
+}
+/* Bakanlık marka listesi (ONYUZ-07): geç gelirse yalnız .markayer dolar (açık besin formu, rozet kartı bozulmasın); gelmezse "yapılamadı" */
+var BRANDS_YOK=false,MARKA_YUK=false;
+function markaYukle(){
+  if(BRANDS||MARKA_YUK)return;
+  MARKA_YUK=true;
+  getJsonDene("data/tagsis.json").then(buildBrands).then(function(b){BRANDS=b;BRANDS_YOK=false},function(){BRANDS_YOK=true}).then(function(){
+    MARKA_YUK=false;var y=$("sonuc").querySelector(".markayer");
+    if(y&&markaDoldur(y)&&y._m===$("metin").value&&!$("sonuc").querySelector(".ozet,.verieksik"))run();   // "eşleşme yok" yazısı kalkar
+  });
+}
+function markaCiz(box){
+  if(!ulkeOz("marka_listesi"))return;
+  var y=el("div","markayer");y._m=$("metin").value;box.appendChild(y);markaDoldur(y);
+}
+/* Liste yükleniyorsa boş. y._m: sonucun metni */
+function markaDoldur(y){
+  var br=BRANDS?findBrands(y._m,BRANDS):[];y.textContent="";
+  if(y._m===$("metin").value)LASTBR=br;   // geç gelen liste: ekrandaki sonucun marka eşleşmesi de güncellenir
+  if(br.length)y.appendChild(brandCard(br));
+  else if(BRANDS_YOK)y.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
+  return br.length;
+}
+/* Bağlantı geri geldi: alınamayan listeler kendiliğinden yeniden istenir */
+window.addEventListener("online",function(){
+  if(BRANDS_YOK)markaYukle();
+  if(BILESEN_YOK)loadDb();
+  if(COMBO_YOK)comboYukle();
+  if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();
+  if(ozelSozlukYok())sozlukYukle().then(function(){if(!ozelSozlukYok()&&(PROF.alOzel.length||PROF.kacinOzel.length)&&$("sonuc").querySelector(".resbar"))run()});
+});
 
 /* ---------- Alt sayfa ---------- */
 /* Alt sayfa: başlık, durum satırı ve içerik; kapatınca odak açan düğmeye döner.
@@ -77,7 +164,21 @@ function openSheet(title,how,body,ret,cls,kapaninca){
   if(how)sb.appendChild(el("div","how",how));sb.appendChild(body);
   SHEET_RET=ret||null;$("sheet").hidden=false;sheetArka(true);document.body.style.overflow="hidden";$("sheet-x").focus();
 }
-function closeSheet(){if($("sheet").hidden)return;sheetTemizle();$("sheet").hidden=true;sheetArka(false);document.body.style.overflow="";if(SHEET_RET)SHEET_RET.focus()}
+/* Kapanışta odak açan öğeye döner. Açan öğe sayfa açıkken yeniden çizildiyse (geç gelen barkod yanıtı besin kartını yeniler) ya da artık
+   görünmüyorsa odak kaybolmasın: aynı sınıflı, aynı adlı (aria-label ve yazı), görünür TEK eş öğeye; eşi yoksa ya da birden çoksa (hangisi
+   olduğu bilinemez) "Sonuç" başlığına, o görünmüyorsa sayfa başlığına verilir. Ad yalnız yazıdan okunsaydı bütün bilgi düğmeleri ("i") ve
+   yazısız simge düğmeleri birbirinin eşi sayılır, odak başka maddenin düğmesine giderdi. Başlığa verilirken sayfa kaydırılmaz (sekizinci
+   inceleme, 22.12.2026). */
+function sheetOdakDon(r){
+  var gor=function(x){return !!x&&x.isConnected&&x.getClientRects().length>0},ad=function(x){return (x.getAttribute("aria-label")||"")+"\n"+x.textContent};
+  if(!r)return;
+  if(gor(r)){r.focus();return}
+  var es=[].filter.call(document.getElementsByTagName(r.tagName),function(x){return x.className===r.className&&ad(x)===ad(r)&&gor(x)});
+  if(es.length===1){es[0].focus();return}
+  var h=[$("sonuch"),document.querySelector("h1")].filter(gor)[0];
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+}
+function closeSheet(){if($("sheet").hidden)return;sheetTemizle();$("sheet").hidden=true;sheetArka(false);document.body.style.overflow="";sheetOdakDon(SHEET_RET)}
 /* Alt sayfa açıkken arkadaki sayfa (aria-modal) erişilemez: ekran okuyucu ve klavye yalnızca alt sayfada gezer (21.10.2026; Son Okutulanlar
    listesi alt sayfanın arkasında kalıyordu) */
 function sheetArka(on){document.querySelectorAll("body>.w,body>nav.tabbar").forEach(function(x){x.inert=on;if(on)x.setAttribute("aria-hidden","true");else x.removeAttribute("aria-hidden")})}
@@ -102,7 +203,7 @@ function ortakOkunanDugme(){
    iletinin altında gösterilir (zenginleştirme 19.12.2026: temizlikte tanınmayan metinde eklenen alerjen sessizce kayboluyordu) */
 function ortakBosSonuc(box,msg,mod){
   box.textContent="";var kn=typeof aileKilitNot==="function"?aileKilitNot():null;if(kn)box.appendChild(kn);box.appendChild(el("p","bosmsg",msg));
-  if(mod&&typeof PROF!=="undefined"){var m=$("metin").value;[ozelKartVeri(m,PROF),kacinKartVeri(m,PROF,mod)].forEach(function(v){if(v&&(v.cls==="r"||v.cls==="y"))box.appendChild(kartEl(v))})}
+  if(mod)kisiselBulunan(box,mod);
   box.appendChild(ortakOkunanDugme());
 }
 /* "Metin yapıştır" (zenginleştirme 19.12.2026; rakip yorumlarında "internetten alırken ürünü okutamıyorum"): sonuç yokken Okunan Metin'i

@@ -1,8 +1,12 @@
 #!/bin/bash
 # Uygulamanın simülatörde uçtan uca öz-sınaması (C-03, C-04): bash uygulama/test/simulator_test.sh
-# Debug derlenir, iPhone simülatörüne kurulur, -yerelDeneme ile açılır; son ekran build/simulator_son.png. UmiViewController (yalnız Debug) ocr.html'de galeri girdisine yazılı bir etiket
-# verir; sayfa onu kendi akışıyla okur: köprü (YerelOku) → Apple Vision → içerik kutusu → analiz. Sonuç uygulamanın Documents/yerel_deneme.json dosyasından okunur.
-# Denetlenen: köprü bulundu, cihazda okundu ("telefonda" durum mesajı), metinde içerik var, analiz kartı çizildi.
+# Debug derlenir, iPhone simülatörüne kurulur, -yerelDeneme ile açılır; son ekran build/simulator_son.png. UmiViewController (yalnız Debug) önce
+# modelin ısınmasını bekler, sonra iki aşama sürer: (1) ocr.html'de galeri girdisine yazılı bir etiket verir; sayfa onu kendi akışıyla okur:
+# dosya girdisi → köprü (YerelOku) → Apple Vision → içerik kutusu → analiz. (2) İkinci etiketi köprünün yerel kaynak yolundan verir
+# (tarayıcının ve seçicinin döndüğü yanıt biçimi): önizleme dosyası web görünümünde açılır, okuma metinOku({kaynak}) ile telefonda biter.
+# Sonuç uygulamanın Documents/yerel_deneme.json dosyasından okunur.
+# Denetlenen: köprü bulundu, model sağlam ısındı, iki aşamada da cihazda okundu ("telefonda" durum mesajı), metinde içerik var, analiz
+# kartı çizildi, önizleme açıldı. Kamera ve sistem seçicisinin ekranı sınanmaz (simülatörde kamera yok).
 # Ağ taklidi yok: güven yüksek olduğu için Worker'a gidilmemesi beklenir (karma kural) ama burada ölçülmez (kabul testi ölçer).
 # CI'da değil (simülatör ister). Simülatörü açık bırakmaz.
 set -euo pipefail
@@ -37,7 +41,15 @@ node -e '
 const j=JSON.parse(process.argv[1]);let h=0;const ok=(c,m)=>{if(c)console.log("ok  ",m);else{h++;console.log("HATA",m)}};
 ok(j.ok,"akış tamamlandı"+(j.hata?": "+j.hata:""));
 ok(j.kopru===true,"uygulamada köprü (YerelOku) bulundu");
-ok(/telefonda|on your phone/i.test(j.durum||""),"cihazda okundu (durum: "+j.durum+")");
-ok(/fındık/i.test(j.metin||"")&&/buğday/i.test(j.metin||""),"Türkçe metin okundu: "+(j.metin||"").replace(/\n/g," | "));
-ok(j.kart>0,"analiz kartı çizildi: "+j.kart);
-console.log(h?"\n"+h+" HATA":"\ntüm testler geçti (fotoğraftan sonuca "+j.okuma_ms+" ms, açılıştan "+j.ms+" ms; simülatör, iPhone değil)");process.exit(h?1:0)' "$satir"
+const i=j.isinma||{};
+ok(i.saglam===true&&i.bulunan===i.beklenen,"model ısındı ve kendini sınadı: sağlam, "+i.bulunan+"/"+i.beklenen+" satır, "+i.ms+" ms (açılıştan "+j.isinma_bekleme+" ms sonra hazır)");
+ok(/telefonda|on your phone/i.test(j.durum||""),"1. aşama (dosya girdisi) cihazda okundu (durum: "+j.durum+")");
+ok(/fındık/i.test(j.metin||"")&&/buğday/i.test(j.metin||""),"1. aşama Türkçe metin okundu: "+(j.metin||"").replace(/\n/g," | "));
+ok(j.kart>0,"1. aşama analiz kartı çizildi: "+j.kart);
+const k=j.kaynak||{};
+ok(/\.jpg$/.test(k.yol||"")&&Array.isArray(k.boyut)&&k.boyut[0]>0,"2. aşama: köprü yerel kaynak yanıtı verdi (önizleme "+k.yol+", "+(k.boyut||[]).join("x")+", hazırlık "+k.sure+" ms)");
+const ko=j.kaynak_oku||{};
+ok(/telefonda|on your phone/i.test(j.durum2||""),"2. aşama (yerel kaynak) cihazda okundu (durum: "+j.durum2+"; köprüde okuma "+(ko.hata?"hata "+ko.hata:ko.sure+" ms, "+ko.gecis+"/"+ko.plan+" geçiş, güven "+ko.guven)+")");
+ok(/susam/i.test(j.metin2||"")&&/çavdar/i.test(j.metin2||""),"2. aşama Türkçe metin okundu: "+(j.metin2||"").replace(/\n/g," | "));
+ok(j.onizleme===true&&(j.onizleme_boyut||[])[0]>0,"2. aşama: önizleme dosyası web görünümünde açıldı ("+(j.onizleme_boyut||[]).join("x")+")");
+console.log(h?"\n"+h+" HATA":"\ntüm testler geçti (fotoğraftan sonuca: dosya girdisi "+j.okuma_ms+" ms, yerel kaynak "+j.okuma2_ms+" ms; simülatör, iPhone değil)");process.exit(h?1:0)' "$satir"

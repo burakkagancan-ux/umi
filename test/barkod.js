@@ -33,7 +33,7 @@ ok(o&&o.kod==='0036000291452'&&o.tur==='gida'&&o.t===1700000000000&&o.metin.en==
 ok(B.barkodOffBul(V,'8690504025207').tur==='koz','kozmetik kaydı');
 ok(B.barkodOffBul(V,'4006381333931')===null&&B.barkodOffBul(null,'4006381333931')===null,'yoksa null');
 // 4) Kaynak sırası: doğrulanmış kendi kaydımız > OFF (uygulamada) > OFF canlı > doğrulanmamış kendi kaydımız; içerik yoksa yalnızca ad
-const urunD={kaynak:'urun',dogrulandi:true,metin:{tr:'a, b'}},urunU={kaynak:'urun',dogrulandi:false,metin:{tr:'u, v'}};
+const urunD={kaynak:'urun',dogrulandi:true,ad:'D',metin:{tr:'a, b'}},urunU={kaynak:'urun',dogrulandi:false,metin:{tr:'u, v'}};
 const off={kaynak:'off',metin:{tr:'c, d'},ad:'X'},canli={kaynak:'off',canli:true,metin:{tr:'e'},ad:'Y'},adYalniz={kaynak:'off',metin:{},ad:'Z',tur:'gida'};
 ok(B.barkodSec({urun:urunD,off,offCanli:canli},['tr'])===urunD,'doğrulanmış kendi kaydı önce');
 ok(B.barkodSec({urun:urunU,off,offCanli:canli},['tr'])===off,'OFF, doğrulanmamış kendi kaydından önce');
@@ -41,6 +41,18 @@ ok(B.barkodSec({urun:urunU,off:null,offCanli:canli},['tr'])===canli,'OFF canlı,
 ok(B.barkodSec({urun:urunU},['tr'])===urunU,'yalnızca doğrulanmamış kayıt varsa o');
 const r=B.barkodSec({off:adYalniz},['tr']);ok(r&&r.icerikYok&&r.ad==='Z','içerik yoksa ad taşınır, içerik için fotoğraf istenir');
 ok(B.barkodSec({},['tr'])===null,'hiçbiri yok');
+// INC-13 (22.12.2026): topluluk kaydı ad taşımaz (js/arayuz_barkod.js barkodUrun ad:""); içerik ondan seçilince ad aynı barkodun OFF kaydından gelir
+{ const adsiz={kod:'1',kaynak:'urun',ad:'',marka:'',metin:{tr:'su, tuz'},dogrulandi:true,t:7},kopya=JSON.stringify(adsiz);
+  const o1={kaynak:'off',ad:'Ayran',marka:'Marka A',metin:{tr:'süt, tuz'},kat:[]},o2={kaynak:'off',canli:true,ad:'Ayran 2',marka:'Marka B',metin:{}};
+  const x=B.barkodSec({urun:adsiz,off:o1,offCanli:o2},['tr']);
+  ok(x.ad==='Ayran'&&x.marka==='Marka A'&&x.kaynak==='urun'&&x.metin.tr==='su, tuz'&&x.dogrulandi===true&&x.t===7&&!x.icerikYok&&x.adOff==='food','adsız doğrulanmış kayda gömülü OFF adı ve markası eklenir, içerik ve kaynak değişmez: '+JSON.stringify(x));
+  ok(JSON.stringify(adsiz)===kopya,'özgün kayıt değişmez');
+  const y=B.barkodSec({urun:adsiz,off:{ad:'',marka:'Yalnız marka',metin:{}},offCanli:o2},['tr']);
+  ok(y.ad==='Ayran 2'&&y.marka==='Marka B','gömülü OFF adsızsa canlı OFF adı: '+JSON.stringify(y));
+  ok(B.barkodSec({urun:adsiz},['tr'])===adsiz,'hiçbir kaynakta ad yoksa kayıt olduğu gibi');
+  const adli=Object.assign({},adsiz,{ad:'Kendi adı',marka:''}),z=B.barkodSec({urun:adli,off:o1},['tr']);
+  ok(z===adli,'adı olan kayda dokunulmaz (marka da karışmaz)');
+}
 // 5) Katkı önerisi yalnızca okunmuş bir içerik listesinde
 ok(B.barkodKatkiUygun('gida',10,8)&&!B.barkodKatkiUygun('gida',10,5)&&!B.barkodKatkiUygun('gida',2,2),'gıda: en az 3 parça, %60 tanınmış');
 ok(B.barkodKatkiUygun('tem',0,1)&&!B.barkodKatkiUygun('tem',0,0),'temizlik: en az bir tanınan ifade/madde');

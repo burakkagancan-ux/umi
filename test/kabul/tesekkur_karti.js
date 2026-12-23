@@ -26,6 +26,8 @@
 //     ve altında "Bu tercihi Profilim'den değiştirebilirsiniz." (EN "You can change this in My profile.") yazar.
 //  7. "Hareketi azalt" (reducedMotion: 'reduce') açıkken kart ve başlık hemen görünür (bekleme yok): kart bölgesinin
 //     hemen alınan ekran görüntüsü ile 1,5 sn sonrakinin aynı olması (hareket yok) ile ölçülür.
+//     Ölçüm yüksek bir görünür alanda, kart sabit çubuklardan (alttaki gezinme menüsü, üstteki özet çubuğu) uzaktayken
+//     yapılır; çubuğa yakın kart ölçülmez, test "ölçülemedi" diye düşer.
 //  8. Değişmez: kartta "güvenli/uygun" (EN safe/suitable) geçmez; konsol/sayfa hatası yok.
 //  9. "Kaydet" denmedikçe ("Hayır") kart çıkmaz.
 //
@@ -192,6 +194,24 @@ async function kartDenetle(r,d,e,ok,b){
   return m;
 }
 
+// Ölçüt 7'nin ölçüm yeri. Yarı saydam sabit çubuğun altında kalan içeriğin çizimi yük altında 1 düzey oynuyor (22.12.2026: 390x844'te
+// kart alt menünün altına 15 px giriyordu, 11 piksel farklı çıktı; hareket değil). Görünür alan bu yüzden kartın kaydırılmadan,
+// menüden uzakta göründüğü kadar yüksek: testin kaydırması gerekmez, ilk görüntü gecikmez.
+const YUKSEK=2000;
+// PAY: fark menünün kenarından 16 px öteye uzanıyordu, üç katı alındı. UST: üstteki çubuğun rolü yok, yeri aranmaz; 61 px boyunda ve
+// alt kenarı üstten en çok 100 px'te ölçüldü (yapışıkken 0-61), üstüne PAY eklenip yuvarlandı. Yer yetiyor: kart ~1193-1501, menü ~1933.
+const PAY=48,UST=150;
+// Kart ölçülebilir yerde mi. Döner: {kart, sorun, kutular}; sorun boşsa ölçülebilir
+async function olcumYeri(p,k){
+  const [kart,menu]=await Promise.all([k,p.getByRole('navigation',{name:'Uygulama bölümleri'})].map(async l=>await l.count()?l.first().boundingBox():null));
+  const yaz=q=>q?[q.x,q.y,q.width,q.height].map(Math.round).join(','):'yok';
+  const sorun=!kart?'kartın yeri okunamadı':!menu||!menu.height?'alttaki gezinme menüsü bulunamadı (pay sınanmadı)':
+    kart.x<0||kart.x+kart.width>390||kart.y+kart.height>YUKSEK?'kart görünür alanın dışına taşıyor':
+    kart.y<UST?'kart görünür alanın üstüne '+UST+' px\'ten yakın':
+    menu.y-(kart.y+kart.height)<PAY?'kart gezinme menüsüne '+PAY+' px\'ten yakın ya da altında':'';
+  return {kart,sorun,kutular:'x,y,en,boy: kart '+yaz(kart)+'; menü '+yaz(menu)+'; görünür alan 390x'+YUKSEK};
+}
+
 async function dilSec(ctx,B,dil,ok){
   const {p}=await ac(ctx,B+'ocr.html#profil');
   const s=p.getByLabel(/Dil · Language/);
@@ -284,7 +304,7 @@ module.exports=async({br,B,opt,ok})=>{
 
     // --- Türkçe: hareketi azalt (ölçüt 7) ---
     (async()=>{
-      const ctx=await br.newContext({...opt,reducedMotion:'reduce'});
+      const ctx=await br.newContext({...opt,viewport:{width:390,height:YUKSEK},reducedMotion:'reduce'});
       try{
         const r=await ekle(ctx,B,T,KOD[6],{cevap:'kaydet'},ok,'TR hareketi azalt');
         const k=kartBul(r.p,T);
@@ -292,14 +312,17 @@ module.exports=async({br,B,opt,ok})=>{
         const hemen=await gorunur(k.getByRole('heading',{name:T.baslik}),1500);
         ok(hemen,'TR hareketi azalt: "'+T.baslik+'" başlığı hemen (1,5 sn içinde) görünmedi');
         if(hemen){
-          const kb=await k.first().boundingBox();
-          if(kb){
+          const yer=await olcumYeri(r.p,k),kb=yer.kart;
+          ok(!yer.sorun,'TR hareketi azalt: ölçülemedi: '+yer.sorun+' ('+yer.kutular+')');
+          if(!yer.sorun){
             const clip={x:Math.max(0,kb.x),y:Math.max(0,kb.y),width:Math.min(kb.width,390-Math.max(0,kb.x)),height:Math.min(kb.height,600)};
             const a=await r.p.screenshot({clip});
             await r.p.waitForTimeout(1500);
             const b2=await r.p.screenshot({clip});
+            const son=await olcumYeri(r.p,k);   // ölçüm sürerken de çubuklardan uzak kaldı mı
+            ok(!son.sorun,'TR hareketi azalt: ölçülemedi: ölçüm sürerken '+son.sorun+' ('+son.kutular+')');
             ok(a.equals(b2),'TR hareketi azalt: kart görüntüsü ilk anda ve 1,5 sn sonra farklı (hareket/canlandırma sürüyor; başlık '+(Date.now()-bas)+' ms içinde)');
-          }else ok(false,'TR hareketi azalt: kartın yeri ölçülemedi');
+          }
           ok((await kartMetni(r.p,T)).includes(T.metin),'TR hareketi azalt: kart metni görünmüyor');
         }
         ok(r.errs.length===0,'TR hareketi azalt: sayfa hatası: '+r.errs.join(' | '));

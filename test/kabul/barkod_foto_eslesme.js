@@ -16,7 +16,8 @@
 //     düğmesiyle verilir → eşleşme yine olur (bugünkü davranış).
 //
 // Kullanıcı yolu: Etiket Oku > "Barkod okut" > (kamera testte açılmaz) "Barkod numarası" yazılır > "Ara". Worker
-// (inapp-ocr-…workers.dev) dış servistir: ürün sorgusu (GET) kesilir, yani barkod veritabanında bulunmaz; OCR isteği
+// (inapp-ocr-…workers.dev) dış servistir: ürün sorgusu (GET /urun, /off) Worker'ın gerçek "bulunamadı" yanıtını alır
+// (200 {bulundu:false}), yani barkod veritabanında bulunmaz (kesilen sorgu "aranamadı"dır); OCR isteği
 // (gövdesinde "image" olan POST) testin metniyle yanıtlanır. "Adı bulunur, içeriği yok" durumu uygulamanın kendi barkod
 // verisindeki bir kayıtla (0000869379248, "Uludağ gazoz 2,5 lt efsane"; 02.11.2026'da tarayıcıda gözlendi) kurulur; kayıt
 // veriden çıkarsa ön koşul denetimi düşer. Dosya seçimi filechooser ile; telefonun yeniden yüklemesi reload ile.
@@ -48,6 +49,8 @@ async function sayfa(ctx,B){
     const rq=q.request();
     if(rq.method()==='POST'&&/"image"/.test(rq.postData()||'')){r.ocr++;
       return q.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({text:B_METNI})})}
+    if(rq.method()==='GET'&&/^\/(off|urun)\//.test(new URL(rq.url()).pathname))
+      return q.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({bulundu:false})});
     return q.abort();
   });
   return r;

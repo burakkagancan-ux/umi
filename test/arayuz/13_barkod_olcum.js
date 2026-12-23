@@ -1,11 +1,13 @@
 // Arayüz testi, 13. grup: barkod ölçümünün (C-20, o=u) sayılmadığı yanıtlar — ikinci bozma turu (17.12.2026) gerileme testi.
 // /urun 2xx dışı (500) yanıt verir, /off {bulundu:false}: bir kaynak sorulamadı, "bulunamadı" denemez → o=u ve o=s gitmez.
+// 22.12.2026'dan beri ekrandaki kart da "Şu an aranamadı"dır ("henüz veritabanında yok" değil; ayrıntı test/arayuz/18_aranamadi.js).
 // Kontrol: ikisi de {bulundu:false} (200) → o=u&s=y gider (taklit ve ölçüm yolu çalışıyor).
 // Y9: gömülü veri yavaşken canlı /off beklemeden sorulur. Y1: gömülü veri geç iner + canlı OFF düşer → içerikli ürün yine bulunur (aşağıda).
 // Tek başına çalışmaz; test/arayuz.js grupları paralel çalıştırır.
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
 const KOD='4006381333931';
+const YOKB='Bu ürün henüz veritabanında yok',ARANAMADI='Şu an aranamadı';
 async function kos(br,B,opt,urunDurum){
   const c=await br.newContext({...opt,locale:'tr-TR'}),p=await c.newPage(),olc=[],errs=[];let urun=0,off=0;
   p.on('pageerror',e=>errs.push(e.message));
@@ -22,9 +24,10 @@ async function kos(br,B,opt,urunDurum){
   await p.getByRole('button',{name:'Barkod okut'}).click();
   await p.getByLabel('Barkod numarası').first().fill(KOD);
   await p.getByRole('button',{name:'Ara',exact:true}).click();
-  const kart=await p.getByText('Bu ürün henüz veritabanında yok',{exact:true}).first().waitFor({timeout:10000}).then(()=>true,()=>false);
+  const kart=await p.getByText(urunDurum===200?YOKB:ARANAMADI,{exact:true}).first().waitFor({timeout:10000}).then(()=>true,()=>false);
   await bekle(1500);   // bekleme-bilerek: ölçüm isteği çizimden sonra gider; olmaması iddia edilecek
-  const r={kart,urun,off,u:olc.filter(x=>/o=u/.test(x)),s:olc.filter(x=>/o=s/.test(x)),errs};
+  const yok=await p.getByText(YOKB,{exact:true}).count(),aranamadi=await p.getByText(ARANAMADI,{exact:true}).count();
+  const r={kart,yok,aranamadi,urun,off,u:olc.filter(x=>/o=u/.test(x)),s:olc.filter(x=>/o=s/.test(x)),errs};
   await c.close();return r;
 }
 // Y1 (ikinci bozma turu): gömülü veri bekleme sınırından (offBekle 1,5 sn) geç iner, canlı /off ağ hatası verir, /urun bulundu:false →
@@ -77,9 +80,9 @@ module.exports=async({br,B,opt,ok})=>{
    ok(t.gomulu>=1&&t.urun&&t.off,'Y9 ön koşul: gömülü veri geciktirildi, /urun ve /off soruldu ('+JSON.stringify(t)+')');
    ok(t.urun&&t.off&&Math.abs(t.off-t.urun)<700,'Y9: gömülü veri yavaşken /off /urun\'dan '+(t.off-t.urun)+' ms sonra (< 700 bekleniyordu)');}
   const [h,k]=await Promise.all([kos(br,B,opt,500),kos(br,B,opt,200)]);
-  ok(k.kart&&k.urun===1&&k.off===1,'B-ölçüm kontrol ön koşul: iki kaynak soruldu, bulunamadı kartı göründü');
+  ok(k.kart&&!k.aranamadi&&k.urun===1&&k.off===1,'B-ölçüm kontrol ön koşul: iki kaynak soruldu, bulunamadı kartı göründü ("aranamadı" değil)');
   ok(k.u.length===1&&/u=TR/.test(k.u[0])&&/s=y/.test(k.u[0])&&k.s.length===1,'B-ölçüm kontrol: ikisi yanıt verince o=u&s=y ve o=s gider: '+k.u.concat(k.s).join(' '));
-  ok(h.kart&&h.urun===1&&h.off===1,'B-ölçüm ön koşul: /urun 500, /off soruldu, bulunamadı kartı göründü');
+  ok(h.kart&&!h.yok&&h.urun===1&&h.off===1,'B-ölçüm ön koşul: /urun 500, /off soruldu, "Şu an aranamadı" kartı göründü ("yok" kartı değil: '+h.yok+')');
   ok(!h.u.length&&!h.s.length,'B-ölçüm: /urun 500 dönünce arama sayılmaz (o=u/o=s yok): '+h.u.concat(h.s).join(' '));
   ok(!h.errs.length&&!k.errs.length,'B-ölçüm: sayfa hatası yok: '+h.errs.concat(k.errs).join(' | '));
 };

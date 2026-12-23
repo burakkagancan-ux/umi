@@ -229,6 +229,9 @@ module.exports=async({br,B,opt,ok,server})=>{
       await p.click('#topluluk .seg button[data-tur="gida"]');await p.waitForSelector('#topluluk .tpitem');
       await p.evaluate(()=>setMode('tem',true));   // ürün gıda: "Bu ürün elimde" gıdaya geçer
       // "Bu ürün elimde": ekran kapanır, barkod Etiket Oku'da aranır, bulunamayınca bir kez bildirilir ve kaç kez arandığı yazar
+      // iki kaynak da yanıt verip "yok" der: kesilen sorgu 22.12.2026'dan beri "Şu an aranamadı" kartıdır, eksik diye bildirilmez (18_aranamadi.js)
+      const yokYanit=r=>r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"bulundu":false}'});
+      await p.route(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
       await p.click('#topluluk .tpitem button');
       await p.waitForFunction(()=>/henüz veritabanında yok/.test((document.querySelector('#sonuc .bkaynak')||{}).textContent||''),null,{timeout:15000});
       await p.waitForFunction(()=>/5 kez arandı/.test(document.querySelector('#sonuc .bkaynak').textContent),null,{timeout:5000}).catch(()=>{});
@@ -238,7 +241,7 @@ module.exports=async({br,B,opt,ok,server})=>{
       ok(aranan.length===1&&JSON.stringify(aranan[0])===JSON.stringify({kod:yok,tur:'gida'})&&s2.ar.join()===yok,'POST /aranan yalnızca barkod ve tür; cihazda hatırlanır: '+JSON.stringify(aranan));
       await p.evaluate(k=>barkodIsle(k),yok);await p.waitForTimeout(800);
       ok(aranan.length===1,'aynı barkod bu cihazdan ikinci kez bildirilmez');
-      await p.unroute(/workers\.dev\/topluluk/);await p.unroute(/workers\.dev\/aranan$/);
+      await p.unroute(/workers\.dev\/topluluk/);await p.unroute(/workers\.dev\/aranan$/);await p.unroute(/workers\.dev\/(urun|off)\/\d+$/,yokYanit);
     }
     ok(!errs.length,'rozet konsol hatası: '+errs.join(' | '));errs.length=0;
   }

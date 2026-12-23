@@ -74,7 +74,7 @@ function kayitForm(mode,text,ret){
   var l2=el("label","kname");l2.appendChild(el("span",null,t("kayit.form.not")));
   var nt=document.createElement("textarea");nt.maxLength=300;nt.rows=2;nt.value=k?k.note||"":"";nt.placeholder=t("kayit.form.not_ornek");l2.appendChild(nt);body.appendChild(l2);
   body.appendChild(el("div","how",t("kayit.form.tur",{tur:t(KAYIT_TUR[mode])})));
-  var msg=el("div","how");
+  var msg=el("div","kuyari");msg.setAttribute("role","alert");   // boşken de DOM'da: yazılınca ekran okuyucu duyurur
   var go=el("button",null,t(k?"kayit.form.degisiklik":"kayit.kaydet"));go.type="button";
   go.onclick=function(){
     var name=inp.value.trim();if(!name){msg.textContent=t("kayit.form.ad_ver");inp.focus();return}
@@ -85,14 +85,18 @@ function kayitForm(mode,text,ret){
     if(h&&h.name!==name)histRename(h.id,name);   // karşılaştırma ve paylaşım kartı da bu adı kullanır
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();
   };
-  body.appendChild(go);body.appendChild(msg);
-  if(k){var del=el("button","alt",t("kayit.form.sil"));del.type="button";
-    del.onclick=function(){kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
+  inp.enterKeyHint="done";
+  inp.onkeydown=function(e){if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;e.preventDefault();if(!e.repeat)go.click()};   // yazım önerisini onaylayan Enter kaydetmesin (229: Safari o anda isComposing vermez)
+  body.appendChild(msg);body.appendChild(go);
+  if(k){var del=el("button","alt ksil",t("kayit.form.sil"));del.type="button";
+    del.onclick=function(){if(!confirm(t("kayit.islem.sil_onay",{ad:k.name})))return;
+      kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
     body.appendChild(del)}
   openSheet(t(k?"kayit.form.baslik_kayitli":"kayit.form.baslik"),null,body,ret);
-  setTimeout(function(){inp.focus()},50);
+  setTimeout(function(){if(!body.contains(document.activeElement))inp.focus()},50);   // kullanıcı bu arada not kutusuna geçtiyse odak ondan alınmaz
 }
-function kayitBarYenile(){var o=document.querySelector("#sonuc .resbar .kayitb");if(o)o.parentNode.replaceChild(kayitBtn(MODE),o)}
+function kayitBarYenile(){var o=document.querySelector("#sonuc .resbar .kayitb");if(!o)return;
+  var od=document.activeElement===o,b=kayitBtn(MODE);o.parentNode.replaceChild(b,o);if(od)b.focus()}   // odak eski düğmeyle birlikte sayfanın başına düşmesin
 
 /* ---------- Profilim: "Kaydedilen Ürünlerim" düğmesi ---------- */
 function kayitProfil(){
@@ -138,16 +142,20 @@ function kayitAc(){
   var yd=el("div","kyedek");yd.appendChild(el("h3",null,t("kayit.yedek.baslik")));
   yd.appendChild(el("div","how",t("kayit.yedek.not")));
   var r2=el("div","row");
-  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=!all.length&&!katkiciAl()&&rozetBosMu(rozetLoad());
+  var ex=el("button","alt",t("kayit.yedek.indir"));ex.type="button";ex.disabled=yedekSuruyor()||kayitYedekBos();
   ex.onclick=function(){
-    var blob=new Blob([kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad())],{type:"application/json"}),a=document.createElement("a"),d=new Date();
-    a.href=URL.createObjectURL(blob);a.download="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json";document.body.appendChild(a);a.click();
+    var js=kayitYedek(kayitLoad(),0,katkiciGecerli(katkiciAl())?katkiciAl():"",rozetBosMu(rozetLoad())?null:rozetLoad()),d=new Date(),
+        ad="umi-kayitlar-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+".json",C=window.Capacitor;
+    ym.textContent="";
+    if(C&&typeof C.isNativePlatform==="function"&&C.isNativePlatform()){kayitYedekPaylas(js,ad,ex,ym);return}
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([js],{type:"application/json"}));a.download=ad;document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
   };
   var im=el("button","alt",t("kayit.yedek.yukle"));im.type="button";
   var fi=document.createElement("input");fi.type="file";fi.accept="application/json,.json";fi.className="vh";fi.id="kyedekdosya";
   im.onclick=function(){fi.click()};
-  var ym=el("div","how");
+  var ym=el("div","how");ym.setAttribute("role","status");
   fi.onchange=function(){
     var f=fi.files&&fi.files[0];if(!f)return;
     var rd=new FileReader();rd.onload=function(){
@@ -162,6 +170,24 @@ function kayitAc(){
   };
   r2.appendChild(ex);r2.appendChild(im);r2.appendChild(fi);yd.appendChild(r2);yd.appendChild(ym);box.appendChild(yd);
   document.body.classList.add("mode-kayit");box.hidden=false;window.scrollTo(0,0);bk.focus();
+}
+/* Uygulamada (iOS web görünümü) dosya indirme çalışmaz, düğme hiçbir şey yapmıyordu (denetim IOS-03): yedek, sistemin paylaşım sayfasıyla
+   verilir (Dosyalar'a kaydet, AirDrop, e-posta). share dokunuşun içinde, beklemeden çağrılır: kullanıcı etkinliği bitince reddedilir. JSON
+   türünü kabul etmeyen cihazda aynı dosya düz metin türüyle gider (adı .json kalır). Pencereyi kapatmak (AbortError) hata değildir;
+   paylaşım sürerken düğme kapalıdır (söz hiç sonuçlanmazsa YEDEK_PAY_SURE sonraki çizimde açılır). Kabul: test/kabul/yedek_uygulama.js */
+var YEDEK_PAY_SURE=60000;   // ms; seçildi, cihazda doğrulanmadı
+function yedekSuruyor(){return !!YEDEK_PAY&&Date.now()-YEDEK_PAY.t<YEDEK_PAY_SURE}
+var YEDEK_PAY=null;   // {t: başlangıç} paylaşım sürüyor: ekran bu sırada yeniden çizilirse (süzgeç, çık-gir, geri yükleme) düğme yine kapalıdır, sonuç yeni ekrana yazılır
+function kayitYedekBos(){return !kayitLoad().length&&!katkiciAl()&&rozetBosMu(rozetLoad())}
+function kayitYedekPaylas(js,ad,dugme,durum){
+  function yaz(m){var d=$("kayit").querySelector(".kyedek [role=status]");if(d)d.textContent=t(m)}
+  var n=navigator,f=null,s,bu;
+  try{["application/json","text/plain"].some(function(tur){var x=new File([js],ad,{type:tur});if(!n.canShare||n.canShare({files:[x]})){f=x;return true}})}catch(e){f=null}
+  if(!f||!n.share){durum.textContent=t("kayit.yedek.paylasilamadi");return}
+  dugme.disabled=true;bu=YEDEK_PAY={t:Date.now()};
+  try{s=n.share({files:[f]})}catch(e){s=Promise.reject(e)}
+  s.then(function(){yaz("kayit.yedek.paylasildi")},function(e){if(!e||e.name!=="AbortError")yaz("kayit.yedek.paylasilamadi")})
+   .then(function(){if(YEDEK_PAY&&YEDEK_PAY!==bu)return;YEDEK_PAY=null;var b=$("kayit").querySelector(".kyedek button");if(b)b.disabled=kayitYedekBos()});
 }
 function kayitSuzKaydet(){depoYaz("kayit_suz",{mode:KAYIT_SUZ.mode,sira:KAYIT_SUZ.sira})}
 function kayitKapat(){document.body.classList.remove("mode-kayit");$("kayit").hidden=true;window.scrollTo(0,0);if(typeof izleCiz==="function")izleCiz()}   // silinen kayıt bildirimden düşer (bozma turu O5)
@@ -210,7 +236,7 @@ function kayitSonuc(k,sonra){
   kayitKapat();
   if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}
   if(CMP_IDS)closeCompare();
-  KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(sonra)PAY_SRC=null;
+  barkodUnut();KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(typeof okuKokYeni==="function")okuKokYeni(false,false);if(sonra)PAY_SRC=null;   // kutu kayıtla değişti, barkod bağı yok: okuma kökeni yenilenir (js/arayuz_sayfa.js)
   if(MODE!==k.mode)setMode(k.mode,true);else run();
   if(sonra){var sec=sonra==="paylas"?"#sonuc .resbar .pay:not(.kayitb)":"#sonuc .resbar .kayitb";
     var w=setInterval(function(){var b=PAY_SRC&&PAY_SRC.mode===k.mode&&document.querySelector(sec);if(b){clearInterval(w);b.click()}},100);setTimeout(function(){clearInterval(w)},8000)}

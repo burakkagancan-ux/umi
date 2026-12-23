@@ -108,10 +108,19 @@ ok(!F.items.some(x=>/renklendirici/i.test(x.name)),'sınıf adı madde sayılmaz
 const kr=KL.analyzeK('Ingredients: Aqua, Glycerin, Butylparaben, Parfum, Linalool, Limonene.',K,{});
 F=P.payFromK(kr,KL.summarizeK(kr,K));
 ok(F.items.some(x=>x.name==='BUTYLPARABEN'&&x.lvl>=1)&&/LINALOOL/.test(F.allergens)&&!/Koku alerjeni/.test(F.allergens),'kozmetik: '+JSON.stringify(F));
-const Ti=P.buildTIndex(JSON.parse(fs.readFileSync(__dirname+'/../data/temizlik.json')));
+const Ti=P.buildTIndex(JSON.parse(fs.readFileSync(__dirname+'/../data/temizlik.json'))),TiK=P.buildTIndex(JSON.parse(fs.readFileSync(__dirname+'/../data/temizlik.json')),K);
 const A=P.analyzeT('TEHLİKE H318 Ciddi göz hasarına yol açar. EUH208 Contains limonene.',Ti,K);
 F=P.payFromT(A,P.summarizeT(A));
 ok(F.items.some(x=>/^H318 /.test(x.name)&&x.lvl===2)&&!F.items.some(x=>/^EUH208 içerir/.test(x.name)),'temizlik: '+JSON.stringify(F.items));
+// cok-dil-2 (22.12.2026): amonyak paylaşım kartında "Enzim" diye yazılmaz, gruptaki ad INCI satırı olarak yinelenmez
+for(const [dil,enz] of [['tr',/^Enzim: subtilisin, /],['en',/^Enzymes: subtilisin, /]]){
+  dilYukle(dil);
+  const ad=m=>{const A=P.analyzeT(m,TiK,K);return P.payFromT(A,P.summarizeT(A)).items.map(x=>x.name)};
+  const am=ad('Ingredients: Aqua, Ammonium Hydroxide, Parfum.'),ez=ad('Ingredients: Aqua, Protease, Lipase, Parfum.');
+  ok(am.filter(x=>/ammoni/i.test(x)).join('|')==='AMMONIA / AMMONIUM HYDROXIDE'&&!am.some(x=>/enzim|enzyme/i.test(x))&&am.includes('AQUA'),dil+' paylaşım: amonyak tek satır, enzim denmez: '+JSON.stringify(am));
+  ok(ez.filter(x=>enz.test(x)).length===1&&!ez.some(x=>/^(PROTEASE|LIPASE)$/.test(x)),dil+' paylaşım: enzim adı seçili dilde ve tek satır: '+JSON.stringify(ez));
+}
+dilYukle('tr');
 
 // 10) Kısa gerekçe: gıda bayraklarından, kozmetikte liste/bayraktan; korku dili yok
 const Ei=id=>idx.byId[id];

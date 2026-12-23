@@ -26,8 +26,8 @@ denetim `test/magaza_metinleri.py` ve `test/magaza_dilleri.py` o yükü okur (`n
   açılırsa test düşer, önce metin güncellenir (D-02 satın alma geldiğinde).
 - Kaynak adları her dilde çevrilmeden: EFSA, IARC, CosIng.
 - Yasal bağlantılar açıklamanın son üç satırı: gizlilik, kullanım koşulları (Apple standart EULA), destek. Gizlilik ve
-  destek sayfaları 18.12.2026'da YAYINDA DEĞİL (web yayını kullanıcı işaretini bekliyor); yayınlanana dek bağlantılar
-  404 dönebilir, açıklama mağazaya ondan önce yazılmaz.
+  destek sayfaları yayında (okundu 22.12.2026: iki adres de HTTP 200). Uygulama aynı adresleri açar: js/arayuz_ortak.js
+  UMI_SAYFA; belgeyle eşitliğini `test/magaza_metinleri.py` denetler.
 - Ad biçimi "Umi: <yerel karşılık>". Her ad belgeye yazılmadan önce App Store Connect'te denendi (18.12.2026): 19
   dilin ilk adayı kabul edildi, 409 (ad başka hesapta) dönen olmadı. Ad değişecekse önce `appstore_ad.py --dene`.
 - Yapı: her dilin açıklaması kaynak dille (en) aynı satır, madde ve boş satır düzeninde; bir dili eski sürümde

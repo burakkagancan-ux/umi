@@ -19,6 +19,14 @@ function payBar(box,src){
 }
 /* Sonucun üstüne kart eklemek için (öneri kartları bar'ın altına girer) */
 function sonucUst(c){var box=$("sonuc"),bar=box.querySelector(".resbar");box.insertBefore(c,bar?bar.nextSibling:box.firstChild)}
+/* Özetin ALTINA kart (rozet kutlaması, katkı sorusu, eşleştirme önerisi; denetim RF-02, 21.12.2026: bu kartlar özetin üstüne girip onu ilk
+   ekrandan aşağı itiyordu). Özetten ve hemen ardındaki kişisel uyarı kartlarından (.res.prof: alerjen, kanser, profil) sonra; özet yoksa
+   sonucUst gibi davranır. Uyarı kartları özetin hemen altında kalır, soru kartları onların önüne geçmez. */
+function sonucAlt(c){
+  var box=$("sonuc"),oz=box.querySelector(".ozet");if(!oz||oz.parentNode!==box){sonucUst(c);return}
+  var s=oz.nextElementSibling;while(s&&s.classList.contains("prof"))s=s.nextElementSibling;
+  box.insertBefore(c,s);
+}
 function paySource(){
   var s=PAY_SRC,o;if(!s)return null;
   if(s.mode==="gida"){var P=degerlendir("gida",s.text,degBaglam(),PROF,"");o=payFromFood(s.text,IDX,P);o.personal=P.misfit.map(function(s){return {t:s,lvl:2}});   // karşılaştırmadaki "profilinize uymuyor" satırları (ortak ürün modeli)

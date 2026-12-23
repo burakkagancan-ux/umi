@@ -1,5 +1,5 @@
 // Arayüz testi: sayfalar gerçek bir tarayıcıda (Chromium, telefon genişliği) açılır ve tıklanır.
-// Gerekli: npm i --no-save playwright@1.47.2 && npx playwright install chromium. Çalıştır: node test/arayuz.js [grup numarası … | kabul]
+// Gerekli: npm i --no-save playwright@1.47.2 && npx playwright install chromium. Çalıştır: node test/arayuz.js [grup numarası … | kabul]   (CI: ARAYUZ_PARCA=i/n, aşağıda)
 // Gruplar test/arayuz/<n>_*.js ve test/kabul/*.js (kabul testleri; belgeler/mimari/testler.md); her biri kendi tarayıcı bağlamı ve sunucusuyla, birbirinden bağımsız ve paralel çalışır
 // (aynı anda en çok ARAYUZ_ESZAMAN grup; varsayılan işlemci sayısı).
 // Bir grup önceki bir grubun bıraktığı duruma dayanmaz; gerekiyorsa başında o durumu kendisi kurar.
@@ -8,15 +8,21 @@
 // çevrimdışı açılış (service worker önbelleğinden kozmetik ve temizlik analizi).
 // Tarayıcının dili: Türkçe bölümler tr-TR ile açılır (Playwright varsayılanı en-US; o zaman sayfa İngilizce açılırdı).
 const fs=require('fs'),path=require('path');
-const {chromium}=require('playwright');
-const {sunucu}=require('./arayuz/ortak.js');
+const {sunucu}=require('./arayuz/ortak.js'),{parcaSec}=require('./arayuz/parca.js');
 const D=path.join(__dirname,'arayuz'),KD=path.join(__dirname,'kabul');
 const secili=process.argv.slice(2);
 // Kabul testleri (test/kabul/*.js, _ ile başlayan yardımcılar hariç) de birer grup: "kabul" seçimiyle yalnızca onlar, "kabul:<ad>" ile tek dosya çalışır
-const gruplar=[
+const hepsi=[
   ...fs.readdirSync(D).filter(f=>/^\d+_.*\.js$/.test(f)&&(!secili.length||secili.includes(f.split('_')[0]))).sort().map(f=>path.join(D,f)),
   ...(fs.existsSync(KD)?fs.readdirSync(KD):[]).filter(f=>/^[^_].*\.js$/.test(f)&&(!secili.length||secili.includes('kabul')||secili.includes('kabul:'+f.replace(/\.js$/,'')))).sort().map(f=>path.join(KD,f))];
-if(!gruplar.length){console.log('HATA: seçimle eşleşen grup yok: '+secili.join(' '));process.exit(1)}
+if(!hepsi.length){console.log('HATA: seçimle eşleşen grup yok: '+secili.join(' '));process.exit(1)}
+// CI parçalama (22.12.2026, O-16): ARAYUZ_PARCA="i/n" listenin her n dosyasından i'incisini koşar (test/arayuz/parca.js); parçaların birleşimi
+// bütün listedir. 81 dosyalık takım tek işte 15 dakikalık sınıra dayanmıştı (belgeler/mimari/testler.md "CI"). ARAYUZ_LISTE=1 seçilen
+// dosyaları yazar ve çıkar; tarayıcı açmaz, Playwright kurulu olmasa da çalışır (test/arayuz_parca.js CI'ın birim işinde bununla denetler).
+let gruplar;try{gruplar=parcaSec(hepsi,process.env.ARAYUZ_PARCA)}catch(e){console.log('HATA: '+e.message);process.exit(1)}
+if(process.env.ARAYUZ_LISTE){console.log(gruplar.map(g=>path.relative(__dirname,g)).join('\n'));process.exit(0)}
+if(!gruplar.length){console.log('parça '+process.env.ARAYUZ_PARCA+' boş ('+hepsi.length+' dosya)\n0 arayüz denetimi, 0 hata');process.exit(0)}
+const {chromium}=require('playwright');
 
 (async()=>{
   const br=await chromium.launch();
@@ -47,5 +53,6 @@ if(!gruplar.length){console.log('HATA: seçimle eşleşen grup yok: '+secili.joi
   });
   await br.close();
   console.log(sonuc.join(' · '));
+  if(process.env.ARAYUZ_PARCA)console.log('parça '+process.env.ARAYUZ_PARCA+': '+gruplar.length+' / '+hepsi.length+' dosya');
   console.log(n+' arayüz denetimi, '+fail+' hata');process.exit(fail?1:0);
 })().catch(e=>{console.log('HATA',e.message);process.exit(1)});

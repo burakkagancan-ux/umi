@@ -58,6 +58,7 @@ function summaryCard(S,res){
   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
   if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um}));
   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
+  if(S.ban.length)row(t("koz.ozet.baska_ulke"),S.ban.map(function(b){return b.name+" ("+b.f.map(function(f){return veriS(FLAGS[f]||f,"e.bayrak."+f)}).join(" · ")+")"}).join(", "),"r");
   if(S.cancer.length)row(t("gida.ozet.kanser"),S.cancer.map(function(c){return typeof c==="string"?c:c.name}).join(", "),"r");
   if(u.length)d.appendChild(el("div","how upfnote",t("gida.ozet.upf_not")));
   return d;
@@ -195,7 +196,7 @@ function render(res,br){
     ortakBosSonuc(box,t("gida.eslesme_yok"),"gida");
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
     var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
-    return;
+    markaCiz(box);return;
   }
   if(S.cancer.length){
     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
@@ -214,7 +215,7 @@ function render(res,br){
   if(PROF.kilo==null&&E.some(function(r){return r.ids.some(function(id){var a=IDX.byId[id].adi;return a&&a.st==="set"})}))box.appendChild(kiloNotu());
   box.appendChild(summaryCard(S,res));
   box.appendChild(besinKart($("metin").value));   // besin değeri tablosu (js/arayuz_besin.js)
-  if(LASTBR.length&&ulkeOz("marka_listesi"))box.appendChild(brandCard(LASTBR));
+  markaCiz(box);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
   comboSection(box,findCombos(COMBO,"gida",comboItemsFood(res,IDX)));
   if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));gruplu(box,E,function(r){return r.rank},additiveCard)}
   var B=res.filter(function(r){return r.isB&&!r.neg}),notes=B.map(function(r){return IDX.byId[r.ids[0]]}).filter(function(it){return it.note});
@@ -227,40 +228,95 @@ function render(res,br){
   payBar(box,{mode:"gida",text:$("metin").value});
 }
 /* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js) */
-function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra()}
+function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
 function runIc(){
   var tx=$("metin").value;
   if(MODE==="koz"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(run,function(){$("sonuc").textContent=t("koz.yuklenemedi")});return}
+    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(run,function(){veriEksik("koz")});return}
     try{renderK(analyzeK(tx,KIDX,{ptype:PTYPE}));histSave(tx,"koz")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     if(looksCleaning(tx))sonucUst(suggestCardT());
     return;
   }
   if(MODE==="tem"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(run,function(){$("sonuc").textContent=t("tem.yuklenemedi")});return}
+    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(run,function(){veriEksik("tem")});return}
     try{renderT(analyzeT(tx,TIDX,KIDX));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
-  if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
+  if(!IDX&&BILESEN_YOK){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
+  if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
   try{render(analyze(tx,IDX),BRANDS?findBrands(tx,BRANDS):[]);histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
   if(looksCleaning(tx))sonucUst(suggestCardT());
   else if(looksCosmetic(tx))sonucUst(suggestCard());
 }
 // Metin elle düzeltildiğinde sonuç kendiliğinden güncellenir (yazmayı bitirmesi beklenir)
-var RUN_T=null;$("metin").addEventListener("input",function(){HMOD=null;HGOR=null;clearTimeout(RUN_T);RUN_T=setTimeout(run,600)});
+// Elle düzeltilen metin artık cihazın okuması değildir: "okuma net değil" notu kalkar (OKU js/arayuz_sayfa.js'te, sonraki betikte);
+// okuma kökeni ise kalır: düzeltme doğrulanmamış okumayı katkıya açmaz (OKU.kok)
+// Yapıştırınca (UX-06) sonuç hemen çizilir, odak kutudan çıkar, sonuç görünür alana gelir; elle yazarken bekleyen kaydırma iptal olur
+var RUN_T=null,YAPISTI=false;
+$("metin").addEventListener("paste",function(){YAPISTI=true;setTimeout(function(){YAPISTI=false},0)});
+$("metin").addEventListener("input",function(e){
+  var yap=(e.inputType==="insertFromPaste"||YAPISTI)&&!!this.value.trim();YAPISTI=false;
+  HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;if(typeof besinEkNotSil==="function")besinEkNotSil();clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
+  SONUC_KAYDIR=yap?Date.now():0;
+  if(!yap){RUN_T=setTimeout(function(){RUN_T=null;run()},600);return}
+  RUN_T=null;this.blur();ST.textContent="";run();
+});
+/* Yazma beklemesindeki analiz hemen yapılır: ardından gelen iş (okunan tablo fotoğrafının metne eklenmesi, js/arayuz_sayfa.js fotoOku)
+   ekrandaki metnin sonucuyla, kaydıyla ve barkod bağıyla çalışsın. Kullanıcı yazmayı sürdürüyor olabilir: bekleme baştan başlar, erken
+   çizilen bu sonuçta ve bekleme dolana dek çizilen sonuçlarda katkı önerisi kurulmaz (runBekliyor). Süre yeni tuş gelmeden dolarsa sonuç
+   yeniden çizilmez (ekrandaki sonuç kutudaki metnin sonucudur; yeni tuş kendi beklemesini kurar ve o dolunca çizilir): yalnız ertelenen
+   katkı işleri yapılır (js/arayuz_barkod.js barkodErtelenen). Yeniden çizim gidemeyen tablonun "Yeniden dene" kartını, "tablo kaydedildi"
+   notunu ve açık düzeltme formunun döneceği düğmeyi koparıyordu (bağımsız inceleme 22.12.2026). */
+function runBekleyen(){if(RUN_T==null)return;clearTimeout(RUN_T);RUN_T=setTimeout(function(){RUN_T=null;if(typeof barkodErtelenen==="function")barkodErtelenen()},600);run()}
+/* Yazma sürüyor (analiz yazmanın bitmesini bekliyor): o sırada gelen yanıt (js/arayuz_barkod.js barkodEslestir) ve çizilen sonuç (barkodKatki,
+   barkodBesinKatki) katkı önerisini yarım metinle kurmaz; yazma bitince çizilen sonuca ya da, sonuç zaten çizilmişse, bekleme dolunca
+   barkodErtelenen'e bırakır */
+function runBekliyor(){return RUN_T!=null}
 /* "Örnek metin dene": etiket metni örnekleri dil dosyasında (ornek.gida/koz/tem); her dil kendi pazarındaki gibi bir etiket yazabilir */
 /* Küçük ekranda sonuç giriş bölümünün altında, ekran dışında kalıyordu (UI/UX değerlendirmesi U1, 17.12.2026): ilk sonuç değişikliğinde
    "Sonuç" başlığına kaydırılır (js/arayuz_sayfa.js gözlemcisi; sonuç başlığı body.sonuclu olmadan görünmez). Eski durum iletisi silinir (U17). */
 /* Veri geç yüklenirken önce "yükleniyor" yazılır: bayrak o ara yazıda inmez, gerçek sonuç çizilince iner (bozma turu B1); takılı kalmasın diye 20 sn sınırı. */
 var SONUC_KAYDIR=0;
-function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")}
+function sonucAraMesaj(s){return s===t("koz.yukleniyor")||s===t("tem.yukleniyor")||s===t("gida.yuklenmedi")||s===t("gida.yukleniyor")}
+/* Sonuca dönüş (UX-02; belgeler/mimari/etiket_oku.md): çıkarken ekrandaki sonucun girdisi oturum deposuna yazılır, dönünce yeniden analiz edilir;
+   HGOR: geçmiş, sayımlar ve hak değişmez; henüz işlenmemiş metin (yaz) dönünce geçmişe yazılır. Tek yazma yeri çıkıştır. Bağlantı: js/sonuca_don.js.
+   SONUC_GERI: geri yükleme adımı bitmeden çıkılırsa saklanan silinmesin. */
+var SONUC_SAKLI="umi_son_sonuc",SONUC_GERI=false;
+function sonucSakla(){
+  if(!SONUC_GERI)return;
+  try{
+    var tx=$("metin").value,x=tx.trim();
+    sessionStorage.removeItem(SONUC_SAKLI);   // depo doluysa önceki ürün kalmasın
+    var eski=!HSCAN&&HMOD==="gor"||HYAZ===MODE+"\n"+x||HGOR&&HGOR.mode===MODE&&HGOR.text===x;
+    if(x)sessionStorage.setItem(SONUC_SAKLI,JSON.stringify({mode:MODE,text:tx,id:HCUR,yaz:eski?null:{scan:HSCAN,mod:HMOD},barkod:typeof barkodSakla==="function"?barkodSakla(tx):null}));
+  }catch(e){}
+}
+window.addEventListener("pagehide",sonucSakla);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")sonucSakla()});   // arka plandaki sayfa olaysız kapatılabilir
+/* Açılışta setMode'dan önce (js/arayuz_sayfa.js). Yalnız bağlantıyla gelince: yenileme ve tarayıcının Geri'si Son Okutulanlar'ı gösterir
+   (test/kabul/son_okutulanlar.js ölçüt 6) */
+function sonucGeriAl(){
+  SONUC_GERI=true;
+  var g=performance.getEntriesByType("navigation")[0];if(g&&g.type!=="navigate")return;
+  var o=null;try{o=JSON.parse(sessionStorage.getItem(SONUC_SAKLI)||"null")}catch(e){}
+  if(!o||["gida","koz","tem"].indexOf(o.mode)<0||typeof o.text!=="string"||!o.text.trim())return;
+  if($("metin").value.trim()||document.body.classList.contains("fotolu"))return;   // betikler yüklenirken yeni bir tarama başladı
+  MODE=o.mode;$("metin").value=o.text;
+  HCUR=typeof o.id==="string"?o.id:null;
+  if(o.yaz){HSCAN=!!o.yaz.scan;HMOD=o.yaz.mod==="tasi"?"tasi":null}
+  else{HSCAN=false;HMOD="gor";HGOR={mode:o.mode,text:o.text.trim()}}
+  if(o.barkod&&typeof barkodGeriYukle==="function")barkodGeriYukle(o.barkod);
+  if(!location.hash)SONUC_KAYDIR=Date.now();
+}
 /* fotoTemizle sonraki betikte (arayuz_sayfa.js) tanımlı: defer betikleri arasında dokunulursa henüz yoktur, o anda temizlenecek fotoğraf da
    yoktur (18.12.2026: "fotoTemizle is not defined", örnek tarama hiç çalışmıyordu; test/arayuz/15_erken_tiklama.js) */
 /* "Örnek metin dene" kullanıcıya hiç gösterilmez (18.12.2026, kullanıcı isteği: test izleri kaldırıldı): bayrak yoksa düğme DOM'dan kaldırılır
-   (gizli öğe de metin aramasında bulunuyordu); testler ?ornek=1 ile açar (js/magaza.js testBayrak) */
+   (gizli öğe de metin aramasında bulunuyordu); testler ?ornek=1 ile açar (js/magaza.js testBayrak). Uygulamada bayrak kapalıdır (yerelTest,
+   denetim IOS-07): düğme orada hiç yoktur, bu yüzden Firebase'e "örnek" taraması da gitmez (22.12.2026: ulaşılamayan olay silindi;
+   sayfa düzeyi test/arayuz/18_test_bayragi.js) */
 var ORNEK_B=$("ornek");
 if(yerelTest()&&testBayrak("ornek")==="1")ORNEK_B.hidden=false;else ORNEK_B.remove();
-ORNEK_B.onclick=function(){if(typeof faOlay==="function")faOlay("tarama",{tur:MODE,kaynak:"ornek"});HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};
+ORNEK_B.onclick=function(){HSCAN=HOCR=true;if(typeof fotoTemizle==="function")fotoTemizle();ST.textContent="";SONUC_KAYDIR=Date.now();$("metin").value=t("ornek."+(MODE==="koz"?"koz":MODE==="tem"?"tem":"gida"));run()};

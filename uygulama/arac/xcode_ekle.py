@@ -3,8 +3,10 @@
 `npm run sync` sonunda çalışır; `npx cap add ios` ile ios/ baştan üretilirse de aynı kurulum çıkar. Elle Xcode'da eklenmez.
   1. uygulama/ios-kaynak/*.swift → App hedefinin derleme listesine (dosyalar kopyalanmaz, ../../ios-kaynak yolundan okunur)
   2. İlk ekran UmiViewController (cihaz içi okuma eklentisini kaydeder): SceneDelegate.swift ve Main.storyboard
-  3. Info.plist: kamera izni açıklaması (web görünümündeki fotoğraf çek ve canlı barkod okutma); Firebase Analytics toplaması
-     açılışta kapalı (js/arayuz_olcum.js ölçüm ayarı açıksa açar), reklam sinyali, reklam ağı kaydı ve IDFV kapalı
+  3. Info.plist: izin açıklamaları (kamera: fotoğraf çek ve barkod okutma; fotoğraflara kaydetme: paylaşım ekranındaki "Görüntüyü
+     Kaydet"); çevirileri ios-kaynak/<dil>.lproj/InfoPlist.strings (bu araç üretir, i18n/diller.json'daki her dil için; projeye
+     değişken grup olarak bağlanır). Firebase Analytics toplaması açılışta kapalı (js/arayuz_olcum.js ölçüm ayarı açıksa açar),
+     reklam sinyali, reklam ağı kaydı ve IDFV kapalı
   4. uygulama/ios-kaynak/*.plist, *.xcprivacy → App hedefinin Resources aşamasına (FirebaseUmi.plist: Firebase yalnız izinle başlar; PrivacyInfo.xcprivacy)
   5. Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/LaunchScreen.storyboard ve *.imageset → ios/App/App/ (bayt bayt kopya;
      Capacitor'ın varsayılan Splash.imageset'i silinir). Bekleme süresi js/uygulama_acilis.js'te.
@@ -23,10 +25,25 @@ SAHNE = os.path.join(KOK, "ios", "App", "App", "Base.lproj", "Main.storyboard")
 PLIST = os.path.join(KOK, "ios", "App", "App", "Info.plist")
 SAHNE_TEMSILCI = os.path.join(KOK, "ios", "App", "App", "SceneDelegate.swift")
 KAYNAK = os.path.join(KOK, "ios-kaynak")
-# Bozma turu 17.12.2026 B8: "metin telefonda okunur" yanlış vaatti; okunamayan fotoğraf yazı tanıma sunucusuna gider (okuma.md §6).
-# Yalnız İngilizce: InfoPlist.strings çevirisi mağaza öncesi işi (C-03).
-KAMERA = ("Umi reads the ingredient list and the barcode from the photo you take. Most photos are read on your phone; "
-          "if a reading is unclear, the photo is sent to our server for text recognition and is not stored.")
+# İzin açıklamaları: sistemin izin penceresinde görünür. Info.plist'e İngilizcesi yazılır; her dilin metni <dil>.lproj/InfoPlist.strings'e
+# (denetim IOS-12 / cok-dil-5: Türkçe telefonda kamera izni İngilizce çıkıyordu; cok-dil-3: fotoğraflara kaydetme metni hiç yoktu,
+# paylaşım ekranından "Görüntüyü Kaydet" uygulamayı kapatabilir). i18n/diller.json'daki her dilin metni burada olmalı; yoksa araç durur.
+# Bozma turu 17.12.2026 B8: "metin telefonda okunur" tek başına yanlış vaatti; telefonun okuyamadığı fotoğraf yazı tanıma sunucusuna gider
+# (okuma.md §1 ve §6; kural 21.12.2026: Google'a yalnız telefon okuyamazsa gidilir).
+IZIN = {
+    "NSCameraUsageDescription": {
+        "en": "Umi reads the ingredient list and the barcode with the camera. Photos are read on your phone; "
+              "if your phone cannot read the text, the photo is sent to our server for text recognition and is not stored.",
+        "tr": "Umi içindekiler listesini ve barkodu kamerayla okur. Fotoğraf telefonunuzda okunur; telefonunuz yazıyı okuyamazsa "
+              "fotoğraf yazı tanıma için sunucumuza gönderilir ve saklanmaz.",
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+        "en": "Umi saves the result card to your photos only when you choose Save Image while sharing. It does not read your photos.",
+        "tr": "Umi, sonuç kartını yalnızca paylaşırken Görüntüyü Kaydet'i seçtiğinizde fotoğraflarınıza kaydeder. Fotoğraflarınızı okumaz.",
+    },
+}
+KAMERA = IZIN["NSCameraUsageDescription"]["en"]
+DILLER = sorted(json.load(open(os.path.join(DEPO, "i18n", "diller.json"), encoding="utf-8"))["diller"])
 denetim = "--denetim" in sys.argv
 eksik = []
 
@@ -94,6 +111,55 @@ for ad in sorted(f for f in os.listdir(KAYNAK) if f.endswith(tuple(TUR))):
     bas, son = app_kaynak(q, "PBXResourcesBuildPhase")
     if bf not in q[bas:son]:
         q = q[:bas] + f"\n\t\t\t\t{bf} /* {ad} in Resources */," + q[bas:]
+# 4b) İzin açıklamalarının çevirileri: ios-kaynak/<dil>.lproj/InfoPlist.strings üretilir (elle düzenlenmez) ve tek değişken grup
+#     (PBXVariantGroup "InfoPlist.strings") olarak App hedefinin Resources aşamasına bağlanır; diller knownRegions'a eklenir.
+for anahtar, metinler in IZIN.items():
+    yok = [dl for dl in DILLER if not (metinler.get(dl) or "").strip()]
+    if yok:
+        sys.exit("xcode_ekle: %s için metin yok: %s (arac/xcode_ekle.py IZIN; i18n/diller.json'daki her dil gerekir)" % (anahtar, ", ".join(yok)))
+for dl in DILLER:
+    yol = os.path.join(KAYNAK, dl + ".lproj", "InfoPlist.strings")
+    kacis = lambda v: v.replace("\\", "\\\\").replace('"', '\\"')
+    icerik = "/* Üretilir: uygulama/arac/xcode_ekle.py IZIN (elle düzenlenmez) */\n" + "".join(
+        '"%s" = "%s";\n' % (a, kacis(IZIN[a][dl])) for a in sorted(IZIN))
+    eski = open(yol, encoding="utf-8").read() if os.path.exists(yol) else None
+    if eski != icerik:
+        eksik.append("izin metni (" + dl + ")")
+        if not denetim:
+            os.makedirs(os.path.dirname(yol), exist_ok=True)
+            with open(yol, "w", encoding="utf-8") as f:
+                f.write(icerik)
+VG, VG_BF = kimlik("InfoPlist.strings", "vg"), kimlik("InfoPlist.strings", "bf")
+if VG not in q:
+    if "/* End PBXVariantGroup section */" not in q:
+        sys.exit("xcode_ekle: PBXVariantGroup bölümü bulunamadı (Capacitor şablonu değişmiş olabilir)")
+    q = q.replace("/* End PBXVariantGroup section */",
+                  f"\t\t{VG} /* InfoPlist.strings */ = {{\n\t\t\tisa = PBXVariantGroup;\n\t\t\tchildren = (\n\t\t\t);\n\t\t\tname = InfoPlist.strings;\n"
+                  f"\t\t\tsourceTree = \"<group>\";\n\t\t}};\n/* End PBXVariantGroup section */", 1)
+    q = q.replace("/* End PBXBuildFile section */",
+                  f"\t\t{VG_BF} /* InfoPlist.strings in Resources */ = {{isa = PBXBuildFile; fileRef = {VG} /* InfoPlist.strings */; }};\n/* End PBXBuildFile section */", 1)
+    q, n1 = re.subn(r"(/\* App \*/ = \{\s*isa = PBXGroup;\s*children = \()", lambda m: m.group(1) + f"\n\t\t\t\t{VG} /* InfoPlist.strings */,", q, count=1)
+    if not n1:
+        sys.exit("xcode_ekle: App grubu bulunamadı (Capacitor şablonu değişmiş olabilir)")
+for dl in DILLER:
+    ad = dl + ".lproj/InfoPlist.strings"
+    ref = kimlik(ad, "ref")
+    if ref not in q:
+        q = q.replace("/* End PBXFileReference section */",
+                      f"\t\t{ref} /* {dl} */ = {{isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = {dl}; path = ../../ios-kaynak/{ad}; sourceTree = SOURCE_ROOT; }};\n/* End PBXFileReference section */", 1)
+    g = re.search(r"\n\t\t" + VG + r" /\* InfoPlist\.strings \*/ = \{\s*isa = PBXVariantGroup;\s*children = \(", q)
+    if not g:
+        sys.exit("xcode_ekle: InfoPlist.strings grubu bulunamadı")
+    if ref not in q[g.end():q.index(");", g.end())]:
+        q = q[:g.end()] + f"\n\t\t\t\t{ref} /* {dl} */," + q[g.end():]
+    bolge = re.search(r"knownRegions = \((.*?)\);", q, re.S)
+    if not bolge:
+        sys.exit("xcode_ekle: knownRegions bulunamadı (Capacitor şablonu değişmiş olabilir)")
+    if not re.search(r"\n\s*" + re.escape(dl) + r",", bolge.group(1)):
+        q = q[:bolge.end(1)].rstrip("\t") + f"\t\t\t\t{dl},\n\t\t\t" + q[bolge.end(1):]
+bas, son = app_kaynak(q, "PBXResourcesBuildPhase")
+if VG_BF not in q[bas:son]:
+    q = q[:bas] + f"\n\t\t\t\t{VG_BF} /* InfoPlist.strings in Resources */," + q[bas:]
 # ios-kaynak'tan kalkmış (adı değişmiş) dosyanın eski bağları silinir (17.12.2026: GoogleService-Info.plist → FirebaseUmi.plist;
 # eski ad pakette kalırsa eklenti Firebase'i izinsiz başlatır)
 for ad in sorted(set(re.findall(r"path = \.\./\.\./ios-kaynak/([^;]+);", q))):
@@ -120,11 +186,12 @@ yaz(SAHNE, s, t, "ilk ekran")
 with open(PLIST, "rb") as f:
     pl = plistlib.load(f)
 # Firebase: toplama açılışta kapalı; ölçüm ayarı açıksa js/arayuz_olcum.js setEnabled(true) der (ayar kapalıyken ilk açılış bile gitmez).
-ISTENEN = {"NSCameraUsageDescription": KAMERA, "FIREBASE_ANALYTICS_COLLECTION_ENABLED": False,
+ISTENEN = {"NSCameraUsageDescription": KAMERA, "NSPhotoLibraryAddUsageDescription": IZIN["NSPhotoLibraryAddUsageDescription"]["en"],
+           "FIREBASE_ANALYTICS_COLLECTION_ENABLED": False,
            "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS": False,
            "GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED": False, "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED": False,
            # Uygulama içi diller (gözlem 0141, kapı D-DIL-LISTESI): web katmanının dilleri pakete de bildirilir; tek kaynak i18n/diller.json
-           "CFBundleLocalizations": sorted(json.load(open(os.path.join(DEPO, "i18n", "diller.json"), encoding="utf-8"))["diller"]),
+           "CFBundleLocalizations": DILLER,
            # İhracat uyumu (kapı L-SIFRELEME): yalnız işletim sisteminin HTTPS'i kullanılır, muaf şifreleme
            "ITSAppUsesNonExemptEncryption": False,
            # Yalnız elle verilen ekran adları gitsin; UIViewController sınıfına dayalı otomatik screen_view yok (bozma turu B6)

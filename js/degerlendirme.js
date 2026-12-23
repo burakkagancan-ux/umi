@@ -8,7 +8,7 @@ import {DIL, t, veriS} from "./ceviri.js";
 import {analyze, itAd, summarize, uretimDogal, uretimOzet} from "./gida.js";
 import {analyzeK, summarizeK} from "./kozmetik.js";
 import {SENT, normText, ozelAraHepsi, ozelGoster} from "./ortak.js";
-import {analyzeT, hzKisa, summarizeT} from "./temizlik.js";
+import {analyzeT, hzKisa, summarizeT, tInciEk, tMaddeAd} from "./temizlik.js";
 /* İçerik listesindeki parçalar (virgül/noktalı virgülle ayrılan, ayraç içi üst parçaya dahil). "İçindekiler:" varsa ondan sonraki ilk cümle. */
 export function cmpSegments(tok){
   var st=0,i,end=tok.length,out=[],dep=0,a;
@@ -138,8 +138,8 @@ export function cmpProductT(text,T,K,prof,name){
   var A=analyzeT(text,T,K),S=summarizeT(A),items=[],by={};
   function add(key,nm,rk,kind,x){if(by[key]){if(rk>by[key].rank)by[key].rank=rk;return}by[key]={key:key,ids:[key],name:nm,rank:rk,kind:kind,x:x};items.push(by[key])}
   A.hazards.forEach(function(x){add(x.code,x.code+" "+hzKisa(x.h),CMP_TRANK[x.h.level]||0,"hz",x)});
-  A.subs.forEach(function(x){var s=x.s;add(s.inci[0],s.inci.length>1?"Enzim: "+s.inci.join(", ").toLowerCase():s.inci[0],CMP_TRANK[s.level]||0,"sub",x)});
-  A.inci.forEach(function(x){add(x.name,x.name,0,"inci",x)});
+  A.subs.forEach(function(x){var s=x.s;add(s.inci[0],tMaddeAd(s),CMP_TRANK[s.level]||0,"sub",x)});
+  tInciEk(A).forEach(function(x){add(x.name,x.name,0,"inci",x)});
   return cmpWrap({mode:"tem",name:name||"",text:text,A:A,S:S,noun:"tem",
     unknown:{total:0,found:0,ratio:0},misfit:cmpMisfitT(S,A,T,prof).concat(cmpMisfitOzel(text,prof))},items);
 }

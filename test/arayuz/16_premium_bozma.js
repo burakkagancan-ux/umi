@@ -23,14 +23,23 @@ const isaretle=(p,ad)=>p.evaluate(ad=>{const l=[...document.querySelectorAll('#p
 
 module.exports=async({br,B,opt,ok})=>{
   // ---- E1: Premium sayfa açıkken biter, sonra profil değişir: Ben'in kaydı aynı kalır, değişiklik seçili üyeye gider
+  // An saatle beklenmez: ekran bitişten 50 ms sonra Ben'e döner (premiumIzle), yüklü makinede tıklama o pencereyi kaçırıyordu. Premium uzun süreyle
+  // açılır, depodaki bitiş tıklamayla aynı adımda geçmişe alınır: süre bitmiştir, ekran henüz üyededir
   {
     const ctx=await br.newContext(opt);
-    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+2500,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE});
+    await tohum(ctx,{premium:{plan:'aylik',bitis:Date.now()+3600000,kaynak:'test'},profil:{al:['allergen_gluten']},aile:AILE});
     const p=await ctx.newPage(),errs=watch(p);
     await p.goto(B+'ocr.html#profil');await p.waitForSelector('#profil .aileseg');
-    await p.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('premium'));return Date.now()>d.bitis},null,{timeout:6000});
     await alerjenAc(p);
-    ok(await isaretle(p,'Yumurta'),'E1: Alerjenler listesinde "Yumurta" yok');
+    const secili=()=>p.locator('#profil .aileseg [aria-checked=true]').textContent();
+    ok(await secili()==='Ayşe','E1: ön koşul: Premium açıkken ekranda Ayşe seçili değil: '+await secili());
+    const o=await p.evaluate(()=>{
+      const l=[...document.querySelectorAll('#profil label.pc')].find(x=>x.textContent.trim()==='Yumurta'),d=JSON.parse(localStorage.getItem('premium'));
+      d.bitis=Date.now()-1000;localStorage.setItem('premium',JSON.stringify(d));
+      const kim=document.querySelector('#profil .aileseg [aria-checked=true]').textContent;if(l)l.querySelector('input').click();
+      return {kim,var:!!l}});
+    ok(o.kim==='Ayşe','E1: ön koşul: Premium bittiği anda ekranda Ayşe seçili değil: '+o.kim);
+    ok(o.var,'E1: Alerjenler listesinde "Yumurta" yok');
     const ben=await depo(p,'profil'),ai=await depo(p,'aile');
     ok(JSON.stringify(ben&&ben.al)==='["allergen_gluten"]','E1: Premium bitince profil değişikliği Ben\'in kaydına yazıldı: '+JSON.stringify(ben));
     const ay=ai&&ai.uyeler.find(u=>u.id==='u1');

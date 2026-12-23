@@ -48,7 +48,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Umi reads the ingredient list and the barcode from the photo you take. Most photos are read on your phone; if a reading is unclear, the photo is sent to our server for text recognition and is not stored.</string>
+	<string>Umi reads the ingredient list and the barcode with the camera. Photos are read on your phone; if your phone cannot read the text, the photo is sent to our server for text recognition and is not stored.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Umi saves the result card to your photos only when you choose Save Image while sharing. It does not read your photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
