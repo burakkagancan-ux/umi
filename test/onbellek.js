@@ -53,7 +53,7 @@ function dunya(){
   class Yanit{constructor(g,o){o=o||{};this.g=g;this.status=o.status||200;this.ok=this.status<300;this.h=o.headers||{};this.asili=o.asili;this.headers={get:k=>this.h[k]||null}}
     clone(){return new Yanit(this.g,{status:this.status,headers:this.h,asili:this.asili})}
     arrayBuffer(){return this.asili?new Promise(()=>{}):Promise.resolve(Buffer.from(this.g))}
-    async text(){return Buffer.from(this.g).toString()}async json(){return JSON.parse(await this.text())}}
+    async text(){if(this.asili)throw new Error('gövdesi askıda yanıt okundu');return Buffer.from(this.g).toString()}async json(){return JSON.parse(await this.text())}}
   D.oku=p=>{p=p||'index.html';if(D.dosya.has(p))return D.dosya.get(p);const f=path.join(R,p);return fs.existsSync(f)?fs.readFileSync(f):null};
   // Ağ: gecikme (ms), asili / govdeAsili / hataYol (RegExp), hata (durum kodu), kapali
   const fetch=(u,o)=>{const p=yolu(u),a=D.ag;D.gunluk.push({p,cache:(o&&o.cache)||u.cache||'',t:simdi});
@@ -102,7 +102,7 @@ const SENARYO={
     const j=await D.kos(C.iste(JS),60000);ok(j.bitti&&j.sure===0&&await metni(j)===JSM,'önbellekten açılan sayfanın kodu beklemeden: '+j.sure);
     const g=await D.kos(C.iste('data/tagsis.json'),60000);ok(g.bitti&&g.sure<=3000,'günlük veri askıda kopyadan: '+g.sure);
     ok(D.gunluk.some(x=>x.p==='data/tagsis.json'),'günlük veri ağdan sorulmalı');ok(!D.gunluk.some(x=>x.p===JS),'önbellekten açılan sayfanın kodu ağdan istenmemeli')},
-  'gövde askıda':async()=>{const {D,C}=await kurulu();D.ag={govdeAsili:/ocr\.html/};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.bitti&&s.sure<=3000&&await metni(s)===HTML,'başlık gelip gövde gelmezse kopya: '+s.sure)},
+  'gövde askıda':async()=>{const {D,C}=await kurulu();D.ag={govdeAsili:/ocr\.html/};const s=await D.kos(C.ac('ocr.html'),60000);ok(s.bitti&&!s.deger.asili&&s.sure<=3000&&await metni(s)===HTML,'başlık gelip gövde gelmezse kopya: '+s.sure)},
   '503 ve 429':async()=>{for(const hata of [503,429]){const {D,C}=await kurulu();D.ag={hata};const s=await D.kos(C.ac('ocr.html'),60000);
     ok(s.sure<100&&await metni(s)===HTML,hata+': sayfa kopyadan');ok(await metni(await D.kos(C.iste(JS),60000))===JSM,hata+': kod kopyadan')}},
   'yalnız bir dosya 503':async()=>{const {D,C}=await kurulu();D.ag={hata:503,hataYol:/arayuz_ortak/};await D.kos(C.ac('ocr.html'),60000);ok(await metni(await D.kos(C.iste(JS),60000))===JSM,'503 dönen dosya kopyadan')},

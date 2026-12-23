@@ -39,11 +39,11 @@ Bütün süreler seçildi, doğrulanmadı (gerçek telefon ve mobil ağda ölç�
 - Hiçbir dil dosyası gelmezse ekrana ham anahtar yazılmaz: iki dilli sabit ileti (`metinYok`), düğmeyle, bağlantı gelince ya da 15 sn sonra yeniden denenir. Dil listesi (diller.json) gelmezse Türkçe ve İngilizce varsayılır.
 - Gıda listesi alınamamışken kullanıcı metni yeniden incelerse liste de yeniden istenir (`veriEksik`; son düşüşten 5 sn sonra).
 - Bilinen sınırlar: ağdan açılan sayfada tek bir dosya askıda kalırsa yalnız o dosya önbellekten gelir (o anda yeni sürüm yayındaysa iki sürüm bir sayfada buluşabilir; önceden de böyleydi). Önbellek dışı dosyada gövde yarıda kalırsa sınırı sayfa tarafı uygular. Telefon uygulamasında servis çalışanı yoktur, dosyalar paketten gelir.
-- Testler: test/kabul/zayif_ag.js (Z1–Z6, gerçek tarayıcı), test/onbellek.js (servis çalışanı senaryoları, sanal saat).
+- Testler: test/kabul/zayif_ag.js (Z1–Z6, gerçek tarayıcı), test/onbellek.js (servis çalışanı senaryoları, sanal saat), test/getirici.js (ortak getirici, sanal saat).
 
 ## Veri yüklenemeyince (22.12.2026, denetim ONYUZ-01 ve ONYUZ-07)
 
-- Kural: denetim verisi eksikken sonuç çizilmez; "bulunamadı" ancak listeye bakılabildiyse yazılır. js/arayuz_ortak.js getJsonDene her listeyi geçici hatada üç kez daha ister (VERI_BEKLE 300, 1000, 2200 ms; seçildi, doğrulanmadı).
+- Kural: denetim verisi eksikken sonuç çizilmez; "bulunamadı" ancak listeye bakılabildiyse yazılır. js/arayuz_ortak.js getJsonDene her listeyi geçici hatada üç kez daha ister (VERI_BEKLE 300, 1000, 2200 ms; seçildi, doğrulanmadı); hiç yanıt gelmezse üç denemede bırakır (VERI_SURE, yukarıda "Zayıf ağ").
 - Gıda (loadDb): e_kodlari.json ya da bilesenler.json gelmezse dizin kurulmaz (IDX null, BILESEN_YOK true). Böylece geçmiş kaydı, geçmiş özeti, izleme ve karşılaştırma da "hazır değil" sayar. Sonuç yerine veriEksik("gida") kartı ve "Yeniden dene"; yalnız kesin bulunanlar (elle eklenen alerjen, kaçınılanlar, Bakanlık listesindeki marka) kartın altında kalır. Yavaş yüklemede kart çizilmez. Biçimi bozuk dosya (200 ile beklenmeyen JSON) da "yüklenemedi" sayılır (dizin GLOAD zincirinde kurulur). Metin kutusu boşsa kart yerine "önce metin".
 - Odak: "Yeniden dene" düşünce odak yeni düğmeye ancak kullanıcı başka yere geçmediyse verilir (VERI_ODAK). Tür değişince önceki türün sonucu hemen kalkar, yeni listeler gelene dek "yükleniyor" yazar (setMode → run).
 - Kozmetik ve temizlik: kozmetik.json, temizlik.json ve INCI ad listesi (kozmetik_inci.json) zorunlu; INCI'siz kısmi sonuç kaldırıldı (koruyucular ve öteki adlar tanınmıyor, "bulunamadı" deniyordu). Aynı kart, koz.yuklenemedi / tem.yuklenemedi metniyle.
