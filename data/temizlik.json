@@ -1381,6 +1381,110 @@
    ]
   },
   {
+   "id": "sitrik",
+   "inci": [
+    "CITRIC ACID"
+   ],
+   "cas": "77-92-9",
+   "pat": [
+    "(?:^|[^a-z])citric\\s?acid",
+    "(?:^|[^a-z])sitrik\\s?asi[td]",
+    "(?:^|[^a-z])limon\\s?tuzu"
+   ],
+   "kind": "asit",
+   "kosul": "etkin_asit",
+   "level": "info",
+   "mix": true,
+   "text": "Sitrik asit (limon tuzu). Çamaşır suyuyla karışırsa klor gazı açığa çıkabilir.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3770993/",
+    "https://hsgm.saglik.gov.tr/depo/birimler/kronik-hastaliklar-ve-yasli-sagligi-db/Dokumanlar/Kitaplar/Saglikli_Temizlik_Rehberi_18.04.2022.pdf"
+   ]
+  },
+  {
+   "id": "sulfamik",
+   "inci": [],
+   "cas": "5329-14-6",
+   "ad": "SULFAMIC ACID",
+   "pat": [
+    "(?:^|[^a-z])sul(?:ph|f)amic\\s?acid",
+    "(?:^|[^a-z])sulfamik\\s?asi[td]",
+    "(?:^|[^a-z])amidosul(?:ph|f)onic\\s?acid",
+    "(?:^|[^a-z])amidosulfonik\\s?asi[td]"
+   ],
+   "kind": "asit",
+   "kosul": "etkin_asit",
+   "level": "info",
+   "mix": true,
+   "text": "Sülfamik asit. Çamaşır suyuyla karışırsa klor gazı açığa çıkabilir.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3770993/",
+    "https://hsgm.saglik.gov.tr/depo/birimler/kronik-hastaliklar-ve-yasli-sagligi-db/Dokumanlar/Kitaplar/Saglikli_Temizlik_Rehberi_18.04.2022.pdf"
+   ]
+  },
+  {
+   "id": "fosforik",
+   "inci": [
+    "PHOSPHORIC ACID"
+   ],
+   "cas": "7664-38-2",
+   "pat": [
+    "(?:^|[^a-z])(?:ortho)?phosphoric\\s?acid",
+    "(?:^|[^a-z])(?:orto)?fosforik\\s?asi[td]"
+   ],
+   "kind": "asit",
+   "kosul": "etkin_asit",
+   "level": "info",
+   "mix": true,
+   "text": "Fosforik asit. Çamaşır suyuyla karışırsa klor gazı açığa çıkabilir.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3770993/",
+    "https://extoxnet.orst.edu/newsletters/n115_91.htm",
+    "https://hsgm.saglik.gov.tr/depo/birimler/kronik-hastaliklar-ve-yasli-sagligi-db/Dokumanlar/Kitaplar/Saglikli_Temizlik_Rehberi_18.04.2022.pdf"
+   ]
+  },
+  {
+   "id": "laktik",
+   "inci": [
+    "LACTIC ACID"
+   ],
+   "cas": "50-21-5",
+   "pat": [
+    "(?:^|[^a-z])lactic\\s?acid",
+    "(?:^|[^a-z])laktik\\s?asi[td]"
+   ],
+   "kind": "asit",
+   "kosul": "etkin_asit",
+   "level": "info",
+   "mix": true,
+   "text": "Laktik asit. Çamaşır suyuyla karışırsa klor gazı açığa çıkabilir.",
+   "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3770993/",
+    "https://hsgm.saglik.gov.tr/depo/birimler/kronik-hastaliklar-ve-yasli-sagligi-db/Dokumanlar/Kitaplar/Saglikli_Temizlik_Rehberi_18.04.2022.pdf"
+   ]
+  },
+  {
+   "id": "formik",
+   "inci": [
+    "FORMIC ACID"
+   ],
+   "cas": "64-18-6",
+   "pat": [
+    "(?:^|[^a-z])formic\\s?acid",
+    "(?:^|[^a-z])formik\\s?asi[td]"
+   ],
+   "kind": "asit",
+   "kosul": "etkin_asit",
+   "level": "info",
+   "mix": true,
+   "text": "Formik asit. Çamaşır suyuyla karışırsa klor gazı açığa çıkabilir.",
+   "sources": [
+    "https://www.safety.duke.edu/sites/default/files/Guidelines_Bleach.pdf",
+    "https://cdn.shopify.com/s/files/1/0306/9820/9411/files/SDS_19732.pdf",
+    "https://hsgm.saglik.gov.tr/depo/birimler/kronik-hastaliklar-ve-yasli-sagligi-db/Dokumanlar/Kitaplar/Saglikli_Temizlik_Rehberi_18.04.2022.pdf"
+   ]
+  },
+  {
    "id": "amonyak",
    "inci": [
     "AMMONIA",
@@ -1400,6 +1504,85 @@
    ]
   }
  ],
+ "asit_kural": {
+  "yuzde": 5,
+  "tur": [
+   "kirec[^a-z0-9%]+(?:ve[^a-z0-9%]+pas[^a-z0-9%]+)?(?:coz|sok|gider|temizle)[a-z]*",
+   "pas[^a-z0-9%]+(?:ve[^a-z0-9%]+kirec[^a-z0-9%]+)?(?:coz|sok|gider|temizle)[a-z]*",
+   "(?:tuvalet|klozet|wc)[^a-z0-9%]+(?:temizle|kirec)[a-z]*",
+   "(?:lavabo|gider)[^a-z0-9%]+ac(?:ici|ar)[a-z]*",
+   "de-?scal(?:er|ers|ing)",
+   "lime\\s?-?scale[^a-z0-9%]+(?:and[^a-z0-9%]+rust[^a-z0-9%]+)?(?:remover|cleaner|dissolver)s?",
+   "(?:lime|rust|calcium)[^a-z0-9%]+(?:(?:and|lime|rust|calcium)[^a-z0-9%]+)*(?:remover|dissolver)s?",
+   "(?:toilet|wc)[^a-z0-9%]+(?:bowl[^a-z0-9%]+)?cleaners?",
+   "drain[^a-z0-9%]+(?:cleaner|opener|unblocker)s?"
+  ],
+  "su": [
+   "su",
+   "saf",
+   "deiyonize",
+   "demineralize",
+   "distile",
+   "aritilmis",
+   "icme",
+   "aqua",
+   "water",
+   "eau",
+   "purified",
+   "deionized",
+   "deionised",
+   "demineralized",
+   "demineralised",
+   "distilled"
+  ],
+  "baslik": [
+   "icindekiler",
+   "icerikler",
+   "icerigi",
+   "icerik",
+   "bilesenleri",
+   "bilesenler",
+   "bilesimi",
+   "bilesim",
+   "icerir\\s?:",
+   "ingredients",
+   "composition",
+   "contains"
+  ],
+  "baslik_degil": [
+   "diger",
+   "ayrica",
+   "also",
+   "other"
+  ],
+  "ek_degil": [
+   "ester",
+   "bacteri",
+   "bakteri"
+  ],
+  "ph": [
+   "ph[^a-z0-9%]+(?:ayar|duzen|denge)[a-z]*",
+   "asitlik[^a-z0-9%]+duzen[a-z]*",
+   "ph[^a-z0-9%]+(?:adjust|regulat|control)[a-z]*",
+   "acidity[^a-z0-9%]+regulator"
+  ],
+  "yok": [
+   "icermez",
+   "icermemek[a-z]*",
+   "icermeyen",
+   "yoktur",
+   "yok",
+   "degildir",
+   "free"
+  ],
+  "yok_on": [
+   "free[^a-z0-9%]+(?:from|of)",
+   "without",
+   "no",
+   "not[^a-z0-9%]+contain",
+   "contains?[^a-z0-9%]+no"
+  ]
+ },
  "aliases": [
   [
    "sodyum lauril eter sülfat",

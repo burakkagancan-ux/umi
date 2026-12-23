@@ -18,7 +18,7 @@ export function buildTIndex(tdb){
   var subs=tdb.subs.map(function(s){return {s:s,rx:rx(s.pat||[])}});
   var subByInci={};tdb.subs.forEach(function(s){s.inci.forEach(function(a){subByInci[a]=s})});
   var cap=tdb.capsule?{rx:rx(tdb.capsule.pat),d:tdb.capsule}:null;
-  return {byCode:byCode,phrases:phrases,pByCode:pByCode,pphrases:pphrases,mphrases:mphrases,cap:cap,uzem:tdb.uzem||"",groups:groups,subs:subs,subByInci:subByInci,meta:tdb.meta,mix:tdb.mix_rule,aliases:tdb.aliases||[],ans:tdb.ans||{},am:null};
+  return {byCode:byCode,phrases:phrases,pByCode:pByCode,pphrases:pphrases,mphrases:mphrases,cap:cap,uzem:tdb.uzem||"",groups:groups,subs:subs,subByInci:subByInci,meta:tdb.meta,mix:tdb.mix_rule,asit:asitKural(tdb.asit_kural),aliases:tdb.aliases||[],ans:tdb.ans||{},am:null};
 }
 /* Temizlik eş anlamlıları (kaynak/temizlik_esanlamlilar.tsv) kozmetik dizinindeki INCI kayıtlarına bağlanır; ilk kullanımda kurulur */
 export function tAliasMap(T,K){
@@ -184,7 +184,84 @@ export function tMaske(text,spans){
   for(var i=0;i<tk.length;i++){if(!ort[i])continue;var j=i;while(ort[j+1])j++;out+=L.slice(son,tk[i][0])+" . ";son=tk[j][1];i=j}
   return out+L.slice(son);
 }
-export function analyzeT(text,T,K){
+/* Asit ürünün etkin maddesi mi, yoksa yalnız pH ayarlayıcı mı? (U-11-asit; veride kosul "etkin_asit" taşıyan sitrik, sülfamik, fosforik, laktik ve formik
+   asit; tuz ruhu koşulsuzdur.) Sitrik asit çoğu deterjanda ve şampuanda sonda, pH için yazılır; hepsi asit sayılsa kart her üründe çıkar, değerini yitirirdi.
+   Üç ölçütten biri yeter: "oran" yanında yazan oran en az asit_kural.yuzde, "sira" içerik listesinde su sayılmadan ilk sırada, "tur" ürün türü asitli
+   temizleyici (kireç çözücü, tuvalet temizleyici…; metinde ya da ürünün adında). "pH ayarlayıcı", "içermez" ve karıştırmayın uyarısında geçen ad sayılmaz.
+   Sözcükler veridedir (kaynak/temizlik_gruplar.json asit_kural); gerekçe ve kaynaklar: belgeler/mimari/urun.md. */
+function asitKural(a){
+  if(!a)return null;
+  var W="(?:^|[^a-z])",S="(?![a-z])",ORAN="([<>≤≥=]*)\\s*%?\\s?(\\d+(?:[.,]\\d+)?)\\s?%?(?:\\s?(?:[-–]|ile|to)\\s?[<>≤≥=]*\\s*%?\\s?\\d+(?:[.,]\\d+)?\\s?%?)?";
+  function v(k){return "(?:"+a[k].join("|")+")"}
+  return {yuzde:a.yuzde,su:a.su,tur:a.tur.map(function(x){return new RegExp(W+x,"g")}),
+    yok:new RegExp("^[\\s:)]*"+v("yok")+S),yokOn:new RegExp(W+v("yok_on")+"\\s$"),ekDegil:new RegExp("^\\s?"+v("ek_degil")),
+    ph:new RegExp("^[\\s:(\\-–]*"+v("ph")),phOn:new RegExp(W+v("ph")+"[\\s:(\\-–]*$"),
+    baslik:new RegExp(W+"("+v("baslik_degil")+"\\s)?"+v("baslik")+S+"\\s*:?","g"),
+    // Oran adın hemen ardında ("sitrik asit (%5-15)", "citric acid 10%"; CAS numarası atlanır) ya da listede tek başına önünde ("%5-15 sitrik asit")
+    oranArd:new RegExp("^\\s*(?:\\(?(?:cas\\s?(?:no)?\\s?:?\\s?)?\\d{2,7}-\\d{2}-\\d\\)?[\\s,]*)?[:(]?\\s*"+ORAN+"(?:\\s?(?:ve|veya|or|and)\\s(?:uzeri|ustu|fazla|over|more|above)[a-z]*)?\\s*(?:[),;.\\n•]|$)"),
+    oranOn:new RegExp("(?:^|[^0-9][,.]|[;:(\\n•]|(?:^|[^a-z])(?:ve|and|contains)\\s)\\s*"+ORAN+"\\s*:?\\s*$")};
+}
+/* [s,e) aralığını içeren cümle: [baş, son). Satır sonu, yeni satır büyük harfle başlıyor ve önceki satır bağlaçla ya da virgülle bitmiyorsa cümle sonudur
+   (etiketin başlık satırında nokta olmaz). low() uzunluğu değiştirdiyse (nadir karakter) satır sonuna bakılmaz. */
+function tCumle(M,ham,s,e){
+  var a=0,b=M.length,re=/[.!?](?=\s|$)|\n/g,m;
+  while((m=re.exec(M))){
+    if(m[0]==="\n"&&!(ham.length===M.length&&/^\s*[A-ZÇĞİÖŞÜ•\-]/.test(ham.slice(m.index+1))&&!/(?:,|(?:^|\s)(?:ve|veya|ile|gibi|ya da|and|or|with))\s*$/.test(M.slice(0,m.index))))continue;
+    if(m.index<s)a=m.index+1;else if(m.index>=e){b=m.index;break}
+  }
+  return [a,b];
+}
+/* Ad bir karıştırmayın/birlikte kullanmayın uyarısının içinde mi? Türkçede fiil addan sonra gelir ve ad bağlaçlıdır ("kireç çözücülerle", "sitrik asit gibi"); İngilizcede fiil önce gelir */
+function tUyarida(M,ham,s,e){
+  var c=tCumle(M,ham,s,e),ard=M.slice(e,c[1]);
+  return (/(?:le|la)$/.test(M.slice(s,e))||/^[a-z]*(?:(?:le|la)(?![a-z])|(?:\s[a-z]+)?[\s"')]*(?:\s(?:ile|gibi|ve|veya|ya da|yahut|iceren|vb)(?![a-z])|[,\/(]))/.test(ard))&&/karistir|birlikte|ayni anda|temas|tepkime|reaksiyon|kullanmayin/.test(ard)||
+    /(?:^|[^a-z])(?:(?:not|never|avoid|don.?t)\s(?:be\s)?(?:mix|us|combin|contact)[a-z]*|mixed|mixing|together|contact)\s/.test(M.slice(c[0],s));
+}
+function tYok(M,s,e,R){return R.yok.test(M.slice(e))||R.yokOn.test(M.slice(0,s))}
+function tAsitTur(ham,R){
+  var M=low(ham);
+  return R.tur.some(function(r){var m;r.lastIndex=0;while((m=r.exec(M))){var e=m.index+m[0].length,s=m.index+(/^[^a-z]/.test(m[0])?1:0);if(!tYok(M,s,e,R)&&!tUyarida(M,ham,s,e))return true}return false});
+}
+/* yer: asit adının metindeki aralığı; hepsi: metindeki bütün asit adları (ilk sıra hesabında asitler birbirini geriye itmez). Döner: "oran", "sira", "var" ya da "" (sayılmaz) */
+function tAsitYeri(M,ham,yer,R,hepsi){
+  var s=yer[0],e=yer[1],on=M.slice(0,s),ard=M.slice(e),oran=false;
+  if(tYok(M,s,e,R)||tUyarida(M,ham,s,e)||R.ph.test(ard)||R.phOn.test(on))return "";
+  ard=ard.replace(/^\s(?:monohydrate|monohidrat|anhydrous|susuz|cozeltisi|solution)(?![a-z])/,"");
+  [R.oranArd.exec(ard),R.oranOn.exec(on)].forEach(function(m){if(m&&m[0].indexOf("%")>-1&&!/[<≤]/.test(m[1])&&parseFloat(m[2].replace(",","."))>=R.yuzde)oran=true});
+  if(oran)return "oran";
+  if(!/^\s*(?:\([^)]*\)\s*)?(?:[,;.•\n%<>≤≥]|$|icerir)/.test(ard))return "var";
+  var bas=0,kotu=false,m;R.baslik.lastIndex=0;
+  while((m=R.baslik.exec(on))){bas=m.index+m[0].length;kotu=!!m[1]}
+  if(kotu)return "var";
+  var once=on.slice(bas);
+  hepsi.forEach(function(y){if(y[0]>=bas&&y[1]<=s)once=once.slice(0,y[0]-bas)+new Array(y[1]-y[0]+1).join(" ")+once.slice(y[1]-bas)});
+  once=once.replace(/\d+(?:[.,]\d+)?\s?%?['’]?\s?(?:ten|den)\s(?:az|fazla)|less than/g," ");
+  return (once.match(/[a-z]+/g)||[]).every(function(x){return R.su.indexOf(x)>-1})?"sira":"var";
+}
+/* Metindeki etkin asitler: {madde kimliği: "tur" | "oran" | "sira"}. ad: ürünün kayıtlı adı (yalnız tür için); ekler: {kimlik: etiketteki yazım} (INCI ve benzer yazım eşleşmesi) */
+export function tAsitEtkin(text,T,ad,ekler){
+  var R=T.asit,out={},ham=String(text||""),M=low(ham),yer={},hepsi=[],tur;
+  if(!R)return out;
+  T.subs.forEach(function(S){
+    if(S.s.kind!=="asit")return;
+    var L=yer[S.s.id]=[],x=low(ekler&&ekler[S.s.id]||""),i=-1;
+    S.rx.forEach(function(r){var m;r.lastIndex=0;while((m=r.exec(M)))L.push([m.index+(/^[^a-z]/.test(m[0])?1:0),m.index+m[0].length])});
+    while(x&&(i=M.indexOf(x,i+1))>-1)if(!L.some(function(y){return y[0]<i+x.length&&i<y[1]}))L.push([i,i+x.length]);
+    L=yer[S.s.id]=L.filter(function(y){return !R.ekDegil.test(M.slice(y[1]))});   // "citric acid ester", "lactic acid bacteria": asidin kendisi değil
+    hepsi=hepsi.concat(L);
+  });
+  T.subs.forEach(function(S){
+    if(S.s.kosul!=="etkin_asit")return;
+    yer[S.s.id].forEach(function(y){
+      var o=tAsitYeri(M,ham,y,R,hepsi);if(!o||out[S.s.id])return;
+      if(o==="var"){if(tur===undefined)tur=tAsitTur(ham,R)||!!ad&&tAsitTur(String(ad),R);if(tur)o="tur"}
+      if(o!=="var")out[S.s.id]=o;
+    });
+  });
+  return out;
+}
+/* ad: ürünün kayıtlı adı (varsa); yalnız etkin asit ölçütünde ürün türü için okunur */
+export function analyzeT(text,T,K,ad){
   var N=tPrep(text),hz={},order=[];
   function add(code,how){var h=T.byCode[code];if(!h)return;if(!hz[code]){hz[code]={code:code,h:h,how:[]};order.push(code)}if(hz[code].how.indexOf(how)<0)hz[code].how.push(how)}
   tCodes(text,T).forEach(function(c){add(c,"kod")});
@@ -196,9 +273,11 @@ export function analyzeT(text,T,K){
   var groups=tGroups(tPrep(tMaske(text,hzP.hepsi.concat(pP.hepsi,tPhrases(text,T,T.mphrases,true).hepsi))),T);
   var subs=[],seenS={};
   function addSub(s,how){if(seenS[s.id])return;seenS[s.id]=1;subs.push({s:s,how:how})}
-  T.subs.forEach(function(S){S.rx.some(function(r){r.lastIndex=0;return r.test(N)})&&addSub(S.s,"isim")});
-  var inci=K?tInci(text,K,T):[];
-  inci.forEach(function(x){var s=T.subByInci[x.name];if(s)addSub(s,"isim")});
+  var inci=K?tInci(text,K,T):[],ek={};
+  inci.forEach(function(x){var s=T.subByInci[x.name];if(s&&s.kosul)ek[s.id]=x.raw});
+  var etkin=tAsitEtkin(text,T,ad,ek);   // koşullu asitler: pH ayarlayıcı olarak yazılan sitrik asit madde notu ve uyarı üretmez
+  T.subs.forEach(function(S){(S.s.kosul?etkin[S.s.id]:S.rx.some(function(r){r.lastIndex=0;return r.test(N)}))&&addSub(S.s,"isim")});
+  inci.forEach(function(x){var s=T.subByInci[x.name];if(s&&!s.kosul)addSub(s,"isim")});
   var pr={},po=[];
   function addP(c,how){if(!T.pByCode[c])return;if(!pr[c]){pr[c]={code:c,p:T.pByCode[c],how:[]};po.push(c)}if(pr[c].how.indexOf(how)<0)pr[c].how.push(how)}
   tPCodes(text,T).forEach(function(c){addP(c,"kod")});
@@ -226,14 +305,16 @@ export function summarizeT(A){
     if(/^(EUH206|EUH031|EUH032|EUH029)$/.test(h.code)){o.mix=true;push(o.mixWhy,h.code)}
   });
   A.groups.forEach(function(g){if(g.neg)return;if(g.g.mix){o.mix=true;push(o.mixWhy,tGrupAd(g.g))}if(g.id==="parfum")o.parfum=true;if(g.g.resp)o.enzyme=true});
-  A.subs.forEach(function(x){if(x.s.mix){o.mix=true;push(o.mixWhy,x.s.inci[0])}if(x.s.resp)o.enzyme=true});
+  A.subs.forEach(function(x){if(x.s.mix){o.mix=true;push(o.mixWhy,tMaddeKod(x.s))}if(x.s.resp)o.enzyme=true});
   A.inci.forEach(function(x){if(x.fragrance)push(o.fragrance,x.name);if(x.pres)push(o.pres,x.name);if(x.color)push(o.color,x.name)});
   A.subs.forEach(function(x){if(x.s.kind==="koruyucu")push(o.pres,x.s.inci[0])});
   return o;
 }
 /* Madde notunun ekrandaki adı (sonuç, karşılaştırma, paylaşım kartı ortak; cok-dil-2, cok-dil-4): "Enzim: …" yalnız enzim grubunda; başka çok adlı
    grupta (amonyak) adlar eğik çizgiyle: hangisinin yazdığı değil, grubun adları */
-export function tMaddeAd(s){return s.kind==="enzim"?t("tem.enzim_l",{l:s.inci.join(", ").toLowerCase()}):s.inci.join(" / ")}
+export function tMaddeAd(s){return s.kind==="enzim"?t("tem.enzim_l",{l:s.inci.join(", ").toLowerCase()}):s.inci.join(" / ")||s.ad}
+/* Maddenin tek adı: ilk INCI adı; INCI dizininde yoksa (sülfamik asit) verideki uluslararası adı */
+export function tMaddeKod(s){return s.inci[0]||s.ad}
 /* INCI adları, bulunan madde notlarının grubundaki adlar çıkarılmış: aynı madde listede iki kez yazılmasın */
 export function tInciEk(A){var g={};A.subs.forEach(function(x){x.s.inci.forEach(function(n){g[n]=1})});return A.inci.filter(function(x){return !g[x.name]})}
 /* Metin temizlik ürünü etiketine benziyor mu? */
@@ -245,7 +326,8 @@ export function looksCleaning(text){
 /* Evdeki ürünler arası karıştırma (zenginleştirme 19.12.2026): kaydedilen temizlik ürünleriyle birlikte tehlikeli gaz çıkaran sınıflar.
    Sınıf yalnızca veriden okunur (kaynak/temizlik_gruplar.json madde kind: klor/asit/amonyak; grup "klor"); kural Sağlık Bakanlığı
    Sağlıklı Temizlik Rehberi'nden (data/temizlik.json mix_rule): klor + asit → klor gazı, klor + amonyak → zehirli gaz.
-   Veride bulunmayan asit (sitrik, fosforik…) sınıf sayılmaz: kart yoksa "karıştırılabilir" anlamına gelmez, genel kural kartı yine çıkar. */
+   Sitrik, sülfamik, fosforik, laktik ve formik asit yalnız ürünün etkin maddesiyse sınıf sayılır (tAsitEtkin). Veride bulunmayan asit (oksalik, asetik…)
+   sınıf sayılmaz: kart yoksa "karıştırılabilir" anlamına gelmez, çamaşır suyunda genel kural kartı yine çıkar. */
 export var EV_KARISIM=[["klor","asit","klor"],["klor","amonyak","zehir"]];   // [sınıf, sınıf, gaz anahtarı]
 export function tSiniflar(A){
   var o={};

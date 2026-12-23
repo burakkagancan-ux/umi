@@ -1,7 +1,7 @@
 // Temizlik ürünü analizi testleri. Çalıştır: node test/temizlik.js
 const fs=require('fs');
 const {K}=require('./kozmetik_cases.js');
-Object.assign(globalThis,require('./yukle.js'));global.TL={buildTIndex,analyzeT,summarizeT,looksCleaning,looksCosmetic};
+Object.assign(globalThis,require('./yukle.js'));const L_ASIT=require('./yukle.js');global.TL={buildTIndex,analyzeT,summarizeT,looksCleaning,looksCosmetic};
 const tdb=JSON.parse(fs.readFileSync(__dirname+'/../data/temizlik.json'));
 const T=TL.buildTIndex(tdb);
 let fail=0,n=0;
@@ -270,6 +270,85 @@ ok(!TL.looksCleaning(FOOD),'looksCleaning gıda');
 ok(!TL.looksCleaning(COS),'looksCleaning kozmetik');
 ok(TL.looksCleaning(cases[0][0]),'looksCleaning çamaşır');
 ok(TL.looksCleaning(cases[1][0]),'looksCleaning çamaşır suyu');
+
+// Etkin asit (U-11-asit): kireç çözücü asitleri yalnız ürünün etkin maddesiyse sayılır. [beklenen ölçüt ("" = sayılmaz), madde, metin, kayıtlı ad]
+const ASIT=[
+ // ürün türü metinde
+ ['tur','sulfamik','KİREÇ ÇÖZÜCÜ\nİçindekiler: Su, noniyonik yüzey aktif madde, sülfamik asit, parfüm.'],
+ ['tur','sitrik','Kireç ve pas sökücü. İçerik: Su, tensit, sitrik asit'],
+ ['tur','fosforik','Pas çözücü\nBileşenler: su, tensit, fosforik asit'],
+ ['tur','laktik','Tuvalet temizleyici\nİçindekiler: su, tensit, laktik asit'],
+ ['tur','fosforik','Lavabo açıcı\nİçindekiler: su, tensit, ortofosforik asit'],
+ ['tur','formik','LIMESCALE REMOVER\nIngredients: water, surfactant, formic acid'],
+ ['tur','fosforik','Toilet bowl cleaner. Ingredients: water, surfactant, phosphoric acid'],
+ ['tur','sulfamik','Descaler\nIngredients: water, surfactant, sulphamic acid'],
+ ['tur','sulfamik','Drain opener. Ingredients: water, surfactant, amidosulfonic acid'],
+ ['tur','laktik','Rust remover. Ingredients: water, surfactant, lactic acid'],
+ ['tur','sitrik','Kireç Çözücü. Çamaşır suyu ile karıştırmayınız. İçindekiler: su, tensit, sitrik asit'],
+ // ürün türü yalnız kayıtlı adda; adın kendisi asit yerine geçmez
+ ['tur','sitrik','İçindekiler: su, tensit, sitrik asit','Marka Kireç Çözücü'],
+ ['','sitrik','İçindekiler: su, tensit, sitrik asit','Marka Bulaşık Deterjanı'],
+ ['','sitrik','İçindekiler: su, tensit','Sitrik Asit Kireç Çözücü'],
+ // ilk sıra: su ve öteki asitler sayılmaz
+ ['sira','sitrik','Bileşenler: Aqua, Citric Acid, Parfum'],
+ ['sira','sitrik','Limon tuzu'],
+ ['sira','laktik','İçindekiler: Deiyonize su, sitrik asit, laktik asit, tensit'],
+ ['sira','formik','Aqua, hydrochloric acid, formic acid, parfum'],
+ ['sira','sitrik','Yüzey bakım ürünü. İçindekiler: su, sitrik asit, tensit'],
+ ['','sitrik','İçindekiler: su, tensit. Diğer bileşenler: sitrik asit'],
+ ['','sitrik','Aqua, Sodium Laureth\nSulfate\nCitric Acid'],
+ ['','sitrik','Aqua, Sodium Laureth Sulfate, Parfum, Citric Acid'],
+ // oran: en az %5
+ ['oran','sitrik','İçindekiler: su, tensit, sitrik asit (%5-15), parfüm'],
+ ['oran','sitrik','Ingredients: water, surfactant, citric acid 10%, perfume'],
+ ['oran','fosforik','İçindekiler: su, tensit, %5-15 fosforik asit, parfüm'],
+ ['oran','sitrik','Ingredients: water, surfactant, citric acid (77-92-9) 5%'],
+ ['oran','sulfamik',"İçindekiler: su, tensit, sülfamik asit %30 ve üzeri"],
+ ['','sitrik',"İçindekiler: su, tensit, sitrik asit (%5'ten az)"],
+ ['','sitrik','İçindekiler: su, tensit, <%5 sitrik asit'],
+ ['','sitrik','İçindekiler: su, tensit, sitrik asit (<%5)'],
+ ['','sitrik','İçindekiler: su, tensit, sitrik asit %1-5'],
+ ['','sitrik','İçindekiler: su, tensit, 0,5% citric acid, parfum'],
+ ['','sitrik','İçindekiler: su, tensit, 0.5% citric acid, parfum'],
+ ['','sitrik','İçindekiler: %15-30 anyonik aktif madde, sitrik asit'],
+ // pH ayarlayıcı her ölçütün önüne geçer
+ ['','sitrik','KİREÇ ÇÖZÜCÜ\nİçindekiler: su, tensit, sitrik asit (pH ayarlayıcı)'],
+ ['','sitrik','Citric Acid (pH adjuster), Aqua, surfactant'],
+ ['','sitrik','İçindekiler: su, tensit, pH düzenleyici: sitrik asit %10'],
+ // karıştırmayın uyarısı, "içermez", "değildir"
+ ['','sitrik','İçindekiler: su, tensit, sitrik asit.\nUyarı: Kireç çözücülerle karıştırmayınız.'],
+ ['','sitrik','Kireç çözücüler ve tuvalet temizleyicilerle birlikte kullanmayınız. İçindekiler: su, tensit, sitrik asit'],
+ ['','sitrik','Kireç çözücü ile karıştırmayın. İçindekiler: su, tensit, sitrik asit'],
+ ['','sitrik','Do not mix with descalers or toilet cleaners. Ingredients: water, surfactant, citric acid'],
+ ['','sitrik','Çamaşır suyu, sodyum hipoklorit. Sitrik asit gibi asitlerle karıştırmayınız.'],
+ ['','sitrik','Never mix with citric acid, vinegar.'],
+ ['','sitrik','KİREÇ ÇÖZÜCÜ\nSu, tensit. Sitrik asit içermez.'],
+ ['','sitrik','Descaler. Water, surfactant. Free from citric acid.'],
+ ['','sitrik','Kireç çözücü değildir. İçindekiler: su, tensit, sitrik asit'],
+ // başka maddeler
+ ['','laktik','Kireç çözücü. Su, polylactic acid, thiolactic acid'],
+ ['','laktik','Kireç çözücü. Su, lactic acid bacteria ferment'],
+ ['','sitrik','Kireç çözücü. Su, sodium citrate, triethyl citrate, citric acid esters'],
+];
+ASIT.forEach(([olcut,id,m,ad])=>{
+  const e=L_ASIT.tAsitEtkin(m,T,ad)[id]||'',A=TL.analyzeT(m,T,K,ad),var_=A.subs.some(x=>x.s.id===id);
+  ok(e===olcut,'etkin asit: beklenen "'+olcut+'", çıkan "'+e+'": '+m);
+  ok(var_===!!olcut,'etkin asit, analyzeT: '+var_+': '+m);
+});
+{ // Sülfamik asit INCI dizininde yok: adı, karıştırma uyarısı ve karşılaştırma satırı boş kalmaz
+  const A=TL.analyzeT('Kireç çözücü. Su, sülfamik asit',T,K),S=TL.summarizeT(A);
+  ok(S.mix&&S.mixWhy.join()==='SULFAMIC ACID','sülfamik asit özette adıyla: '+S.mixWhy);
+  ok(L_ASIT.tMaddeAd(A.subs[0].s)==='SULFAMIC ACID','sülfamik asit adı');
+  // Karşılaştırma da ürün türünü addan okur (sonuç ekranıyla aynı); satır adı boş değil
+  const kars=ad=>L_ASIT.cmpProductT('İçindekiler: su, tensit, sülfamik asit',T,K,{},ad);
+  ok(kars('Marka Kireç Çözücü').S.mix&&!kars('Marka Deterjan').S.mix,'karşılaştırma: ürün türü addan');
+  ok(kars('Marka Kireç Çözücü').items.some(x=>x.key==='SULFAMIC ACID'&&x.name==='SULFAMIC ACID'),'karşılaştırma: sülfamik asit satırı');
+  // Benzer yazım (OCR) eşleşmesi aynı ölçütten geçer
+  ok(TL.analyzeT('Aqua, Sodium Laureth Sulfate, Parfum, Citrlc Acid',T,K).subs.length===0,'OCR yazımı da sonda sayılmaz');
+  // Koşullu maddelerin hepsi kaynaklı, CAS kimlikli ve "açığa çıkabilir" diyor
+  const Q=tdb.subs.filter(s=>s.kosul);ok(Q.length===5,'koşullu asit sayısı '+Q.length);
+  Q.forEach(s=>ok(s.kosul==='etkin_asit'&&s.kind==='asit'&&s.mix&&/^\d{2,7}-\d\d-\d$/.test(s.cas)&&s.sources.length>=2&&/çıkabilir/.test(s.text),'asit verisi '+s.id));
+}
 
 // Hız: uzun metin
 const long=cases.map(c=>c[0]).join(' ').repeat(3);const t0=Date.now();TL.analyzeT(long,T,K);const ms=Date.now()-t0;

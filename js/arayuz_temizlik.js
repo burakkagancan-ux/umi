@@ -81,7 +81,14 @@ function tProfileCards(S,A,metin){return profilKartTem(S,A,metin==null?$("metin"
 /* Kaydettiğiniz temizlik ürünleriyle karıştırma kartı (js/temizlik.js evKarisim). Ücretsiz: güvenlik uyarısıdır. Ekrandaki ürünün
    kendisi (aynı metin) sayılmaz; kayıtların sınıfları metinleri değişmedikçe bir kez hesaplanır. */
 var EV_ONB={},EV_EN_COK=5;
-function evKayitSinif(k){var a=k.id+"|"+k.text;if(!EV_ONB[a])EV_ONB[a]=tSiniflar(analyzeT(k.text,TIDX,KIDX));return EV_ONB[a]}
+function evKayitSinif(k){var a=k.id+"|"+k.name+"|"+k.text;if(!EV_ONB[a])EV_ONB[a]=tSiniflar(analyzeT(k.text,TIDX,KIDX,k.name));return EV_ONB[a]}
+/* Ekrandaki metnin bilinen ürün adları: aynı metinle kayıtlı ürünler ve barkodla bulunan ürün. Ürün türü ("kireç çözücü") yalnız adda yazabilir;
+   ad buradan verildiği için kart, ürün taranınca da kaydı açılınca da aynı çıkar (analyzeT'nin ad bağımsız değişkeni). */
+function temUrunAdi(tx){
+  var m=tx.trim(),a=kayitLoad().filter(function(k){return k.mode==="tem"&&(k.text||"").trim()===m}).map(function(k){return k.name||""});
+  if(typeof barkodUrunAdi==="function")a.push(barkodUrunAdi(m));
+  return a.filter(Boolean).join("\n");
+}
 function evKarisimKart(A){
   var bu=tSiniflar(A);if(!bu.length)return null;
   var m=$("metin").value.trim(),L=evKarisim(bu,kayitLoad().filter(function(k){return k.mode==="tem"&&(k.text||"").trim()&&(k.text||"").trim()!==m}).map(function(k){return {ad:k.name,siniflar:evKayitSinif(k)}}));

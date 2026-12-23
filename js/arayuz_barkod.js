@@ -147,6 +147,8 @@ function barkodKisitliGoster(kod,tur,yer){
   ST.textContent=t("barkod.kisitli_durum",{kod:kod});
 }
 function barkodAd(r){return r&&r.ad?((r.marka&&r.ad.toLocaleLowerCase(DIL.yerel).indexOf(r.marka.toLocaleLowerCase(DIL.yerel))<0?r.marka+" ":"")+r.ad):""}
+/* Ekrandaki metin barkodu okunan ürünün mü? Öyleyse ürünün veritabanındaki adı, değilse "" */
+function barkodUrunAdi(tx){return !BARKOD?"":BARKOD.foto?BARKOD.ad||"":BARKOD.metin&&BARKOD.metin.trim()===tx.trim()?barkodAd(BARKOD.r):""}
 function barkodGoster(kod,r){
   var m=barkodMetin(r.metin,barkodSira());
   BARKOD={kod:kod,r:r,metin:m.s,dil:m.dil,t:Date.now(),foto:false,katki:false,ad:false};
