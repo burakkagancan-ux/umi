@@ -316,8 +316,72 @@ exports.METIN=[
 ["T3-yama",1,"Do not mix with household bleach descaler. Surfactant, citric acid"],
 ["T3-yama",1,"Kireç çözücü. Su, tensit, sitrik asit, kireç çözücü ile karıştırmayın"],
 ["T3-yama",1,"Kireç çözücü, çamaşır suyu veya ağartıcı ile karıştırmayın. Tensit, su, sitrik asit"],
-["T3-yama",1,"Kireç çözücü, cilt ve göz ile temasından kaçının. Tensit, su, sitrik asit"]
+["T3-yama",1,"Kireç çözücü, cilt ve göz ile temasından kaçının. Tensit, su, sitrik asit"],
+// Dördüncü tur (23.12.2026): sınayanın 60 metninden doğru sonuç verenler
+["T4",1,"Kireç sökücüyü temizlik ürünleriyle karıştırmayınız. İçindekiler: noniyonik tensit, su, sülfamik asit, boya"],
+["T4",1,"KİREÇ SÖKÜCÜ (KLORLU MADDELERLE BİRLİKTE KULLANMAYINIZ) İÇİNDEKİLER: SU, TENSİT, SİTRİK ASİT, PARFÜM"],
+["T4",1,"Pas sökücü kimyasal ürünlerle karıştırılmamalıdır. İçerik: su, tensit, fosforik asit"],
+["T4",1,"Tuvalet temizleyici klor içeren ürünlerle karıştırılmaz. Su, noniyonik aktif madde, laktik asit"],
+["T4",1,"Kireç çözücü hipoklorit içeren ürünlerle birlikte kullanılmaz. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücüyü asla klorlu ürünlerle karıştırmayın. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücüyü kesinlikle çamaşır suyu ile karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"kireç çözücü 750 ml\nklorlu ürünlerle karıştırmayınız\nsu, tensit, sitrik asit, boya"],
+["T4",1,"Tuvalet temizleyici\niçindekiler: su, tensit, formik asit, parfüm\nklorlu ürünlerle karıştırmayınız\ngöz ile temas halinde bol su ile yıkayın"],
+["T4",1,"Kireç çözücü ev kimyasallarıyla karıştırılmamalıdır. Tensit, su, sülfamik asit"],
+["T4",1,"Kireç çözücü sprey diğer temizlik ürünleriyle karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücü jel çamaşır suyu ile karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücü ile temas süresi 5 dakikayı geçmemelidir. Su, tensit, sitrik asit, parfüm"],
+["T4",1,"Kireç çözücüyü kullanmaya başlamadan görünmeyen bir yerde deneyin. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücü ciltle temas ederse bol suyla yıkayın. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücüyü mermere dökmeyin. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücüyü lavaboya dökmeyin, bezle uygulayın. Su, tensit, sitrik asit"],
+["T4",1,"Tuvalet temizleyicinin çamaşır suyu ile birlikte kullanımı tehlikelidir. Su, tensit, formik asit"],
+["T4",1,"Kireç çözücünün klorlu ürünlerle birlikte kullanımı tehlikelidir. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücü. Su, tensit, sitrik asit, parfüm klorlu ürünlerle karıştırmayınız"],
+["T4",1,"Kireç Çözücü İçindekiler: su, tensit, sitrik asit çamaşır suyu ve amonyakla karıştırmayınız"],
+["T4",1,"Limescale remover (never use with bleach or other cleaners) surfactant, citric acid, dye"],
+["T4",1,"Toilet cleaner. Do not mix with bleach; contains surfactant, formic acid, dye"],
+["T4",1,"Rust remover [do not combine with chlorine products]: surfactant, phosphoric acid"],
+["T4",1,"Descaler – do not mix with bleach – surfactant, sulfamic acid, colour"],
+["T4",1,"Mutfak kireç çözücü\nH319 Ciddi göz tahrişine yol açar. P102 Çocukların erişemeyeceği yerde saklayın.\nKimyasallarla karıştırmayınız.\nSu, tensit, sitrik asit, parfüm"],
+["T4",1,"Kireç çözücü başka ürünlerle karıştırıldığında zararlı gaz çıkabilir, karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"Kireç çözücü ürünü klorlu ürünlerle karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"Bu kireç çözücüyü temizlik maddeleri ile karıştırmayınız. Su, tensit, sitrik asit"],
+["T4",1,"WC temizleyici klorlu temizleyicilerle karıştırmayınız. Su, tensit, laktik asit, parfüm"],
+["T4",0,"Çamaşır suyu\nİçindekiler: su, sodyum hipoklorit, sodyum hidroksit\nKireç çözücü, tuz ruhu gibi asitli ürünlerle karıştırmayınız. Limon tuzu ya da sitrik asit eklemeyiniz."],
+["T4",0,"Bulaşık deterjanı. Su, %5-15 anyonik aktif madde, sitrik asit, parfüm. Kireç çözücü ve diğer temizlik ürünleriyle karıştırmayınız."],
+["T4",0,"Bulaşık deterjanı. Su, %5-15 anyonik aktif madde, sitrik asit, parfüm. Kireç çözücü veya klorlu ürünlerle karıştırmayınız."],
+["T4",0,"Yer temizleyici. Su, tensit, sitrik asit. Tuvalet temizleyici ya da başka temizlik maddeleri ile karıştırmayın."],
+["T4",0,"Yer temizleyici. Su, tensit, sitrik asit. Kireç çözücü bu ürünle karıştırılmamalıdır."],
+["T4",0,"Yer temizleyici. Su, tensit, sitrik asit. Bu ürünü kireç çözücü ile karıştırmayınız."],
+["T4",0,"Yer temizleyici. Su, tensit, sitrik asit. Bu ürünü kireç çözücü temizlik ürünleriyle karıştırmayınız."],
+["T4",0,"Çamaşır suyu. Sodyum hipoklorit. Kireç çözücü temizlik ürünleri ve sitrik asit ile karıştırmayınız."],
+["T4",0,"Çamaşır suyu. Sodyum hipoklorit. Tuz ruhu, kireç çözücü diğer asitli ürünlerle karıştırmayınız. Sitrik asit ile karıştırmayınız."],
+["T4",0,"Sıvı çamaşır deterjanı. Su, anyonik aktif madde, sitrik asit, enzim. Kireç çözücü bu deterjanla birlikte kullanılmamalıdır."],
+["T4",0,"Cam temizleyici. Su, etanol, tensit, sitrik asit. Kireç çözücülerle, klorlu ürünlerle karıştırmayınız."],
+["T4",0,"Cam temizleyici. Su, etanol, tensit, sitrik asit. Kireç çözücülerin bu ürünle birlikte kullanımı tehlikelidir."],
+["T4",0,"Yüzey temizleyici. Su, tensit, sitrik asit. Üzerine kireç çözücü dökmeyin."],
+["T4",0,"Yüzey temizleyici. Su, tensit, sitrik asit. Kireç çözücü ile temas ettirmeyin."],
+["T4",0,"Yüzey temizleyici. Su, tensit, sitrik asit. Kireç çözücü ile temasından kaçının."],
+["T4",0,"Çamaşır suyu. Sodyum hipoklorit. Kireç çözücü ile temas halinde zehirli gaz çıkar. Asitlerle (sitrik asit) karıştırmayın."],
+["T4",0,"Çamaşır suyu. Sodyum hipoklorit. Kireç çözücü ile temas halinde klor gazı açığa çıkar. Su, sodyum klorür, sitrik asit içermez."],
+["T4",0,"Laundry detergent. Water, anionic surfactant, citric acid. Do not mix with bleach (or descalers); keep out of reach of children."],
+["T4",0,"Laundry detergent. Water, anionic surfactant, citric acid. Do not mix with other cleaners (e.g. bleach, toilet cleaner, descaler)."],
+["T4",0,"Laundry detergent. Water, anionic surfactant, citric acid. Do not mix with bleach; ammonia; limescale remover."],
+["T4",0,"Bleach. Water, sodium hypochlorite. Do not mix with acids (vinegar), toilet cleaners or citric acid."],
+["T4",0,"Bleach. Water, sodium hypochlorite. Do not mix with ammonia; descalers; citric acid; toilet cleaners."],
+["T4",0,"Bleach. Water, sodium hypochlorite. Never use together with limescale removers, rust removers or lactic acid products."],
+["T4",0,"Dish soap. Water, surfactant, lactic acid, perfume. Do not use with toilet cleaners [acidic] or bleach."],
+["T4",0,"BULAŞIK DETERJANI İÇİNDEKİLER: SU, ANYONİK AKTİF MADDE, SİTRİK ASİT KİREÇ ÇÖZÜCÜ VE ÇAMAŞIR SUYU İLE KARIŞTIRMAYINIZ"],
+["T4",1,"Toilet cleaner. Never mix with bleach - surfactant, formic acid, dye"]
 ];
+// Nesne listesi "diğer / başka" ile sürer: ad ürünün kendisi değildir
+for(const t of ["Kireç çözücü","Kireç çözücüler","Tuvalet temizleyici"])for(const b of [" ve diğer "," veya diğer "," ya da başka "])for(const w of ["temizlik ürünleriyle karıştırmayınız","kimyasallarla birlikte kullanmayınız","klorlu ürünlerle karıştırmayın"])for(const u of ["Bulaşık deterjanı. Su, tensit, sitrik asit. ","Yumuşatıcı. Su, tensit, laktik asit. "])exports.METIN.push(["T4-diger",0,u+t+b+w+"."]);
+// Takılma taraması: kuralın iki işlevi aynı "g"li kalıbı paylaşınca virgüllü listede sonsuz döngüye giriyordu; sonuca değil bitmesine bakılır
+exports.TAKILMA=[];
+{const A=["Kireç çözücü","pas sökücü","tuvalet temizleyici","tuz ruhu","çamaşır suyu","lavabo açıcı","descaler","toilet cleaner"];
+for(const x of A)for(const y of A)if(x!==y)for(const z of ["",", çamaşır suyu",", lavabo açıcı",", limescale remover"])for(const e of [" ile karıştırmayınız."," ile birlikte kullanmayınız."," gibi ürünlerle karıştırmayınız."])exports.TAKILMA.push("Deterjan. Su, tensit, sitrik asit. "+x+", "+y+z+e);
+for(const x of A)for(const y of A)if(x!==y)exports.TAKILMA.push("Detergent. Water, surfactant, citric acid. Do not mix with "+x+", "+y+", bleach.")}
 // Tür adının ardında klorlu ya da genel maddeyle başlayan tamlama: ad ürünün kendisidir
 for(const t of ["Kireç çözücüyü","Tuvalet temizleyicimizi","Kireç Sökücü","PAS SÖKÜCÜ"])for(const w of ["klorlu ürünlerle karıştırmayın","temizlik ürünleriyle karıştırmayınız","kimyasal maddelerle birlikte kullanmayın","kesinlikle klorlu maddelerle karıştırmayın","ağartıcılarla karıştırmayın","başka ürünlerle karıştırmayın"])for(const i of ["İçindekiler: tensit, su, sitrik asit","Tensit, su, formik asit"])exports.METIN.push(["T3-tamlama",1,t+" "+w+". "+i]);
 // Dizilim matrisi: tek tek örnekler, kuralın yazıma göre daralmasını göstermiyordu ("suyu ile" geçiyor, "suyuyla" düşüyordu).

@@ -412,10 +412,14 @@ const ASIT_BOZMA=[
 ASIT_BOZMA.forEach(([b,v,m])=>ok(TL.analyzeT(m,T,K).subs.some(x=>x.s.kosul)===!!v,'asit '+b+', '+(v?'uyarı kaçtı: ':'yanlış uyarı: ')+m));
 { // Bozma turunun ikinci ayağı: sınayanın metinleri ve dizilim matrisi (veri dosyasında)
   const V=require('./veri/temizlik_asit_uyari.js'),say=(m,ad)=>TL.analyzeT(m,T,K,ad).subs.some(x=>x.s.kosul);let ar=0,ek=0;
+  // Önce takılma: sonsuz döngü testi asılı bırakmasın, vm süre sınırı keser ve süreç durur
+  let son='',st='';try{require('vm').runInNewContext('f()',{f:()=>V.TAKILMA.forEach(m=>{son=m;L_ASIT.tAsitEtkin(m,T)})},{timeout:8000})}catch(e){st=e.code||e.message}
+  ok(!st&&V.TAKILMA.length===728,'liste kilitliyor ('+V.TAKILMA.length+' metin): '+st+' '+son);
+  if(st){console.log(n+' denetim, '+fail+' hata (takıldı, kalan koşulmadı)');process.exit(1)}
   V.METIN.forEach(([b,v,m,ad])=>ok(say(m,ad)===!!v,'asit metni '+b+', '+(v?'uyarı kaçtı: ':'yanlış uyarı: ')+m));
   for(const l in V.ARTI)for(const d in V.ARTI_DIZ)for(const t of V.ARTI[l].t)for(const w of V.ARTI[l].w)for(const i of V.ARTI[l].i){const m=V.ARTI_DIZ[d](t,w,i,l);ar++;ok(say(m),'asit matrisi '+d+', uyarı kaçtı: '+m)}
   for(const l in V.EKSI)for(const d in V.EKSI_DIZ)for(const u of V.EKSI[l].u)for(const w of V.EKSI[l].w){const m=V.EKSI_DIZ[d](u,w,l);ek++;ok(!say(m),'asit matrisi '+d+', yanlış uyarı: '+m)}
-  ok(V.METIN.length>=362&&ar===1458&&ek===432,'asit derlemi eksik: '+V.METIN.length+', '+ar+', '+ek);
+  ok(V.METIN.length>=472&&ar===1458&&ek===432,'asit derlemi eksik: '+V.METIN.length+', '+ar+', '+ek);
 }
 // Boşluk dizisi kalıpları kilitlemesin: 4000 boşluk birkaç ms sürer, eski kalıplarla dakikalar sürüyordu. Kilitlenirse test asılı kalmasın diye vm süre sınırıyla kesilir.
 {let s='';try{require('vm').runInNewContext('f()',{f:()=>L_ASIT.tAsitEtkin('Kireç çözücü sitrik asit'+' '.repeat(4000)+'parfüm',T)},{timeout:5000})}catch(e){s=e.code||e.message}
