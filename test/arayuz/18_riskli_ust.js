@@ -113,6 +113,19 @@ module.exports=async({br,B,opt,ok})=>{
       await birak();const son=await konum(p,'#gidilen');ok(Math.abs(son.o[0]-once.o[0])<=2,m('önizleme gelince kart yerinden oynadı: '+once.o+' → '+son.o))});
   }
 
+  // R12: ölçü, hareket açıkken ve menü küçükken de tam boyun üst kenarıdır; menünün hali değişmez
+  {
+    const ctx=await br.newContext({...opt,viewport:{width:375,height:667},locale:'tr-TR',reducedMotion:'no-preference'}),p=await newPage(ctx);
+    await p.goto(B+'ocr.html?ornek=1');await p.waitForFunction(ACILIS);
+    const ust=()=>oku(p,()=>document.querySelector('.tabbar').getBoundingClientRect().top),tam=await ust();
+    await p.evaluate(()=>document.querySelector('.tabbar').classList.add('kucuk'));const kc=await ust();
+    const o=await p.evaluate(()=>{const y=altSinir(),m=document.querySelector('.tabbar');return {y,sinif:m.className,ust:m.getBoundingClientRect().top}});
+    ok(kc>=tam+6,'R12 ölçü ön koşul: menü küçülmedi '+tam+' → '+kc);
+    ok(Math.abs(o.y-tam)<1,'R12 ölçü: '+o.y+', tam boyun üst kenarı '+tam);
+    ok(Math.abs(o.ust-kc)<1&&/\bkucuk\b/.test(o.sinif)&&!/tamboy/.test(o.sinif),'R12 ölçü menünün halini değiştirdi: '+JSON.stringify(o)+', önce '+kc);
+    await ctx.close();
+  }
+
   // R7, R10
   const URUN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:RISKLI};
   for(const [w,h] of [[320,568],[375,667],[390,844]]){
