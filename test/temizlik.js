@@ -415,7 +415,7 @@ ASIT_BOZMA.forEach(([b,v,m])=>ok(TL.analyzeT(m,T,K).subs.some(x=>x.s.kosul)===!!
   V.METIN.forEach(([b,v,m,ad])=>ok(say(m,ad)===!!v,'asit metni '+b+', '+(v?'uyarı kaçtı: ':'yanlış uyarı: ')+m));
   for(const l in V.ARTI)for(const d in V.ARTI_DIZ)for(const t of V.ARTI[l].t)for(const w of V.ARTI[l].w)for(const i of V.ARTI[l].i){const m=V.ARTI_DIZ[d](t,w,i,l);ar++;ok(say(m),'asit matrisi '+d+', uyarı kaçtı: '+m)}
   for(const l in V.EKSI)for(const d in V.EKSI_DIZ)for(const u of V.EKSI[l].u)for(const w of V.EKSI[l].w){const m=V.EKSI_DIZ[d](u,w,l);ek++;ok(!say(m),'asit matrisi '+d+', yanlış uyarı: '+m)}
-  ok(V.METIN.length>=190&&ar===594&&ek===432,'asit derlemi eksik: '+V.METIN.length+', '+ar+', '+ek);
+  ok(V.METIN.length>=362&&ar===1458&&ek===432,'asit derlemi eksik: '+V.METIN.length+', '+ar+', '+ek);
 }
 // Boşluk dizisi kalıpları kilitlemesin: 4000 boşluk birkaç ms sürer, eski kalıplarla dakikalar sürüyordu. Kilitlenirse test asılı kalmasın diye vm süre sınırıyla kesilir.
 {let s='';try{require('vm').runInNewContext('f()',{f:()=>L_ASIT.tAsitEtkin('Kireç çözücü sitrik asit'+' '.repeat(4000)+'parfüm',T)},{timeout:5000})}catch(e){s=e.code||e.message}
