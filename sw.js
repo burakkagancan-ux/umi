@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-576bf29875de";
+const CACHE = "tagsis-b9613b9241dc";
 const CORE = [
   "./",
   "index.html",
@@ -119,7 +119,7 @@ const OZET = {
   "icon-192.png": "89e9788e",
   "apple-touch-icon.png": "53c910b7",
   "fonts/ansiklopedi.css": "d392e71f",
-  "tema.css": "3f191e22",
+  "tema.css": "31cb41b8",
   "css/liste.css": "511e9c9a",
   "js/depo.js": "f8fce6cf",
   "js/tema.js": "9d92fef1",
@@ -152,7 +152,7 @@ const OZET = {
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
   "js/arayuz_olcum.js": "caaba11f",
-  "js/arayuz_sayfa.js": "e4f192b3",
+  "js/arayuz_sayfa.js": "7f289333",
   "css/ansiklopedi.css": "f003a052",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
