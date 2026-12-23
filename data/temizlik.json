@@ -1387,8 +1387,8 @@
    ],
    "cas": "77-92-9",
    "pat": [
-    "(?:^|[^a-z])citric\\s?acid",
-    "(?:^|[^a-z])sitrik\\s?asi[td]",
+    "(?:^|[^a-z])citric[\\s-]?acid",
+    "(?:^|[^a-z])sitrik[\\s-]?asi[td]",
     "(?:^|[^a-z])limon\\s?tuzu"
    ],
    "kind": "asit",
@@ -1407,10 +1407,10 @@
    "cas": "5329-14-6",
    "ad": "SULFAMIC ACID",
    "pat": [
-    "(?:^|[^a-z])sul(?:ph|f)amic\\s?acid",
-    "(?:^|[^a-z])sulfamik\\s?asi[td]",
-    "(?:^|[^a-z])amidosul(?:ph|f)onic\\s?acid",
-    "(?:^|[^a-z])amidosulfonik\\s?asi[td]"
+    "(?:^|[^a-z])sul(?:ph|f)amic[\\s-]?acid",
+    "(?:^|[^a-z])sulfamik[\\s-]?asi[td]",
+    "(?:^|[^a-z])amidosul(?:ph|f)onic[\\s-]?acid",
+    "(?:^|[^a-z])amidosulfonik[\\s-]?asi[td]"
    ],
    "kind": "asit",
    "kosul": "etkin_asit",
@@ -1429,8 +1429,8 @@
    ],
    "cas": "7664-38-2",
    "pat": [
-    "(?:^|[^a-z])(?:ortho)?phosphoric\\s?acid",
-    "(?:^|[^a-z])(?:orto)?fosforik\\s?asi[td]"
+    "(?:^|[^a-z])(?:ortho)?phosphoric[\\s-]?acid",
+    "(?:^|[^a-z])(?:orto)?fosforik[\\s-]?asi[td]"
    ],
    "kind": "asit",
    "kosul": "etkin_asit",
@@ -1450,8 +1450,8 @@
    ],
    "cas": "50-21-5",
    "pat": [
-    "(?:^|[^a-z])lactic\\s?acid",
-    "(?:^|[^a-z])laktik\\s?asi[td]"
+    "(?:^|[^a-z])lactic[\\s-]?acid",
+    "(?:^|[^a-z])laktik[\\s-]?asi[td]"
    ],
    "kind": "asit",
    "kosul": "etkin_asit",
@@ -1470,8 +1470,8 @@
    ],
    "cas": "64-18-6",
    "pat": [
-    "(?:^|[^a-z])formic\\s?acid",
-    "(?:^|[^a-z])formik\\s?asi[td]"
+    "(?:^|[^a-z])formic[\\s-]?acid",
+    "(?:^|[^a-z])formik[\\s-]?asi[td]"
    ],
    "kind": "asit",
    "kosul": "etkin_asit",
@@ -1507,14 +1507,14 @@
  "asit_kural": {
   "yuzde": 5,
   "tur": [
-   "kirec[^a-z0-9%]+(?:ve[^a-z0-9%]+pas[^a-z0-9%]+)?(?:coz|sok|gider|temizle)[a-z]*",
-   "pas[^a-z0-9%]+(?:ve[^a-z0-9%]+kirec[^a-z0-9%]+)?(?:coz|sok|gider|temizle)[a-z]*",
-   "(?:tuvalet|klozet|wc)[^a-z0-9%]+(?:temizle|kirec)[a-z]*",
-   "(?:lavabo|gider)[^a-z0-9%]+ac(?:ici|ar)[a-z]*",
+   "kirec(?:[^a-z0-9%]+(?:ve|pas|leke|lekesi|kir|tortu)){0,4}(?:[^a-z0-9%]+)?(?:coz|sok|gider|temizle|cikar)[a-z]*",
+   "pas(?:[^a-z0-9%]+(?:ve|kirec|leke|lekesi|kir)){0,4}(?:[^a-z0-9%]+)?(?:coz|sok|gider|temizle|cikar)[a-z]*",
+   "(?:tuvalet|klozet|wc)(?:[^a-z0-9%]+(?:ici|icin|ve|banyo|tuvalet|klozet)){0,3}[^a-z0-9%]+(?:temizle|kirec)[a-z]*",
+   "(?:lavabo|gider|boru|tikaniklik)(?:[^a-z0-9%]+(?:ve|lavabo|gider|boru)){0,2}[^a-z0-9%]+ac(?:ici|ar)[a-z]*",
    "de-?scal(?:er|ers|ing)",
-   "lime\\s?-?scale[^a-z0-9%]+(?:and[^a-z0-9%]+rust[^a-z0-9%]+)?(?:remover|cleaner|dissolver)s?",
-   "(?:lime|rust|calcium)[^a-z0-9%]+(?:(?:and|lime|rust|calcium)[^a-z0-9%]+)*(?:remover|dissolver)s?",
-   "(?:toilet|wc)[^a-z0-9%]+(?:bowl[^a-z0-9%]+)?cleaners?",
+   "lime\\s?-?scale(?:[^a-z0-9%]+(?:and|rust|soap|scum|stain|grime|dirt)){0,4}[^a-z0-9%]+(?:remover|cleaner|dissolver|destroyer)s?",
+   "(?:lime|rust|calcium)[^a-z0-9%]+(?:(?:and|lime|rust|calcium|stain)[^a-z0-9%]+){0,5}(?:remover|dissolver)s?",
+   "(?:toilet|wc)(?:[^a-z0-9%]+(?:bowl|and|bathroom|gel)){0,3}[^a-z0-9%]+cleaners?",
    "drain[^a-z0-9%]+(?:cleaner|opener|unblocker)s?"
   ],
   "su": [
@@ -1542,10 +1542,12 @@
    "icerik",
    "bilesenleri",
    "bilesenler",
+   "bilesen",
    "bilesimi",
    "bilesim",
    "icerir\\s?:",
-   "ingredients",
+   "et(?:kin|ken)[^a-z0-9%]+madde(?:si|ler|leri)?",
+   "ingredients?",
    "composition",
    "contains"
   ],
@@ -1558,21 +1560,32 @@
   "ek_degil": [
    "ester",
    "bacteri",
-   "bakteri"
+   "bakteri",
+   "tuz(?:u|lari)(?![a-z])",
+   "salts?(?![a-z])",
+   "(?:mono|di|tri)?sodium"
   ],
   "ph": [
    "ph[^a-z0-9%]+(?:ayar|duzen|denge)[a-z]*",
    "asitlik[^a-z0-9%]+duzen[a-z]*",
    "ph[^a-z0-9%]+(?:adjust|regulat|control)[a-z]*",
+   "(?:adjust|regulat|control)[a-z]*[^a-z0-9%]+(?:the[^a-z0-9%]+)?ph(?![a-z])",
    "acidity[^a-z0-9%]+regulator"
   ],
   "yok": [
    "icermez",
+   "icermiyor",
    "icermemek[a-z]*",
    "icermeyen",
    "yoktur",
    "yok",
-   "degildir",
+   "degil(?:dir)?",
+   "olarak[^a-z0-9%]+kullan(?:il)?ma[a-z]*",
+   "yerine[^a-z0-9%]+gecme[a-z]*",
+   "bulunma(?:z|mak[a-z]*)",
+   "(?:kullanil|katil)ma(?:z|mis[a-z]*|mak[a-z]*)",
+   "(?:eklen|ilave[^a-z0-9%]+edil)me(?:z|mis[a-z]*|mek[a-z]*)",
+   "(?:gerek|ihtiyac)[^a-z0-9%]+(?:yok|duyma|kalma)[a-z]*",
    "free"
   ],
   "yok_on": [
@@ -1580,7 +1593,11 @@
    "without",
    "no",
    "not[^a-z0-9%]+contain",
-   "contains?[^a-z0-9%]+no"
+   "doesn.?t[^a-z0-9%]+contain",
+   "contains?[^a-z0-9%]+no",
+   "not[^a-z0-9%]+an?",
+   "no[^a-z0-9%]+need[^a-z0-9%]+for(?:[^a-z0-9%]+an?)?",
+   "not[^a-z0-9%]+for[^a-z0-9%]+use[^a-z0-9%]+as(?:[^a-z0-9%]+an?)?"
   ]
  },
  "aliases": [

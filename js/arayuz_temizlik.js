@@ -87,6 +87,7 @@ function evKayitSinif(k){var a=k.id+"|"+k.name+"|"+k.text;if(!EV_ONB[a])EV_ONB[a
 function temUrunAdi(tx){
   var m=tx.trim(),a=kayitLoad().filter(function(k){return k.mode==="tem"&&(k.text||"").trim()===m}).map(function(k){return k.name||""});
   if(typeof barkodUrunAdi==="function")a.push(barkodUrunAdi(m));
+  if(HCUR)histLoad().forEach(function(x){if(x.id===HCUR&&x.mode==="tem"&&(x.text||"").trim()===m)a.push(x.name||"")});   // Son Taramalar'dan açılan barkodlu ürün: barkod bağı yok, ad kayıtta
   return a.filter(Boolean).join("\n");
 }
 function evKarisimKart(A){

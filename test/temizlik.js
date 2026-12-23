@@ -325,11 +325,94 @@ const ASIT=[
  ['','sitrik','KİREÇ ÇÖZÜCÜ\nSu, tensit. Sitrik asit içermez.'],
  ['','sitrik','Descaler. Water, surfactant. Free from citric acid.'],
  ['','sitrik','Kireç çözücü değildir. İçindekiler: su, tensit, sitrik asit'],
+ // satır sonu: küçük harfle ya da bağlaçtan sonra süren uyarı tek cümledir; büyük harfle başlayan satır yeni cümledir
+ ['','sitrik','Kireç çözücü ile\nkarıştırmayınız. İçindekiler: su, tensit, sitrik asit'],
+ ['','sitrik','Kireç çözücü ve\nTuvalet temizleyicilerle karıştırmayınız. İçindekiler: su, tensit, sitrik asit'],
+ ['tur','sitrik','Kireç çözücü ve parlatıcı\nÇamaşır suyu ile karıştırmayınız\nİçindekiler: su, tensit, sitrik asit'],
  // başka maddeler
  ['','laktik','Kireç çözücü. Su, polylactic acid, thiolactic acid'],
  ['','laktik','Kireç çözücü. Su, lactic acid bacteria ferment'],
  ['','sitrik','Kireç çözücü. Su, sodium citrate, triethyl citrate, citric acid esters'],
 ];
+// Bozma turu 23.12.2026: [bulgu, asit sayılır mı, metin]. Beklenen, kuralın cümlesinden yazıldı (belgeler/mimari/urun.md), kodun çıktısından değil.
+const ASIT_BOZMA=[
+ ['B1',1,"KİREÇ ÇÖZÜCÜ\nİçindekiler: su, tensit, sülfamik asit (%5-15), parfüm\n5 litre suya 1 kapak karıştırın"],
+ ['B1',1,"KİREÇ ÇÖZÜCÜ\nİçindekiler: su, tensit, sülfamik asit, parfüm\nçamaşır suyu ile birlikte kullanmayınız."],
+ ['B1',1,"KİREÇ ÇÖZÜCÜ\nİçindekiler: su, tensit, sülfamik asit, parfüm\nÇamaşır suyu ile birlikte kullanmayınız."],
+ ['B1',1,"Kireç Çözücü. Su, tensit, sülfamik asit (tahriş edici, gözle temastan kaçının)"],
+ ['B1',1,"KİREÇ ÇÖZÜCÜ İÇİNDEKİLER: SU, SÜLFAMİK ASİT, PARFÜM GÖZLE TEMASINDAN KAÇININ"],
+ ['B2',1,"LIMESCALE REMOVER Do not mix with bleach Ingredients: water, surfactant, citric acid"],
+ ['B2',1,"Limescale remover: do not mix with bleach, water, surfactant, citric acid 10%"],
+ ['B2',1,"Never use this descaler together with bleach. Water, surfactant, citric acid."],
+ ['B2',1,"Kireç çözücü, çamaşır suyu ile karıştırılmaz\nSu, tensit, sülfamik asit"],
+ ['B2',1,"Descaler Ingredients: water, sulfamic acid, perfume Avoid contact with eyes"],
+ ['B2',1,"Limescale remover. For best results, mix with water. Contains: water, surfactant, citric acid"],
+ ['B3',0,"Çamaşır suyu. Sodyum hipoklorit. Şunlarla karıştırmayınız:\n- Sitrik asit\n- Kireç çözücü"],
+ ['B3',0,"Çamaşır suyu. Sodyum hipoklorit. Şunlarla karıştırmayın: Sitrik asit, kireç çözücü."],
+ ['B3',0,"Bleach. Sodium hypochlorite. Do not mix with:\n- Citric acid\n- Phosphoric acid\n- Descalers"],
+ ['B3',0,"Bleach. Sodium hypochlorite. Do not mix with:\n1. Citric acid\n2. Phosphoric acid\n3. Descalers"],
+ ['B3',0,"Bleach. Water, sodium hypochlorite.\nDo not mix with:\n* Citric acid\n* Descalers"],
+ ['B4',0,"Sıvı deterjan. Su, tensit, sitrik asit. Kireç çözücü ürünlerle karıştırmayınız."],
+ ['B4',0,"Sıvı deterjan. Su, tensit, sitrik asit. Çamaşır suyu, kireç çözücü vb. ürünlerle karıştırmayın"],
+ ['B4',0,"Sıvı deterjan. Su, tensit, sitrik asit. Kireç çözücü kullanmayın."],
+ ['B4',0,"Sıvı deterjan. Su, tensit, sitrik asit. Kireç çözücü eklemeyin."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid. Do not add toilet cleaner."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid. Keep away from toilet cleaners."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid. Dangerous gases if combined with toilet cleaners."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid.\nDo not mix with:\nToilet cleaners\nDescalers"],
+ ['B5',0,"Ingredients: water\nSodium laureth sulfate: 10%\nCitric acid: 1%\nPerfume: 0.5%"],
+ ['B5',0,"İçindekiler:\nAnyonik yüzey aktif madde: %5-15\nSitrik asit\nParfüm"],
+ ['B5',0,"Detergent\nAnionic surfactants: 5-15%\nCitric acid: <1%"],
+ ['B5',1,"İçindekiler: su, tensit, %5-15 sitrik asit"],
+ ['B5',1,"İçindekiler: su, tensit, %5-15\nsitrik asit, parfüm"],
+ ['B8',0,"Kireç çözücü. Su, tensit, sitrik asit (%5-15, pH ayarlayıcı)"],
+ ['B8',0,"Kireç çözücü. Su, tensit, sitrik asit (%5-15) (pH ayarlayıcı)"],
+ ['B8',0,"Descaler. Water, surfactant, Citric Acid (used as pH adjuster)"],
+ ['B9',0,"Kireç çözücü. Sitrik asit ve fosforik asit içermez."],
+ ['B9',0,"Descaler. Free from phosphoric acid, citric acid."],
+ ['B9',0,"Descaler. Doesn't contain citric acid."],
+ ['B9',0,"Descaler. Doesn’t contain citric acid."],
+ ['B9',0,"Kireç çözücü. Sitrik asit bulunmaz."],
+ ['B9',0,"Kireç çözücü. Sitrik asit eklenmemiştir."],
+ ...["Kireç ve Leke Çözücü","Kireç ve Kir Sökücü","Kireç, Pas ve Kir Çözücü","Kireçsökücü","Klozet İçi Temizleyici","Tuvalet ve Banyo Temizleyici","Limescale & Soap Scum Remover"].map(a=>['B10',1,a+". Su, tensit, sitrik asit, parfüm"]),
+ ...["laktik asit %10 (w/w)","citric acid (10% w/w)","laktik asit (%10 a/a)","sitrik asit %10'dan fazla","%5 veya üzeri ancak %15'ten az sitrik asit","5% or over but less than 15% citric acid"].map(a=>['B11',1,"İçindekiler: su, tensit, "+a+", parfüm"]),
+ ['B12',1,"Limon tuzu 500 g"],['B12',1,"Sitrik Asit Monohidrat 25 kg"],['B12',1,"Etkin madde: Laktik asit (%10 a/a)"],
+ ['B13',0,"İçindekiler: su, tensit, %15-30 sitrik asit tuzları"],['B13',0,"Descaler. Water, surfactant, citric acid trisodium salt"],
+ ['8.1',0,"Descaler. Water, surfactant. Do not mix with citric acid."],
+ ['8.2',1,"KİREÇ ÇÖZÜCÜ\nSu, tensit, sülfamik asit, parfüm\nÇamaşır suyu ile birlikte kullanmayınız."],
+ ['8.3',1,"Kireç çözücü. Su, tensit, 5itrik asit, tuz"],
+ ['8.4',1,"Su, %5'ten az sitrik asit, tensit"],
+ ['8.5',1,"Temizleyici. Sitrik asit ile temizlik. İçindekiler: su, sitrik asit, tensit"],
+ ['8.6',1,"İçindekiler: su, tensit, Citric acid monohydrate 10%, parfüm"],
+ ['Y',0,"Sıvı deterjan. Su, tensit, sitrik asit. Kireç çözücülerle birlikte kullanmayınız."],
+ ['Y',0,"Sıvı deterjan. Su, tensit, sitrik asit. Asla kireç çözücü ile karıştırmayın."],
+ ['Y',0,"Sıvı deterjan. Su, tensit, sitrik asit. Tuz ruhu, kireç çözücü gibi asitli ürünlerle karıştırıldığında zehirli gaz çıkar."],
+ ['Y',0,"Sıvı deterjan. Su, tensit, sitrik asit. Kireç çözücü, tuz ruhu ve çamaşır suyu ile karıştırmayınız."],
+ ['Y',0,"Sıvı deterjan\nKireç çözücü, tuz ruhu ve çamaşır suyu ile karıştırmayınız\nSu, tensit, sitrik asit"],
+ ['Y',0,"Detergent. Water, surfactant, citric acid. Do not use with bleach or limescale remover."],
+ ['Y',0,"Detergent. Water, surfactant, citric acid. Do not use together with descalers, bleach or ammonia."],
+ ['Y',0,"Detergent. Water, surfactant, citric acid. Not suitable for use with descaler."],
+ ['Y',0,"Çamaşır suyu. Sodyum hipoklorit. Sitrik asit, sülfamik asit ve kireç çözücü ürünlerle temas ettirmeyin."],
+ ['Y',0,"Çamaşır suyu. Sodyum hipoklorit. Asitlerle (sitrik asit, tuz ruhu) karıştırmayın."],
+ ['B2',1,"Kireç çözücü (çamaşır suyu ile karıştırmayınız). Su, tensit, sülfamik asit"],
+ ['B4',0,"Sıvı deterjan. Su, tensit, sitrik asit. Asla kireç çözücü ya da tuvalet temizleyici eklemeyin."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid. Mixing this product with toilet cleaners is dangerous."],
+ ['B4',0,"Detergent. Water, surfactant, citric acid. No need for descaler."],
+ ['B4',0,"Kireç çözücü değil, deterjandır. Su, tensit, sitrik asit"],
+ ['B4',0,"Tuvalet temizleyici olarak kullanmayınız. Su, tensit, sitrik asit"],
+ ['B4',0,"Kireç çözücü yerine geçmez. Su, tensit, sitrik asit"],
+ ['B4',0,"Not for use as toilet cleaner. Water, surfactant, citric acid"],
+ ['B11',1,"İçindekiler: su, tensit, ≥%5 <%15 sülfamik asit, parfüm"],
+ ['B11',1,"İçindekiler: su, tensit, sülfamik asit (yüzde 10), parfüm"],
+ ['B11',1,"İçindekiler: su, tensit, sülfamik asit (min. %5), parfüm"],
+ ['B11',1,"Water, surfactant, 10% w/w citric acid, perfume"],
+ ['B11',1,"Water 80% / Surfactant 5% / Citric acid 10% / Perfume"],
+ ['B12',1,"Sitrik asit granül 1 kg"],
+];
+ASIT_BOZMA.forEach(([b,v,m])=>ok(TL.analyzeT(m,T,K).subs.some(x=>x.s.kosul)===!!v,'asit '+b+', '+(v?'uyarı kaçtı: ':'yanlış uyarı: ')+m));
+// Boşluk dizisi kalıpları kilitlemesin: 4000 boşluk birkaç ms sürer, eski kalıplarla dakikalar sürüyordu. Kilitlenirse test asılı kalmasın diye vm süre sınırıyla kesilir.
+{let s='';try{require('vm').runInNewContext('f()',{f:()=>L_ASIT.tAsitEtkin('Kireç çözücü sitrik asit'+' '.repeat(4000)+'parfüm',T)},{timeout:5000})}catch(e){s=e.code||e.message}
+ ok(!s,'boşluk dizisi kilitliyor: '+s);}
 ASIT.forEach(([olcut,id,m,ad])=>{
   const e=L_ASIT.tAsitEtkin(m,T,ad)[id]||'',A=TL.analyzeT(m,T,K,ad),var_=A.subs.some(x=>x.s.id===id);
   ok(e===olcut,'etkin asit: beklenen "'+olcut+'", çıkan "'+e+'": '+m);
@@ -345,6 +428,8 @@ ASIT.forEach(([olcut,id,m,ad])=>{
   ok(kars('Marka Kireç Çözücü').items.some(x=>x.key==='SULFAMIC ACID'&&x.name==='SULFAMIC ACID'),'karşılaştırma: sülfamik asit satırı');
   // Benzer yazım (OCR) eşleşmesi aynı ölçütten geçer
   ok(TL.analyzeT('Aqua, Sodium Laureth Sulfate, Parfum, Citrlc Acid',T,K).subs.length===0,'OCR yazımı da sonda sayılmaz');
+  ok(TL.analyzeT('Aqua, Citrlc Acid, Parfum',T,K).subs.some(x=>x.s.id==='sitrik'),'OCR yazımı ilk sırada sayılır');
+  ok(TL.analyzeT('Kireç çözücü. Su, tensit, Citrlc Acid',T,K).subs.some(x=>x.s.id==='sitrik'),'OCR yazımı türle sayılır');
   // Koşullu maddelerin hepsi kaynaklı, CAS kimlikli ve "açığa çıkabilir" diyor
   const Q=tdb.subs.filter(s=>s.kosul);ok(Q.length===5,'koşullu asit sayısı '+Q.length);
   Q.forEach(s=>ok(s.kosul==='etkin_asit'&&s.kind==='asit'&&s.mix&&/^\d{2,7}-\d\d-\d$/.test(s.cas)&&s.sources.length>=2&&/çıkabilir/.test(s.text),'asit verisi '+s.id));

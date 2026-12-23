@@ -32,7 +32,9 @@ core.forEach(f=>{if(f!=='./')ok(fs.existsSync(path.join(R,f)),'CORE listesindeki
 // listesindeki dosyaların boyu; artışın 48 520 baytı js/). Toplamın %58'i iki kozmetik dosyası (kozmetik_inci.json 1 730 632,
 // kozmetik.json 1 014 085; okundu: dosya boyu): asıl çözüm onları kurulumdan çıkarmak (TEKNIK_BORC.md O-10); çevrimdışı davranışı
 // değiştirdiği için ayrı iş. Yorum kısaltarak bayt kazanmak (bir hat 452 baytı böyle kapattı) kodu okunmaz kılar, yapılmaz.
-const BUTCE=4.6*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
+// 23.12.2026: 4,6 → 4,65 MB. Etkin asit kuralı (U-11-asit) 20 068 bayt ekledi (türetildi: js/temizlik.js, js/arayuz_temizlik.js ve
+// data/temizlik.json'un ana dala göre farkı); ana dal bütçenin 13 KB altındaydı. Güvenlik uyarısı çevrimdışı da çalışmalı, bölünemez.
+const BUTCE=4.65*1048576;let top=0;core.forEach(f=>{if(f!=='./'&&fs.existsSync(path.join(R,f)))top+=fs.statSync(path.join(R,f)).size});
 ok(top<=BUTCE,'kurulumda inen toplam '+(top/1048576).toFixed(2)+' MB, bütçe '+(BUTCE/1048576)+' MB');
 console.log('kurulumda inen: '+(top/1048576).toFixed(2)+' MB / '+(BUTCE/1048576)+' MB');
 console.log(n+' önbellek denetimi, '+fail+' hata');process.exit(fail?1:0);

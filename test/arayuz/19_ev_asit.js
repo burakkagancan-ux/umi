@@ -21,6 +21,24 @@ module.exports=async({br,B,opt,ok})=>{
   await kayit([['Beyaz A',"Su, sodyum hipoklorit (%5'ten az), sabun."],['Kireç Çözücü',METIN]]);await ac();
   await yeniden(METIN);
   ok(await kart(),'kayıtlı "Kireç Çözücü" yeniden taranınca kart çıkmadı');
+  // Bozma turu B6: barkodla bulunan ürün Son Taramalar'dan açılınca ad kayıttan okunur, uyarı kaybolmaz
+  await kayit([['Beyaz A',"Su, sodyum hipoklorit (%5'ten az), sabun."]]);await p.evaluate(()=>localStorage.removeItem('taramalar'));await ac();
+  await barkod('Marka Kireç Çözücü',METIN);
+  const gecmis=await p.evaluate(()=>histLoad().map(x=>[x.name,x.text]));
+  ok(gecmis.length===1&&gecmis[0][0]==='Marka Kireç Çözücü'&&gecmis[0][1].trim()===METIN,'geçmiş kaydı ürün adıyla: '+JSON.stringify(gecmis));
+  await p.evaluate(()=>{document.getElementById('sonuc').textContent='';sonAcHak(histLoad()[0])});await p.waitForFunction(()=>document.querySelector('#sonuc .resbar'));
+  ok(await p.evaluate(()=>!BARKOD),'Son Taramalar: barkod bağı yok');
+  ok(await kart(),'Son Taramalar\'dan açılan "Marka Kireç Çözücü": kart çıkmadı');
+  // Barkoddan sonra fotoğrafı çekilen ürün: ad fotoğraftan okunan metin için de kullanılır
+  await p.evaluate(()=>{localStorage.removeItem('taramalar');barkodUnut();HCUR=null;BARKOD={kod:'8690504012344',foto:true,ad:'Marka Kireç Çözücü',katki:true,cevap:'x'}});
+  await yeniden(METIN);
+  ok(await kart(),'barkod + fotoğraf: ürünün adı kullanılmadı');
+  // Kaydın adı değişince sınıfı yeniden hesaplanır (EV_ONB anahtarında ad var)
+  await p.evaluate(()=>{barkodUnut();HCUR=null});
+  await kayit([['Ürün',METIN]]);await yeniden("Su, sodyum hipoklorit (%5'ten az), sabun.");
+  ok(!await kart(),'kayıt adı "Ürün": kart çıkmamalı');
+  await kayit([['Kireç Çözücü',METIN]]);await yeniden("Su, sodyum hipoklorit (%5'ten az), sabun.");
+  ok(await kart(),'kayıt adı "Kireç Çözücü" oldu: kart çıkmadı');
   ok(!errs.length,'sayfa hatası: '+errs.join(' | '));
   await ctx.close();
 };
