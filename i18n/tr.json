@@ -629,6 +629,7 @@
  "ortak.baslik_sayi": "{ad} ({n})",
  "ortak.benzer": "benzer yazım, kontrol edin: “{l}”",
  "ortak.bulunamadi": "Bulunamadı",
+ "ortak.cevrimdisi": "Bu sayfa henüz bu cihaza inmedi ve şu an internete ulaşılamıyor. Bağlantınızı kontrol edip yeniden deneyin.",
  "ortak.dosya_yok": "{p} bulunamadı",
  "ortak.etiket_iki_nokta": "{ad}: ",
  "ortak.evet": "Evet",

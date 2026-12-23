@@ -655,6 +655,7 @@
  "ortak.baslik_sayi": "{ad} ({n})",
  "ortak.benzer": "similar spelling, please check: “{l}”",
  "ortak.bulunamadi": "Not found",
+ "ortak.cevrimdisi": "This page has not been saved on this device yet and the internet cannot be reached right now. Check your connection and try again.",
  "ortak.dosya_yok": "{p} not found",
  "ortak.etiket_iki_nokta": "{ad}: ",
  "ortak.evet": "Yes",

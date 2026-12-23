@@ -117,7 +117,8 @@ const DINAMIK=['prem.doldu_','prem.kalan_','prem.plan.','aile.hata.','besin.tip.
  //   // ozet.ust.<tür>: js/arayuz_sonuc.js ozetKart   // rozet.<aile>.*: aile kimliği data/rozetler.json'dan   // manifest.*: gen_manifest.py okur (uygulama adı ve açıklaması)
 const NS=new Set(Object.keys(tr).map(k=>k.split('.')[0]));
 const kullanilan=new Set(),dinamikKullanim=new Set();
-for(const [f,src] of Object.entries(kaynak)){
+// sw.js de anahtar kullanır (çevrimdışı iletisi); metin taraması (3, 5) yalnız js/ içindir
+for(const [f,src] of [...Object.entries(kaynak),['sw.js',fs.readFileSync(path.join(R,'sw.js'),'utf8').split('// </uretilen>')[1]]]){
   for(const {s} of parcala(src).str){
     if(ANAHTAR.test(s)&&NS.has(s.split('.')[0])&&!DINAMIK.includes(s)&&!/\.html$/.test(s))kullanilan.add(s);   // "ocr.html" bağlantıdır, anahtar değil
     const m=/^([a-z]+\.[a-z0-9_.]*)$/.exec(s);if(m&&DINAMIK.some(p=>s===p||s.startsWith(p)))dinamikKullanim.add(s);
@@ -142,7 +143,7 @@ const ISTISNA={
   'js/kozmetik.js':['ingrédients'],   // etiket başlığı sözcükleri (düzenli ifade dışındaki dizge)
   'js/arayuz_temizlik.js':['Saç boyası','Saç bakımı','Cilt bakımı','Ağız bakımı','Tırnak bakımı','Bronzlaştırıcı','Kepek önleyici'],   // TFUNC_SKIP: kozmetik_inci.json işlev değerleri
   'js/paylas_ayar.js':['Umi'],   // uygulamanın adı (marka; çevrilmez)
-  'js/dil.js':['Türkçe'],
+  'js/dil.js':['Türkçe','Uygulama yüklenemedi.'],   // ikincisi: dil dosyası alınamayınca çıkan iki dilli ileti (metinYok), çeviriden gelemez
   'js/foto.js':['içindekiler','i̇çindekiler','bileşenler','összetevők','üretici','imalatçı','ithalatçı','üretim','dağıtıcı','tüketici','saklayınız','menşei','hazırlanışı','hazırlama','kullanım'],   // etiket başlığı ve bölüm sözcükleri (etiket dilinde aranır; arayüz metni değil)   // diller.json yüklenemezse yedek: dilin kendi adı
 };
 for(const [f,src] of Object.entries(kaynak)){
