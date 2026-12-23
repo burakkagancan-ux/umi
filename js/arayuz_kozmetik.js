@@ -121,18 +121,21 @@ function kSummaryCard(S){
   function lst(a){return a.length?t("ortak.say_liste",{n:a.length,l:a.join(", ")}):t("ortak.bulunamadi")}
   row(t("koz.ozet.bilesen"),t("koz.ozet.tanindi",{f:S.found,n:S.total})+(S.unknown.length?t("koz.ozet.taninmadi",{n:S.unknown.length}):""));
   // Nitelikler: [ad, maddeler, düzey, boşken de yazılır mı]. Aynı madde birden çok nitelikteyse adı bir kez yazılır, nitelikleri tek satırda birleşir
-  // (UX-04, 23.12.2026: BUTYLPHENYL METHYLPROPIONAL üç satırda yineleniyordu); satırın düzeyi niteliklerinin en ağırı
+  // (UX-04, 23.12.2026: BUTYLPHENYL METHYLPROPIONAL üç satırda yineleniyordu); satırın düzeyi niteliklerinin en ağırı,
+  // düzeyi farklı maddeler ayrı satırdadır. Sayı yalnız niteliğin bütün maddeleri o satırdaysa yazılır ("Koruyucu 1" toplam sanılmasın).
   var N=[["koz.seviye.red",S.euBan,"r",1],["koz.ozet.kanserojen",S.carc,"r"],["koz.ozet.uyari_dikkat",S.orange.concat(S.yellow),function(ad){return S.orange.indexOf(ad)>-1?"o":"y"},1],["koz.ozet.koku",S.fragrance,"",1],["koz.ozet.koruyucu",S.preservative,"",1],
     ["koz.ozet.formaldehit",S.formaldehyde,"y"],["koz.ozet.pfas",S.pfas,"o"],["koz.ozet.baska_ulke",S.ban,"o"],["koz.ozet.endokrin",S.ed,"y"],["koz.ozet.komedo",PTYPE!=="rinse"?S.comedo:[],""]];
   var AG=["","y","o","r"],G={},sira=[];
   N.forEach(function(x){x[1].forEach(function(ad){if(sira.indexOf(ad)<0)sira.push(ad)})});
   sira.forEach(function(ad){
     var ix=[],ag=0;N.forEach(function(x,i){if(x[1].indexOf(ad)>-1){ix.push(i);ag=Math.max(ag,AG.indexOf(typeof x[2]==="function"?x[2](ad):x[2]))}});
-    var k=ix.join(","),g=G[k]=G[k]||{ix:ix,ag:0,l:[]};g.l.push(ad);g.ag=Math.max(g.ag,ag);
+    var k="n"+ix.join(",")+"|"+ag,g=G[k]=G[k]||{ix:ix,ag:ag,l:[]};g.l.push(ad);
   });
   N.forEach(function(x,i){
     if(!x[1].length&&x[3])row(t(x[0]),lst([]),"");
-    Object.keys(G).filter(function(k){return G[k].ix[0]===i}).forEach(function(k){var g=G[k];row(g.ix.map(function(j){return t(N[j][0])}).join(" · "),lst(g.l),AG[g.ag])});
+    Object.keys(G).map(function(k){return G[k]}).filter(function(g){return g.ix[0]===i}).sort(function(a,b){return b.ag-a.ag}).forEach(function(g){
+      var tam=g.ix.every(function(j){return N[j][1].every(function(ad){return g.l.indexOf(ad)>-1})});
+      row(g.ix.map(function(j){return t(N[j][0])}).join(" · "),tam?lst(g.l):g.l.join(", "),AG[g.ag])});
     if(x[0]==="koz.ozet.koku")row(t("koz.ozet.parfum"),S.parfum?t("koz.ozet.parfum_var"):t("koz.ozet.yazmiyor"));
   });
   if(S.fuzzy.length)d.appendChild(el("div","how",t("koz.ozet.benzer")));
@@ -177,7 +180,7 @@ function renderK(res){
   if(S.comedo.length&&PTYPE!=="rinse")box.appendChild(comedoCard(res));
   comboSection(box,findCombos(COMBO,"koz",comboItemsK(res)));
   var W=res.filter(function(r){return r.found&&r.rank>0}).sort(function(a,b){return b.rank-a.rank||a.pos-b.pos});
-  if(W.length){box.appendChild(el("h2",null,t("koz.dikkat_baslik")));ozetCipler(box,W.map(function(r){var k=kCard(r);box.appendChild(k);return {kart:k,dz:kDuzey(r),c:CLS[CMP_KRANK[r.level]||0],k:CMP_KRANK[r.level]||0}}).filter(function(x){return x.k>1}))}   // seviye adı her kartın durum satırında (AB'de yasak / Uyarı / Dikkat)
+  if(W.length){box.appendChild(el("h2",null,t("koz.dikkat_baslik")));ozetCipler(box,W.map(function(r){var k=kCard(r);box.appendChild(k);return {kart:k,dz:kDuzey(r),c:CLS[CMP_KRANK[r.level]||0],k:CMP_KRANK[r.level]||0,bz:r.how==="benzer",ib:r.may}}).filter(function(x){return x.k>1}))}   // seviye adı her kartın durum satırında (AB'de yasak / Uyarı / Dikkat)
   box.appendChild(kSummaryCard(S));   // satır satır özet riskli maddelerin arkasında (UX-04)
   var tb=secBox(box,t("koz.tum"),res.length);
   var ol=el("ol","klist");

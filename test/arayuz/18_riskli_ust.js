@@ -4,8 +4,16 @@
 // R2: çipten açılan gıda ayrıntısı kapanınca odak o kartın bilgi düğmesine döner; kozmetikte ikinci dokunuş açık ayrıntıyı kapatmaz.
 // R3: yazı iki katına çıkınca (320x568, 568x320) özet kartının hiçbir yazısı kutusundan taşmaz, çipler ekranda kalır.
 // R4: kozmetik özet kutusunda aynı madde bir kez yazılır, taşıdığı bütün nitelikler o satırın adındadır.
+// Bozma turundan (23.12.2026) gerileme testleri:
+// R5: katkı sorusu ekrandayken okunan metin düzeltilince sayfa kaymaz, kutu yerinde kalır (okumadan ve sonuca dönüşten sonra); kutu dışındayken yeniden çizim de kaydırmaz.
+// R6: çiple gidilen karttan, geç yüklenen fotoğraf önizlemesi sayfayı geri çekmez.
+// R7: barkodla bulunan ürüne tablo eklenince, önizleme geç gelse de "hatırla" satırı alt menünün üstündedir.
+// R8: kozmetik özetinde sayı yalnız niteliğin bütün maddeleri o satırdaysa yazılır; satırlar ağırdan hafife, düzeyi farklı madde ayrı satırda.
+// R9: benzer yazımla ya da "içerebilir" bölümünde bulunan maddenin çipi bunu yazar, kesin bulunanınki yazmaz.
+// R10: barkodla bulunan üründe ilk çip kaydırmadan görünür, ürünün adı özetin başında, kaynak kartı özetin altındadır.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const {newPage,yerlesince,sample,ACILIS}=require('./ortak.js');
+const {kur,oku:okuma,tablo,KOD}=require('./koken_ortak.js');
 
 module.exports=async({br,B,opt,ok})=>{
   const ac=async(boy)=>{
@@ -66,5 +74,74 @@ module.exports=async({br,B,opt,ok})=>{
       ok(o.n>0&&!o.tasan.length&&o.sayfa<=0,'R3 '+boy.width+'x'+boy.height+' '+tur+': iki kat yazıda taşma '+JSON.stringify(o));
     }
     ok(!errs.length,'R3: sayfa hatası '+errs.join(' | '));await ctx.close();
+  }
+
+  const RISKLI='İçindekiler: buğday unu, şeker, su, palm yağı, E102, E110, E250, E621.',KOZ='Ingredients: Aqua, Butylphenyl Methylpropional, PTFE, Methylisothiazolinone, Citral, Talc, Glycerin.';
+  const konum=(p,s)=>oku(p,s=>{const g=e=>{const r=e&&e.getBoundingClientRect();return r?[Math.round(r.top),Math.round(r.bottom)]:null};
+    return {o:g(document.querySelector(s)),menu:g(document.querySelector('.tabbar'))[0]}},s);
+  const HATIRLA='#sonuc .bkaynak label',boyla=(w,h)=>kur({br,B,opt:{...opt,viewport:{width:w,height:h}},ok});
+  // Fotoğraf önizlemesi bırakılana dek yüklenmez; birak() yüklenmesini de bekler
+  const gecOnizleme=async p=>{let ac2;const soz=new Promise(r=>{ac2=r});await p.route(/\/__yerel__\//,async r=>{await soz;await r.fallback()});
+    return async()=>{ok(await p.evaluate(()=>!document.getElementById('pre').naturalWidth),'ön koşul: önizleme erken yüklendi');ac2();await p.waitForFunction(()=>document.getElementById('pre').naturalWidth>0)}};
+
+  // R5
+  for(const [w,h] of [[320,568],[390,844]])for(const donuste of [false,true]){
+    const {durum,icerik,donus,cizim}=boyla(w,h);
+    await durum('R5 '+w+'x'+h+(donuste?' dönüş':''),{kopru:{metinOku:[okuma(RISKLI,.95)]}},async(p,m,ww,hazir)=>{
+      await icerik(p,'palm',ww);await p.waitForSelector(HATIRLA);if(donuste){await donus(p,hazir);await p.waitForSelector(HATIRLA)}
+      await konum(p,HATIRLA);await p.evaluate(()=>{document.getElementById('okunan').open=true;scrollTo(0,0)});await p.locator('#metin').click({position:{x:60,y:15}});
+      const once=await konum(p,'#metin');await cizim(p,()=>p.keyboard.type(' x'));const son=await konum(p,'#metin');
+      ok(await p.locator(HATIRLA).count()===1,m('ön koşul: yazdıktan sonra soru yok'));
+      ok(Math.abs(son.o[0]-once.o[0])<=2,m('yazarken metin kutusu kaydı: '+once.o+' → '+son.o));
+      // Odak kutuda değilken yeniden çizim (geç gelen liste, ayar): soru ürün başına bir kez kaydırılmıştı, sayfa yerinde kalır
+      if(!donuste){await p.evaluate(()=>{document.activeElement.blur();scrollTo(0,0)});await cizim(p,()=>p.evaluate(()=>run()));
+        const y=await oku(p,()=>Math.round(scrollY));ok(await p.locator(HATIRLA).count()===1&&y<=2,m('yeniden çizimde sayfa kaydı: '+y))}});
+  }
+
+  // R6
+  for(const [w,h] of [[320,568],[390,844]]){
+    const {durum,icerik}=boyla(w,h);
+    await durum('R6 '+w+'x'+h,{kopru:{metinOku:[okuma(KOZ,.95)]}},async(p,m,ww)=>{
+      const birak=await gecOnizleme(p);await p.click('#m-koz');await p.evaluate(()=>loadK());await icerik(p,'Aqua',ww);
+      await p.locator('#sonuc .oz-cip').first().click();await p.evaluate(()=>{document.activeElement.closest('.res').id='gidilen'});
+      const once=await konum(p,'#gidilen');ok(once.o[0]>=0&&once.o[0]<once.menu,m('ön koşul: çip karta götürmedi '+once.o));
+      await birak();const son=await konum(p,'#gidilen');ok(son.o[0]>=0&&son.o[0]<son.menu,m('önizleme gelince kart ekrandan çıktı: '+once.o+' → '+son.o))});
+  }
+
+  // R7, R10
+  const URUN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:RISKLI};
+  for(const [w,h] of [[320,568],[375,667],[390,844]]){
+    const {durum,sonuc,tabloEkle}=boyla(w,h);
+    await durum('R7 '+w+'x'+h,{urun:URUN,kopru:{metinOku:[okuma(tablo(450),.95)]}},async(p,m)=>{
+      const birak=await gecOnizleme(p);await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);await tabloEkle(p,450);await p.waitForSelector(HATIRLA);
+      await birak();const k=await konum(p,HATIRLA);ok(k.o[0]>=0&&k.o[1]<=k.menu,m('"hatırla" satırı ekranda değil: '+k.o+', menü '+k.menu))});
+    await durum('R10 '+w+'x'+h,{urun:URUN,off:{bulundu:true,db:'food',ad:'Deneme Bisküvi',marka:'',metin:{}}},async(p,m)=>{
+      await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);const k=await konum(p,'#sonuc .oz-cip');
+      ok(k.o[0]>=0&&k.o[1]<=k.menu,m('ilk çip ekranda değil: '+k.o+', menü '+k.menu));
+      const s=await oku(p,()=>{const oz=document.querySelector('#sonuc .ozet'),b=document.querySelector('#sonuc .bkaynak');
+        return {ilk:oz.firstElementChild.textContent,ad:b.querySelector('.t').textContent,alt:!!(oz.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING),n:document.querySelectorAll('#sonuc .oz-urun').length}});
+      ok(s.ilk&&s.ilk===s.ad&&s.n===1&&s.alt,m('ürün adı özetin başında ve kaynak kartı altında değil: '+JSON.stringify(s)))});
+  }
+
+  // R8, R9
+  {
+    const {ctx,p,errs}=await ac({width:390,height:844});
+    const yaz=async(tur,metin)=>{await p.click('#m-'+tur);await p.evaluate(async([tur,metin])=>{if(tur==='koz')await loadK();if(tur==='tem')await loadT();document.getElementById('sonuc').textContent='';document.getElementById('metin').value=metin;run()},[tur,metin]);
+      await p.waitForSelector('#sonuc .resbar')};
+    const satirlar=()=>oku(p,()=>[...document.querySelectorAll('#sonuc .sumbox .srow')].map(e=>e.innerText.replace(/\s+/g,' ')));
+    await yaz('koz','Ingredients: Aqua, Linalool, Butylphenyl Methylpropional, Limonene, Citral, Methylisothiazolinone, Phenoxyethanol, PTFE, Talc.');
+    let s=await satirlar();const bul=x=>s.findIndex(y=>y.includes(x));
+    ok(bul('TALC')>-1&&bul('PTFE')>-1&&bul('PTFE')<bul('TALC'),'R8: ağır düzey (PTFE) dikkatten (TALC) sonra '+JSON.stringify(s));
+    // Koku alerjeni dört madde: biri (yasaklı olan) başka satırda; "3" toplam gibi okunurdu
+    for(const ad of ['LINALOOL','PHENOXYETHANOL'])ok(bul(ad)>-1&&!/\d/.test(s[bul(ad)]),'R8: eksik sayı yazılmış '+s[bul(ad)]);
+    await yaz('koz','Ingredients: Aqua, Linalool, Limonene, Glycerin.');s=await satirlar();
+    ok(bul('LINALOOL')>-1&&/\b2\b/.test(s[bul('LINALOOL')]),'R8: tam listede sayı yok '+JSON.stringify(s));
+    await yaz('koz','Ingredients: Aqua, Salicylic Acid, Triclosan.');s=await satirlar();
+    ok(bul('TRICLOSAN')>-1&&bul('SALICYLIC ACID')>-1&&bul('TRICLOSAN')!==bul('SALICYLIC ACID'),'R8: düzeyi farklı iki madde aynı satırda '+JSON.stringify(s));
+    const cipler=()=>oku(p,()=>[...document.querySelectorAll('#sonuc .oz-cip')].map(e=>e.textContent));
+    for(const [tur,metin,var_,yok] of [['koz','Ingredients: Aqua, Butylphenyl Methylpropionl, Glycerin.',/benzer yazım/,/içerebilir/],['gida','İçindekiler: un, tartrazn, su.',/benzer yazım/,/içerebilir/],
+      ['gida','İçindekiler: un, su. Eser miktarda E110 içerebilir.',/içerebilir/,/benzer yazım/],['gida','İçindekiler: un, E110, su.',/E110/,/benzer yazım|içerebilir/]]){
+      await yaz(tur,metin);const c=await cipler();ok(c.length===1&&var_.test(c[0])&&!yok.test(c[0]),'R9 '+metin+': '+JSON.stringify(c))}
+    ok(!errs.length,'R8: sayfa hatası '+errs.join(' | '));await ctx.close();
   }
 };

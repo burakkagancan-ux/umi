@@ -1385,6 +1385,8 @@
  "ozet.madde_yok": "Nothing to assess was found",
  "ozet.one_cikan": "Key items",
  "ozet.daha": "+{n} more",
+ "ozet.cip_benzer": "similar spelling",
+ "ozet.cip_icerebilir": "may contain",
  "ozet.say.dikkat": "{n} caution",
  "ozet.say.dogrulanmadi": "{n} status not verified",
  "ozet.say.yok": "{n} no specific warning",

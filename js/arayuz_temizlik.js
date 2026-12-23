@@ -123,7 +123,7 @@ function renderT(A){
     box.appendChild(infoCard("y",veriS(C.title,"t.kapsul.baslik"),t("tem.cocuk_guvenligi"),function(pn){pn.appendChild(vEl("div","ln",C.text,"t.kapsul.metin"));pn.appendChild(srcLinks(C.sources))}));
   }
   var cip=[];
-  A.hazards.slice().sort(function(a,b){return TRANK[b.h.level]-TRANK[a.h.level]}).forEach(function(x){var k=hzCard(x);box.appendChild(k);cip.push({kart:k,lv:x.h.level})});
+  A.hazards.slice().sort(function(a,b){return TRANK[b.h.level]-TRANK[a.h.level]}).forEach(function(x){var k=hzCard(x);box.appendChild(k);cip.push({kart:k,lv:x.h.level,bz:x.how.indexOf("benzer")>-1&&x.how.indexOf("kod")<0})});
   notes.forEach(function(x){
     var s=x.s,sm=veriMetin(s.text,"t.madde."+s.id+".metin"),m=/^(.+?\.\s.+?\.)(\s[A-ZÇĞİÖŞÜ].*)?$/.exec(sm.s),vis=m?m[1]:sm.s,rest=m&&m[2]?m[2].trim():"";   // ilk iki cümle görünür, kalanı (i) arkasında
     var k=infoCard(TCLS[s.level],tMaddeAd(s),t(TLBL[s.level])+" · "+(s.kind==="koruyucu"?t("koz.ozet.koruyucu"):s.kind==="enzim"?t("tem.enzim"):s.kind),function(pn,d){
@@ -132,7 +132,7 @@ function renderT(A){
     });
     box.appendChild(k);cip.push({kart:k,lv:s.level});
   });
-  ozetCipler(box,cip.map(function(x){return {kart:x.kart,dz:t(TLBL[x.lv]),c:CLS[CMP_TRANK[x.lv]||0],k:CMP_TRANK[x.lv]||0}}).filter(function(x){return x.k>1}).sort(function(a,b){return b.k-a.k}));
+  ozetCipler(box,cip.map(function(x){return {kart:x.kart,dz:t(TLBL[x.lv]),c:CLS[CMP_TRANK[x.lv]||0],k:CMP_TRANK[x.lv]||0,bz:x.bz}}).filter(function(x){return x.k>1}).sort(function(a,b){return b.k-a.k}));
   box.appendChild(tSummaryCard(S,A));   // satır satır özet riskli maddelerin arkasında (UX-04)
   if(A.prec&&A.prec.length){
     var P=A.prec.slice().sort(function(a,b){return (b.p.aid?1:0)-(a.p.aid?1:0)});

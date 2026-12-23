@@ -40,10 +40,12 @@ function sonucGorunur(){
 }
 /* Katkı sorusu (js/arayuz_barkod.js) çizilince düğmeleri ve "hatırla" satırı alt menünün üstünde kalacak kadar kaydırılır; özetteki riskli madde
    çipleri (yoksa özet kartı) ekrandan çıkmaz: önce ürünün uyarısı görünür (UX-04). Kare beklenir: önce sonucun kendi kaydırması biter.
-   Kullanıcı bu sonuçta sayfayı kendisi kaydırdıysa ya da alt sayfa açıksa dokunulmaz. */
-function soruGorunsun(d){requestAnimationFrame(function(){
+   Kullanıcı bu sonuçta sayfayı kendisi kaydırdıysa, alt sayfa açıksa ya da okunan metni düzeltiyorsa dokunulmaz. ad ("katki", "besin"): soru her
+   yeniden çizimde baştan kurulur, ürün başına bir kez kaydırılır (yoksa yazarken metin kutusu ekrandan çıkıyordu; bozma turu bulgu 1). */
+function soruGorunsun(d,ad){requestAnimationFrame(function(){
   var lb=d.isConnected&&d.querySelector("label"),oz=document.querySelector("#sonuc .oz-cipler")||document.querySelector("#sonuc .ozet"),bar=document.querySelector("#sonuc .resbar");
-  if(!lb||!oz||!$("sheet").hidden||(OKU.okundu&&KULLANICI_KAYDI===OKU.n))return;
+  if(!lb||!oz||!$("sheet").hidden||(OKU.okundu&&KULLANICI_KAYDI===OKU.n)||document.activeElement===$("metin"))return;
+  if(ad&&BARKOD){var g=BARKOD.kaydi||(BARKOD.kaydi={});if(g[ad])return;g[ad]=1}
   var eksik=lb.getBoundingClientRect().bottom+8-altSinir(),pay=oz.getBoundingClientRect().top-ustBosluk()-(bar?bar.offsetHeight:0)-6;
   if(eksik>0&&pay>0)window.scrollBy({top:Math.min(eksik,pay),behavior:"instant"});
 })}
@@ -198,7 +200,7 @@ function yerelFotoGeldi(r){
   if(typeof r.sure==="number"&&r.sure>0&&r.sure<60000)OKU.t0-=r.sure;   // süre deklanşörden sayılır (C-21)
   var n=OKU.n;
   // Önizleme okumadan sonra yüklenirse sonucu aşağı iter: sonuç yeniden görünür alana alınır
-  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView){sh.scrollIntoView({block:"start"});var sr=document.querySelector("#sonuc .bkaynak");if(sr)soruGorunsun(sr)}};
+  im.onload=function(){im.onload=im.onerror=null;var sh=$("sonuch");if(n===OKU.n&&OKU.okundu&&!CROP_SURUK&&KULLANICI_KAYDI!==n&&document.querySelector("#sonuc .ozet")&&!sonucGorunur()&&sh&&sh.scrollIntoView){sh.scrollIntoView({block:"start"});var sr=document.querySelector("#sonuc .bkaynak label");if(sr)soruGorunsun(sr.closest(".bkaynak"))}};
   // Önizleme açılamadı: bozuk görsel ve işe yaramayan çerçeve kalkar; telefondaki kaynaktan okuma sürer (Google'a gönderilecek görüntü yok, gorsel())
   im.onerror=function(){im.onload=im.onerror=null;if(n!==OKU.n)return;YEREL.kaynak.bozuk=true;$("cropwrap").style.display="none";$("cropbar").style.display="none";mesgulBitti()};
   im.src=C&&typeof C.convertFileSrc==="function"?C.convertFileSrc(r.yol):r.yol;
