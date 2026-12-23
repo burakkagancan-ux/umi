@@ -238,7 +238,7 @@ function gDagilim(hd,L){
 }
 
 /* ---------- Açılış ---------- */
-function aGet(p){return fetch(p).then(function(r){if(!r.ok)throw new Error(p);return r.json()})}
+function aGet(p){return jsonGetir(p,12000)}   // süre sınırı ve kayıtlı kopya: js/dil.js
 /* Metinler dile göre: seçili dil → İngilizce → Türkçe (anahtar bazında; dosya yoksa Türkçe). Dil js/dil.js'ten (DIL_HAZIR).
    Açılışta dizin metni (data/ansiklopedi_<dil>.json), madde açılınca o sayfanın metni (data/ansiklopedi/<dil>/<kimlik>.json). */
 /* Sıra önemli: sonraki dosya öncekinin üstüne yazar, seçili dil en sonda. Kaynak dil eksiksiz; Türkçede yedek inmez (js/dil.js gibi). */
@@ -257,7 +257,9 @@ function ansSayfa(r){
     dilOnbellege([p]);for(var k in v[1])AT[k]=v[1][k];return v[0];
   });
 }
-Promise.all([aGet("data/ansiklopedi.json"),DIL_HAZIR.then(ansMetin)]).then(function(v){
+/* Madde listesi alınamazsa arayüz metinleri gelince bir kez daha istenir (ağ o arada düzelmiş olabilir); ileti metinler gelmeden yazılmaz */
+function ansAc(){
+return Promise.all([aGet("data/ansiklopedi.json").catch(function(){return DIL_HAZIR.then(function(){return aGet("data/ansiklopedi.json")})}),DIL_HAZIR.then(ansMetin)]).then(function(v){
   AD=v[0];AT=v[1];AD.records.forEach(function(r){ABY[r.id]=r});AIDX=ansIndex(AD.records,AT);
   var sp=new URLSearchParams(location.search),m=sp.get("m"),id=sp.get("id"),r=null;
   if(m)r=AD.records.filter(function(x){return x.slug===m})[0]||null;
@@ -272,5 +274,13 @@ Promise.all([aGet("data/ansiklopedi.json"),DIL_HAZIR.then(ansMetin)]).then(funct
     });
   }
   showSearch();if(m||id)a$("ana").insertBefore(h("p","mut",t("ans.bulunamadi")),a$("ana").firstChild);
-}).catch(function(){a$("ana").textContent=t("ans.yuklenemedi")});
+}).catch(function(){return DIL_HAZIR.then(ansYok)});
+}
+function ansYok(){
+  var a=a$("ana"),b=h("button",null,t("ocr.tekrar")),bir=false;
+  function dene(){if(bir)return;bir=true;b.disabled=true;window.removeEventListener("online",dene);ansAc()}
+  a.textContent="";a.appendChild(h("p","mut",t("ans.yuklenemedi")));b.type="button";b.onclick=dene;a.appendChild(b);
+  window.addEventListener("online",dene);
+}
+ansAc();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
