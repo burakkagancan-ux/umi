@@ -1563,10 +1563,11 @@
    "bakteri",
    "tuz(?:u|lari)(?![a-z])",
    "salts?(?![a-z])",
-   "(?:mono|di|tri)?sodium"
+   "(?:mono|di|tri)?(?:sodium|potassium)",
+   "siz(?![a-z])"
   ],
   "ph": [
-   "ph[^a-z0-9%]+(?:ayar|duzen|denge)[a-z]*",
+   "ph(?:[^a-z0-9%]+i)?[^a-z0-9%]+(?:ayar|duzen|denge)[a-z]*",
    "asitlik[^a-z0-9%]+duzen[a-z]*",
    "ph[^a-z0-9%]+(?:adjust|regulat|control)[a-z]*",
    "(?:adjust|regulat|control)[a-z]*[^a-z0-9%]+(?:the[^a-z0-9%]+)?ph(?![a-z])",
@@ -1578,6 +1579,7 @@
    "icermemek[a-z]*",
    "icermeyen",
    "yoktur",
+   "gerektirme[a-z]*",
    "yok",
    "degil(?:dir)?",
    "olarak[^a-z0-9%]+kullan(?:il)?ma[a-z]*",
@@ -1591,11 +1593,12 @@
   "yok_on": [
    "free[^a-z0-9%]+(?:from|of)",
    "without",
-   "no",
+   "no(?:[^a-z0-9%]+added)?",
    "not[^a-z0-9%]+contain",
    "doesn.?t[^a-z0-9%]+contain",
    "contains?[^a-z0-9%]+no",
    "not[^a-z0-9%]+an?",
+   "not[^a-z0-9%]+intended[^a-z0-9%]+(?:as|for|to[^a-z0-9%]+be)(?:[^a-z0-9%]+an?)?",
    "no[^a-z0-9%]+need[^a-z0-9%]+for(?:[^a-z0-9%]+an?)?",
    "not[^a-z0-9%]+for[^a-z0-9%]+use[^a-z0-9%]+as(?:[^a-z0-9%]+an?)?"
   ]

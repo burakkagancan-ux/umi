@@ -31,10 +31,10 @@
   "su": ["su", "saf", "deiyonize", "demineralize", "distile", "aritilmis", "icme", "aqua", "water", "eau", "purified", "deionized", "deionised", "demineralized", "demineralised", "distilled"],
   "baslik": ["icindekiler", "icerikler", "icerigi", "icerik", "bilesenleri", "bilesenler", "bilesen", "bilesimi", "bilesim", "icerir\\s?:", "et(?:kin|ken){W}madde(?:si|ler|leri)?", "ingredients?", "composition", "contains"],
   "baslik_degil": ["diger", "ayrica", "also", "other"],
-  "ek_degil": ["ester", "bacteri", "bakteri", "tuz(?:u|lari)(?![a-z])", "salts?(?![a-z])", "(?:mono|di|tri)?sodium"],
-  "ph": ["ph{W}(?:ayar|duzen|denge)[a-z]*", "asitlik{W}duzen[a-z]*", "ph{W}(?:adjust|regulat|control)[a-z]*", "(?:adjust|regulat|control)[a-z]*{W}(?:the{W})?ph(?![a-z])", "acidity{W}regulator"],
-  "yok": ["icermez", "icermiyor", "icermemek[a-z]*", "icermeyen", "yoktur", "yok", "degil(?:dir)?", "olarak{W}kullan(?:il)?ma[a-z]*", "yerine{W}gecme[a-z]*", "bulunma(?:z|mak[a-z]*)", "(?:kullanil|katil)ma(?:z|mis[a-z]*|mak[a-z]*)", "(?:eklen|ilave{W}edil)me(?:z|mis[a-z]*|mek[a-z]*)", "(?:gerek|ihtiyac){W}(?:yok|duyma|kalma)[a-z]*", "free"],
-  "yok_on": ["free{W}(?:from|of)", "without", "no", "not{W}contain", "doesn.?t{W}contain", "contains?{W}no", "not{W}an?", "no{W}need{W}for(?:{W}an?)?", "not{W}for{W}use{W}as(?:{W}an?)?"]
+  "ek_degil": ["ester", "bacteri", "bakteri", "tuz(?:u|lari)(?![a-z])", "salts?(?![a-z])", "(?:mono|di|tri)?(?:sodium|potassium)", "siz(?![a-z])"],
+  "ph": ["ph(?:{W}i)?{W}(?:ayar|duzen|denge)[a-z]*", "asitlik{W}duzen[a-z]*", "ph{W}(?:adjust|regulat|control)[a-z]*", "(?:adjust|regulat|control)[a-z]*{W}(?:the{W})?ph(?![a-z])", "acidity{W}regulator"],
+  "yok": ["icermez", "icermiyor", "icermemek[a-z]*", "icermeyen", "yoktur", "gerektirme[a-z]*", "yok", "degil(?:dir)?", "olarak{W}kullan(?:il)?ma[a-z]*", "yerine{W}gecme[a-z]*", "bulunma(?:z|mak[a-z]*)", "(?:kullanil|katil)ma(?:z|mis[a-z]*|mak[a-z]*)", "(?:eklen|ilave{W}edil)me(?:z|mis[a-z]*|mek[a-z]*)", "(?:gerek|ihtiyac){W}(?:yok|duyma|kalma)[a-z]*", "free"],
+  "yok_on": ["free{W}(?:from|of)", "without", "no(?:{W}added)?", "not{W}contain", "doesn.?t{W}contain", "contains?{W}no", "not{W}an?", "not{W}intended{W}(?:as|for|to{W}be)(?:{W}an?)?", "no{W}need{W}for(?:{W}an?)?", "not{W}for{W}use{W}as(?:{W}an?)?"]
  },
  "maddeler": [
   {"id": "mit", "inci": ["METHYLISOTHIAZOLINONE"], "pat": ["methylisothiazolinone", "metilizotiyazolinon", "(?:^|[^-a-z0-9])2-?\\s?methyl-?\\s?2h-?\\s?isothiazol", "(?:^|[^-a-z0-9])2-?\\s?metil-?\\s?2h-?\\s?izotiyazol"], "kind": "koruyucu", "level": "yellow", "text": "İzotiyazolinon grubu koruyucu. AB'de uyumlaştırılmış sınıflandırması cilt hassaslaştırıcıdır (Skin Sens. 1A); düşük oranlarda bile temas alerjisi yapabilir. Durulanmayan kozmetiklerde AB'de yasaktır, temizlik ürünlerinde kullanılabilir.", "sources": ["https://echa.europa.eu/information-on-chemicals/cl-inventory-database", "https://ec.europa.eu/growth/tools-databases/cosing/"]},
