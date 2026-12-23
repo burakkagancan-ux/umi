@@ -343,6 +343,7 @@ const bayat = (y) => kopya(TAZELE).then((n) => n ? n.json() : []).then((l) => l.
 async function agdan(e) {
   const req = e.request, y = yol(req.url), ag = fetch(req, { cache: "no-cache" });
   e.waitUntil(Promise.race([ag.then((r) => sakla(req, y, r.ok && r.clone(), e.clientId)).catch(() => null), bekle(INDIRME)]));
+  if (!SURUM.has(e.clientId)) surumSor(e.clientId);   // sayfa açıkken servis çalışanı yeniden başladıysa bilgi silinmiştir
   let r = await Promise.race([ag.catch(() => null), bekle(SINIR)]);
   if (iyi(r)) return r;
   const hit = await kopya(req);

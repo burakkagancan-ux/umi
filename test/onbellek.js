@@ -118,7 +118,7 @@ const SENARYO={
     await D.kos(C.ac('ocr.html','yeni'),60000);ok(await metni(await D.kos(C.iste(JS,'yeni'),60000))==='YENIJS','öteki sayfa ağdaki sürümle')},
   'günlük veri güncellenir':async()=>{const {D,C}=await kurulu();D.dosya.set('data/tagsis.json',Buffer.from('{"yeni":1}'));ok(await metni(await D.kos(C.iste('data/tagsis.json'),60000))==='{"yeni":1}','günlük veri ağdan');
     await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,'data/tagsis.json')==='{"yeni":1}','günlük veri önbellekte yenilenir')},
-  'internet yok':async()=>{const {D,C}=await kurulu();D.ag={kapali:true};for(const p of ['ocr.html','index.html','ansiklopedi.html','yontem.html'])ok(await metni(await D.kos(C.ac(p),60000))===fs.readFileSync(path.join(R,p),'utf8'),'internetsiz '+p+' kendisi açılmalı');
+  'internet yok':async()=>{const {D,C}=await kurulu();D.ag={kapali:true};for(const p of ['','ocr.html','index.html','ansiklopedi.html','yontem.html'])ok(await metni(await D.kos(C.ac(p),60000))===fs.readFileSync(path.join(R,p||'index.html'),'utf8'),'internetsiz '+p+' kendisi açılmalı');
     const y=await D.kos(C.ac('baska.html'),60000),m=await metni(y);ok(y.deger&&y.deger.status===503&&m.includes(tr['ortak.cevrimdisi'])&&!m.includes('<script')&&m.length<2000,'kopyası olmayan sayfa yerine başka sayfa açılmamalı')},
   'yalnız günlük veri gecikir: kod ağdan sürer':async()=>{const {D,C}=await kurulu();D.dosya.set('ocr.html',Buffer.from('YENI'));D.dosya.set(JS,Buffer.from('YENIJS'));D.ag={asili:/tagsis\.json/};
     ok(await metni(await D.kos(C.ac('ocr.html'),60000))==='YENI','ön koşul: sayfa ağdan');const g=await D.kos(C.iste('data/tagsis.json'),60000);ok(g.bitti&&g.sure>=2000&&g.sure<=3000,'günlük veri kopyadan: '+g.sure);
@@ -165,6 +165,9 @@ const SENARYO={
     ok(await D.icerik('tagsis-yeni1',E)!=='{"yeni":1}','ön koşul: eski metin taşındı');D.ag={gecikme:1000};await D.kos(Y.ac('ocr.html'),60000);ok(await metni(await D.kos(Y.iste(E),60000))==='{"yeni":1}','yeni kodla eski metin karışmamalı')},
   'yeni sürümün metni eski önbelleğe yazılmaz':async()=>{const {D,C}=await kurulu(),E='i18n/en.json',eski=D.oku(E).toString();await D.kos(C.ac('ocr.html'),1000);await D.kos(C.iste(E),1000);await D.kos(new Promise(()=>{}),100);ok(await D.icerik(AD,E)===eski,'ön koşul');
     yeniSurum(D,'tagsis-yeni1',{'ocr.html':'YENI',[E]:'{"yeni":1}'});await D.kos(C.ac('ocr.html','s2'),1000);ok(await metni(await D.kos(C.iste(E,'s2'),1000))==='{"yeni":1}','yeni sayfaya yeni metin');await D.kos(new Promise(()=>{}),5000);ok(await D.icerik(AD,E)===eski,'eski sürümün metni kalmalı')},
+  'servis çalışanı yeniden başlayınca yayındaki sürüm yeniden sorulur':async()=>{const {D}=await kurulu(),E='i18n/en.json',eski=D.oku(E).toString();let C=D.calisan(sw);await D.kos(C.iste(E),1000);await D.kos(new Promise(()=>{}),5000);ok(await D.icerik(AD,E)===eski,'ön koşul');
+    yeniSurum(D,'tagsis-yeni1',{[JS]:'YENIJS',[E]:'{"yeni":1}'});C=D.calisan(sw);await D.kos(C.iste(E),1000);await D.kos(new Promise(()=>{}),5000);ok(await D.icerik(AD,E)===eski,'eski sürümün metninin üstüne yazılmamalı');
+    D.ag={gecikme:4000,yavas:/arayuz_ortak/};ok(await metni(await D.kos(C.iste(JS),60000))==='YENIJS','geciken dosya yeni sürümden')},
   'çevrimdışı iletisinin dili':async()=>{const {D}=await kurulu();D.diller=['de-DE'];const C=D.calisan(sw);await D.kos(C.iste('i18n/en.json'),1000);await D.kos(new Promise(()=>{}),100);D.ag={kapali:true};const m=await metni(await D.kos(C.ac('baska.html'),60000));
     ok(m.includes('lang="en"')&&m.includes(JSON.parse(D.oku('i18n/en.json'))['ortak.cevrimdisi'].slice(0,12))&&m.includes('dir="auto"'),'dili inmemişse İngilizce')},
 };
