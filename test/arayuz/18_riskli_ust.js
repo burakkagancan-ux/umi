@@ -130,8 +130,9 @@ module.exports=async({br,B,opt,ok})=>{
   const URUN={bulundu:true,dogrulandi:true,tur:'gida',dil:'tr',metin:RISKLI};
   for(const [w,h] of [[320,568],[375,667],[390,844]]){
     const {durum,sonuc,tabloEkle}=boyla(w,h);
-    await durum('R7 '+w+'x'+h,{urun:URUN,kopru:{metinOku:[okuma(tablo(450),.95)]}},async(p,m)=>{
-      const birak=await gecOnizleme(p);await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);await tabloEkle(p,450);await p.waitForSelector(HATIRLA);
+    // çapasız: tarayıcı kaydırma çapası uygulamazsa geç gelen önizleme sonucu aşağı iter; ilk çip hâlâ görünse de satır yerine alınır
+    for(const capasiz of [false,true])await durum('R7 '+w+'x'+h+(capasiz?' çapasız':''),{urun:URUN,kopru:{metinOku:[okuma(tablo(450),.95)]}},async(p,m)=>{
+      const birak=await gecOnizleme(p);if(capasiz)await p.addStyleTag({content:'*{overflow-anchor:none}'});await p.evaluate(k=>barkodIsle(k),KOD);await sonuc(p);await tabloEkle(p,450);await p.waitForSelector(HATIRLA);
       await konum(p,HATIRLA);await p.evaluate(()=>document.querySelector('.tabbar').classList.add('kucuk'));   // önizleme, menü küçükken gelir
       // Satır menünün üstünde. Tek ayrık durum 320x568: çiplerle satır birlikte sığmaz; çipler Kaydet/Paylaş çubuğunun altına dayanmışsa satırın
       // en çok 8 px'i (44 px'lik hedefin boş payı) menünün altında kalabilir. Öteki ekranlarda pay yok.
