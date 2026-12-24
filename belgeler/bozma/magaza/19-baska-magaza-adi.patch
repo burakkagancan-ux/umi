@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: başka mağaza/platform adı metne girmez (App Review 2.3.10)
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -132,7 +132,7 @@
+@@ -135,7 +135,7 @@
  HÜKÜM DEĞİL, KAYNAK
  • Etiketteki içerikleri resmi kaynaklarla karşılaştırır; onay vermez.
  • Bir şey bulunamadıysa Umi bunu söyler. Bu bir onay değildir; etiketi kendiniz kontrol edin.

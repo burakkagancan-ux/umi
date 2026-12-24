@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: ekran ve özellik adları i18n/en.json'daki gibi aynen yazılır
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -55,7 +55,7 @@
+@@ -58,7 +58,7 @@
  Turn the fine print into plain facts. Umi reads the ingredient list on food, cosmetics and cleaning products and shows what is known about each ingredient, with the source beside it.
  
  READ ANY LABEL

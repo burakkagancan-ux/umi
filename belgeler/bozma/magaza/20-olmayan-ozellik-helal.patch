@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: uygulamada olmayan özellik (helal denetimi) yazılmaz
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -805,7 +805,7 @@
+@@ -808,7 +808,7 @@
  Foto daftar komposisi atau pindai barcode. Umi menampilkan apa yang diketahui tentang tiap bahan, lengkap dengan sumbernya. Tanpa iklan, tanpa akun.
  
  ### keywords

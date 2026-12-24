@@ -46,13 +46,13 @@ denetim `test/magaza_metinleri.py` ve `test/magaza_dilleri.py` o yükü okur (`n
 Umi: Ingredient Checker
 
 ### subtitle
-Food & Cosmetics Label Scanner
+Food Additives & Allergen Info
 
 ### promo
 Photograph an ingredient list or scan a barcode. Umi shows what is known about each ingredient, with its source. Food, cosmetics, cleaning. No ads, no account.
 
 ### keywords
-additives,e numbers,inci,allergen,barcode,cleaning,skincare,vegan,detergent,nutrition,paraben,gluten
+scanner,cosmetics,e numbers,inci,allergy,barcode,skincare,vegan,detergent,nutrition,paraben,gluten
 
 ### description
 Turn the fine print into plain facts. Umi reads the ingredient list on food, cosmetics and cleaning products and shows what is known about each ingredient, with the source beside it.
