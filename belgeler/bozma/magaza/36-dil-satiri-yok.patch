@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: çevirisi olmayan dilde açıklama uygulamanın Türkçe ve İngilizce olduğunu söyler
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -193,7 +193,7 @@
+@@ -196,7 +196,7 @@
  • Google Analytics nur mit Ihrer Erlaubnis; in „Mein Profil“ abschaltbar
  • Fotos werden nicht gespeichert. Die meisten werden auf Ihrem Gerät gelesen; ist das Ergebnis unklar, geht das Foto nur zum Lesen des Textes an Google Cloud Vision.
  

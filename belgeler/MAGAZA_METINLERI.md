@@ -46,13 +46,13 @@ denetim `test/magaza_metinleri.py` ve `test/magaza_dilleri.py` o yükü okur (`n
 Umi: Ingredient Checker
 
 ### subtitle
-Food & Cosmetics Label Scanner
+Food Additives & Allergen Info
 
 ### promo
 Photograph an ingredient list or scan a barcode. Umi shows what is known about each ingredient, with its source. Food, cosmetics, cleaning. No ads, no account.
 
 ### keywords
-additives,e numbers,inci,allergen,barcode,cleaning,skincare,vegan,detergent,nutrition,paraben,gluten
+scanner,cosmetics,e numbers,inci,allergy,barcode,skincare,vegan,detergent,nutrition,paraben,gluten
 
 ### description
 Turn the fine print into plain facts. Umi reads the ingredient list on food, cosmetics and cleaning products and shows what is known about each ingredient, with the source beside it.
@@ -538,7 +538,7 @@ Umi: Analiza składu
 Sfotografuj skład albo zeskanuj kod kreskowy. Umi pokaże, co wiadomo o każdym składniku, razem ze źródłem. Żywność, kosmetyki, chemia domowa. Bez reklam i bez konta.
 
 ### keywords
-dodatki,numery e,inci,alergeny,kod kreskowy,etykieta,wegańskie,parabeny,gluten,składniki
+dodatki,numery e,inci,alergeny,kod kreskowy,etykieta,wegańskie,parabeny,gluten,skład
 
 ### description
 Drobny druk zamienia się w jasne fakty. Umi czyta skład żywności, kosmetyków i środków czystości i pokazuje, co wiadomo o każdym składniku, razem ze źródłem.
@@ -862,7 +862,7 @@ Thực phẩm, mỹ phẩm, tẩy rửa
 Chụp bảng thành phần hoặc quét mã vạch. Umi cho biết những gì đã biết về từng thành phần, kèm nguồn. Thực phẩm, mỹ phẩm, chất tẩy rửa. Không quảng cáo, không tài khoản.
 
 ### keywords
-phụ gia,số e,inci,dị ứng,mã vạch,nhãn,thuần chay,dinh dưỡng,paraben,gluten
+phụ gia,số e,inci,dị ứng,quét mã vạch,nhãn,thuần chay,dinh dưỡng,paraben,gluten
 
 ### description
 Biến dòng chữ nhỏ thành thông tin rõ ràng. Umi đọc bảng thành phần trên thực phẩm, mỹ phẩm và sản phẩm tẩy rửa, rồi cho biết những gì đã biết về từng thành phần, kèm nguồn bên cạnh.

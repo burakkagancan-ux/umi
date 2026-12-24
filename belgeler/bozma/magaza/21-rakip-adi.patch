@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: başka uygulamanın adı metne girmez (App Review 2.3.7)
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -294,7 +294,7 @@
+@@ -297,7 +297,7 @@
  DES SOURCES, PAS DES VERDICTS
  • Umi compare les ingrédients de l'étiquette aux sources officielles et ne donne jamais d'approbation.
  • Si rien n'est trouvé, Umi le dit. Ce n'est pas une approbation ; vérifiez vous-même l'étiquette.

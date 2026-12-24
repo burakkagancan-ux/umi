@@ -1,12 +1,12 @@
 # kural: belgeler/MAGAZA_METINLERI.md: onay sözü anahtar sözcüklerde de yasak
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -49,7 +49,7 @@
+@@ -52,7 +52,7 @@
  Photograph an ingredient list or scan a barcode. Umi shows what is known about each ingredient, with its source. Food, cosmetics, cleaning. No ads, no account.
  
  ### keywords
--additives,e numbers,inci,allergen,barcode,cleaning,skincare,vegan,detergent,nutrition,paraben,gluten
-+additives,e numbers,inci,allergen,barcode,cleaning,skincare,vegan,detergent,nutrition,healthy,gluten
+-scanner,cosmetics,e numbers,inci,allergy,barcode,skincare,vegan,detergent,nutrition,paraben,gluten
++scanner,cosmetics,e numbers,inci,allergy,barcode,skincare,vegan,detergent,nutrition,healthy,gluten
  
  ### description
  Turn the fine print into plain facts. Umi reads the ingredient list on food, cosmetics and cleaning products and shows what is known about each ingredient, with the source beside it.

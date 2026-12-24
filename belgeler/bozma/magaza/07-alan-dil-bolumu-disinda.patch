@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: alan başlığı yalnız dil bölümünün içinde yazılır
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -102,9 +102,6 @@
+@@ -105,9 +105,6 @@
  ### promo
  İçindekiler listesinin fotoğrafını çekin ya da barkodu okutun. Umi her bileşen hakkında bilineni kaynağıyla gösterir. Gıda, kozmetik, temizlik. Reklam yok, hesap yok.
  
@@ -11,7 +11,7 @@
  ### description
  Küçük yazıyı anlaşılır bilgiye çevirin. Umi; gıda, kozmetik ve temizlik ürünlerinin içindekiler listesini okur, her bileşen hakkında bilineni kaynağıyla birlikte gösterir.
  
-@@ -1062,3 +1059,8 @@
+@@ -1065,3 +1062,8 @@
  गोपनीयता: https://littlehazelnut.com/umi/gizlilik/
  उपयोग की शर्तें: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
  सहायता: https://littlehazelnut.com/umi/destek/

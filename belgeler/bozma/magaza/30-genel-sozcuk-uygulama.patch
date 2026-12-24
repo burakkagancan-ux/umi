@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: genel sözcük (app ve karşılıkları) anahtar sözcük olmaz (Türkçe)
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -103,7 +103,7 @@
+@@ -106,7 +106,7 @@
  İçindekiler listesinin fotoğrafını çekin ya da barkodu okutun. Umi her bileşen hakkında bilineni kaynağıyla gösterir. Gıda, kozmetik, temizlik. Reklam yok, hesap yok.
  
  ### keywords
