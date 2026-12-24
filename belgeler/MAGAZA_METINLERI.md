@@ -538,7 +538,7 @@ Umi: Analiza składu
 Sfotografuj skład albo zeskanuj kod kreskowy. Umi pokaże, co wiadomo o każdym składniku, razem ze źródłem. Żywność, kosmetyki, chemia domowa. Bez reklam i bez konta.
 
 ### keywords
-dodatki,numery e,inci,alergeny,kod kreskowy,etykieta,wegańskie,parabeny,gluten,składniki
+dodatki,numery e,inci,alergeny,kod kreskowy,etykieta,wegańskie,parabeny,gluten,skład
 
 ### description
 Drobny druk zamienia się w jasne fakty. Umi czyta skład żywności, kosmetyków i środków czystości i pokazuje, co wiadomo o każdym składniku, razem ze źródłem.
@@ -862,7 +862,7 @@ Thực phẩm, mỹ phẩm, tẩy rửa
 Chụp bảng thành phần hoặc quét mã vạch. Umi cho biết những gì đã biết về từng thành phần, kèm nguồn. Thực phẩm, mỹ phẩm, chất tẩy rửa. Không quảng cáo, không tài khoản.
 
 ### keywords
-phụ gia,số e,inci,dị ứng,mã vạch,nhãn,thuần chay,dinh dưỡng,paraben,gluten
+phụ gia,số e,inci,dị ứng,quét mã vạch,nhãn,thuần chay,dinh dưỡng,paraben,gluten
 
 ### description
 Biến dòng chữ nhỏ thành thông tin rõ ràng. Umi đọc bảng thành phần trên thực phẩm, mỹ phẩm và sản phẩm tẩy rửa, rồi cho biết những gì đã biết về từng thành phần, kèm nguồn bên cạnh.
