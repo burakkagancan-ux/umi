@@ -6,7 +6,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 - Her zaman: bu dosya. Başka hiçbir belge oturum başında bütünüyle okunmaz.
 - Bir işe başlarken: işin dokunduğu alanın konu dosyası (aşağıdaki dizin) bütünüyle; birden çok alana dokunuyorsa her biri. Konu dosyası okunmadan o alanda kural değiştirilmez ya da "yok" denmez.
 - İş seçerken / "ne kaldı": YOL_HARITASI.md §4 (önerilen sıra) ve §6 (kullanıcı kararları); ayrıntı için ilgili iş kimliği `grep` ile (ör. `grep -n "A-02" YOL_HARITASI.md`). TEKNIK_BORC.md yalnızca açık maddeleri taşır; kapananlar belgeler/arsiv/.
-- Bir şeyin nerede yazdığı bilinmiyorsa: `grep -rn "<terim>" CLAUDE.md belgeler/ YOL_HARITASI.md TEKNIK_BORC.md` (arşiv dahil). Tahminle yazılmaz.
+- Bir şeyin nerede yazdığı bilinmiyorsa: `grep -rn "<terim>" CLAUDE.md belgeler/ YOL_HARITASI.md TEKNIK_BORC.md` (arşiv dahil). Tahminle yazılmaz. Dış servise ilk istekten önce de `grep -rn "<alan adı>" belgeler/` (ör. eur-lex, echa, resmigazete): uç nokta ve sınırları çoğu kez yazılıdır (0016).
 - Kod okurken: önce dosyanın başındaki açıklama ve ilgili işlev (`grep -n "^function ad\|^export function ad"`); büyük dosya baştan sona okunmaz.
 
 ## Belgeyi güncelleme
@@ -48,6 +48,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 - `python3 uret.py`: bütün veri üreteçleri + sw.js (veri ya da kod değişince; CI `--denetle` ile denetler).
 - `node test/hepsi.js [süzgeç]`: bütün birim testleri (~2 sn). `node test/altin.js`: davranış birebir aynı mı (bilerek değişince `--guncelle`, PR'da nedeniyle).
 - `node test/arayuz.js [grup]`: tarayıcı testi (~11 sn; Playwright 1.47.2).
+- `python3 degisiklik_kaydi.py`: CI'ın değişiklik kaydı denetimi; PR'dan önce koşulur (0343).
 - `node gen_simge.js`: uygulama simgeleri (kaynak/simge/*.svg → kökteki PNG'ler; simge değişince, ardından `python3 uret.py`).
 - `node test/arayuz.js kabul`: yalnızca kabul testleri. `python3 kabul_denetle.py origin/main`: PR'daki commit'ler yazan/sınayan ayrımına uyuyor mu (CI).
 - Uygulama: `cd uygulama && npm run sync` (www + Xcode projesi), `npm test` (paket + Swift çekirdeği, Mac), `npm run simulator` (simülatörde uçtan uca, CI'da değil).

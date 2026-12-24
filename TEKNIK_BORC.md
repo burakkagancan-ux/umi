@@ -121,3 +121,12 @@ Altyapı ve İngilizce arayüz tamam (belgeler/mimari/cok_dil.md "Çok dil"). Bi
 - Topluluk sayaçları (D1 `toplam`) ilk kurulumda (toplulukKur) güncellemeden önceki kısıtlı barkodlu doğrulanmış katkıları da saymış olabilir; Yönetim › Kısıtlı Önek'ten silinince fark uygulanır.
 - Mağaza sürümünde (C-08): Worker'ın /off ve /urun uç noktaları ALLOWED_ORIGIN ve BARKOD_LIMIT ile uygulama içinden yeniden denetlenir; mağaza sürümünde barkod okuma ML Kit'e geçebilir.
 
+## Gözlem notlarından gelen test işleri (24.12.2026)
+- **Tür ve yazı renkleri** (0011): test/arayuz/5_koyu_tema.js yalnız risk dolgularının ayrımını ölçüyor. Tür renkleri aynı ölçüte girsin; yazı renkleri (--amb/--hi 1,02:1; okundu: gözlem 0011) için ya aynı ölçüt ya "bu renk geçen her yüzeyde simge ya da şekil var" denetimi seçilip testler.md'ye yazılsın.
+- **Bekleme denetimi** (0044): test/bekleme_denetle.js evaluate içindeki requestAnimationFrame/setTimeout ardından okumayı saymıyor; tabanındaki 17 örnek koşul yoklamasına çevrilip 0'a indirilsin; arayüz testlerinde canlı veri içeriğine (belirli kayıt, ad) bağlanan denetimleri sayan bir denetim eklensin; üst süreler ortak sabit olsun, yerel koşunun eşzamanlılığı sınırlansın.
+- **Tek yerel CI komutu** (0343): `ci_yerel.py`, .github/workflows/test.yml'deki `run:` satırlarını okuyup sırayla koşsun; CLAUDE.md Komutlar "PR'dan önce" olarak yalnız onu göstersin.
+- **Düşen arayüz denetiminin kanıtı** (0276): test/arayuz.js düşen her denetimde ekran görüntüsü, DOM dökümü ve iz alsın, CI eseri olarak yüklensin; bekleme_denetle.js uzun beklemeden sonra gelen kısa ikinci görünürlük sorgusunu reddetsin.
+- **İç durumu elle yazan testler** (0317): `page.evaluate` içinde uygulama küreseline atama yapan satırları sayan, tabanı yalnız düşebilen denetim.
+- **Süre ve kaynak** (0314, 0323): arayuz_parca.js en ağır parça sınırın %70'ini aşınca düşsün; arayuz.js grup sayısını makine genelinde kilide ya da boş belleğe göre seçsin.
+- **`uret.py --denetle` ağaca yazıyor** (0282; okundu 24.12.2026: `main()` üreteçleri yerinde koşup `git diff` okuyor): geçici kopyada koşmalı.
+- **Bilinen sınır cümlesine CI engeli** (0315, aday): bu cümlelere dokunan commit iletisi çürütme geçişinin sonucunu taşımıyorsa kabul_denetle.py reddetsin.
