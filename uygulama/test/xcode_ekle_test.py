@@ -4,6 +4,8 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
   - Umi satırları silinmiş şablonda araç her Swift kaynağını App hedefinin kendi Sources aşamasına bağlar; dosyada App'ten ÖNCE gelen
     başka bir hedefin Sources aşaması boş kalır (bozma turu 17.12.2026 B9: ilk Sources aşamasına bağlıyor, denetim "tam" diyordu)
   - ikinci koşu hiçbir şey değiştirmez, --denetim "tam" ve 0 döner; kaynak başka hedefteyse --denetim eksik der
+  - Mağaza testleri (25.12.2026): AppTests birim testi hedefi App'te barındırılır, ios-test/*.swift yalnız onun Sources aşamasında (App'e,
+    yani mağaza paketine girmez); paylaşılan şemanın Test eylemi AppTests'i koşar, arşive almaz, Run eylemi ios-test/Umi.storekit'e işaret eder
   - ios-kaynak/ altındaki paket dosyaları (GoogleService-Info.plist, PrivacyInfo.xcprivacy) App hedefinin Resources aşamasına bağlanır
   - Info.plist: Firebase Analytics toplaması açılışta kapalı (ölçüm ayarı açıksa js/arayuz_olcum.js açar), reklam sinyali, reklam ağı
     kaydı ve IDFV kapalı; capacitor.config.json eklentiyi IDFA'sız (AnalyticsWithoutAdIdSupport) bağlar
@@ -12,8 +14,6 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
     elle değişen ya da silinen metni denetim yakalar
   - Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/ LaunchScreen.storyboard ve AcilisLogo/AcilisImza görselleri projeye
     bayt bayt kopyalanır, Capacitor'ın varsayılan Splash görseli kalkar; capacitor.config SplashScreen launchAutoHide false
-  - Mağaza testleri (25.12.2026): AppTests birim testi hedefi App'te barındırılır, ios-test/*.swift yalnız onun Sources aşamasında (App'e,
-    yani mağaza paketine girmez); paylaşılan şemanın Test eylemi AppTests'i koşar, arşive almaz, Run eylemi ios-test/Umi.storekit'e işaret eder
 """
 import json, plistlib
 import os, re, shutil, subprocess, sys, tempfile, hashlib
