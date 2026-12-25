@@ -36,8 +36,15 @@ const mg=oku('js/magaza.js');
 const mgKod=mg.replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');  // yorumda "RevenueCat yok" yazabilir
 ok(!/RevenueCat|Plugins\.Purchases|rcAnahtar|purchasePackage|getOfferings/.test(mgKod),'js/magaza.js RevenueCat kullanmıyor');
 ok(/Plugins\.UmiMagaza/.test(mg),'js/magaza.js UmiMagaza köprüsünü kullanıyor');
-const sabit=(mg.match(/\d+[,.]\d\d\s?\$/g)||[]).length,sahte=((mg.match(/SAHTE_FIYAT=\{[^}]*\}/)||[''])[0].match(/\d+[,.]\d\d\s?\$/g)||[]).length;
-ok(sabit===sahte,'js/magaza.js: sabit fiyat yalnız SAHTE_FIYAT içinde ('+sabit+' / '+sahte+')');
+// Fiyat biçimi: simge önde ya da arkada ($2.49, 2,49 €, ₺12,99, 12.99 USD, 49,99 TL). Bozma turu 25.12 B5: yalnız "12,99 $" yakalanıyordu
+const FIYAT_RE=/(?:[$€£₺¥]\s?\d+[.,]\d\d|\d+[.,]\d\d\s?(?:[$€£₺¥]|TL|USD|EUR|TRY)(?![A-Za-z]))/g;
+const fiyatSay=x=>(String(x).match(FIYAT_RE)||[]).length;
+const sahteBlok=(mg.match(/SAHTE_FIYAT=\{[^}]*\}/)||[''])[0];
+ok(sahteBlok&&fiyatSay(mg)===fiyatSay(sahteBlok),'js/magaza.js: sabit fiyat yalnız SAHTE_FIYAT içinde ('+fiyatSay(mg)+' / '+fiyatSay(sahteBlok)+')');
+for(const f of ['js/arayuz_premium.js','js/premium.js','uygulama/ios-kaynak/Magaza.swift','uygulama/ios-kaynak/MagazaEklentisi.swift','uygulama/ios-kaynak/MagazaCekirdek.swift'])
+  ok(fiyatSay(oku(f))===0,f+': sabit fiyat yok');
+for(const d of ['tr','en']){const j=JSON.parse(oku('i18n/'+d+'.json'));const k=Object.keys(j).filter(x=>/^prem\./.test(x)&&fiyatSay(j[x]));ok(!k.length,'i18n/'+d+'.json prem.* metninde sabit fiyat yok '+k.join(','))}
+ok(['$2.49','2,49 €','₺12,99','12.99 USD','49,99 TL','9,99 $'].every(x=>fiyatSay(x)===1)&&['v2.49','12.99USDx','1.5 $'].every(x=>fiyatSay(x)===0),'fiyat deseni öz sınaması');
 const ios=fs.readdirSync(path.join(R,'uygulama/ios-kaynak')).filter(f=>f.endsWith('.swift')).map(f=>oku('uygulama/ios-kaynak/'+f)).join('\n');
 ok(!/import RevenueCat|import Purchases|Purchases\.shared/.test(ios),'ios-kaynak RevenueCat kullanmıyor');
 ok(/registerPluginInstance\(MagazaEklentisi\(\)\)/.test(oku('uygulama/ios-kaynak/UmiViewController.swift')),'MagazaEklentisi UmiViewController\'da kayıtlı');

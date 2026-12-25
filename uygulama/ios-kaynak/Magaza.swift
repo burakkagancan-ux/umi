@@ -25,12 +25,15 @@ final class Magaza {
     private var alinan: MagazaCekirdek.Islem?
     private var urunler: [String: Product] = [:]
     private var dinleyici: Task<Void, Never>?
+    /// Her alımda ve her dış değişiklik olayında artar: okuma sürerken değiştiyse eski liste kullanılmaz (bozma turu 25.12 B1)
+    private var surum = 0
 
     /// Açılışta bir kez (eklentinin load'ı): dinleyici erken kurulmazsa açılıştan önce gelen yenileme/onay kaçar
     func baslat() {
         guard dinleyici == nil else { return }
         dinleyici = Task { [weak self] in
             for await g in Transaction.updates {
+                self?.surum += 1
                 if case .verified(let t) = g {
                     await t.finish()
                     if t.revocationDate != nil, self?.alinan?.urun == t.productID { self?.alinan = nil }
@@ -43,9 +46,15 @@ final class Magaza {
     }
 
     /// Güncel hak. Liste alımdan önce başlamış bir okumadan gelse de biten alım (alinan) sonuca katılır: ödeyen kullanıcının
-    /// hakkı geç düşen listeyle kapanmaz.
+    /// hakkı geç düşen listeyle kapanmaz. Okuma sürerken alım ya da dış değişiklik olduysa (surum değişti) liste yeniden okunur:
+    /// yoksa alımı listede gören başka bir okuma alinan'ı temizlemiş olur ve bu eski liste hakkı nil yapar (bozma turu 25.12 B1).
     func hak() async -> MagazaCekirdek.Islem? {
-        var liste = await hakOku()
+        var liste: [MagazaCekirdek.Islem] = []
+        for _ in 0..<3 {
+            let s = surum
+            liste = await hakOku()
+            if s == surum { break }
+        }
         alinan = MagazaCekirdek.bekleyenAlim(alinan, liste: liste)
         if let alinan { liste.append(alinan) }
         return MagazaCekirdek.etkin(liste)
@@ -72,6 +81,7 @@ final class Magaza {
         case .success(.verified(let t)):
             await t.finish()
             alinan = await Self.islem(t)
+            surum += 1
             return (.tamam, await hak())
         case .success(.unverified): throw MagazaHatasi.dogrulanmadi   // imzası doğrulanamayan işlem hak vermez
         case .pending: return (.bekliyor, nil)                         // Ebeveyn onayı: onay Transaction.updates'ten gelir

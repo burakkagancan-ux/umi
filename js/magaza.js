@@ -42,6 +42,12 @@ function magazaDurum(h){
   if(typeof h.bitis!=="number"||!isFinite(h.bitis))return null;
   return {plan:plan,bitis:h.bitis,yenile:h.yenile!==false,urun:id,kaynak:"appstore"};   // yenile:false = iptal edildi, dönem sonunda biter (bozma turu D6)
 }
+/* Köprü yanıtının hak alanı: {sil:true} yalnız mağaza açıkça "hak yok" (null) dediğinde; tanınan hak {d}; başka her biçim (eksik alan,
+   tanınmayan ürün, bitişi sayı olmayan abonelik, alan hiç yok) {yok:true}: kayıt değişmez, ödeyen sessizce kilitlenmez (bozma turu 25.12 B3) */
+function magazaHak(h){
+  if(h===null)return {d:null};
+  var d=magazaDurum(h);return d?{d:d}:{yok:true};
+}
 /* Abonelik bitişinde köprüye yeniden sorulur: yenilenen abonelik ekranda kapanıp kalmasın (Transaction.updates de bildirir; bu yedek) */
 var MAGAZA_ZAM=null;
 function magazaYaz(d){
@@ -57,7 +63,7 @@ var MAGAZA_DINLE=false;
 function magazaDinle(P){
   if(MAGAZA_DINLE||!P||typeof P.addListener!=="function")return;MAGAZA_DINLE=true;
   // Uygulama dışındaki değişiklik: Ebeveyn onayı, yenileme, iade, başka cihazda alım
-  try{var r=P.addListener("hakDegisti",function(o){magazaYazSon(magazaDurum(o&&o.hak))});if(r&&r.catch)r.catch(function(){})}catch(e){}
+  try{var r=P.addListener("hakDegisti",function(o){var k=magazaHak(o?o.hak:undefined);if(!k.yok)magazaYazSon(k.d)});if(r&&r.catch)r.catch(function(){})}catch(e){}
 }
 
 /* Açılışta: uygulamada Premium durumu mağazadan yenilenir (iptal/bitiş/iade cihaza yansır). Web'de ve testte bir şey yapmaz. */
@@ -66,7 +72,7 @@ function magazaYenile(){
   if(!P)return Promise.resolve();
   magazaDinle(P);
   var n=++MAGAZA_SIRA;
-  return Promise.resolve().then(function(){return P.hak()}).then(function(r){if(n===MAGAZA_SIRA)magazaYaz(magazaDurum(r&&r.hak))}).catch(function(){});
+  return Promise.resolve().then(function(){return P.hak()}).then(function(r){var k=magazaHak(r?r.hak:undefined);if(n===MAGAZA_SIRA&&!k.yok)magazaYaz(k.d)}).catch(function(){});
 }
 
 /* Satın alma ekranının teklifleri: {aylik, yillik, omur:{id,fiyat,kademe}} — fiyat mağazanın yerel metni; mağaza yoksa ya da hiç ürün
@@ -84,7 +90,9 @@ function magazaTeklifler(kademe){
     return o.aylik||o.yillik||o.omur?o:null;
   }).catch(function(){return null});
 }
-/* Satın alır. Döner: "tamam" (Premium açıldı) | "iptal" (vazgeçti) | "bekliyor" (Ebeveyn onayı; onay hakDegisti olayıyla gelir). Hata reddeder */
+/* Satın alır. Döner: "tamam" (Premium açıldı) | "iptal" (vazgeçti) | "bekliyor" (Ebeveyn onayı; onay hakDegisti olayıyla gelir) |
+   "saat" (mağaza alımı onayladı ama hak bu cihazın saatine göre geçerli değil: saat ileri alınmış olabilir; ücret alınmış kullanıcıya
+   "tekrar deneyin" denmez, bozma turu 25.12 B4). Hata reddeder */
 function magazaAl(plan,teklif){
   if(magazaSahte()){
     var d={plan:plan,bitis:plan==="omur"?null:Date.now()+(plan==="aylik"?31:366)*864e5,kaynak:"sahte"};
@@ -95,7 +103,7 @@ function magazaAl(plan,teklif){
   magazaDinle(P);
   return Promise.resolve().then(function(){return P.satinAl({kimlik:teklif.id})}).then(function(r){
     var s=r&&r.sonuc;
-    if(s==="tamam"){var d=magazaDurum(r.hak);if(!premiumAcik(d,Date.now()))throw new Error("magaza_hak");magazaYazSon(d);return "tamam"}
+    if(s==="tamam"){var k=magazaHak(r.hak);if(k.d)magazaYazSon(k.d);return premiumAcik(k.d,Date.now())?"tamam":"saat"}
     if(s==="bekliyor")return "bekliyor";
     if(s==="iptal")return "iptal";
     throw new Error("magaza_sonuc");
@@ -109,8 +117,8 @@ function magazaGeriYukle(){
   if(!P)return Promise.reject(new Error("magaza"));
   magazaDinle(P);
   return Promise.resolve().then(function(){return P.geriYukle()}).then(function(r){
-    var s=r&&r.sonuc,d=magazaDurum(r&&r.hak);
-    if(d||s==="tamam"||s==="bulunamadi")magazaYazSon(d);
+    var s=r&&r.sonuc,k=magazaHak(r?r.hak:undefined),d=k.d||null;
+    if(!k.yok&&(d||s==="tamam"||s==="bulunamadi"))magazaYazSon(d);
     if(premiumAcik(d,Date.now()))return "tamam";   // vazgeçse de cihazda geçerli hak varsa Premium açılmıştır
     if(s==="iptal")return "iptal";
     if(s==="hata")throw new Error("magaza_geri");

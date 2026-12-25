@@ -170,6 +170,30 @@ final class MagazaTests: XCTestCase {
         XCTAssertNil(iade, "mağaza alımı bir kez gösterdikten sonra yalnız onun listesi geçerli")
     }
 
+    /// Alımdan önce başlayan okuma alımdan sonra biterse eski liste alımın hakkını silmez (bozma turu 25.12 B1: olay ya da geri
+    /// yükleme okuması sürerken alım bitip listeye düşünce eski okuma nil dönüyor, web Premium kaydını siliyordu)
+    func testEskiOkumaAlimiEzmez() async throws {
+        let m = Magaza()
+        let alim = MagazaCekirdek.Islem(urun: "umi_omur_t2", bitis: nil)
+        var n = 0
+        var bekleyen: CheckedContinuation<Void, Never>?
+        m.hakOku = {
+            n += 1
+            if n == 1 { await withCheckedContinuation { bekleyen = $0 }; return [] }   // alımdan önce başlayıp geç biten okuma
+            return [alim]                                                            // alımdan sonraki okumalar alımı görür
+        }
+        let eskiOkuma = Task { await m.hak() }
+        await bekle("ilk okuma başladı") { bekleyen != nil }
+        let (s, h) = try await m.satinAl("umi_omur_t2")
+        XCTAssertEqual(s, .tamam)
+        XCTAssertEqual(h?.urun, "umi_omur_t2")
+        bekleyen?.resume()
+        let eski = await eskiOkuma.value
+        XCTAssertEqual(eski?.urun, "umi_omur_t2", "alımdan önce başlayan okuma ödeyen kullanıcının hakkını sildi")
+        let sonra = await m.hak()
+        XCTAssertEqual(sonra?.urun, "umi_omur_t2")
+    }
+
     /// Ebeveyn onayı (Ask to Buy): bekliyor, hak yok; onay Transaction.updates ile gelir ve degisti çağrılır (yenileme istenmeden).
     /// Adındaki 00 onu sürecin ilk testi yapar (XCTest ada göre sıralar): test mağazası aynı süreçte önceki alımların bekleyenini de
     /// listeye koyuyor, onayı bildirmiyor (Skeinkeep, ölçüldü 25.12.2026).

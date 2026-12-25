@@ -52,6 +52,14 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 - `node test/magaza_urun.js`: ürün kimlikleri tek kaynakta, yer tutucu fiyat kuralı, RevenueCat kalıntısı yok.
 - Kabul testi `test/kabul/magaza_storekit.js` (kodu görmeyen ajan yazdı) ve bozma turu gerileme testleri: `belgeler/mimari/testler.md`.
 - Mağazada ürün yokken (bugünkü durum) uygulamada satış ekranı açılır, fiyatlar gelmez, "Fiyatlar yüklenemedi" yazar, Devam et kapalı kalır. Eski RevenueCat yolunda anahtar boşken aynı ekran "Satın alma Umi'nin iOS uygulamasında yapılır." diyordu.
+- **Bozma turu (25.12.2026, Reality Checker, kodu yazan değil):** engelleyici/yüksek bulgu yok; ücretsiz Premium açtırılamadı. Bulgular ve gerileme testleri (her biri düzeltme geri alınarak sınandı, hepsi yakalandı):
+  - B1 (orta): alımdan önce başlayan bir hak okuması (olay ya da geri yükleme) alımdan sonra bitince eski listeyle nil dönüp web'deki Premium kaydını silebiliyordu. `Magaza.swift` sürüm sayacı: okuma sürerken alım ya da dış değişiklik olduysa liste yeniden okunur. Test `ios-test/MagazaTests.swift` testEskiOkumaAlimiEzmez.
+  - B2 (düşük): bir mağaza işlemi sürerken ikincisi başlayabiliyordu; onay bekleyen alımdan sonra ikinci dokunuş ebeveyne ikinci istek gönderiyordu. İşlem sürerken iki düğme de kapalı, bekleyen alımdan sonra Devam et kapalı.
+  - B3 (düşük): bozuk ya da eksik köprü yanıtı "hak yok" sayılıp kaydı siliyordu. Yalnız açık `hak: null` siler (`js/magaza.js` magazaHak).
+  - B4 (düşük): cihaz saati ileri alınmışsa ücreti alınmış kullanıcıya "tekrar deneyin" deniyordu. Artık `prem.saat`: tarih ve saati denetleyip geri yüklemesi söylenir.
+  - B2–B4 testi `test/arayuz/20_magaza_bozma.js`. B5 (test zayıflığı): kodda fiyat denetimi yalnız "12,99 $" biçimini görüyordu; `test/magaza_urun.js` artık simge önde/arkada, TL/USD/EUR biçimlerini ve öz sınamasını içeriyor.
+  - Doğrulanmadı (tur kanıtlayamadı): saat geri alınıp ağsızken bitmiş aboneliğin `currentEntitlements`'ta kalıp kalmadığı; imzası doğrulanamayan iade olayı; aynı grupta yıllıktan aylığa geçişte dönen işlem; arka planda gelen olayın web görünümüne ulaşması. Telefonda ve sandbox'ta bakılır.
+- Simülatör koşusu (25.12.2026, iPhone 17e, iOS 27.0): yeni açılmış simülatörde ilk koşuda ürünler gelmedi (4 test `urunYok`, biri asılı kaldı; Skeinkeep'te de ölçülen durum), betiğin yinelemesinde 16/16 geçti; B1 testiyle 17 test.
 - **Sınanamayan:**
   - gerçek App Store / sandbox hesabıyla satın alma (ürünler App Store Connect'te yok);
   - SKTestSession'ın kuramadığı kullanıcı vazgeçmesi (web katmanında sahteyle sınanıyor);
