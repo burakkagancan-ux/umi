@@ -23,7 +23,7 @@ kos() {
   return $k
 }
 kos; k=$?
-if [ $k -ne 0 ] && grep -q "testUrunlerVeYerTutucuFiyatlar.*failed\|Test Case.*failed" build/magaza_test.log && ! grep -q "error:.*\.swift" build/magaza_test.log; then
+if [ $k -ne 0 ] && grep -q "testUrunlerVeFiyatlar.*failed\|Test Case.*failed" build/magaza_test.log && ! grep -q "error:.*\.swift" build/magaza_test.log; then
   cp build/magaza_test.log build/magaza_test_ilk.log; echo "ilk koşu düştü, bir kez daha (günlük build/magaza_test_ilk.log)"; kos; k=$?
 fi
 grep -E "error:|Test Case .*(passed|failed)|Executed|^\*\* TEST" build/magaza_test.log | sort -u | cut -c1-240 | head -60

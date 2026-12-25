@@ -14,7 +14,7 @@
         }
       ],
       "productID": "umi_omur_t1",
-      "referenceName": "umi_omur_t1 YER TUTUCU FIYAT",
+      "referenceName": "umi_omur_t1",
       "type": "NonConsumable"
     },
     {
@@ -29,7 +29,7 @@
         }
       ],
       "productID": "umi_omur_t2",
-      "referenceName": "umi_omur_t2 YER TUTUCU FIYAT",
+      "referenceName": "umi_omur_t2",
       "type": "NonConsumable"
     },
     {
@@ -44,7 +44,7 @@
         }
       ],
       "productID": "umi_omur_t3",
-      "referenceName": "umi_omur_t3 YER TUTUCU FIYAT",
+      "referenceName": "umi_omur_t3",
       "type": "NonConsumable"
     },
     {
@@ -59,7 +59,7 @@
         }
       ],
       "productID": "umi_omur_t4",
-      "referenceName": "umi_omur_t4 YER TUTUCU FIYAT",
+      "referenceName": "umi_omur_t4",
       "type": "NonConsumable"
     }
   ],
@@ -92,7 +92,7 @@
           ],
           "productID": "umi_premium_aylik",
           "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "umi_premium_aylik YER TUTUCU FIYAT",
+          "referenceName": "umi_premium_aylik",
           "subscriptionGroupID": "56301322",
           "type": "RecurringSubscription",
           "winbackOffers": []
@@ -114,7 +114,7 @@
           ],
           "productID": "umi_premium_yillik",
           "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "umi_premium_yillik YER TUTUCU FIYAT",
+          "referenceName": "umi_premium_yillik",
           "subscriptionGroupID": "56301322",
           "type": "RecurringSubscription",
           "winbackOffers": []

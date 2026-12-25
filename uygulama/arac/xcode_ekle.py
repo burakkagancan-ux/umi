@@ -336,7 +336,7 @@ def bref(kim, urun, ad):
 
 
 SEMA_METNI = f"""<?xml version="1.0" encoding="UTF-8"?>
-<!-- Üreten: uygulama/arac/xcode_ekle.py (6. adım) — elle düzenlenmez. Run eylemi ios-test/Umi.storekit'i kullanır (yer tutucu fiyatlar). -->
+<!-- Üreten: uygulama/arac/xcode_ekle.py (6. adım) — elle düzenlenmez. Run eylemi ios-test/Umi.storekit'i kullanır (fiyatlar arac/urunler.json). -->
 <Scheme LastUpgradeVersion = "2700" version = "1.7">
    <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
       <BuildActionEntries>

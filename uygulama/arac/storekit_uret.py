@@ -3,8 +3,8 @@
 ios-test/MagazaTests.swift bu dosyayla SKTestSession açar; paylaşılan şemanın Run eylemi de onu kullanır (Xcode'dan çalıştırınca
 simülatörde gerçek satın alma penceresi bu ürünlerle açılır, App Store Connect'e gidilmez).
 
-FİYATLAR ONAYLANMAMIŞ YER TUTUCUDUR (urunler.json yer_tutucu_fiyat_usd). Dosya JSON olduğu için açıklama satırı taşıyamaz: her ürünün
-referenceName'i "YER TUTUCU FIYAT" ile biter. Bu dosya mağazaya hiçbir şey yazmaz; App Store Connect ürünleri ayrı iştir (belgeler/mimari/magaza.md).
+Fiyatlar urunler.json fiyat_usd: onaylı ABD fiyatı (kullanıcı kararı 19.12.2026, 26.12.2026'da teyit; 25.12'de yer tutucuydu, alan
+yer_tutucu_fiyat_usd). Bu dosya mağazaya hiçbir şey yazmaz; App Store Connect ürünleri ayrı iştir (belgeler/mimari/magaza.md).
 
     python3 -I arac/storekit_uret.py            # yazar
     python3 -I arac/storekit_uret.py --denetim  # dosya urunler.json ile aynı değilse çıkış 1 (npm test)
@@ -12,6 +12,7 @@ referenceName'i "YER TUTUCU FIYAT" ile biter. Bu dosya mağazaya hiçbir şey ya
 Kimlikler (internalID, grup kimliği) ürün kimliğinden türetilir: aynı girdi aynı dosya (denetim bayt bayt eşler).
 """
 
+import re
 import argparse
 import hashlib
 import json
@@ -36,12 +37,12 @@ def uret(t):
     grup = kimlik(t['grup'])
     urunler, abonelik = [], []
     for u in t['urunler']:
-        fiyat = u.get('yer_tutucu_fiyat_usd')
-        if 'fiyat_usd' in u or not fiyat:
-            sys.exit(f"storekit_uret: {u['kimlik']}: yalnız yer_tutucu_fiyat_usd olur (fiyatlar onaylanmadı)")
+        fiyat = u.get('fiyat_usd')
+        if 'yer_tutucu_fiyat_usd' in u or not re.fullmatch(r'\d+\.\d\d', fiyat or ''):
+            sys.exit(f"storekit_uret: {u['kimlik']}: fiyat_usd gerekli (ör. \"2.49\"); yer_tutucu_fiyat_usd kalktı")
         ortak = {'displayPrice': fiyat, 'familyShareable': False, 'internalID': kimlik(u['kimlik']),
                  'localizations': yerellestir(u), 'productID': u['kimlik'],
-                 'referenceName': u['kimlik'] + ' YER TUTUCU FIYAT'}
+                 'referenceName': u['kimlik']}
         if u['tur'] == 'abonelik':
             abonelik.append({**ortak, 'adHocOffers': [], 'codeOffers': [], 'groupNumber': 1, 'introductoryOffer': None,
                              'recurringSubscriptionPeriod': u['sure'], 'subscriptionGroupID': grup,

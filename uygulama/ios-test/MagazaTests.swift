@@ -1,4 +1,4 @@
-// Umi Premium satın alma yolu gerçek StoreKit 2 ile (SKTestSession + Umi.storekit = arac/storekit_uret.py çıktısı; fiyatlar YER TUTUCU).
+// Umi Premium satın alma yolu gerçek StoreKit 2 ile (SKTestSession + Umi.storekit = arac/storekit_uret.py çıktısı; fiyatlar urunler.json fiyat_usd, onaylı 19.12.2026).
 // App'te barındırılan birim testi (AppTests, arac/xcode_ekle.py 6. adım); koşu: bash uygulama/test/magaza_test.sh. Skeinkeep'in
 // MagazaTests'inden (25.12.2026), oradaki ölçülmüş mağaza tuhaflıkları dahil: hak listesi birkaç kare geç dolar/boşalır, Ask to Buy testi
 // sürecin ilk testi olmalı. Son test (testZZ) web görünümünün kendi düğmelerine basar: sayfa → köprü (UmiMagaza) → StoreKit → cihaz deposu.
@@ -55,7 +55,7 @@ final class MagazaTests: XCTestCase {
         return t
     }
 
-    func testUrunlerVeYerTutucuFiyatlar() async throws {
+    func testUrunlerVeFiyatlar() async throws {
         let p = try await Magaza().urunleriYukle(MagazaCekirdek.hepsi)
         XCTAssertEqual(p.map(\.id), MagazaCekirdek.hepsi)
         XCTAssertEqual(p.map(\.displayPrice), ["$2.49", "$12.99", "$9.99", "$19.99", "$24.99", "$49.99"])

@@ -1,8 +1,8 @@
 // Umi Premium mağaza ürünleri tek kaynaktan (25.12.2026, StoreKit 2 doğrudan; belgeler/mimari/magaza.md). Çalıştır: node test/magaza_urun.js
 // 1. uygulama/arac/urunler.json ↔ js/premium.js PREMIUM_AYAR.urun (+ kurucu kademe sayısı) ↔ uygulama/ios-kaynak/MagazaCekirdek.swift ↔
 //    uygulama/ios-test/Umi.storekit: aynı altı kimlik, aynı türler (aylık/yıllık abonelik, dört ömür boyu tek seferlik).
-// 2. Fiyatlar onaylanmadı: urunler.json'da yalnız yer_tutucu_fiyat_usd var ("fiyat_usd" yok; hiçbir mağaza betiği okumaz), .storekit'te
-//    her ürünün adı "YER TUTUCU FIYAT" taşır. Sayfa fiyatı koddan değil mağazanın ürününden gösterir: js/magaza.js'te sabit fiyat yalnız
+// 2. Fiyatlar onaylı (kullanıcı kararı 19.12.2026, 26.12.2026 teyit): urunler.json fiyat_usd, .storekit displayPrice ile aynı; eski
+//    yer_tutucu_fiyat_usd alanı yok. Sayfa fiyatı koddan değil mağazanın ürününden gösterir: js/magaza.js'te sabit fiyat yalnız
 //    yerel test mağazasında (SAHTE_FIYAT, ?magaza=sahte, localhost).
 // 3. RevenueCat kalktı: js/ ve uygulama/ios-kaynak/'ta RevenueCat eklentisi (Capacitor.Plugins.Purchases), anahtarı ya da SDK'sı yok;
 //    uygulamanın paket listesinde purchases-capacitor yok; köprü UmiMagaza eklentisi, UmiViewController'da kayıtlı.
@@ -18,8 +18,8 @@ const kim=u.urunler.map(x=>x.kimlik);
 ok(JSON.stringify(kim)===JSON.stringify(beklenen),'urunler.json kimlikleri premium.js ile aynı: '+kim.join(','));
 ok(u.urunler.slice(0,2).every(x=>x.tur==='abonelik')&&u.urunler[0].sure==='P1M'&&u.urunler[1].sure==='P1Y','aylık P1M, yıllık P1Y abonelik');
 ok(u.urunler.slice(2).every(x=>x.tur==='tek_sefer'),'ömür boyu ürünleri tek seferlik');
-ok(u.urunler.every(x=>!('fiyat_usd' in x)&&/^\d+\.\d\d$/.test(x.yer_tutucu_fiyat_usd||'')),'urunler.json: yalnız yer_tutucu_fiyat_usd (onaylanmamış), fiyat_usd yok');
-ok(/ONAYLANMAMIŞ/.test(u._not)&&/App Store Connect'e yazılmaz/.test(u._not),'urunler.json notu fiyatların onaysız yer tutucu olduğunu söylüyor');
+ok(u.urunler.every(x=>!('yer_tutucu_fiyat_usd' in x)&&/^\d+\.\d\d$/.test(x.fiyat_usd||'')),'urunler.json: her üründe fiyat_usd, yer tutucu alan yok');
+ok(/19\.12\.2026/.test(u._not)&&/App Store Connect'e henüz yazılmadı/.test(u._not),'urunler.json notu onayın tarihini ve mağazaya yazılmadığını söylüyor');
 
 const sw=oku('uygulama/ios-kaynak/MagazaCekirdek.swift');
 const deger=ad=>(sw.match(new RegExp('static let '+ad+' = "([^"]+)"'))||[])[1];
@@ -29,7 +29,7 @@ ok(JSON.stringify([deger('aylik'),deger('yillik'),...omurSw])===JSON.stringify(b
 const sk=JSON.parse(oku('uygulama/ios-test/Umi.storekit'));
 const skUrun=[...sk.subscriptionGroups.flatMap(g=>g.subscriptions),...sk.products];
 ok(JSON.stringify(skUrun.map(x=>x.productID).sort())===JSON.stringify(beklenen.slice().sort()),'Umi.storekit ürünleri aynı altı kimlik');
-ok(skUrun.every(x=>/YER TUTUCU FIYAT$/.test(x.referenceName)),'Umi.storekit: her ürünün adı yer tutucu fiyat diyor');
+ok(skUrun.every(x=>u.urunler.some(y=>y.kimlik===x.productID&&y.fiyat_usd===x.displayPrice)),'Umi.storekit fiyatları urunler.json fiyat_usd ile aynı');
 ok(sk.subscriptionGroups.length===1&&sk.subscriptionGroups[0].subscriptions.length===2,'tek abonelik grubu (aylık ve yıllık aynı grupta: biri ötekinin yerine geçer, iki kez ücret yok)');
 
 const mg=oku('js/magaza.js');

@@ -1,6 +1,6 @@
 # Umi Premium satın alma: StoreKit 2 doğrudan (25.12.2026)
 
-Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store kitte yap". Bu iş mağaza tarafına hiçbir şey yazmaz: App Store Connect'te ürün, abonelik grubu ve fiyat yok; bölgesel fiyat yazılmadı; Worker dağıtılmadı; RevenueCat ya da başka bir hesap açılmadı. Ne kuruldu, neden, hangi kararlara dokunduğu ve fiyat onaylanınca yapılacaklar aşağıda.
+Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store kitte yap". Bu iş mağaza tarafına hiçbir şey yazmaz: App Store Connect'te ürün, abonelik grubu ve fiyat yok; bölgesel fiyat yazılmadı; Worker dağıtılmadı; RevenueCat ya da başka bir hesap açılmadı. Ne kuruldu, neden, hangi kararlara dokunduğu ve mağaza adımları aşağıda. **26.12.2026 (kullanıcı, birebir): "19.12 kararı geçerli"**: fiyatlar onaylı (§4); mağazaya yine yazılmadı.
 
 ## 1. Ne kuruldu
 - **iOS (Swift).** `uygulama/ios-kaynak/Magaza.swift`: StoreKit 2 doğrudan. Ürünleri yükler (`Product.products`), satın alır (`purchase`, iOS 17+'da onay penceresi uygulamanın sahnesinde), geri yükler (`AppStore.sync` + hak okuma), hakkı her istekte `Transaction.currentEntitlements`'tan okur ve uygulama açılır açılmaz `Transaction.updates`'i dinler (yenileme, iade, Ebeveyn onayı, başka cihazdaki alım). İmzası doğrulanamayan işlem hak vermez. Biten ama hak listesine birkaç kare geç düşen alım, liste onu gösterene dek hak sayılır (Skeinkeep'te ölçülen mağaza davranışı).
@@ -32,7 +32,9 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 
 ## 4. Fiyatlar
 - Arayüz fiyatı koddan değil, StoreKit'in döndürdüğü üründen (`displayPrice`) gösterir. Fiyat gelmezse "Fiyatlar yüklenemedi" der, Devam et kapalı kalır.
-- `Umi.storekit`'teki fiyatlar **onaylanmamış yer tutucudur** (`urunler.json` alanı bilerek `yer_tutucu_fiyat_usd`; hiçbir mağaza betiği okumaz). Her ürünün adı "YER TUTUCU FIYAT" ile biter. Değerler `belgeler/rakipler/fiyatlar.md`'deki 19.12.2026 satırından alındı: aylık 2,49, yıllık 12,99, ömür boyu 9,99 / 19,99 / 24,99 / 49,99 $. O satır "onaylandı" diyor, kullanıcı 25.12.2026'da "fiyat onayı yok" dedi. Bu çelişki aşağıda soruluyor.
+- ABD fiyatları **onaylı**: aylık 2,49, yıllık 12,99, ömür boyu 9,99 / 19,99 / 24,99 / 49,99 $ (kullanıcı kararı 19.12.2026, `belgeler/rakipler/fiyatlar.md` "Onaylanan fiyatlar"; 25.12'deki "fiyat onayı yok" sözünden sonra 26.12.2026'da "19.12 kararı geçerli" diye teyit edildi). Tek kaynak `uygulama/arac/urunler.json` `fiyat_usd`; `Umi.storekit` bundan üretilir ve `test/magaza_urun.js` ikisinin aynı olduğunu denetler.
+- 25.12.2026'da bu değerler onaysız yer tutucu olarak girmişti (alan `yer_tutucu_fiyat_usd`, ürün adları "YER TUTUCU FIYAT"); 26.12'de kalktı.
+- App Store Connect'e ve bölgesel fiyata henüz hiçbir şey yazılmadı (§7 adım 3–4, kullanıcı onayıyla).
 
 ## 5. Testler ve sınanamayanlar
 - `bash uygulama/test/magaza_cekirdek_test.sh` (Mac, `npm test` içinde): saf hak mantığı, sınır değerler.
@@ -49,7 +51,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
   - geç düşen hak listesi.
 
   Son test web görünümünün kendi düğmelerine basar: Profilim › Umi Premium › Yıllık › Devam et, sonra cihaz deposu silinip "Satın alımları geri yükle". Böylece sayfa → köprü → StoreKit → depo yolu baştan sona koşar. Bu testte ömür boyu kademesi için canlı Worker'dan `GET /kurucu` okunur (yalnız okuma).
-- `node test/magaza_urun.js`: ürün kimlikleri tek kaynakta, yer tutucu fiyat kuralı, RevenueCat kalıntısı yok.
+- `node test/magaza_urun.js`: ürün kimlikleri ve onaylı fiyatlar tek kaynakta (.storekit ile aynı), RevenueCat kalıntısı yok.
 - Kabul testi `test/kabul/magaza_storekit.js` (kodu görmeyen ajan yazdı) ve bozma turu gerileme testleri: `belgeler/mimari/testler.md`.
 - Mağazada ürün yokken (bugünkü durum) uygulamada satış ekranı açılır, fiyatlar gelmez, "Fiyatlar yüklenemedi" yazar, Devam et kapalı kalır. Eski RevenueCat yolunda anahtar boşken aynı ekran "Satın alma Umi'nin iOS uygulamasında yapılır." diyordu.
 - **Bozma turu (25.12.2026, Reality Checker, kodu yazan değil):** engelleyici/yüksek bulgu yok; ücretsiz Premium açtırılamadı. Bulgular ve gerileme testleri (her biri düzeltme geri alınarak sınandı, hepsi yakalandı):
@@ -73,7 +75,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 | Değişmez ilke: tarama ve bütün uyarılar her zaman ücretsiz, güvenlik uyarısı ücretli katmanda değil (CLAUDE.md, D-01) | **değişmiyor**: Premium kapıları aynı (aile, karşılaştırma, geçmiş) |
 | D-01 gelir modeli: Premium içeriği, aylık + yıllık abonelik | **değişmiyor** |
 | D-02 (18.12.2026): mağaza köprüsü RevenueCat, Intona düzeni | **değişmesi öneriliyor**: bu PR ile StoreKit 2 doğrudan (kullanıcının 25.12.2026 isteği). PR birleşirse D-02 satırı buna göre güncellenir (bu PR'da güncellendi) |
-| Fiyat kararı 19.12.2026 (`fiyatlar.md`: "aynen onaylandı"; aylık 2,49, yıllık 12,99, kurucu 9,99/19,99/24,99, normal 49,99 $) | **soruluyor**: kullanıcı 25.12.2026'da "fiyat onayı yok" dedi. 19.12 kararı geçerli mi, yoksa fiyatlar yeniden mi konuşulacak? Bu iş fiyat seçmedi, değerleri yalnız yer tutucu olarak kullandı |
+| Fiyat kararı 19.12.2026 (`fiyatlar.md`: "aynen onaylandı"; aylık 2,49, yıllık 12,99, kurucu 9,99/19,99/24,99, normal 49,99 $) | **değişmiyor**: kullanıcı 25.12.2026'da "fiyat onayı yok" demişti; 26.12.2026'da "19.12 kararı geçerli" dedi. Değerler `urunler.json` `fiyat_usd`'ye yazıldı |
 | Kurucu kademeleri ilk 100 / 1000 / 5000, sonra normal fiyat; sayı Worker `/kurucu` | Kademeler ve okuma yolu **değişmiyor**. Sayacın beslenme yolu **değişmesi öneriliyor** (RevenueCat webhook → App Store Server Notifications V2). Hangi yol ve ne zaman **soruluyor** (§2) |
 | Kodda fiyat yok, uygulama mağazanın yerel fiyat metnini gösterir (18.12.2026) | **değişmiyor** (StoreKit `displayPrice`) |
 | Web'de satın alma yok ("Satın alma Umi'nin iOS uygulamasında yapılır.") | **değişmiyor** |
@@ -84,7 +86,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 
 ## 7. Fiyat onaylanınca yapılacaklar (sırayla)
 Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-release` becerisiyle, önce ucuz denemeyle.
-1. **Fiyat onayı (kullanıcı).** Onaylı değerler `uygulama/arac/urunler.json`'a yazılır, yer tutucu alanın yerine. Mağaza betiğinin okuyacağı alan o zaman açılır; `test/magaza_urun.js` ve `storekit_uret.py` buna göre değişir.
+1. ~~**Fiyat onayı (kullanıcı).**~~ Yapıldı 26.12.2026: 19.12 kararı geçerli; değerler `urunler.json` `fiyat_usd` (bu PR).
 2. **App Store Connect › Ücretli Uygulamalar sözleşmesi** Active, vergi ve banka tamam (kapı A-SOZLESME).
 3. **Ürünler.**
    - "Umi Premium" abonelik grubu: `umi_premium_yillik` (1 yıl) ve `umi_premium_aylik` (1 ay) aynı grupta, yıllık üst sırada.
