@@ -27,6 +27,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 | [Barkod analizi ve gelecek planı](belgeler/mimari/barkod_analiz.md) | C-10–C-17, O-28–O-32'nin gerekçesi: veri mimarisi, ölçek, OFF/ticari API/GS1 yasal koşulları (kaynaklı), her işte kullanılacak ajan; barkod işi planlarken |
 | [Okuma mimarisi](belgeler/mimari/okuma.md) | C-18–C-22: maliyet merdiveni (kayıt → cihaz içi → Google yedeği → geri yazma), aylık Google tavanı, ülkeye göre giriş sırası, hız hedefleri, cihaz içi okuma ölçümleri; okuma, barkod hızı ya da OCR maliyetine dokunan işte |
 | [Besin değeri tablosu](belgeler/mimari/besin.md) | A-02: ayrıştırıcı, denetim, eşikler, porsiyon, ölçüm, topluluk tablosu |
+| [Mağaza ve Umi Premium satın alma](belgeler/mimari/magaza.md) | StoreKit 2 köprüsü (UmiMagaza), ürün kimlikleri, yer tutucu fiyatlar, .storekit testi, kurucu sayacının beslenmesi, fiyat onayından sonra mağaza adımları; satın almaya dokunan işte |
 | [Mağaza metinleri](belgeler/MAGAZA_METINLERI.md) | App Store sayfası 19 dil / 20 yerel: ad, alt başlık, tanıtım, anahtar sözcükler, açıklama; kurallar dosyanın başında, tek ayrıştırıcı uygulama/arac/magaza_metin.py; mağaza metnine ya da ada dokunan işte |
 | [Testler](belgeler/mimari/testler.md) | test komutları ve her testin denetledikleri, altın çıktı, tarayıcı testi, CI |
 | [Kararlar, sınırlamalar, gelişim alanları](belgeler/mimari/kararlar.md) | kullanıcı kararları (tam metin), bilinen sınırlamalar, eş anlamlı ölçümü, gelişim alanları, araştırma belgeleri |
@@ -50,7 +51,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 - `node test/arayuz.js [grup]`: tarayıcı testi (~11 sn; Playwright 1.47.2).
 - `node gen_simge.js`: uygulama simgeleri (kaynak/simge/*.svg → kökteki PNG'ler; simge değişince, ardından `python3 uret.py`).
 - `node test/arayuz.js kabul`: yalnızca kabul testleri. `python3 kabul_denetle.py origin/main`: PR'daki commit'ler yazan/sınayan ayrımına uyuyor mu (CI).
-- Uygulama: `cd uygulama && npm run sync` (www + Xcode projesi), `npm test` (paket + Swift çekirdeği, Mac), `npm run simulator` (simülatörde uçtan uca, CI'da değil).
+- Uygulama: `cd uygulama && npm run sync` (www + Xcode projesi), `npm test` (paket + Swift çekirdeği, Mac), `npm run simulator` (simülatörde uçtan uca, CI'da değil), `npm run magaza` (StoreKit testleri simülatörde, `.storekit` ile; CI'da değil).
 - Ölçümler (CI'da değil): `node test/olcum_mutasyon.js <dosya>` (testler hata yakalıyor mu), `node test/olcum_besin.js`, `node test/olcum_besin_konum.js` (besin tablosu konumdan), `node test/olcum_ingilizce.js`, `node test/olcum_turkce.js`.
 
 ## Roller ve dil

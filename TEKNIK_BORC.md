@@ -9,6 +9,10 @@ Kapanan maddeler aynı başlıklarla belgeler/arsiv/teknik_borc_kapanan.md'de (1
 - O zamana kadar: veri kendiliğinden yenilenmez. Bayatlık nöbetçisi 3 gün sonra depo sorunu açar; elle yenileme belgeler/mimari/veri_uretimi.md'de.
 - Seçenekler (karar kullanıcının): (a) Mac'te zamanlanmış koşu: ücretsiz, erişim denendi; Mac'in açık ve ağda olması ve git gönderme yetkisi gerekir. (b) Cloudflare Worker cron: Mac'e bağlı değil; Cloudflare çıkışının engellenmediği denenmedi, depoya yazan bir GitHub anahtarının Worker'da saklanması gerekir. (c) Türkiye çıkışlı vekil sunucu: iş akışı aynı kalır; aylık ücret (fiyat bakılmadı) ve üçüncü tarafa güven.
 
+## Kurucu sayacı beslenmiyor (StoreKit 2 doğrudan, 25.12.2026)
+- Ömür boyu satışları sayan `POST /kurucu/rc` RevenueCat webhook'uydu; uygulama artık RevenueCat kullanmıyor. Sayaç 0'da kalır, her alıcı 1. kurucu kademesinden alır.
+- Yapılacak: App Store Server Notifications V2 ucu `/kurucu/apple` (imza doğrulaması, yalnız Production, `notificationUUID` bir kez), testi, dağıtımı, App Store Connect'e adres. Adımlar belgeler/mimari/magaza.md §7 adım 5. Engel: satın alma yayın kapısında açılınca `L-KURUCU-SAYAC` şartı zorunlu (test/magaza_urun.js).
+
 ## Open Food Facts aylık indirmesi gıdada çalışmıyor (22.12.2026)
 - off.yml'in son iki koşusu düştü (02.11.2026 run 41412595264, 03.12.2026 run 47069887050). 22.12.2026'da Mac'ten bakıldı: gıdanın klasik araması 503 ve "Page accessible to users with an Open Food Facts account" sayfası, yedek arama servisi 400 "Search field 'countries_tags' not found in index config"; Open Beauty Facts araması çalışıyor. Yani gıda bugünkü kodla hiç alınamaz, yeniden denemek çözmez; eski kayıtlar korunur, kozmetik ve temizlik PR olur, iş kırmızı biter.
 - Kalıcı çözüm: OFF'un toplu dökümü (CSV/Parquet, C-16); 22.12.2026 işinin dışında bırakıldı.

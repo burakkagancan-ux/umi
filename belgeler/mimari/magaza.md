@@ -1,0 +1,99 @@
+# Umi Premium satın alma: StoreKit 2 doğrudan (25.12.2026)
+
+Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store kitte yap". Bu iş mağaza tarafına hiçbir şey yazmaz: App Store Connect'te ürün, abonelik grubu ve fiyat yok; bölgesel fiyat yazılmadı; Worker dağıtılmadı; RevenueCat ya da başka bir hesap açılmadı. Ne kuruldu, neden, hangi kararlara dokunduğu ve fiyat onaylanınca yapılacaklar aşağıda.
+
+## 1. Ne kuruldu
+- **iOS (Swift).** `uygulama/ios-kaynak/Magaza.swift`: StoreKit 2 doğrudan. Ürünleri yükler (`Product.products`), satın alır (`purchase`, iOS 17+'da onay penceresi uygulamanın sahnesinde), geri yükler (`AppStore.sync` + hak okuma), hakkı her istekte `Transaction.currentEntitlements`'tan okur ve uygulama açılır açılmaz `Transaction.updates`'i dinler (yenileme, iade, Ebeveyn onayı, başka cihazdaki alım). İmzası doğrulanamayan işlem hak vermez. Biten ama hak listesine birkaç kare geç düşen alım, liste onu gösterene dek hak sayılır (Skeinkeep'te ölçülen mağaza davranışı).
+- `MagazaCekirdek.swift`: StoreKit'siz saf mantık. Hangi işlem hak verir (iade edilmemiş ömür boyu önce, yoksa süresi dolmamış aboneliklerden en geç biteni), ödeme ek süresi, geç düşen alım, web'e giden biçim, geri yükleme sonucu.
+- `MagazaEklentisi.swift`: Capacitor köprüsü (JavaScript'te `Capacitor.Plugins.UmiMagaza`), `UmiViewController`'da kayıtlı.
+- **Web.** `js/magaza.js` aynı dört işlevi (`magazaTeklifler`, `magazaAl`, `magazaGeriYukle`, `magazaYenile`) bu köprüyle sunar. RevenueCat kodu, anahtarı (`rcAnahtar`) ve entitlement adı kalktı. Satın alma ekranı (`js/arayuz_premium.js`) aynı ekran. Eklenen tek görünür şey: Ebeveyn onayı bekleyen alımın satırı (`prem.bekliyor`). Hak cihaz deposuna (`premium`) yazılır. Ağsız açılışta ya da köprü yanıt vermezse son yazılan kalır; mağaza "hak yok" derse silinir.
+- **Ürün listesi tek kaynak:** `uygulama/arac/urunler.json` → `uygulama/arac/storekit_uret.py` → `uygulama/ios-test/Umi.storekit` (yerel StoreKit yapılandırması; elle yazılmaz). Kimliklerin `js/premium.js`, `MagazaCekirdek.swift` ve `.storekit` ile aynı olduğunu `test/magaza_urun.js` denetler.
+- **Xcode:** `uygulama/arac/xcode_ekle.py` 6. adımı App'te barındırılan `AppTests` birim testi hedefini ve paylaşılan `App.xcscheme`'yı üretir. Şemanın Test eylemi `AppTests`'i koşar. Run eylemi `Umi.storekit`'i kullanır: Xcode'dan çalıştırınca simülatördeki gerçek satın alma penceresi yerel ürünlerle açılır. `AppTests` arşive (mağaza paketine) girmez.
+
+## 2. Neden StoreKit 2 doğrudan (RevenueCat yerine)
+- Kullanıcının isteği StoreKit. 18.12.2026'daki köprü RevenueCat'e göre yazılmıştı ama hiç kurulmadı: eklenti pakette yoktu, anahtar boştu (TestFlight 1.0 (4): "Satın alma iOS uygulamasında yapılır" notu).
+- Hesap, SDK ve veri işleyen üçüncü taraf yok. RevenueCat projesi açmak bu işin yasakları arasında. Gizlilik metnine "RevenueCat" satırı eklemek gerekmez.
+- Kardeş uygulamalarla aynı düzen: Skeinkeep, Pagemill, Systolo ve Nesim StoreKit 2 doğrudan, sunucusuz (okundu: `~/Projects/skeinkeep/Uygulama/Skeinkeep/ProModeli.swift`, `~/Documents/Claude_Yedek/yayin_kapisi/kapi.py` A-SUNUCU-BILDIRIM yorumu). Test düzeni ve ölçülmüş mağaza tuhaflıkları Skeinkeep'ten alındı.
+- Umi yalnız App Store'da (`uygulama/yayin_kapisi.json` magazalar: apple). RevenueCat'in asıl getirisi olan Android ile ortak hak burada gerekmiyor.
+- Hak cihazda Apple imzalı işlemden okunur, ağsız da çalışır; sunucu gerekmez.
+- **Bedeli: kurucu sayacı.** Ömür boyu satışlarını sayan Worker ucu (`POST /kurucu/rc`) RevenueCat webhook'uyla besleniyordu; o yol artık yok. Sayacın yeni kaynağı App Store Server Notifications V2 → Worker'da yeni bir uç (`/kurucu/apple`, Apple imzalı JWS'nin doğrulanmasıyla). Bu iş yapılmadı: Worker değişikliği ve dağıtımı bu işin kapsamında değil. Yapılmazsa sayaç 0'da kalır ve her alıcı 1. kurucu kademesinden alır. Unutulmasın diye engel var: `uygulama/yayin_kapisi.json`'da `satin_alma` açıldığı anda `L-KURUCU-SAYAC` kod şartı da bulunmak zorunda (`test/magaza_urun.js`; şart `worker/src/kurucu.js`'te `/kurucu/apple` yokken yayın kapısında EKSIK verir). Bugün `satin_alma` ve `abonelik` kapalı: mağazada ürün yok ve mağaza metni 19 dilde "satın alma yok" diyor (`test/magaza_metinleri.py` bu bayrakları metne bağlar). Bayrak, ürünler açıldığı gün metinle birlikte açılır (§7).
+
+## 3. Köprü sözleşmesi (`UmiMagaza`)
+Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti kurar. Biçim değişirse önce bu bölüm ve kabul testi değişir.
+| Yöntem | Yanıt |
+|---|---|
+| `urunler({kimlikler})` | `{urunler:[{kimlik, fiyat}]}`: `fiyat` = `Product.displayPrice` (mağazanın yerel metni; kodda fiyat yok). Tanınmayan kimlik istenmez. Ağ yoksa reddeder. |
+| `satinAl({kimlik})` | `{sonuc, hak}`: `tamam` (hak dolu), `iptal` (vazgeçti), `bekliyor` (Ebeveyn onayı; onay `hakDegisti` ile gelir). Hata reddeder. |
+| `geriYukle()` | `{sonuc, hak}`: `tamam`, `bulunamadi`, `iptal` (App Store girişinden vazgeçti; mesaj yok), `hata`. Eşitleme ağsız düşse de cihazda hak varsa `tamam`. |
+| `hak()` | `{hak}`. Sayfa her açılışta çağırır. |
+| olay `hakDegisti` | `{hak}`: uygulama dışındaki her değişiklikten sonra. |
+
+`hak` = `{urun, plan: "aylik"|"yillik"|"omur", bitis: ms | null, yenile}` ya da `null`. `yenile: false` = abonelik iptal edildi, dönem sonunda biter. Profilim "… tarihine kadar" yazar. iOS 17.2'den eski sistemde bu bilgi okunamaz, `true` gider.
+
+## 4. Fiyatlar
+- Arayüz fiyatı koddan değil, StoreKit'in döndürdüğü üründen (`displayPrice`) gösterir. Fiyat gelmezse "Fiyatlar yüklenemedi" der, Devam et kapalı kalır.
+- `Umi.storekit`'teki fiyatlar **onaylanmamış yer tutucudur** (`urunler.json` alanı bilerek `yer_tutucu_fiyat_usd`; hiçbir mağaza betiği okumaz). Her ürünün adı "YER TUTUCU FIYAT" ile biter. Değerler `belgeler/rakipler/fiyatlar.md`'deki 19.12.2026 satırından alındı: aylık 2,49, yıllık 12,99, ömür boyu 9,99 / 19,99 / 24,99 / 49,99 $. O satır "onaylandı" diyor, kullanıcı 25.12.2026'da "fiyat onayı yok" dedi. Bu çelişki aşağıda soruluyor.
+
+## 5. Testler ve sınanamayanlar
+- `bash uygulama/test/magaza_cekirdek_test.sh` (Mac, `npm test` içinde): saf hak mantığı, sınır değerler.
+- `bash uygulama/test/magaza_test.sh [UDID]` (simülatör, CI'da değil): `ios-test/MagazaTests.swift`, gerçek StoreKit 2 + SKTestSession + `Umi.storekit`. Kapsadığı durumlar:
+  - ürünler ve fiyatlar;
+  - aylık/yıllık/ömür boyu satın alma;
+  - satın alma ve ürün yükleme hatası;
+  - Ebeveyn onayı ve sonradan gelen onay olayı;
+  - geri yükleme (var, yok, eşitleme hatası, vazgeçme);
+  - abonelik bitişi;
+  - iptal (dönem sonuna dek sürer);
+  - iade;
+  - yeniden açılışta hakkın mağazadan okunması;
+  - geç düşen hak listesi.
+
+  Son test web görünümünün kendi düğmelerine basar: Profilim › Umi Premium › Yıllık › Devam et, sonra cihaz deposu silinip "Satın alımları geri yükle". Böylece sayfa → köprü → StoreKit → depo yolu baştan sona koşar. Bu testte ömür boyu kademesi için canlı Worker'dan `GET /kurucu` okunur (yalnız okuma).
+- `node test/magaza_urun.js`: ürün kimlikleri tek kaynakta, yer tutucu fiyat kuralı, RevenueCat kalıntısı yok.
+- Kabul testi `test/kabul/magaza_storekit.js` (kodu görmeyen ajan yazdı) ve bozma turu gerileme testleri: `belgeler/mimari/testler.md`.
+- Mağazada ürün yokken (bugünkü durum) uygulamada satış ekranı açılır, fiyatlar gelmez, "Fiyatlar yüklenemedi" yazar, Devam et kapalı kalır. Eski RevenueCat yolunda anahtar boşken aynı ekran "Satın alma Umi'nin iOS uygulamasında yapılır." diyordu.
+- **Sınanamayan:**
+  - gerçek App Store / sandbox hesabıyla satın alma (ürünler App Store Connect'te yok);
+  - SKTestSession'ın kuramadığı kullanıcı vazgeçmesi (web katmanında sahteyle sınanıyor);
+  - aile paylaşımı (ürünlerde kapalı);
+  - telefonda deneme (kullanıcı yapar).
+
+## 6. Dokunulan duran kararlar
+`ozet-ekle.py kararlar "Umi"` çıktısı ve `YOL_HARITASI.md` §6'dan okunan, bu işin değindiği kararlar:
+| Karar | Durum |
+|---|---|
+| Değişmez ilke: tarama ve bütün uyarılar her zaman ücretsiz, güvenlik uyarısı ücretli katmanda değil (CLAUDE.md, D-01) | **değişmiyor**: Premium kapıları aynı (aile, karşılaştırma, geçmiş) |
+| D-01 gelir modeli: Premium içeriği, aylık + yıllık abonelik | **değişmiyor** |
+| D-02 (18.12.2026): mağaza köprüsü RevenueCat, Intona düzeni | **değişmesi öneriliyor**: bu PR ile StoreKit 2 doğrudan (kullanıcının 25.12.2026 isteği). PR birleşirse D-02 satırı buna göre güncellenir (bu PR'da güncellendi) |
+| Fiyat kararı 19.12.2026 (`fiyatlar.md`: "aynen onaylandı"; aylık 2,49, yıllık 12,99, kurucu 9,99/19,99/24,99, normal 49,99 $) | **soruluyor**: kullanıcı 25.12.2026'da "fiyat onayı yok" dedi. 19.12 kararı geçerli mi, yoksa fiyatlar yeniden mi konuşulacak? Bu iş fiyat seçmedi, değerleri yalnız yer tutucu olarak kullandı |
+| Kurucu kademeleri ilk 100 / 1000 / 5000, sonra normal fiyat; sayı Worker `/kurucu` | Kademeler ve okuma yolu **değişmiyor**. Sayacın beslenme yolu **değişmesi öneriliyor** (RevenueCat webhook → App Store Server Notifications V2). Hangi yol ve ne zaman **soruluyor** (§2) |
+| Kodda fiyat yok, uygulama mağazanın yerel fiyat metnini gösterir (18.12.2026) | **değişmiyor** (StoreKit `displayPrice`) |
+| Web'de satın alma yok ("Satın alma Umi'nin iOS uygulamasında yapılır.") | **değişmiyor** |
+| Aile profilleri yalnız Premium açıkken (19.12.2026) | **değişmiyor**: hak kapanınca aynı yol (bitiş olayı) |
+| Bölgesel fiyat bütün uygulamalarda App Store'da yazılı (25.12.2026) | **değişmiyor**: Umi'de ürün yok; ürünler açılınca uygulanır (§7). Bu iş yazmadı |
+| Gizlilik metnine RevenueCat satırı (18.12.2026 açık madde) | **değişmesi öneriliyor**: madde kalkar, RevenueCat yok |
+| Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. `premium_ekran` olayı duruyor. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
+
+## 7. Fiyat onaylanınca yapılacaklar (sırayla)
+Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-release` becerisiyle, önce ucuz denemeyle.
+1. **Fiyat onayı (kullanıcı).** Onaylı değerler `uygulama/arac/urunler.json`'a yazılır, yer tutucu alanın yerine. Mağaza betiğinin okuyacağı alan o zaman açılır; `test/magaza_urun.js` ve `storekit_uret.py` buna göre değişir.
+2. **App Store Connect › Ücretli Uygulamalar sözleşmesi** Active, vergi ve banka tamam (kapı A-SOZLESME).
+3. **Ürünler.**
+   - "Umi Premium" abonelik grubu: `umi_premium_yillik` (1 yıl) ve `umi_premium_aylik` (1 ay) aynı grupta, yıllık üst sırada.
+   - Dört tek seferlik ürün: `umi_omur_t1`..`t4`.
+   - Her ürüne ad ve açıklama (mağaza dilleri), inceleme ekran görüntüsü ve notu.
+   - Aile paylaşımı kapalı (kurucu koltuğu kişiye).
+4. **Bölgesel fiyat:** `bolge_fiyat.py --yaz` (kullanıcı onayıyla), ardından `--denetim`.
+5. **Kurucu sayacı:**
+   - Worker'a App Store Server Notifications V2 ucu `/kurucu/apple`: imzalı yükün Apple kök sertifikasına kadar doğrulanması, yalnız `ONE_TIME_CHARGE`/ilk alım olayı ve `umi_omur_t*`, yalnız `Production` ortamı, aynı `notificationUUID` bir kez.
+   - Testleri yazılır ve dağıtılır.
+   - App Store Connect › App Information › App Store Server Notifications'a adres yazılır.
+   - Kapı `L-KURUCU-SAYAC` OK olur.
+   - `POST /kurucu/rc` ve `RC_WEBHOOK` kaldırılır.
+6. **App Privacy:** satın alma geçmişi uygulamadan toplanmıyor (StoreKit cihazda). Sunucu bildirimi kişiye bağlanmayan işlem kimliği taşır; beyan bu haliyle gözden geçirilir.
+7. **Yayın kapısı ve mağaza metni:** `uygulama/yayin_kapisi.json`'da `satin_alma` ve `abonelik` açılır, `kod_sartlari`'na `L-KURUCU-SAYAC` (desen `/kurucu/apple`, dosya `../worker/src/kurucu.js`) eklenir. Mağaza metninin 19 dildeki "satın alma yok" iddiası `belgeler/MAGAZA_METINLERI.md`'de Premium'u anlatacak biçimde yeniden yazılır, `test/magaza_metinleri.py`'deki bayrak denetimi buna göre değişir.
+8. **Sürüm:**
+   - İlk ürünler sürümle birlikte seçilir (kapı A-ILK-URUNLER).
+   - Açıklamada kullanım koşulları bağlantısı olur (A-EULA).
+   - TestFlight'ta sandbox hesabıyla satın alma, geri yükleme ve iptal telefonda denenir (kullanıcı).
+9. **Bilinen açık:** Rusya vitrininde Apple satış yapmıyor (Skeinkeep'te `satilmayanVitrinler`, Apple 126891; okundu: `~/Projects/skeinkeep/Cekirdek/Sources/SkeinkeepCekirdek/Pro.swift`). Umi Rusya'da satılıyorsa satış ekranı oraya göre ayarlanır; bu işte yapılmadı.
