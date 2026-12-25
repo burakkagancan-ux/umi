@@ -1,0 +1,18 @@
+{
+  "_not": "Umi Premium mağaza ürünlerinin tek kaynağı (25.12.2026). ios-test/Umi.storekit bundan üretilir (arac/storekit_uret.py); kimlikler js/premium.js PREMIUM_AYAR.urun ve ios-kaynak/MagazaCekirdek.swift ile aynı (test/magaza_urun.js). yer_tutucu_fiyat_usd YALNIZ yerel StoreKit sınaması içindir: ONAYLANMAMIŞ yer tutucudur, App Store Connect'e yazılmaz ve hiçbir mağaza betiği okumaz (alan adı bilerek 'fiyat_usd' değil). Değerler belgeler/rakipler/fiyatlar.md'deki 19.12.2026 satırından alındı; kullanıcı 25.12.2026'da 'fiyat onayı yok' dedi (belgeler/mimari/magaza.md, Duran kararlar).",
+  "grup": "Umi Premium",
+  "urunler": [
+    { "kimlik": "umi_premium_aylik", "tur": "abonelik", "sure": "P1M", "yer_tutucu_fiyat_usd": "2.49",
+      "ad": "Umi Premium Monthly", "aciklama": "Family profiles, compare, history" },
+    { "kimlik": "umi_premium_yillik", "tur": "abonelik", "sure": "P1Y", "yer_tutucu_fiyat_usd": "12.99",
+      "ad": "Umi Premium Yearly", "aciklama": "Family profiles, compare, history" },
+    { "kimlik": "umi_omur_t1", "tur": "tek_sefer", "yer_tutucu_fiyat_usd": "9.99",
+      "ad": "Umi Premium Lifetime", "aciklama": "One payment, founder tier 1" },
+    { "kimlik": "umi_omur_t2", "tur": "tek_sefer", "yer_tutucu_fiyat_usd": "19.99",
+      "ad": "Umi Premium Lifetime", "aciklama": "One payment, founder tier 2" },
+    { "kimlik": "umi_omur_t3", "tur": "tek_sefer", "yer_tutucu_fiyat_usd": "24.99",
+      "ad": "Umi Premium Lifetime", "aciklama": "One payment, founder tier 3" },
+    { "kimlik": "umi_omur_t4", "tur": "tek_sefer", "yer_tutucu_fiyat_usd": "49.99",
+      "ad": "Umi Premium Lifetime", "aciklama": "One payment" }
+  ]
+}
