@@ -745,6 +745,7 @@
  "prem.doldu_kars": "Bugünkü {n} ücretsiz karşılaştırma hakkınız doldu.",
  "prem.eula": "Kullanım Koşulları (EULA)",
  "prem.geri_yok": "Geri yüklenecek satın alma bulunamadı.",
+ "prem.bekliyor": "Satın alma onay bekliyor. Onaylanınca Premium kendiliğinden açılır.",
  "prem.geri_yukle": "Satın alımları geri yükle",
  "prem.hata": "Satın alma tamamlanamadı. Lütfen tekrar deneyin.",
  "prem.fiyat_yok": "Fiyatlar yüklenemedi. Bağlantınızı denetleyip bu sayfayı yeniden açın.",
