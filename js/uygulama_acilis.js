@@ -11,7 +11,7 @@ var ACILIS_SURE=1500,ACILIS_EN_GEC=3800;
   var T0=Date.now(),bitti=false;
   function gizle(){if(bitti)return;bitti=true;try{var p=SplashScreen.hide({fadeOutDuration:300});if(p&&typeof p.catch==="function")p.catch(function(){})}catch(e){}}
   /* Sayfa dili yüklenip ilk içerik boyanmadan gizlenmez (bozma turu 2 Y4: yavaş açılışta logo → boş sayfa → içerik görüldü);
-     en az ACILIS_SURE, en geç ACILIS_EN_GEC ms (yerel yedek capacitor.config launchShowDuration 4000 bundan sonra gelir). */
+     en az ACILIS_SURE, en geç ACILIS_EN_GEC ms (yerel yedek capacitor.config launchShowDuration 6000 bundan sonra gelir). */
   var hazir=typeof DIL_HAZIR!=="undefined"&&DIL_HAZIR&&typeof DIL_HAZIR.then==="function"?DIL_HAZIR:Promise.resolve();
   var kare=window.requestAnimationFrame||function(f){setTimeout(f,16)};
   hazir.catch(function(){}).then(function(){kare(function(){kare(function(){
