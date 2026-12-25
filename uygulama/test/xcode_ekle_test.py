@@ -4,6 +4,8 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
   - Umi satırları silinmiş şablonda araç her Swift kaynağını App hedefinin kendi Sources aşamasına bağlar; dosyada App'ten ÖNCE gelen
     başka bir hedefin Sources aşaması boş kalır (bozma turu 17.12.2026 B9: ilk Sources aşamasına bağlıyor, denetim "tam" diyordu)
   - ikinci koşu hiçbir şey değiştirmez, --denetim "tam" ve 0 döner; kaynak başka hedefteyse --denetim eksik der
+  - Mağaza testleri (25.12.2026): AppTests birim testi hedefi App'te barındırılır, ios-test/*.swift yalnız onun Sources aşamasında (App'e,
+    yani mağaza paketine girmez); paylaşılan şemanın Test eylemi AppTests'i koşar, arşive almaz, Run eylemi ios-test/Umi.storekit'e işaret eder
   - ios-kaynak/ altındaki paket dosyaları (GoogleService-Info.plist, PrivacyInfo.xcprivacy) App hedefinin Resources aşamasına bağlanır
   - Info.plist: Firebase Analytics toplaması açılışta kapalı (ölçüm ayarı açıksa js/arayuz_olcum.js açar), reklam sinyali, reklam ağı
     kaydı ve IDFV kapalı; capacitor.config.json eklentiyi IDFA'sız (AnalyticsWithoutAdIdSupport) bağlar
@@ -25,6 +27,10 @@ def kimlik(ad, tur): return hashlib.sha1(f"umi:{tur}:{ad}".encode()).hexdigest()
 if not os.path.exists(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pbxproj")):
     print("ATLANDI ios/ yok"); sys.exit(0)
 SWIFT = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith(".swift"))
+# Mağaza testleri (6. adım): AppTests hedefinin nesne kimlikleri (araçtakiyle aynı sırada) ve ios-test/ dosyaları
+TID = [kimlik("AppTests", k) for k in ("hedef", "urun", "kaynak", "cerceve", "dosya", "grup", "vekil", "bagimlilik", "liste", "debug", "release")]
+TSWIFT = sorted(f for f in os.listdir(os.path.join(U, "ios-test")) if f.endswith(".swift"))
+TDOSYA = [kimlik("test/" + f, t) for f in os.listdir(os.path.join(U, "ios-test")) if f.endswith((".swift", ".storekit")) for t in ("ref", "bf")]
 KAYNAKLAR = sorted(f for f in os.listdir(os.path.join(U, "ios-kaynak")) if f.endswith((".plist", ".xcprivacy")))
 # Firebase yapılandırması varsayılan adla (GoogleService-Info.plist) pakette OLMAZ: eklenti onu bulunca açılışta Firebase'i başlatıyor ve
 # SDK izin verilmeden app_instance_id üretip Installation ID istiyordu (bozma turu 2 Y1, simülatör kabı 17.12.2026). Firebase yalnız izinle,
@@ -73,8 +79,14 @@ def faz(q, kimlik_):
 with tempfile.TemporaryDirectory() as d:
     shutil.copytree(os.path.join(U, "ios"), os.path.join(d, "ios"), ignore=shutil.ignore_patterns("public", "build", "DerivedData", ".build"))
     shutil.copytree(os.path.join(U, "ios-kaynak"), os.path.join(d, "ios-kaynak"))
+    shutil.copytree(os.path.join(U, "ios-test"), os.path.join(d, "ios-test"))
     P = os.path.join(d, "ios", "App", "App.xcodeproj", "project.pbxproj")
     q = open(P, encoding="utf-8").read()
+    # Mağaza testleri (6. adım): AppTests hedefinin bütün nesneleri, test dosyalarının satırları ve paylaşılan şema silinir (araç baştan kurmalı)
+    q = re.sub(r"\n\t\t(" + "|".join(TID) + r") /\* [^*]* \*/ = \{\n.*?\n\t\t\};", "", q, flags=re.S)
+    q = "\n".join(l for l in q.split("\n") if not any(i in l for i in TID + TDOSYA))
+    SEMA = os.path.join(d, "ios", "App", "App.xcodeproj", "xcshareddata", "xcschemes", "App.xcscheme")
+    if os.path.exists(SEMA): os.remove(SEMA)
     idler = [kimlik(a, t) for a in SWIFT + KAYNAKLAR for t in ("ref", "bf")]
     AC = os.path.join(U, "ios-kaynak", "acilis"); APP = os.path.join(d, "ios", "App", "App")
     SB = os.path.join(APP, "Base.lproj", "LaunchScreen.storyboard"); open(SB, "w").write("<!-- Capacitor varsayılanı -->")
@@ -101,6 +113,25 @@ with tempfile.TemporaryDirectory() as d:
     k, cikti = kos(d); ok(k == 0, "araç koştu: " + cikti)
     q = open(P, encoding="utf-8").read()
     ok(faz(q, "AAAAAAAAAAAAAAAAAAAAAAA2").strip() == "", "ikinci hedefin Sources aşaması boş kaldı")
+    # 6. adım: barındırılan test hedefi ve şema
+    hedef = re.search(r"\n\t\t" + TID[0] + r" /\* AppTests \*/ = \{(.*?)\n\t\t\};", q, re.S)
+    ok(hedef and 'productType = "com.apple.product-type.bundle.unit-test"' in hedef.group(1) and TID[7] in hedef.group(1),
+       "AppTests birim testi hedefi var ve App'e bağımlı")
+    ok(re.search(r"targets = \(\n\t\t\t\t504EC3031FED79650016851F /\* App \*/,\n\t\t\t\t" + TID[0] + r" /\* AppTests \*/,", q) is not None, "AppTests proje hedeflerinde")
+    ok(q.count('TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/App";') == 2, "AppTests App'te barındırılır (Debug ve Release)")
+    tk = re.search(r"\n\t\t" + TID[2] + r" /\* kaynak \*/ = \{.*?files = \((.*?)\);", q, re.S)
+    for a in TSWIFT:
+        bf = kimlik("test/" + a, "bf")
+        ok(tk and bf in tk.group(1) and q.count(bf) == 2, a + ": yalnız AppTests'in Sources aşamasında, bir kez")
+    app_k = re.search(r"\n\t\t504EC3001FED79650016851F /\* Sources \*/ = \{.*?files = \((.*?)\);", q, re.S)
+    ok(app_k and not any(kimlik("test/" + a, "bf") in app_k.group(1) for a in TSWIFT), "test kaynakları App'e (mağaza paketine) girmez")
+    sema = open(SEMA, encoding="utf-8").read() if os.path.exists(SEMA) else ""
+    ok('<StoreKitConfigurationFileReference identifier = "../../../ios-test/Umi.storekit">' in sema and
+       os.path.exists(os.path.normpath(os.path.join(d, "ios", "App", "App.xcodeproj", "../../../ios-test/Umi.storekit"))),
+       "paylaşılan şemanın Run eylemi Umi.storekit'e işaret ediyor ve dosya o yolda")
+    ok(re.search(r'buildForArchiving = "NO" buildForAnalyzing = "NO">\s*<BuildableReference [^>]*BlueprintIdentifier = "' + TID[0] + '"', sema) is not None
+       and re.search(r'<Testables>\s*<TestableReference skipped = "NO">\s*<BuildableReference [^>]*BlueprintName = "AppTests"', sema) is not None,
+       "şema: AppTests testte koşar, arşive girmez")
     for a in SWIFT:
         bf = kimlik(a, "bf")
         ok(q.count(bf) == 2, a + ": derleme satırı bir kez tanımlı, bir aşamada (App) listeli")

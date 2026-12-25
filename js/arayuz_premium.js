@@ -11,6 +11,8 @@ function premiumDegisti(){
   var k=document.querySelector(".premkutu");if(k&&k.parentNode)k.parentNode.replaceChild(premiumKutusu(),k);
   if(typeof aileDegisti==="function")aileDegisti();
   premiumIzle();
+  // Onay bekleyen alım (Ask to Buy) sonradan onaylanınca hak olayla gelir: açık satın alma ekranı kapanır, teşekkür gösterilir
+  var sh=$("sheet");if(premiumMi()&&sh&&!sh.hidden&&sh.querySelector(".prem")){closeSheet();premiumTesekkur()}
   // Açık karşılaştırma da yeni profile göre yeniden çizilir; showCompare hak düşürmez (yeniden sınama N2)
   var ks=$("kars");if(ks&&!ks.hidden&&typeof CMP_IDS!=="undefined"&&CMP_IDS&&CMP_IDS.length===2&&typeof showCompare==="function")showCompare(CMP_IDS[0],CMP_IDS[1]);
   // Profilim yeniden çizilince satın alma ekranının dönüş düğmesi DOM'dan çıkar; odak sayfada kalsın (bozma turu 19.12 D1). Odak bir yerdeyse dokunulmaz
@@ -80,8 +82,11 @@ function premiumAc(neden,ret){
     Object.keys(btns).forEach(function(p){var r=btns[p],on=p===secili;r.setAttribute("aria-checked",on?"true":"false");r.tabIndex=on?0:-1;r.classList.toggle("on",on);
       var o=teklif&&teklif[p];r._fy.textContent=o&&o.fiyat?o.fiyat:""});
     var s=teklif&&teklif[secili];dv.textContent=t("prem.devam")+(s&&s.fiyat?" · "+s.fiyat:"");
-    dv.disabled=magazaYok||!s;
+    dv.disabled=magazaYok||!s||isl||bekle;gy.disabled=magazaYok||isl;
   }
+  /* Bir mağaza işlemi sürerken ikincisi başlamaz (satın alma ile geri yükleme aynı anda koşmaz); onay bekleyen alımdan sonra Devam et
+     kapalı kalır, ikinci dokunuş ebeveyne ikinci istek göndermez (bozma turu 25.12 B2) */
+  var isl=false,bekle=false;
   function kurucuCiz(n){
     var kal=n==null?null:kurucuKalan(n);
     kurucu.hidden=kal==null;kurucu.textContent=kal==null?"":t("prem.kurucu",{n:kal});
@@ -91,19 +96,28 @@ function premiumAc(neden,ret){
   if(!magazaYok)kurucuYenile().then(function(n){var kd=kurucuCiz(n);return magazaTeklifler(kd)}).then(function(o){teklif=o;ciz();if(!o)dur.textContent=t("prem.fiyat_yok")})
     .catch(function(){dur.textContent=t("prem.fiyat_yok")});
   dv.onclick=function(){
-    if(dv.disabled)return;var o=teklif&&teklif[secili];dv.disabled=true;dur.textContent="";
-    magazaAl(secili,o).then(function(ok){ciz();if(ok){closeSheet();premiumTesekkur()}})
-      .catch(function(){ciz();dur.textContent=t("prem.hata")});
+    if(dv.disabled||isl)return;var o=teklif&&teklif[secili];isl=true;ciz();dur.textContent="";
+    // "bekliyor": Ebeveyn onayı; onay gelince mağaza olayı Premium'u kendiliğinden açar (js/magaza.js magazaDinle). "iptal": mesaj yok
+    magazaAl(secili,o).then(function(s){isl=false;if(s==="bekliyor")bekle=true;ciz();
+      if(s==="tamam"){closeSheet();premiumTesekkur()}else if(s==="bekliyor")dur.textContent=t("prem.bekliyor");else if(s==="saat")dur.textContent=t("prem.saat")})
+      .catch(function(){isl=false;ciz();dur.textContent=t("prem.hata")});
   };
   gy.onclick=function(){
-    gy.disabled=true;dur.textContent="";
-    magazaGeriYukle().then(function(ok){gy.disabled=false;if(ok){closeSheet();premiumTesekkur()}else dur.textContent=t("prem.geri_yok")})
-      .catch(function(){gy.disabled=false;dur.textContent=t("prem.hata")});
+    if(gy.disabled||isl)return;isl=true;ciz();dur.textContent="";
+    magazaGeriYukle().then(function(s){isl=false;ciz();if(s==="tamam"){closeSheet();premiumTesekkur()}else if(s==="bulunamadi")dur.textContent=t("prem.geri_yok")})
+      .catch(function(){isl=false;ciz();dur.textContent=t("prem.hata")});
   };
   if(typeof faOlay==="function")faOlay("premium_ekran",{neden:neden||"profil"});
   openSheet("Umi Premium",null,b,ret||document.activeElement,"premsheet");
 }
-function premiumTesekkur(){if(typeof ST!=="undefined"&&ST)ST.textContent=t("prem.acildi")}
+/* Teşekkür Profilim'deki Premium kutusuna da yazılır: Profilim açıkken #st gizlidir (css/ocr.css mode-profil), ileti görünmüyordu
+   (kabul testi magaza_storekit K3, 25.12.2026). Boş canlı bölge önce eklenir, metin sonraki karede: ekran okuyucu duyar. */
+function premiumTesekkur(){
+  if(typeof ST!=="undefined"&&ST)ST.textContent=t("prem.acildi");
+  var k=document.querySelector(".premkutu.acik .premkt");if(!k)return;
+  var s=k.querySelector(".premtes");if(!s){s=el("span","premtes");s.setAttribute("role","status");k.appendChild(s)}
+  setTimeout(function(){s.textContent=t("prem.acildi")},30);
+}
 /* Profilim'in üstündeki satır: Premium değilken "Umi Premium" düğmesi (satın alma ekranı), açıkken "Premium açık" + plan */
 function premiumKutusu(){
   var k=el("div","premkutu");

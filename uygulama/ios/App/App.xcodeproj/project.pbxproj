@@ -24,7 +24,29 @@
 		FE6AC4729493E4DB2B9B95CB /* FirebaseUmi.plist in Resources */ = {isa = PBXBuildFile; fileRef = D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */; };
 		DC689FAE3A8431C7EB7BF653 /* UmiTarayici.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */; };
 		7EBC0099A78E2F1C7C85F5A4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 454D75613D28FDCB8487D728 /* InfoPlist.strings */; };
+		2DA29D49E3DF8A09FD204625 /* Magaza.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447FE6AAAB44690E6E2D0557 /* Magaza.swift */; };
+		F21318D85D1917CACB9D5905 /* MagazaCekirdek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E242617E54486A16E6A6EC9 /* MagazaCekirdek.swift */; };
+		77B82BF0830F4AE00F51DF04 /* MagazaEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6802B8B97A753C71BD4B7B62 /* MagazaEklentisi.swift */; };
+		D89A5AA1AE6E63C1ACC2F46C /* MagazaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB86D518F97A39B9F79D0EC /* MagazaTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9C3EF424AA2711B70B13B79D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 504EC3031FED79650016851F;
+			remoteInfo = App;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		14C7A69BB2F347CB5EE79C94 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 504EC3031FED79650016851F /* App */;
+			targetProxy = 9C3EF424AA2711B70B13B79D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -47,6 +69,12 @@
 		D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/UmiTarayici.swift; sourceTree = SOURCE_ROOT; };
 		BF35C7CAB729303646B57415 /* en */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = en; path = ../../ios-kaynak/en.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
 		8418BE4F9D2BB00A73E192F2 /* tr */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = tr; path = ../../ios-kaynak/tr.lproj/InfoPlist.strings; sourceTree = SOURCE_ROOT; };
+		447FE6AAAB44690E6E2D0557 /* Magaza.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/Magaza.swift; sourceTree = SOURCE_ROOT; };
+		7E242617E54486A16E6A6EC9 /* MagazaCekirdek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/MagazaCekirdek.swift; sourceTree = SOURCE_ROOT; };
+		6802B8B97A753C71BD4B7B62 /* MagazaEklentisi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-kaynak/MagazaEklentisi.swift; sourceTree = SOURCE_ROOT; };
+		DC19B4C7D4D4D61EF8BE1BAB /* AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7EB86D518F97A39B9F79D0EC /* MagazaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../ios-test/MagazaTests.swift; sourceTree = SOURCE_ROOT; };
+		EBEE447F090F6293DF1142CA /* Umi.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../../ios-test/Umi.storekit; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,12 +86,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4D5F492655078762CDCECE2C /* cerceve */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				9B122E7A86F6E479DE42077E /* AppTests */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
@@ -73,6 +109,7 @@
 		504EC3051FED79650016851F /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				DC19B4C7D4D4D61EF8BE1BAB /* AppTests.xctest */,
 				504EC3041FED79650016851F /* App.app */,
 			);
 			name = Products;
@@ -81,6 +118,9 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				6802B8B97A753C71BD4B7B62 /* MagazaEklentisi.swift */,
+				7E242617E54486A16E6A6EC9 /* MagazaCekirdek.swift */,
+				447FE6AAAB44690E6E2D0557 /* Magaza.swift */,
 				454D75613D28FDCB8487D728 /* InfoPlist.strings */,
 				D87C1C59DCF61EFE598BA797 /* UmiTarayici.swift */,
 				D833CB70E7F433657AC3E766 /* FirebaseUmi.plist */,
@@ -100,6 +140,15 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		9B122E7A86F6E479DE42077E /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				EBEE447F090F6293DF1142CA /* Umi.storekit */,
+				7EB86D518F97A39B9F79D0EC /* MagazaTests.swift */,
+			);
+			name = AppTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -124,6 +173,24 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B583AA7963ED2A9677108C82 /* AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 68205E293B2B7274D8E73BBB /* Build configuration list for PBXNativeTarget "AppTests" */;
+			buildPhases = (
+				9002F5C3EF50224894764BAC /* kaynak */,
+				4D5F492655078762CDCECE2C /* cerceve */,
+				58F2298E54EC4B3894C21745 /* dosya */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				14C7A69BB2F347CB5EE79C94 /* PBXTargetDependency */,
+			);
+			name = AppTests;
+			productName = AppTests;
+			productReference = DC19B4C7D4D4D61EF8BE1BAB /* AppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -159,6 +226,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B583AA7963ED2A9677108C82 /* AppTests */,
 			);
 		};
 /* End PBXProject section */
@@ -180,6 +248,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		58F2298E54EC4B3894C21745 /* dosya */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -187,6 +262,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77B82BF0830F4AE00F51DF04 /* MagazaEklentisi.swift in Sources */,
+				F21318D85D1917CACB9D5905 /* MagazaCekirdek.swift in Sources */,
+				2DA29D49E3DF8A09FD204625 /* Magaza.swift in Sources */,
 				DC689FAE3A8431C7EB7BF653 /* UmiTarayici.swift in Sources */,
 				8EC7D1C2BE60E5278ABBDB15 /* FirebaseIzinEklentisi.swift in Sources */,
 				0EDEC225BA70CC489815FB2C /* YerelOkuma.swift in Sources */,
@@ -194,6 +272,14 @@
 				1856B901D28BE23DF402D891 /* UmiViewController.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9002F5C3EF50224894764BAC /* kaynak */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D89A5AA1AE6E63C1ACC2F46C /* MagazaTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -381,6 +467,38 @@
 			};
 			name = Release;
 		};
+		397D264373C3CCF558CE8C9B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.burakkagancan.umi.AppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/App";
+			};
+			name = Debug;
+		};
+		B04D379CC7C3D1FF5CED513F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.burakkagancan.umi.AppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/App";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -398,6 +516,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		68205E293B2B7274D8E73BBB /* Build configuration list for PBXNativeTarget "AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				397D264373C3CCF558CE8C9B /* Debug */,
+				B04D379CC7C3D1FF5CED513F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
