@@ -11,7 +11,8 @@ Geçici kopyada koşar (depodaki ios/ değişmez). Denetlenen:
     (kamera ve fotoğraflara kaydetme metni dolu), tek değişken grup olarak App'in Resources aşamasına bağlanır, dil knownRegions'a girer;
     elle değişen ya da silinen metni denetim yakalar
   - Tek açılış ekranı (D-ACILIS-MARKA): ios-kaynak/acilis/ LaunchScreen.storyboard ve AcilisLogo/AcilisImza görselleri projeye
-    bayt bayt kopyalanır, Capacitor'ın varsayılan Splash görseli kalkar; capacitor.config SplashScreen launchAutoHide false
+    bayt bayt kopyalanır, Capacitor'ın varsayılan Splash görseli kalkar; capacitor.config SplashScreen launchAutoHide true
+    (yerel yedek, launchShowDuration 3000-6000; asıl gizleme js/uygulama_acilis.js)
 """
 import json, plistlib
 import os, re, shutil, subprocess, sys, tempfile, hashlib
