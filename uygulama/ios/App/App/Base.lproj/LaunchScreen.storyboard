@@ -2,7 +2,18 @@
 <!-- Tek açılış ekranı (D-ACILIS-MARKA, 17.12.2026): ortada Umi logosu + adı, altta Little Hazelnut imzası; açık/koyu görünüm.
      Kaynak uygulama/ios-kaynak/acilis/, arac/xcode_ekle.py ios/App/App/'a kopyalar. Görseller
      ~/Projects/littlehazelnut/marka/kaynak/acilis_uret.js ile basılır (simge AppIcon-512@2x.png, ad "Umi", yazı #1c4286 / #e8eef8).
-     js/uygulama_acilis.js yerel ekranı en az 1,5 sn tutar, sonra SplashScreen.hide. -->
+     js/uygulama_acilis.js yerel ekranı en az 1,5 sn tutar, sonra SplashScreen.hide.
+     İmza boyu (25.12.2026, yayın kapısı D-ACILIS-IMZA): imzanın saydam olmayan içeriği 393 pt ekranda 88-104 pt olmalı; görselin
+     içeriği tuvalin 377/1000'i, c08 (0,66) ve c09 (260) ile tuval 259 pt, içerik 98 pt (türetildi; test/acilis_imza.py ölçer).
+     c11 logoyu yatayda küçültür ki imza "Umi" yazısına değmesin: logo içeriği çerçevenin 0,799'unda biter, imza içeriği çerçevesinin
+     0,3375'inde başlar; logo yüksekliği en çok 1,67 x ekran yüksekliği - 445 olunca alt güvenli alan 21 pt iken arada 15 pt, 34 pt
+     iken 2 pt kalır (türetildi: boşluk = 0,001 x yükseklik + 36 - alt güvenli alan). Yüksekliği 458 pt'in altındaki ekranda etkilidir
+     (yatay telefon, kısa pencere); dikey telefonda ve tam ekran iPad'de etkisiz. c12 logoyu en az 60 pt tutar: c11 266 pt'ten kısa
+     pencerede logoyu sıfıra indiriyordu (bozma turu B3); öyle bir pencerede logo imzayla üst üste gelir ama kaybolmaz.
+     Bilinen sınır: 320 pt yüksekliğindeki yatay ekranda logo çerçevesi 89 pt, içeriği 44 pt; imzadan (98 pt) küçük kalır (B1).
+     İki görselin sıkışma direnci 250: boyu yalnız kısıtlar belirler. 750 iken görselin kendi boyu (1024 ve 1000 pt) aynı öncelikli
+     c03/c08'i eziyor, iki görsel de üst sınırına dayanıyordu (okundu: simülatör görüntüsü 390x844, 25.12.2026: logo çerçevesi 320,
+     imza tuvali 200 pt, içerik 75 pt). Logonun o gerçek boyu korunur: c03 artık ekran genişliğinin tamamı, c04 ile en çok 320. -->
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17132" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
     <device id="retina6_1" orientation="portrait" appearance="light"/>
     <dependencies>
@@ -20,11 +31,11 @@
                         <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisLogo" translatesAutoresizingMaskIntoConstraints="NO" id="Lg0-aa-001">
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisLogo" translatesAutoresizingMaskIntoConstraints="NO" horizontalCompressionResistancePriority="250" verticalCompressionResistancePriority="250" id="Lg0-aa-001">
                                 <rect key="frame" x="82" y="282" width="250" height="250"/>
                             </imageView>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisImza" translatesAutoresizingMaskIntoConstraints="NO" id="Iz0-aa-002">
-                                <rect key="frame" x="132" y="746" width="150" height="60"/>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AcilisImza" translatesAutoresizingMaskIntoConstraints="NO" horizontalCompressionResistancePriority="250" verticalCompressionResistancePriority="250" id="Iz0-aa-002">
+                                <rect key="frame" x="77" y="730" width="260" height="104"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Sa0-aa-003"/>
@@ -32,14 +43,16 @@
                         <constraints>
                             <constraint firstItem="Lg0-aa-001" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c01"/>
                             <constraint firstItem="Lg0-aa-001" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="c02"/>
-                            <constraint firstItem="Lg0-aa-001" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.6" priority="750" id="c03"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="1" priority="750" id="c03"/>
                             <constraint firstItem="Lg0-aa-001" firstAttribute="width" relation="lessThanOrEqual" constant="320" id="c04"/>
                             <constraint firstItem="Lg0-aa-001" firstAttribute="width" secondItem="Lg0-aa-001" secondAttribute="height" multiplier="1" id="c05"/>
                             <constraint firstItem="Iz0-aa-002" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c06"/>
                             <constraint firstItem="Sa0-aa-003" firstAttribute="bottom" secondItem="Iz0-aa-002" secondAttribute="bottom" constant="28" id="c07"/>
-                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.42" priority="750" id="c08"/>
-                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" relation="lessThanOrEqual" constant="200" id="c09"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.66" priority="750" id="c08"/>
+                            <constraint firstItem="Iz0-aa-002" firstAttribute="width" relation="lessThanOrEqual" constant="260" id="c09"/>
                             <constraint firstItem="Iz0-aa-002" firstAttribute="width" secondItem="Iz0-aa-002" secondAttribute="height" multiplier="2.5" id="c10"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="height" relation="lessThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="1.67" constant="-445" priority="999" id="c11"/>
+                            <constraint firstItem="Lg0-aa-001" firstAttribute="height" relation="greaterThanOrEqual" constant="60" id="c12"/>
                         </constraints>
                     </view>
                 </viewController>
