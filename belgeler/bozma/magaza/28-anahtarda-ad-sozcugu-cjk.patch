@@ -1,7 +1,7 @@
 # kural: belgeler/MAGAZA_METINLERI.md: ja/ko/zh: ad ve alt başlıkta geçen dize anahtar sözcükte tekrarlanmaz (alt dize)
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -697,7 +697,7 @@
+@@ -700,7 +700,7 @@
  拍下配料表或扫描条形码，Umi 会显示每种成分的已知信息并注明来源。支持食品、化妆品和清洁用品。无广告，无需账号。
  
  ### keywords
