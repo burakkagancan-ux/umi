@@ -4,10 +4,14 @@ Bilerek ertelenen işler. Yayına (mağaza/duyuru) çıkmadan önce kapatılmal�
 Kapanan maddeler aynı başlıklarla belgeler/arsiv/teknik_borc_kapanan.md'de (15.10.2026'dan beri; madde kapanınca oraya taşınır, silinmez).
 
 ## Günlük Bakanlık verisi GitHub koşucusundan alınamıyor (VERI-GUNCELLEME, 22.12.2026) — kullanıcı kararı bekliyor
-- update.yml 10.12.2026'dan beri her gün düşüyor (12/12; son başarı 09.12.2026, run 48375499037; okundu: gh run list). Hata: 10–14.12 TLS el sıkışması zaman aşımı (5 koşu), 16–21.12 JSON olmayan ya da boş yanıt (7 koşu, "Expecting value: line 1 column 1"; ör. run 50800617149). Aynı istek 22.12.2026'da Mac'ten 0,4 saniyede çalıştı; veri elle yenilendi (606 kayıt).
+- update.yml ve veri_bayat.yml 24.12.2026'da kapatıldı (kullanıcı kararı): Bakanlık listesi kendiliğinden yenilenmez; elle yol veri_uretimi.md'de, geri açma `gh workflow enable update.yml`. Önceki durum: update.yml 10.12.2026'dan beri her gün düşüyor (12/12; son başarı 09.12.2026, run 48375499037; okundu: gh run list). Hata: 10–14.12 TLS el sıkışması zaman aşımı (5 koşu), 16–21.12 JSON olmayan ya da boş yanıt (7 koşu, "Expecting value: line 1 column 1"; ör. run 50800617149). Aynı istek 22.12.2026'da Mac'ten 0,4 saniyede çalıştı; veri elle yenilendi (606 kayıt).
 - Yorum: site GitHub koşucusunun ağını engelliyor ya da süzüyor olabilir (olası; kesin değil: yanıt gövdesi eski kodda günlüğe yazılmıyordu, artık ilk 200 karakteri yazılıyor; birleştikten sonraki ilk koşunun günlüğü okunmalı). Mac'ten de bir istek bir kez zaman aşımına uğradı, yani sitenin kendi kararsızlığı da var.
 - O zamana kadar: veri kendiliğinden yenilenmez. Bayatlık nöbetçisi 3 gün sonra depo sorunu açar; elle yenileme belgeler/mimari/veri_uretimi.md'de.
 - Seçenekler (karar kullanıcının): (a) Mac'te zamanlanmış koşu: ücretsiz, erişim denendi; Mac'in açık ve ağda olması ve git gönderme yetkisi gerekir. (b) Cloudflare Worker cron: Mac'e bağlı değil; Cloudflare çıkışının engellenmediği denenmedi, depoya yazan bir GitHub anahtarının Worker'da saklanması gerekir. (c) Türkiye çıkışlı vekil sunucu: iş akışı aynı kalır; aylık ücret (fiyat bakılmadı) ve üçüncü tarafa güven.
+
+## Kurucu sayacı beslenmiyor (StoreKit 2 doğrudan, 25.12.2026)
+- Ömür boyu satışları sayan `POST /kurucu/rc` RevenueCat webhook'uydu; uygulama artık RevenueCat kullanmıyor. Sayaç 0'da kalır, her alıcı 1. kurucu kademesinden alır.
+- Yapılacak: App Store Server Notifications V2 ucu `/kurucu/apple` (imza doğrulaması, yalnız Production, `notificationUUID` bir kez), testi, dağıtımı, App Store Connect'e adres. Adımlar belgeler/mimari/magaza.md §7 adım 5. Engel: satın alma yayın kapısında açılınca `L-KURUCU-SAYAC` şartı zorunlu (test/magaza_urun.js).
 
 ## Open Food Facts aylık indirmesi gıdada çalışmıyor (22.12.2026)
 - off.yml'in son iki koşusu düştü (02.11.2026 run 41412595264, 03.12.2026 run 47069887050). 22.12.2026'da Mac'ten bakıldı: gıdanın klasik araması 503 ve "Page accessible to users with an Open Food Facts account" sayfası, yedek arama servisi 400 "Search field 'countries_tags' not found in index config"; Open Beauty Facts araması çalışıyor. Yani gıda bugünkü kodla hiç alınamaz, yeniden denemek çözmez; eski kayıtlar korunur, kozmetik ve temizlik PR olur, iş kırmızı biter.
@@ -121,3 +125,12 @@ Altyapı ve İngilizce arayüz tamam (belgeler/mimari/cok_dil.md "Çok dil"). Bi
 - Topluluk sayaçları (D1 `toplam`) ilk kurulumda (toplulukKur) güncellemeden önceki kısıtlı barkodlu doğrulanmış katkıları da saymış olabilir; Yönetim › Kısıtlı Önek'ten silinince fark uygulanır.
 - Mağaza sürümünde (C-08): Worker'ın /off ve /urun uç noktaları ALLOWED_ORIGIN ve BARKOD_LIMIT ile uygulama içinden yeniden denetlenir; mağaza sürümünde barkod okuma ML Kit'e geçebilir.
 
+## Gözlem notlarından gelen test işleri (24.12.2026)
+- **Tür ve yazı renkleri** (0011): test/arayuz/5_koyu_tema.js yalnız risk dolgularının ayrımını ölçüyor. Tür renkleri aynı ölçüte girsin; yazı renkleri (--amb/--hi 1,02:1; okundu: gözlem 0011) için ya aynı ölçüt ya "bu renk geçen her yüzeyde simge ya da şekil var" denetimi seçilip testler.md'ye yazılsın.
+- **Bekleme denetimi** (0044): test/bekleme_denetle.js evaluate içindeki requestAnimationFrame/setTimeout ardından okumayı saymıyor; tabanındaki 17 örnek koşul yoklamasına çevrilip 0'a indirilsin; arayüz testlerinde canlı veri içeriğine (belirli kayıt, ad) bağlanan denetimleri sayan bir denetim eklensin; üst süreler ortak sabit olsun, yerel koşunun eşzamanlılığı sınırlansın.
+- **Tek yerel CI komutu** (0343): `ci_yerel.py`, .github/workflows/test.yml'deki `run:` satırlarını okuyup sırayla koşsun; CLAUDE.md Komutlar "PR'dan önce" olarak yalnız onu göstersin.
+- **Düşen arayüz denetiminin kanıtı** (0276): test/arayuz.js düşen her denetimde ekran görüntüsü, DOM dökümü ve iz alsın, CI eseri olarak yüklensin; bekleme_denetle.js uzun beklemeden sonra gelen kısa ikinci görünürlük sorgusunu reddetsin.
+- **İç durumu elle yazan testler** (0317): `page.evaluate` içinde uygulama küreseline atama yapan satırları sayan, tabanı yalnız düşebilen denetim.
+- **Süre ve kaynak** (0314, 0323): arayuz_parca.js en ağır parça sınırın %70'ini aşınca düşsün; arayuz.js grup sayısını makine genelinde kilide ya da boş belleğe göre seçsin.
+- **`uret.py --denetle` ağaca yazıyor** (0282; okundu 24.12.2026: `main()` üreteçleri yerinde koşup `git diff` okuyor): geçici kopyada koşmalı.
+- **Bilinen sınır cümlesine CI engeli** (0315, aday): bu cümlelere dokunan commit iletisi çürütme geçişinin sonucunu taşımıyorsa kabul_denetle.py reddetsin.

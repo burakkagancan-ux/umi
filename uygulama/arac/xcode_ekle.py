@@ -247,6 +247,131 @@ if os.path.isdir(os.path.join(VARLIK, "Splash.imageset")):
     if not denetim:
         shutil.rmtree(os.path.join(VARLIK, "Splash.imageset"))
 
+# 6) Mağaza testleri (25.12.2026): App'te barındırılan birim testi hedefi AppTests (ios-test/*.swift; SKTestSession, Umi.storekit) ve
+#    paylaşılan şema App.xcscheme. Şemanın Test eylemi AppTests'i koşar; Run eylemi Umi.storekit'i kullanır (Xcode'dan çalıştırınca
+#    simülatördeki satın alma penceresi yerel ürünlerle açılır). AppTests yalnız test için derlenir: arşive (mağaza paketine) girmez.
+#    Şema olmasaydı Xcode kendiliğinden "App" şeması üretir, test hedefini içermezdi.
+TEST = os.path.join(KOK, "ios-test")
+APP_HEDEF, KOK_NESNE = "504EC3031FED79650016851F", "504EC2FC1FED79650016851F"
+p = open(PROJE, encoding="utf-8").read()
+q = p
+if f"{APP_HEDEF} /* App */ = {{" not in q or f"rootObject = {KOK_NESNE}" not in q:
+    sys.exit("xcode_ekle: App hedefi ya da proje kökü beklenen kimlikte değil (Capacitor şablonu değişmiş olabilir)")
+T = {k: kimlik("AppTests", k) for k in ("hedef", "urun", "kaynak", "cerceve", "dosya", "grup", "vekil", "bagimlilik", "liste", "debug", "release")}
+
+
+def bolum_ekle(q, bolum, metin):
+    son = f"/* End {bolum} section */"
+    if son not in q:   # bölüm yoksa açılır (şablonda PBXContainerItemProxy ve PBXTargetDependency yok)
+        q = q.replace("/* Begin PBXFileReference section */", f"/* Begin {bolum} section */\n{son}\n\n/* Begin PBXFileReference section */", 1)
+    return q.replace(son, metin + son, 1)
+
+
+def ayar(ad, debug):
+    return (f"\t\t{T[ad]} /* {'Debug' if debug else 'Release'} */ = {{\n\t\t\tisa = XCBuildConfiguration;\n\t\t\tbuildSettings = {{\n"
+            "\t\t\t\tBUNDLE_LOADER = \"$(TEST_HOST)\";\n\t\t\t\tCODE_SIGN_STYLE = Automatic;\n\t\t\t\tGENERATE_INFOPLIST_FILE = YES;\n"
+            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.burakkagancan.umi.AppTests;\n"
+            "\t\t\t\tPRODUCT_NAME = \"$(TARGET_NAME)\";\n"
+            f"\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = {'DEBUG' if debug else chr(34) * 2};\n\t\t\t\tSWIFT_VERSION = 5.0;\n"
+            "\t\t\t\tTARGETED_DEVICE_FAMILY = \"1,2\";\n"
+            "\t\t\t\tTEST_HOST = \"$(BUILT_PRODUCTS_DIR)/App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/App\";\n"
+            f"\t\t\t}};\n\t\t\tname = {'Debug' if debug else 'Release'};\n\t\t}};\n")
+
+
+if T["hedef"] not in q:
+    q = bolum_ekle(q, "PBXContainerItemProxy",
+                   f"\t\t{T['vekil']} /* PBXContainerItemProxy */ = {{\n\t\t\tisa = PBXContainerItemProxy;\n\t\t\tcontainerPortal = {KOK_NESNE} /* Project object */;\n"
+                   f"\t\t\tproxyType = 1;\n\t\t\tremoteGlobalIDString = {APP_HEDEF};\n\t\t\tremoteInfo = App;\n\t\t}};\n")
+    q = bolum_ekle(q, "PBXTargetDependency",
+                   f"\t\t{T['bagimlilik']} /* PBXTargetDependency */ = {{\n\t\t\tisa = PBXTargetDependency;\n\t\t\ttarget = {APP_HEDEF} /* App */;\n"
+                   f"\t\t\ttargetProxy = {T['vekil']} /* PBXContainerItemProxy */;\n\t\t}};\n")
+    q = bolum_ekle(q, "PBXFileReference",
+                   f"\t\t{T['urun']} /* AppTests.xctest */ = {{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};\n")
+    for ad, isa in (("kaynak", "PBXSourcesBuildPhase"), ("cerceve", "PBXFrameworksBuildPhase"), ("dosya", "PBXResourcesBuildPhase")):
+        q = bolum_ekle(q, isa, f"\t\t{T[ad]} /* {ad} */ = {{\n\t\t\tisa = {isa};\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t);\n"
+                               f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t}};\n")
+    q = bolum_ekle(q, "PBXGroup", f"\t\t{T['grup']} /* AppTests */ = {{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n\t\t\t);\n\t\t\tname = AppTests;\n"
+                                  f"\t\t\tsourceTree = \"<group>\";\n\t\t}};\n")
+    q = bolum_ekle(q, "PBXNativeTarget",
+                   f"\t\t{T['hedef']} /* AppTests */ = {{\n\t\t\tisa = PBXNativeTarget;\n\t\t\tbuildConfigurationList = {T['liste']} /* Build configuration list for PBXNativeTarget \"AppTests\" */;\n"
+                   f"\t\t\tbuildPhases = (\n\t\t\t\t{T['kaynak']} /* kaynak */,\n\t\t\t\t{T['cerceve']} /* cerceve */,\n\t\t\t\t{T['dosya']} /* dosya */,\n\t\t\t);\n"
+                   f"\t\t\tbuildRules = (\n\t\t\t);\n\t\t\tdependencies = (\n\t\t\t\t{T['bagimlilik']} /* PBXTargetDependency */,\n\t\t\t);\n"
+                   f"\t\t\tname = AppTests;\n\t\t\tproductName = AppTests;\n\t\t\tproductReference = {T['urun']} /* AppTests.xctest */;\n"
+                   f"\t\t\tproductType = \"com.apple.product-type.bundle.unit-test\";\n\t\t}};\n")
+    q = bolum_ekle(q, "XCBuildConfiguration", ayar("debug", True) + ayar("release", False))
+    q = bolum_ekle(q, "XCConfigurationList",
+                   f"\t\t{T['liste']} /* Build configuration list for PBXNativeTarget \"AppTests\" */ = {{\n\t\t\tisa = XCConfigurationList;\n"
+                   f"\t\t\tbuildConfigurations = (\n\t\t\t\t{T['debug']} /* Debug */,\n\t\t\t\t{T['release']} /* Release */,\n\t\t\t);\n"
+                   f"\t\t\tdefaultConfigurationIsVisible = 0;\n\t\t\tdefaultConfigurationName = Release;\n\t\t}};\n")
+    q, a = re.subn(r"(\n\t\t\ttargets = \(\n\t\t\t\t" + APP_HEDEF + r" /\* App \*/,\n)", lambda m: m.group(1) + f"\t\t\t\t{T['hedef']} /* AppTests */,\n", q, count=1)
+    q, b = re.subn(r"(/\* Products \*/ = \{\s*isa = PBXGroup;\s*children = \()", lambda m: m.group(1) + f"\n\t\t\t\t{T['urun']} /* AppTests.xctest */,", q, count=1)
+    q, c = re.subn(r"(\n\t\t504EC2FB1FED79650016851F = \{\s*isa = PBXGroup;\s*children = \()", lambda m: m.group(1) + f"\n\t\t\t\t{T['grup']} /* AppTests */,", q, count=1)
+    if not (a and b and c):
+        sys.exit("xcode_ekle: AppTests hedefi projeye bağlanamadı (targets/Products/ana grup bulunamadı; Capacitor şablonu değişmiş olabilir)")
+# Test kaynakları: ios-test/*.swift AppTests'in Sources aşamasına, Umi.storekit gruba (şemanın Run eylemi ona yoldan bakar; pakete girmez)
+for ad in sorted(f for f in os.listdir(TEST) if f.endswith((".swift", ".storekit"))):
+    ref, bf = kimlik("test/" + ad, "ref"), kimlik("test/" + ad, "bf")
+    tur = "sourcecode.swift" if ad.endswith(".swift") else "text"
+    if ref not in q:
+        q = q.replace("/* End PBXFileReference section */",
+                      f"\t\t{ref} /* {ad} */ = {{isa = PBXFileReference; lastKnownFileType = {tur}; path = ../../ios-test/{ad}; sourceTree = SOURCE_ROOT; }};\n/* End PBXFileReference section */", 1)
+        g = re.search(r"\n\t\t" + T["grup"] + r" /\* AppTests \*/ = \{\s*isa = PBXGroup;\s*children = \(", q)
+        q = q[:g.end()] + f"\n\t\t\t\t{ref} /* {ad} */," + q[g.end():]
+    if ad.endswith(".swift"):
+        k = re.search(r"\n\t\t" + T["kaynak"] + r" /\* kaynak \*/ = \{\s*isa = PBXSourcesBuildPhase;\s*buildActionMask = \d+;\s*files = \(", q)
+        if bf not in q:
+            q = q.replace("/* End PBXBuildFile section */",
+                          f"\t\t{bf} /* {ad} in Sources */ = {{isa = PBXBuildFile; fileRef = {ref} /* {ad} */; }};\n/* End PBXBuildFile section */", 1)
+            k = re.search(r"\n\t\t" + T["kaynak"] + r" /\* kaynak \*/ = \{\s*isa = PBXSourcesBuildPhase;\s*buildActionMask = \d+;\s*files = \(", q)
+        if bf not in q[k.end():q.index(");", k.end())]:
+            q = q[:k.end()] + f"\n\t\t\t\t{bf} /* {ad} in Sources */," + q[k.end():]
+yaz(PROJE, p, q, "test hedefi AppTests")
+
+SEMA = os.path.join(KOK, "ios", "App", "App.xcodeproj", "xcshareddata", "xcschemes", "App.xcscheme")
+
+
+def bref(kim, urun, ad):
+    return (f'<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{kim}" BuildableName = "{urun}" '
+            f'BlueprintName = "{ad}" ReferencedContainer = "container:App.xcodeproj"></BuildableReference>')
+
+
+SEMA_METNI = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!-- Üreten: uygulama/arac/xcode_ekle.py (6. adım) — elle düzenlenmez. Run eylemi ios-test/Umi.storekit'i kullanır (fiyatlar arac/urunler.json). -->
+<Scheme LastUpgradeVersion = "2700" version = "1.7">
+   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+            {bref(APP_HEDEF, "App.app", "App")}
+         </BuildActionEntry>
+         <BuildActionEntry buildForTesting = "YES" buildForRunning = "NO" buildForProfiling = "NO" buildForArchiving = "NO" buildForAnalyzing = "NO">
+            {bref(T["hedef"], "AppTests.xctest", "AppTests")}
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
+      <Testables>
+         <TestableReference skipped = "NO">
+            {bref(T["hedef"], "AppTests.xctest", "AppTests")}
+         </TestableReference>
+      </Testables>
+   </TestAction>
+   <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" allowLocationSimulation = "YES">
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         {bref(APP_HEDEF, "App.app", "App")}
+      </BuildableProductRunnable>
+      <StoreKitConfigurationFileReference identifier = "../../../ios-test/Umi.storekit"></StoreKitConfigurationFileReference>
+   </LaunchAction>
+   <ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES"></ArchiveAction>
+</Scheme>
+"""
+eski = open(SEMA, encoding="utf-8").read() if os.path.exists(SEMA) else None
+if eski != SEMA_METNI:
+    eksik.append("paylaşılan şema App.xcscheme")
+    if not denetim:
+        os.makedirs(os.path.dirname(SEMA), exist_ok=True)
+        with open(SEMA, "w", encoding="utf-8") as f:
+            f.write(SEMA_METNI)
+
 if denetim:
     print("xcode_ekle denetim: " + ("eksik: " + ", ".join(eksik) if eksik else "tam"))
     sys.exit(1 if eksik else 0)

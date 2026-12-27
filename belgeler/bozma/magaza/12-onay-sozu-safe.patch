@@ -1,8 +1,8 @@
 # kural: belgeler/MAGAZA_METINLERI.md: uygulama asla "safe" demez (onay sözü yasak)
 --- a/belgeler/MAGAZA_METINLERI.md
 +++ b/belgeler/MAGAZA_METINLERI.md
-@@ -52,7 +52,7 @@
- additives,e numbers,inci,allergen,barcode,cleaning,skincare,vegan,detergent,nutrition,paraben,gluten
+@@ -55,7 +55,7 @@
+ scanner,cosmetics,e numbers,inci,allergy,barcode,skincare,vegan,detergent,nutrition,paraben,gluten
  
  ### description
 -Turn the fine print into plain facts. Umi reads the ingredient list on food, cosmetics and cleaning products and shows what is known about each ingredient, with the source beside it.

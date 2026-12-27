@@ -65,6 +65,8 @@ Karar `js/yerel_oku.js` (YEREL_AYAR, yerelKarar), akış `js/arayuz_sayfa.js` (f
 
 ## 5. Ölçümler (17.12.2026; ayrıntı ve betikler depo dışında: ~/Documents/Claude_Yedek/umi-yerel-ocr-2026-12-17/RAPOR.md)
 
+**Ölçüm usulü (24.12.2026; gözlem 0309):** her koşu bilinen yapay girdiyle "alet sağlam mı" denetimiyle başlar, sağlam değilse sayı yazılmaz. Karşılaştırılan iki düzen aynı ikiliyle ve aynı koşuda ölçülür. Her çağrının süre sınırı vardır. Süre, makine boşken ölçülür ve yük ortalaması sayının yanına yazılır.
+
 Google'a istek atılmadı. Apple Vision bu Mac'te (macOS 27.2) koşuldu; iPhone'da ölçülmedi.
 
 - İçerik listesi, 100 gerçek etiket (Open Food Facts fotoğrafı + OFF'un yayınladığı Google Vision yanıtı; seçim barkod özetine göre, elle değil), 234 bulgu (alerjen + dikkat/uyarı katkı): kaçırılan Google 15, Apple tek okuma 27, Apple 2x2 parçalı okuma 21; karma yol (Apple güveni < 0,80 ise Google) 15, fotoğrafların %14'ü Google'a. Eşik aynı sette seçildi: ayrı setle doğrulanmalı (C-22).

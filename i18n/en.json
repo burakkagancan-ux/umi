@@ -798,6 +798,8 @@
  "prem.doldu_kars": "You have used today's {n} free comparisons.",
  "prem.eula": "Terms of Use (EULA)",
  "prem.geri_yok": "No purchases to restore were found.",
+ "prem.bekliyor": "Your purchase is waiting for approval. Premium will turn on by itself once it is approved.",
+ "prem.saat": "Your purchase went through, but Premium could not turn on on this device. Check the device date and time, then tap \"Restore purchases\".",
  "prem.geri_yukle": "Restore purchases",
  "prem.hata": "The purchase could not be completed. Please try again.",
  "prem.fiyat_yok": "Prices could not be loaded. Check your connection and open this page again.",
