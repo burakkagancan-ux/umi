@@ -6,8 +6,9 @@
   "scripts": {
     "www": "node hazirla.mjs",
     "sync": "node hazirla.mjs && cap sync ios && python3 arac/xcode_ekle.py",
-    "test": "node test/hazirla_test.mjs && python3 test/xcode_ekle_test.py && bash test/yerel_okuma_test.sh",
-    "simulator": "bash test/simulator_test.sh"
+    "test": "node test/hazirla_test.mjs && python3 test/xcode_ekle_test.py && bash test/yerel_okuma_test.sh && bash test/magaza_cekirdek_test.sh",
+    "simulator": "bash test/simulator_test.sh",
+    "magaza": "bash test/magaza_test.sh"
   },
   "dependencies": {
     "@capacitor-firebase/analytics": "8.7.0",

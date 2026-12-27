@@ -413,6 +413,7 @@ body:is(.sonuclu,.fotolu) .giris label.dosya svg,body:is(.sonuclu,.fotolu) .giri
 .premkutu.acik{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .premkt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.premkt span{font-size:12.5px;font-weight:500;opacity:.92}
 .premkutu .ok{font-size:22px;line-height:1}
+.premkutu .premtes{display:block;margin-top:4px;font-size:13px;font-weight:600;opacity:1}
 .premic{display:inline-flex;flex:none;width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
 .premic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .premkutu.acik .premic{background:var(--okbg);color:var(--ok)}

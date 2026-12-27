@@ -1,4 +1,4 @@
-// Uygulamanın tek ekranı: Capacitor web görünümü + cihaz içi okuma ve Firebase izin eklentilerinin kaydı (Main.storyboard bu sınıfı açar; arac/xcode_ekle.py bağlar).
+// Uygulamanın tek ekranı: Capacitor web görünümü + cihaz içi okuma, Firebase izin ve mağaza (StoreKit 2) eklentilerinin kaydı (Main.storyboard bu sınıfı açar; arac/xcode_ekle.py bağlar).
 import Capacitor
 import UIKit
 
@@ -6,6 +6,7 @@ class UmiViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(YerelOkuEklentisi())
         bridge?.registerPluginInstance(FirebaseIzinEklentisi())   // Google Analytics yalnız izinle başlar
+        bridge?.registerPluginInstance(MagazaEklentisi())         // Umi Premium, StoreKit 2 (Magaza.swift); load() işlem dinleyicisini kurar
         #if DEBUG
         // Simülatör öz-sınaması (uygulama/test/simulator_test.sh): yalnız Debug derlemede ve -yerelDeneme argümanıyla.
         // Gerçek akış sürülür, iki aşamada (sonuç Documents/yerel_deneme.json'a ve stdout'a "YEREL_DENEME {...}" yazılır):
