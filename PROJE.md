@@ -36,7 +36,7 @@ Düz HTML/JS, derleme adımı yok.
 | `data/` | Üretilmiş JSON (uygulama bunu okur; elle düzenlenmez) |
 | `worker/` | Cloudflare Worker (OCR + paylaşım sayacı KV). `main`'den otomatik dağıtılır |
 | `test/` | Testler (CI: `.github/workflows/test.yml`) |
-| `fetch_data*.py`, `dogrula_veri.py` | Bakanlık verisi; `.github/workflows/update.yml` her gün 05:00 UTC |
+| `fetch_data*.py`, `dogrula_veri.py` | Bakanlık verisi; `.github/workflows/update.yml` (24.12.2026'da kapatıldı (kullanıcı kararı); önceden her gün 05:00 UTC) |
 | `sw.js`, `manifest.webmanifest`, `tema.css`, `fonts/` | PWA, ortak görünüm, yerel yazı tipleri |
 
 Yeni `js/` dosyası eklenirse: `ocr.html` script sırası, `sw.js` `CORE` listesi + `CACHE` sürümü, gerekirse `test/yukle.js`.
