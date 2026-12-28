@@ -56,8 +56,31 @@ async function riskAyrimi(p,tema,ok){
       k.toFixed(2)+':1, ΔE '+de.map(x=>x.toFixed(1)).join('/'));
   }
 }
+// Tür ve yazı renkleri birbirinden parlaklıkla AYRILMAZ (gözlem 0011; ölçüldü 28.12.2026: --amb/--hi 1,02:1, --tkoz/--ttem 1,01:1). Bu yüzden
+// anlamı renk değil, yanındaki söz ya da simge taşır; denetlenen kural budur:
+//  (1) zemini ya da simgesi bu renklerden biri olan her görünen öğenin kendisinde ya da kapsayıcısında yazı vardır,
+//  (2) aynı kısa söz aynı ekranda iki ayrı anlam rengiyle geçmez (geçerse farkı yalnız renk söylüyordur).
+const ANLAM=['--amb','--hi','--red','--yesil','--tgida','--tkoz','--ttem'];
+async function renkYalniz(p){
+  return p.evaluate(adlar=>{
+    const oku=v=>{const e=document.createElement('span');e.style.color='var('+v+')';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+    const R=new Map(adlar.map(v=>[oku(v),v])),yalniz=[],soz=new Map();let n=0;
+    const gor=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return b.width>1&&b.height>1&&s.visibility!=='hidden'&&+s.opacity>.3&&!e.closest('.vh,[hidden]')};
+    const yazi=e=>/[\p{L}\p{N}]/u.test(e.innerText||'');
+    for(const e of document.querySelectorAll('body *')){
+      if(e.closest('svg')&&e.tagName!=='svg'||!gor(e))continue;
+      const s=getComputedStyle(e),z=R.get(s.backgroundColor),y=R.get(s.color);
+      if(z||(e.tagName==='svg'&&y)){n++;
+        const kap=e.parentElement&&e.parentElement!==document.body?e.parentElement:e;
+        if(!yazi(e)&&!yazi(kap)&&!(kap.closest('[aria-label],[title]')))yalniz.push(e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+(z||y))}
+      const kendi=[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();
+      if(y&&/\p{L}/u.test(kendi)&&kendi.length<=30){n++;if(!soz.has(kendi))soz.set(kendi,new Set());soz.get(kendi).add(y)}
+    }
+    return {n,yalniz:[...new Set(yalniz)],cift:[...soz].filter(x=>x[1].size>1).map(x=>x[0]+' '+[...x[1]].join('/'))};
+  },ANLAM);
+}
 module.exports=async({br,B,opt,ok})=>{
-  const ctx=await br.newContext({...opt,colorScheme:'dark',reducedMotion:'reduce'}),errs=[],p=await newPage(ctx);watch(p,errs);
+  const ctx=await br.newContext({...opt,colorScheme:'dark',reducedMotion:'reduce'}),errs=[],p=await newPage(ctx);let anlamli=0;watch(p,errs);
   // Görünen her yazının rengi ile ilk opak atasının zemini arasındaki kontrast (WCAG göreli parlaklık); açık zeminli kutular ayrıca
   const denetle=async ad=>{
     const r=await p.evaluate(()=>{
@@ -80,6 +103,9 @@ module.exports=async({br,B,opt,ok})=>{
     ok(r.bg<.02,ad+': koyu zemin ('+r.bg.toFixed(3)+')');
     ok(!r.kotu.length,ad+': okunmayan yazı: '+r.kotu.join(' | '));
     ok(!r.acik.length,ad+': koyu temada açık zemin: '+r.acik.join(' | '));
+    const y=await renkYalniz(p);anlamli+=y.n;
+    ok(!y.yalniz.length,ad+': anlamı yalnız renkle verilen öğe: '+y.yalniz.join(' | '));
+    ok(!y.cift.length,ad+': aynı söz iki anlam rengiyle: '+y.cift.join(' | '));
   };
   await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS,null,{timeout:15000});
   await riskAyrimi(p,'koyu',ok);await ozetAyrimi(p,'koyu',ok);
@@ -102,6 +128,10 @@ module.exports=async({br,B,opt,ok})=>{
   await p.evaluate(()=>document.querySelector('#ana .gdrop').open=true);
   await denetle('Ansiklopedi listesi');
   for(const id of ['E322','E250','E211']){await p.goto(B+'ansiklopedi.html?id='+id);await p.waitForSelector('#ana .risk');await denetle('Ansiklopedi '+id)}
+  // Ölçer sınaması: boş renkli nokta ve iki renkli aynı söz yakalanır; denetim gerçekten renkli öğe gördü
+  ok(anlamli>=20,'anlam renkleri: denetlenen öğe sayısı '+anlamli);
+  await p.evaluate(()=>{const d=document.createElement('div');d.id='olcer';d.innerHTML='<div><i style="display:block;width:9px;height:9px;background:var(--red)"></i></div><p style="color:var(--amb)">Deneme sözü</p><p style="color:var(--red)">Deneme sözü</p>';document.body.prepend(d)});
+  const o=await renkYalniz(p);ok(o.yalniz.length===1&&o.cift.length===1,'anlam renkleri: ölçer yalnız rengi yakalamıyor: '+JSON.stringify(o));
   // Elle seçim (Profilim > Ayarlar > Görünüm): telefon koyuyken "Açık" seçilince açık zemin, seçim yeniden açılışta da geçerli
   const zemin=()=>p.evaluate(()=>[document.documentElement.dataset.tema,getComputedStyle(document.body).backgroundColor,document.querySelector('meta[name="theme-color"]').content]);
   await p.goto(B+'ocr.html#profil');await p.waitForSelector('#temasec');

@@ -197,3 +197,13 @@ Eski madde: (20.10.2026, bozma turunda görüldü; 20.10.2026'dan beri tanınan 
 ## Zayıf ağda açılış ve veri yükleme (denetim ONYUZ-02, ONYUZ-04, ONYUZ-05) — KAPANDI (23.12.2026)
 - hiç yanıt vermeyen veri isteğinde zaman aşımı yok, "yükleniyor" kalır (koddan; ONYUZ-04); sunucu 503 dönerse service worker önbellekteki kopyayı kullanmıyor (koddan; ONYUZ-02); yarım kurulum önbelleği eksiltiyor, etkinleşme ağı bekliyor, çevrimdışı Etiket Oku yerine Liste açılıyor (ONYUZ-05).
 - Çözüm: belgeler/mimari/etiket_oku.md "Zayıf ağ". Testler: test/kabul/zayif_ag.js, test/onbellek.js.
+
+## Gözlem notlarından gelen test işleri (24.12.2026) — KAPANDI (28.12.2026), kalanı TEKNIK_BORC.md'de
+- **Tür ve yazı renkleri** (0011): test/arayuz/5_koyu_tema.js yalnız risk dolgularının ayrımını ölçüyor. Tür renkleri aynı ölçüte girsin; yazı renkleri (--amb/--hi 1,02:1; okundu: gözlem 0011) için ya aynı ölçüt ya "bu renk geçen her yüzeyde simge ya da şekil var" denetimi seçilip testler.md'ye yazılsın.
+- **Bekleme denetimi** (0044): test/bekleme_denetle.js evaluate içindeki requestAnimationFrame/setTimeout ardından okumayı saymıyor; tabanındaki 17 örnek koşul yoklamasına çevrilip 0'a indirilsin; arayüz testlerinde canlı veri içeriğine (belirli kayıt, ad) bağlanan denetimleri sayan bir denetim eklensin; üst süreler ortak sabit olsun, yerel koşunun eşzamanlılığı sınırlansın.
+- **Tek yerel CI komutu** (0343): `ci_yerel.py`, .github/workflows/test.yml'deki `run:` satırlarını okuyup sırayla koşsun; CLAUDE.md Komutlar "PR'dan önce" olarak yalnız onu göstersin.
+- **Düşen arayüz denetiminin kanıtı** (0276): test/arayuz.js düşen her denetimde ekran görüntüsü, DOM dökümü ve iz alsın, CI eseri olarak yüklensin; bekleme_denetle.js uzun beklemeden sonra gelen kısa ikinci görünürlük sorgusunu reddetsin.
+- **İç durumu elle yazan testler** (0317): `page.evaluate` içinde uygulama küreseline atama yapan satırları sayan, tabanı yalnız düşebilen denetim.
+- **Süre ve kaynak** (0314, 0323): arayuz_parca.js en ağır parça sınırın %70'ini aşınca düşsün; arayuz.js grup sayısını makine genelinde kilide ya da boş belleğe göre seçsin.
+- **`uret.py --denetle` ağaca yazıyor** (0282; okundu 24.12.2026: `main()` üreteçleri yerinde koşup `git diff` okuyor): geçici kopyada koşmalı.
+- Çözüm: belgeler/mimari/testler.md "Yerel CI, kanıt ve sayaç denetimleri (28.12.2026)".

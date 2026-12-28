@@ -33,6 +33,11 @@ ok(matris.length>=2&&matris.every((s,i)=>s===(i+1)+'/'+matris.length),'test.yml:
 ok(/^\s*ARAYUZ_PARCA:\s*\$\{\{\s*matrix\.parca\s*\}\}\s*$/m.test(yml),'test.yml: ARAYUZ_PARCA matristen verilmiyor');
 ok(/^\s*fail-fast:\s*false\s*$/m.test(yml),'test.yml: fail-fast kapalı değil (bir parça düşünce ötekiler iptal olur, onların hatası görülmez)');
 ok((yml.match(/node test\/arayuz\.js/g)||[]).length===1,'test.yml: arayüz takımı tam bir adımda koşmalı');
+// Süre sınırı (gözlem 0314): zaman aşımının %70'i geçilince iş düşer; düşen denetimin kanıtı eser olarak yüklenir (gözlem 0276)
+const is_=yml.slice(yml.indexOf('\n  arayuz:')),asim=+(/timeout-minutes:\s*(\d+)/.exec(is_)||[])[1],sinir=+(/-gt (\d+) \][^\n]*exit 1/.exec(is_)||[])[1];
+ok(asim>0&&sinir>0&&sinir<=asim*60*.7,'test.yml: parça, zaman aşımının %70\'ini aşınca düşmeli (sınır '+sinir+' sn, zaman aşımı '+asim+' dk)');
+ok(/if: failure\(\)\s+uses: actions\/upload-artifact@v\d+\s+with:\s+name: [^\n]*job-index[^\n]*\s+path: test\/arayuz_kanit\//.test(is_),'test.yml: düşen denetimlerin kanıtı (test/arayuz_kanit/) parça adıyla yüklenmiyor');
+ok(/dizin:path\.join\(__dirname,'arayuz_kanit'\)/.test(fs.readFileSync(path.join(__dirname,'arayuz.js'),'utf8')),'koşucu kanıtı test/arayuz_kanit/ altına yazmıyor');
 
 // 3. Koşucu, matristeki parçalarla: diskteki her dosya tam bir parçada
 const disk=[

@@ -20,7 +20,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.waitForSelector('#sonuc .kirponer button',{timeout:8000}).catch(()=>{});
     const eski=await p.$('#sonuc .kirponer button');ok(!!eski,'K8 ön koşul: öneri kartı çıktı');
     await p.setInputFiles('#dosya',path.join(R,'icon-512.png'));   // ikinci fotoğraf; okuması bekletiliyor
-    await p.waitForFunction(()=>true);await p.waitForTimeout(300);
+    await p.waitForFunction(()=>!document.querySelector('#sonuc .kirponer'),null,{timeout:8000}).catch(()=>{});
     ok(await p.locator('#sonuc .kirponer').count()===0,'K8: yeni fotoğraf seçilince eski kart kalkar');
     if(eski)await eski.evaluate(b=>b.click()).catch(()=>{});   // ekrandan kalkmış düğmeye basılsa da
     const crop=await p.evaluate(()=>JSON.stringify(CROP));
@@ -34,7 +34,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await p.locator('#sonuc .kirponer').count()===1,'K8 ön koşul: ikinci kez kart');
     let birak2;const bekle2=new Promise(x=>birak2=x);
     await p.unroute(ocrYol);await p.route(ocrYol,async r=>{await bekle2;r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(V('tek_sutun_cevreli__duz'))})});
-    await p.click('#cropreset');await p.waitForTimeout(200);
+    await p.click('#cropreset');await p.waitForFunction(()=>!document.querySelector('#sonuc .kirponer'),null,{timeout:8000}).catch(()=>{});
     ok(await p.locator('#sonuc .kirponer').count()===0,'K8: çerçeve yeniden okunurken eski kart kalkar');
     birak2();
     ok(!errs.length,'K8: sayfa hatası yok: '+errs.join(' | '));await ctx.close();}
@@ -60,7 +60,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.route(ocrYol,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(C)}));
     await p.click('#m-gida');await p.setInputFiles('#dosya',path.join(R,'icon-192.png'));
     await p.waitForFunction(()=>/İçindekiler/.test(document.getElementById('metin').value),null,{timeout:8000}).catch(()=>{});
-    await p.waitForTimeout(800);
+    await p.waitForFunction(n=>document.getElementById('metin').value.length>n,C.text.length,{timeout:8000}).catch(()=>{});   // kurulan tablo metne eklenir
     const m=await p.inputValue('#metin');
     ok(m.startsWith(C.text)&&m.length>C.text.length,'K10 ön koşul: iki okuma ayrışıyor, kurulan tablo metne eklendi');
     ok(await p.locator('#sonuc .res.besin .duz').count()===0||!(await p.locator('#sonuc .res.besin').innerText()).match(/Yüksek|Düşük|Orta/),'K10: ayrışan tabloda düzey yok');

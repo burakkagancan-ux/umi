@@ -8,7 +8,7 @@
 // çevrimdışı açılış (service worker önbelleğinden kozmetik ve temizlik analizi).
 // Tarayıcının dili: Türkçe bölümler tr-TR ile açılır (Playwright varsayılanı en-US; o zaman sayfa İngilizce açılırdı).
 const fs=require('fs'),path=require('path');
-const {sunucu}=require('./arayuz/ortak.js'),{parcaSec}=require('./arayuz/parca.js');
+const {sunucu}=require('./arayuz/ortak.js'),{parcaSec}=require('./arayuz/parca.js'),{kanit}=require('./arayuz/kanit.js'),{eszaman,kilitAl}=require('./arayuz/kaynak.js');
 const D=path.join(__dirname,'arayuz'),KD=path.join(__dirname,'kabul');
 const secili=process.argv.slice(2);
 // Kabul testleri (test/kabul/*.js, _ ile başlayan yardımcılar hariç) de birer grup: "kabul" seçimiyle yalnızca onlar, "kabul:<ad>" ile tek dosya çalışır
@@ -25,29 +25,33 @@ if(!gruplar.length){console.log('parça '+process.env.ARAYUZ_PARCA+' boş ('+hep
 const {chromium}=require('playwright');
 
 (async()=>{
+  await kilitAl();   // aynı makinede ikinci takım koşusu birinciyi yavaşlatıp ikisini de düşürmesin (gözlem 0323)
   const br=await chromium.launch();
   const opt={viewport:{width:390,height:844},serviceWorkers:'block',locale:'tr-TR'};
   // Arayüz grupları (test/arayuz/; kabul testleri değil): "Örnek metin dene" kullanıcıdan gizli, testte ?ornek=1 bayrağıyla görünür
   // (js/magaza.js testBayrak; 18.12.2026). Gruplar Premium açık koşar: günde 5 ücretsiz karşılaştırma/geçmiş sınırı eski grupların
   // akışlarını keserdi; ücretsiz yol test/premium.js (birim) ve test/kabul/onyuz_premium.js'te sınanır. Grup kendi premium kaydını yazarsa o geçerli.
   const TEST_INIT=()=>{try{sessionStorage.setItem('umi_ornek','1');if(!localStorage.getItem('premium'))localStorage.setItem('premium',JSON.stringify({plan:'omur',kaynak:'test'}))}catch(e){}};
-  const arayuzBr=new Proxy(br,{get(h,k){
+  const arayuzBr=t=>new Proxy(t,{get(h,k){
     if(k==='newContext')return async(...a)=>{const c=await h.newContext(...a);await c.addInitScript(TEST_INIT);return c};
     if(k==='newPage')return async(...a)=>{const p=await h.newPage(...a);await p.addInitScript(TEST_INIT);return p};
     const v=h[k];return typeof v==='function'?v.bind(h):v}});
   let n=0,fail=0;
-  // Aynı anda en çok ESZAMAN grup koşar (varsayılan: işlemci sayısı, en az 2; ARAYUZ_ESZAMAN ile değişir).
+  // Aynı anda en çok ESZAMAN grup koşar (işlemci sayısı ve makinenin yükünden, test/arayuz/kaynak.js; ARAYUZ_ESZAMAN ile değişir).
   // Sınırsız koşuda 48 grup tek tarayıcıda birlikte açılıyor, 4 çekirdekli CI'da her koşuda başka bir zaman aşımı düşüyordu (gözlem 0276).
-  const ESZAMAN=Math.max(1,parseInt(process.env.ARAYUZ_ESZAMAN,10)||Math.max(2,require('os').cpus().length));
+  const ESZAMAN=eszaman();
   const havuz=f=>{const s=[];let i=0;const isci=async()=>{while(i<gruplar.length){const k=i++;s[k]=await f(gruplar[k])}};
     return Promise.all(Array.from({length:Math.min(ESZAMAN,gruplar.length)},isci)).then(()=>s)};
   const sonuc=await havuz(async g=>{
     const ad=path.relative(__dirname,g).replace(/^arayuz[\\/]/,'').replace(/\.js$/,''),bas=Date.now(),server=sunucu();
     await new Promise(r=>server.listen(0,r));
     const B='http://localhost:'+server.address().port+'/';
-    const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA ['+ad+']',m)}};
-    try{await require(g)({br:g.startsWith(D)?arayuzBr:br,B,opt,ok,server})}
-    catch(e){fail++;console.log('HATA ['+ad+'] durdu:',e.message,(e.stack||'').split('\n').filter(l=>/\/test\/(arayuz|kabul)\//.test(l)).join(' | '))}
+    // Düşen denetimin kanıtı (gözlem 0276): açık sayfaların görüntüsü, DOM'u ve konsolu test/arayuz_kanit/'a (test/arayuz/kanit.js)
+    const kn=kanit(br,{ad,dizin:path.join(__dirname,'arayuz_kanit')});
+    const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA ['+ad+']',m);kn.dustu(m)}};
+    try{await require(g)({br:g.startsWith(D)?arayuzBr(kn.br):kn.br,B,opt,ok,server})}
+    catch(e){fail++;kn.dustu('durdu: '+e.message);console.log('HATA ['+ad+'] durdu:',e.message,(e.stack||'').split('\n').filter(l=>/\/test\/(arayuz|kabul)\//.test(l)).join(' | '))}
+    await kn.bitir();
     await new Promise(r=>{server.close(r);server.closeAllConnections()});
     return ad+' '+((Date.now()-bas)/1000).toFixed(1)+' sn';
   });

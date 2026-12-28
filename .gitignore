@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 node_modules/
+# Ölçüm fotoğrafları (test/uret_besin_sentetik.js yeniden çizer) ve düşen arayüz denetiminin kanıtı (test/arayuz/kanit.js)
+test/veri/besin_sentetik_foto/
+test/arayuz_kanit/

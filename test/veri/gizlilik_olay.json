@@ -1,0 +1,24 @@
+{
+ "_aciklama": "iOS uygulamasının Google Analytics'e gönderdikleri ve gizlilik sayfasındaki karşılıkları (gözlem 0215). Paragraflar yayındaki sayfadan okundu; sayfa değişince buraya da yazılır. test/gizlilik_olay.js kodla karşılaştırır. 'sayfada_yok': sayfanın söylemediği, TEKNIK_BORC.md'de açık duran bilgi; liste yalnız kısalabilir.",
+ "sayfa": "https://littlehazelnut.com/umi/gizlilik/",
+ "okundu": "2026-12-28",
+ "metin": {
+  "en": "If you allow it, Umi sends which screens are opened, the type and duration of scans and whether a barcode was found, together with a random app-specific identifier and your device model and system version; Google derives a coarse location (country, city) from your IP address, as described in Firebase's privacy information. No advertising identifier is used, no user ID is assigned, and no product, text read or barcode number is sent.",
+  "tr": "İzin verirsen Umi hangi ekranların açıldığını, taramaların türünü ve süresini ve barkodun bulunup bulunmadığını, uygulamaya özgü rastgele bir kimlikle, cihaz modeli ve sistem sürümüyle birlikte gönderir; Google IP adresinden yaklaşık konum (ülke, şehir) çıkarır, ayrıntı Firebase gizlilik bilgisinde. Reklam kimliği kullanılmaz, kullanıcı kimliği atanmaz; ürün, okunan metin ya da barkod numarası gönderilmez."
+ },
+ "ekran": {"en": "which screens are opened", "tr": "hangi ekranların açıldığını"},
+ "olaylar": {
+  "tarama": {
+   "tur": {"en": "the type and duration of scans", "tr": "taramaların türünü"},
+   "kaynak": {"en": "the type and duration of scans", "tr": "taramaların türünü"}
+  },
+  "okuma_suresi": {
+   "yol": {"en": "the type and duration of scans", "tr": "taramaların türünü ve süresini"},
+   "kova": {"en": "the type and duration of scans", "tr": "taramaların türünü ve süresini"}
+  },
+  "barkod_sonuc": {
+   "bulundu": {"en": "whether a barcode was found", "tr": "barkodun bulunup bulunmadığını"},
+   "ulke": "sayfada_yok"
+  }
+ }
+}

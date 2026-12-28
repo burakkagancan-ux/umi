@@ -47,9 +47,9 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 
 ## Komutlar
 - `python3 uret.py`: bütün veri üreteçleri + sw.js (veri ya da kod değişince; CI `--denetle` ile denetler).
-- `node test/hepsi.js [süzgeç]`: bütün birim testleri (~2 sn). `node test/altin.js`: davranış birebir aynı mı (bilerek değişince `--guncelle`, PR'da nedeniyle).
+- `node test/hepsi.js [süzgeç]`: bütün birim testleri (77 dosya; 28.12.2026 yüklü makinede 46 sn). `node test/altin.js`: davranış birebir aynı mı (bilerek değişince `--guncelle`, PR'da nedeniyle).
 - `node test/arayuz.js [grup]`: tarayıcı testi (~11 sn; Playwright 1.47.2).
-- `python3 degisiklik_kaydi.py`: CI'ın değişiklik kaydı denetimi; PR'dan önce koşulur (0343).
+- **PR'dan önce:** `python3 ci_yerel.py` CI'ın bütün adımlarını test.yml'den okuyup yerelde koşar (0343; `test` yalnız birim işi, `--liste` gösterir).
 - `node gen_simge.js`: uygulama simgeleri (kaynak/simge/*.svg → kökteki PNG'ler; simge değişince, ardından `python3 uret.py`).
 - `node test/arayuz.js kabul`: yalnızca kabul testleri. `python3 kabul_denetle.py origin/main`: PR'daki commit'ler yazan/sınayan ayrımına uyuyor mu (CI).
 - Uygulama: `cd uygulama && npm run sync` (www + Xcode projesi), `npm test` (paket + Swift çekirdeği, Mac), `npm run simulator` (simülatörde uçtan uca, CI'da değil), `npm run magaza` (StoreKit testleri simülatörde, `.storekit` ile; CI'da değil).

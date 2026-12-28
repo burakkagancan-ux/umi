@@ -50,14 +50,14 @@ jobs:
   # Arayüz: sayfalar gerçek tarayıcıda (Chromium) açılıp tıklanır; üç modda analiz, karşılaştırma, ansiklopedi, çevrimdışı açılış.
   # Takım parçalara bölünüp paralel koşar (O-16, 22.12.2026): 81 dosyalık takım tek işte 15 dakikalık sınıra dayanmıştı. "i/n" parçası
   # dosya listesinin her n dosyasından i'incisidir (test/arayuz/parca.js). Matris 1/n … n/n olmalı; eksik parça o testleri sessizce
-  # düşürür, bunu birim işindeki test/arayuz_parca.js yakalar. Süre yine uzarsa matrise parça eklenir (4 parça: "1/4" … "4/4").
+  # düşürür, bunu birim işindeki test/arayuz_parca.js yakalar. Süre yine uzarsa matrise parça eklenir (5 parça: "1/5" … "5/5"; 28.12.2026'da 3'ten 4'e).
   arayuz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        parca: ["1/3", "2/3", "3/3"]
+        parca: ["1/4", "2/4", "3/4", "4/4"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,8 +73,19 @@ jobs:
         run: node test/arayuz.js
         env:
           ARAYUZ_PARCA: ${{ matrix.parca }}
-      - name: Süre (8 dakikayı geçerse uyarı; zaman aşımı 15, O-16)
+      # Düşen denetimin ekran görüntüsü, DOM dökümü ve konsolu (test/arayuz/kanit.js; gözlem 0276)
+      - name: Düşen denetimlerin kanıtı
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arayuz-kanit-${{ strategy.job-index }}
+          path: test/arayuz_kanit/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Süre (8 dakikada uyarı, 10,5 dakikada hata; zaman aşımı 15, O-16)
         if: always()
         run: |
           s=$(( $(date +%s) - BASLA )); echo "Süre: $((s/60)) dk $((s%60)) sn" >> "$GITHUB_STEP_SUMMARY"
           if [ "$s" -gt 480 ]; then echo "::warning::Bu iş $((s/60)) dakika sürdü (sınır 15). Matrise parça ekleme zamanı (bu dosyada arayuz işinin matrisi; O-16)."; fi
+          # Sınırın %70'i (15 dk → 630 sn; gözlem 0314): uyarı okunmadığı için geçilince iş düşer
+          if [ "$s" -gt 630 ]; then echo "::error::Parça sınırın %70'ini aştı ($s sn > 630). Matrise parça ekleyin (O-16)."; exit 1; fi
