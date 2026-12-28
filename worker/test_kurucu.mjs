@@ -81,7 +81,7 @@ for (const [m, id, o] of [["abonelik", "n3", { urun: "umi_premium_yillik" }], ["
   r = await gonder(await bildirim(id, o)); ok(r.s === 200 && r.j.sayildi === false, m + " sayılmaz, 200 (Apple yeniden denemesin)", r);
 }
 r = await gonder(await bildirim("n12", { is: { k: await anahtar("P-256") } })); ok(r.s === 401, "içteki işlemin imzası tutmazsa 401", r);
-r = await gonder(b1, env(), undefined); ok(r.s === 401, "Apple köküne dayanmayan bildirim 401", r);
+r = await gonder(b1, env(), APPLE_KOK); ok(r.s === 401, "Apple köküne dayanmayan bildirim 401", r);
 r = await gonder(JSON.stringify({ signedPayload: "x" })); ok(r.s === 401, "imzasız yük 401", r);
 r = await gonder("{x"); ok(r.s === 400, "bozuk gövde 400", r);
 r = await gonder("", env(), kok, "GET"); ok(r.s === 405, "POST dışı 405", r);
