@@ -82,9 +82,11 @@ function payOpen(ret){
     if(!blob)return;
     var text=payText(M),file=null;
     try{file=new File([blob],t("pay.dosya_adi"),{type:"image/png"})}catch(e){}
+    function indir(){payFallback(blob,text,st)}
+    function yedek(){if(!yerelMetinPaylas(text,M.name,function(){payCount("s");st.textContent=t("pay.paylasildi")},indir))indir()}   // uygulamada yerel menü (js/yerel_yetenek.js), tarayıcıda indirme
     if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],text:text,title:M.name}).then(function(){payCount("s");st.textContent=t("pay.paylasildi");if(typeof hareketTamam==="function")hareketTamam(go)},function(e){if(!e||e.name!=="AbortError")payFallback(blob,text,st)});
-    }else payFallback(blob,text,st);
+      navigator.share({files:[file],text:text,title:M.name}).then(function(){payCount("s");st.textContent=t("pay.paylasildi");if(typeof hareketTamam==="function")hareketTamam(go)},function(e){if(!e||e.name!=="AbortError")yedek()});
+    }else yedek();
   };
   openSheet(t("pay.baslik"),null,body,ret);
   st.textContent=t("pay.hazirlaniyor");

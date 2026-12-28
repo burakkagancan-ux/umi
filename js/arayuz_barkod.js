@@ -880,7 +880,7 @@ function barkodAc(ret,isle){
         (function tara(){
           if(!BARKOD_AKIS)return;
           c(vid).then(function(k){
-            if(k&&barkodGecerli(k)){try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}bulundu(k);return}
+            if(k&&barkodGecerli(k)){yerelTitret();bulundu(k);return}
             BARKOD_DONGU=setTimeout(tara,100);   // çözme kendisi kare başına ~30-200 ms; bekleme işlemciyi biraz dinlendirir
           });
         })();
