@@ -20,14 +20,14 @@
     ]
   },
   "yollar": {
+    "_paket_izin": "28.12.2026: ansiklopedi/ocr/yontem uygulamanın kendi sayfaları; location.search derin bağlantıyı (?q, ?m, ?id) okur; hostname yalnız js/magaza.js yerelTest() içinde, Capacitor'da false (test/kabuk.js sınar)",
+    "paket_izin": ["ansiklopedi.html","ocr.html","yontem.html","location.search","hostname"],
     "lib": "../js",
     "info_plist": "ios/App/App/Info.plist",
     "manifest": "ios-kaynak/PrivacyInfo.xcprivacy",
     "uzanti": [
       ".js"
-    ],
-    "_paket_izin": "28.12.2026: ansiklopedi/ocr/yontem uygulamanın kendi sayfaları; location.search derin bağlantıyı (?q, ?m, ?id) okur; hostname yalnız js/magaza.js yerelTest() içinde, Capacitor'da false (test/kabuk.js sınar)",
-    "paket_izin": ["ansiklopedi.html","ocr.html","yontem.html","location.search","hostname"]
+    ]
   },
   "web": {
     "gizlilik": "https://littlehazelnut.com/umi/gizlilik/",
