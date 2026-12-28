@@ -57,9 +57,16 @@ jobs:
           git commit -m "Open Food Facts Türkiye verisi güncellendi ($(date +%Y-%m-%d))"
           git push -f origin "$dal"
           hata=$(python3 -c "import json; print('; '.join(k + ': ' + v['hata'] for k, v in json.load(open('kaynak/off/urunler.json', encoding='utf-8'))['sayim'].items() if v.get('hata')))")
-          gh pr create --base main --head "$dal" --title "Open Food Facts güncellemesi $(date +%Y-%m)" \
-            --body "Open Food Facts ailesinden aylık indirme (Türkiye'de satılan ürünler). Barkod testi bu iş içinde çalıştı. ${hata:+EKSİK, önceki veri korundu: $hata}" \
-            || echo "Bu ay için PR zaten açık"
+          # PR açılamazsa iş kırmızı biter; yalnız "bu dal için PR zaten açık" geçer (cosing.yml ile aynı; test/is_akisi_pr.py)
+          if ! pr_cikti=$(gh pr create --base main --head "$dal" --title "Open Food Facts güncellemesi $(date +%Y-%m)" \
+            --body "Open Food Facts ailesinden aylık indirme (Türkiye'de satılan ürünler). Barkod testi bu iş içinde çalıştı. ${hata:+EKSİK, önceki veri korundu: $hata}" 2>&1); then
+            echo "$pr_cikti"
+            case "$pr_cikti" in
+              *"already exists"*) echo "Bu ay için PR zaten açık" ;;
+              *) echo "::error::PR açılamadı; veri $dal dalına itildi, PR elle açılmalı: $pr_cikti"; exit 1 ;;
+            esac
+          fi
+          echo "$pr_cikti"
       - name: Alınamayan veritabanı varsa iş kırmızı
         if: always() && steps.al.outputs.kod != '0'
         run: echo "::error::OFF verisi eksik alındı; ayrıntı 'OFF indir' adımının günlüğünde"; exit 1
