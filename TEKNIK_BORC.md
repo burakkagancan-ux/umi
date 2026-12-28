@@ -97,6 +97,10 @@ Altyapı ve İngilizce arayüz tamam (belgeler/mimari/cok_dil.md "Çok dil"). Bi
 - ansiklopedi.html arayüzü (`ans.*` anahtarları) ve index.html (Liste; `ulke.tr.liste.*`, kod js/arayuz_liste.js'e taşındı) iki dilde; alt menü üç sayfada çevrili. Bakanlık verisinde firma, ürün ve yer adları çevrilmez; ürün grubu ve uygunsuzluk türü 12.10.2026'dan beri çevrili (İngilizcede başlık altındaki not buna göre). test/ceviri.js üç sayfayı da denetler; tarayıcı testinde İngilizce ansiklopedi ve Liste turu. Ansiklopedide inceleme tarihi artık dile göre ("8 Ekim 2026" / "8 October 2026"; önce 08.10.2026).
 - KISMEN ÇÖZÜLDÜ (09.10.2026, PR #105): Ülke ayarı var (Profilim > Dil kutusu; `ulke()`, saf mantık `ulkeSec`). Türkiye'ye özgü bilgiler (TGK adı/notu, Bakanlık listesi kartı, kozmetik TR durumu, TR izin notu, UZEM) yalnızca Türkiye seçiliyse görünür. Kalan (B-05): ikinci ülkenin verisi (Birleşik Krallık FSA, ABD FDA) ve ülkeye göre öne çıkan kural.
 
+### Seçilmemiş ülke dille birlikte değişiyor (28.12.2026) — ürün kararı
+- Ülkeye hiç dokunmamış kullanıcı Türkçeden İngilizceye geçince ülke "Türkiye"den "seçilmedi"ye döner; Türkiye'ye özgü bilgiler (UZEM hattı, TGK adı, Bakanlık listesi) gizlenir (`ulkeSec(kayitli, DIL.kod)`, js/dil.js; tarayıcıda görüldü). Elle seçilmiş ülke korunur.
+- Yalnız cihaz diline bağlamak çözüm değil: İngilizce telefonda Türkçe seçen kullanıcı Türkiye varsayılanını kaybeder. Aday: cihaz dili ya da seçilen dil Türkçeyse Türkiye. Kural belgeler/mimari/kararlar.md "Ülke ayarı"nda (09.10.2026), değişirse kabul testleriyle birlikte.
+
 ### İngilizce etiket tanıma (B-08, 08.10.2026)
 - Ölçüm: `node test/olcum_ingilizce.js` (30 etiket: 10 İngiltere/AB, 10 ABD, 10 zor durum; test/veri/ingilizce_etiketler.json). CI'da `node test/ingilizce.js` eşikleri denetler: içerik parçası ≥ %85, beklenen alerjen %100, yanlış uyarı 0.
 - Önce (eski 10 etiket): içerik %42 (30/72), alerjen %56 (5/9), "Sodium Citrate" → E250 yanlış uyarısı. Sonra (30 etiket): içerik %100 (239/239), alerjen %100 (49/49, türü de doğru), E kodu %100 (109/109), yanlış uyarı 0. Bu set ayar yapılırken kullanıldı; iyimser bir ölçüdür.
