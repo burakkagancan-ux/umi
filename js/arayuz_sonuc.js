@@ -255,8 +255,8 @@ function render(res,br){
   box.appendChild(yontemBag());
   payBar(box,{mode:"gida",text:$("metin").value});
 }
-/* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js) */
-function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
+/* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js). Dil dosyası inmeden çizilmez: açılıştaki setMode kutudaki metni analiz eder */
+function run(){if(!DIL_KURULDU)return;if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
 function runIc(){
   var tx=$("metin").value;
   if(MODE==="koz"){

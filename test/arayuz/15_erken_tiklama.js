@@ -94,4 +94,23 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await p5.evaluate(()=>typeof MODE!=='undefined'&&MODE==='tem'&&document.getElementById('m-tem').getAttribute('aria-checked')==='true'),'5: erken dokunulan tür (temizlik) seçilmedi');
       ok(e.length===0,'5: sayfa hatası: '+e.join(' | '));
     }finally{await c.close()}}
+
+  // 6. Dil dosyası gecikirken dokunulan tür ve Karşılaştır: ekrana ham çeviri anahtarı ("koz.yukleniyor") yazılmaz; dil inince tür seçili, metin çevrili.
+  {const c=await br.newContext({...opt,reducedMotion:'reduce'}),e=[],p6=await newPage(c);watch(p6,e);
+    try{
+      let birak;const bekle=new Promise(r=>{birak=r});
+      await p6.route(/\/i18n\/(tr|en)\.json$/,async r=>{await bekle;await r.continue()});
+      await p6.goto(B+'ocr.html',{waitUntil:'commit'});
+      await p6.waitForFunction(()=>typeof tabSync==='function',null,{timeout:15000});   // son betik (arayuz_sayfa.js) çalıştı
+      await p6.click('#m-koz');await p6.click('#karsla');
+      const ham=()=>p6.evaluate(()=>['st','sonuc','camtxt','karsla'].map(i=>document.getElementById(i).textContent).filter(x=>/^[a-z]+(\.[a-z0-9_]+)+$/.test(x.trim())));
+      ok(await p6.evaluate(()=>!DIL_KURULDU),'6 ön koşul: dil dosyası geciktirildiği hâlde kurulmuş');
+      ok((await ham()).length===0,'6: dil inmeden ham anahtar yazıldı: '+await ham());
+      birak();
+      await p6.waitForFunction(()=>DIL_KURULDU&&MODE==='koz'&&document.getElementById('st').textContent!=='',null,{timeout:15000}).catch(()=>{});
+      ok(await p6.evaluate(()=>MODE==='koz'&&document.getElementById('m-koz').getAttribute('aria-checked')==='true'),'6: dil inmeden dokunulan tür kayboldu');
+      ok((await ham()).length===0,'6: dil indikten sonra ham anahtar kaldı: '+await ham());
+      ok(e.length===0,'6: sayfa hatası: '+e.join(' | '));
+    }finally{await c.close()}}
+
 };

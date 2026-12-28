@@ -68,6 +68,7 @@ function ulke(){return ulkeSec(ulkeKayitli(),DIL.kod)}   // ULKELER'den biri ya 
    konur ki Türkiye'de menü açılışta kaymasın; dil kurulunca ve ülke değişince kesinleşir. */
 function ulkeIsaretle(u){document.documentElement.setAttribute("data-ulke",u)}
 ulkeIsaretle(ulkeSec(ulkeKayitli(),dilSec(dilKayitli(),navigator.languages||[navigator.language],["tr","en"])));
+var DIL_KURULDU=false;   // DIL_HAZIR'ın eşzamanlı hâli: false iken t() ham anahtar döndürür, ekrana yazan iş beklemeli
 var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {diller:{tr:{ad:"Türkçe",yon:"ltr"},en:{ad:"English",yon:"ltr"}}}}).then(function(b){
   var bilgi=b.diller||{},destek=Object.keys(bilgi);
   var kod=dilSec(dilKayitli(),navigator.languages||[navigator.language],destek);
@@ -78,7 +79,7 @@ var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {
     var v=x[0].concat([x[1]]);
     var s={};gerek.forEach(function(k,i){s[k]=v[i]});
     var vd={};if(v[gerek.length])vd[kod]=v[gerek.length];
-    dilKur(kod,s,bilgi,vd);dilUygula(document);ulkeIsaretle(ulke());
+    dilKur(kod,s,bilgi,vd);DIL_KURULDU=true;dilUygula(document);ulkeIsaretle(ulke());
     var mf=dilManifest(document);
     dilOnbellege(u.concat(v[gerek.length]?[vu]:[],DIL.yazi&&DIL.yazi.css?[DIL.yazi.css]:[],mf?[mf]:[]));
   });

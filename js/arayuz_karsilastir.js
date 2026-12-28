@@ -255,4 +255,4 @@ function closeCompare(){KARS_KALAN=null;
   document.body.classList.remove("mode-kars");$("kars").hidden=true;CMP_IDS=null;
   var s=$("sonuc");if(s)s.scrollIntoView({block:"start"});
 }
-$("karsla").onclick=function(){karsOpen(HCUR,$("karsla"))};
+$("karsla").onclick=function(){DIL_HAZIR.then(function(){karsOpen(HCUR,$("karsla"))})};   // dil dosyası inmeden ham anahtar yazılmasın

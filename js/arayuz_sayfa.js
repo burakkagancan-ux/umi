@@ -334,6 +334,7 @@ function okuNot(){
 }
 function fotoOku(){
   var im=$("pre"),yk=YEREL.kaynak;if(!im.getAttribute("src")||(!yk&&!im.naturalWidth))return;   // yerel kaynak önizlemesi yüklenmeden okunur
+  if(!DIL_KURULDU){DIL_HAZIR.then(fotoOku);return}   // okuma durumu ham anahtarla yazılmasın; art arda gelen çağrıları OKU.mesgul birleştirir
   if(OKU.mesgul){OKU.bekle=true;if(OKU.iptal)OKU.iptal();return}
   var n=OKU.n,t0=Date.now(),tb=(yk&&!OKU.okundu&&OKU.t0)||t0,isler=[],b64=null;   // tb: yerel kaynağın ilk okumasında süre deklanşörden yazılır
   OKU.mesgul=true;OKU.iptal=function(){isler.splice(0).forEach(function(f){f()})};
