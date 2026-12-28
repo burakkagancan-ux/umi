@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-bc96224f6558";
+const CACHE = "tagsis-4ba5cc6f3751";
 const CORE = [
   "./",
   "index.html",
@@ -104,7 +104,7 @@ const OZET = {
   "index.html": "2ba2871a",
   "ocr.html": "232b8390",
   "ansiklopedi.html": "efa6ee13",
-  "yontem.html": "6851a183",
+  "yontem.html": "2d9d6953",
   "favicon-32.png": "b2d5d64a",
   "manifest.webmanifest": "c6f4e39f",
   "favicon-16.png": "14f57c9d",
@@ -112,7 +112,7 @@ const OZET = {
   "apple-touch-icon.png": "53c910b7",
   "fonts/ansiklopedi.css": "d392e71f",
   "tema.css": "97b6857c",
-  "css/ocr.css": "f48350e0",
+  "css/ocr.css": "e028fbb6",
   "js/depo.js": "f8fce6cf",
   "js/tema.js": "0d9b1a97",
   "js/veri_surum.js": "a0df7af9",
@@ -123,11 +123,11 @@ const OZET = {
   "js/hareket.js": "5cc500bd",
   "js/uygulama_olcum.js": "10b28113",
   "js/uygulama_acilis.js": "f96245d6",
-  "js/arayuz_ortak.js": "04dfbebe",
+  "js/arayuz_ortak.js": "e6f18a2c",
   "js/magaza.js": "876c7be2",
   "js/arayuz_premium.js": "a5bc9bd6",
   "js/arayuz_profil.js": "bec150d7",
-  "js/arayuz_sonuc.js": "89129660",
+  "js/arayuz_sonuc.js": "0e09a434",
   "js/arayuz_kozmetik.js": "589f84b3",
   "js/arayuz_temizlik.js": "ec7b4334",
   "js/arayuz_karsilastir.js": "fd7144ca",
@@ -135,7 +135,7 @@ const OZET = {
   "js/arayuz_kayit.js": "3fefbaec",
   "js/arayuz_son.js": "7d6ccf32",
   "js/arayuz_aylik.js": "85a44074",
-  "js/arayuz_barkod.js": "db814f26",
+  "js/arayuz_barkod.js": "b343ecfa",
   "js/arayuz_rozet.js": "f3401058",
   "js/arayuz_eklediklerim.js": "2824f59d",
   "js/arayuz_topluluk.js": "138c56c9",
@@ -151,7 +151,7 @@ const OZET = {
   "js/kopru.js": "9fbd7a45",
   "js/ceviri.js": "51e4cf4a",
   "js/ortak.js": "bbf56b0a",
-  "js/gida.js": "e871220b",
+  "js/gida.js": "2bfaff71",
   "js/kozmetik.js": "5035a6e6",
   "js/eslesme.js": "40eb885e",
   "js/degerlendirme.js": "bae8c137",
@@ -193,7 +193,7 @@ const OZET = {
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "01e9b463",
+  "i18n/tr.json": "ea03ed37",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>

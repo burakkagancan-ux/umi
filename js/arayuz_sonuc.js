@@ -15,16 +15,16 @@ function ulkeKatkiSatir(UK,x,cok){
 function ulkeAdDil(UK){return ulkeOzellik(UK,"ad_dil")||""}
 function profileCards(S,metin){return profilKartGida(S,metin==null?$("metin").value:metin,PROF,alName).map(kartEl)}
 /* Sonucun en üstündeki özet: kaç maddede uyarı/dikkat var, renk şeridi. Puan değil, yalnızca sayılar.
-   ranks: her madde için 3 uyarı, 2 dikkat, 1 doğrulanmadı, 0 özel uyarı yok (koz/tem kendi seviyelerini bu ölçeğe çevirir) */
+   ranks: her madde için 3 uyarı, 2 dikkat, 1 doğrulanmadı, 0 özel uyarı yok: yeşil değil gri, onay sanılmasın (kullanıcı kararı 28.12.2026) (koz/tem kendi seviyelerini bu ölçeğe çevirir) */
 function ozetKart(tur,ranks){
   var c=[0,0,0,0];ranks.forEach(function(k){c[k]++});
   var d=el("section","ozet");d.setAttribute("aria-label",t("ortak.ozet"));
   d.appendChild(el("div","oz-ust",t("ozet.ust."+tur,{n:ranks.length})));
-  var tm=tur==="tem",b=c[3]?["r",t(tm?"ozet.uyari_tem":"ozet.uyari",{n:c[3]})]:c[2]?["y",t(tm?"ozet.dikkat_tem":"ozet.dikkat",{n:c[2]})]:ranks.length?["g",t("ozet.temiz")]:["",t("ozet.madde_yok")];
+  var tm=tur==="tem",b=c[3]?["r",t(tm?"ozet.uyari_tem":"ozet.uyari",{n:c[3]})]:c[2]?["y",t(tm?"ozet.dikkat_tem":"ozet.dikkat",{n:c[2]})]:ranks.length?["n",t("ozet.temiz")]:["",t("ozet.madde_yok")];
   if(b[0])d.classList.add(b[0]);d.appendChild(el("div","oz-b "+b[0],b[1]));
   var alt=[];if(c[3]&&c[2])alt.push(t("ozet.say.dikkat",{n:c[2]}));if(c[1])alt.push(t("ozet.say.dogrulanmadi",{n:c[1]}));if(c[0]&&(c[3]||c[2]))alt.push(t("ozet.say.yok",{n:c[0]}));
   if(alt.length)d.appendChild(el("div","oz-alt",alt.join(" · ")));
-  if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",CLS[k]))});d.appendChild(sr)}
+  if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",k?CLS[k]:"n"))});d.appendChild(sr)}
   if(typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js)
   return d;
 }
@@ -86,7 +86,9 @@ function summaryCard(S,res){
   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
   if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um}));
   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
-  if(S.ban.length)row(t("koz.ozet.baska_ulke"),S.ban.map(function(b){return b.name+" ("+b.f.map(function(f){return veriS(FLAGS[f]||f,"e.bayrak."+f)}).join(" · ")+")"}).join(", "),"r");
+  // Durum ayrı yazılır: yasak, izni geri çekildi, izin listesinde yok (kullanıcı kararı 28.12.2026); seçili ülkedeki durum "başka ülke" değildir
+  var BD={};S.ban.forEach(function(b){b.d.forEach(function(x){var k=(BAN_ULKE[x.b].indexOf(ulke())>-1?"burada_":"")+x.d;(BD[k]=BD[k]||[]).push(b.name+" ("+t("gida.bolge."+x.b)+")")})});
+  ["burada_yasak","burada_geri","burada_liste","yasak","geri","liste"].forEach(function(k){if(BD[k])row(t(k==="yasak"?"koz.ozet.baska_ulke":"gida.ozet.ban."+k),BD[k].join(", "),"r")});
   if(S.cancer.length)row(t("gida.ozet.kanser"),S.cancer.map(function(c){return typeof c==="string"?c:c.name}).join(", "),"r");
   if(u.length)d.appendChild(el("div","how upfnote",t("gida.ozet.upf_not")));
   return d;
@@ -136,7 +138,7 @@ function additiveCard(r){
   // Kartın yüzünde yalnızca ad, durum ve bayraklar (tek satır); etiketler ve günlük sınır dokununca açılan ayrıntı sayfasında
   var pn=el("div","ipanel");pn.hidden=true;
   var bay=[];
-  it.flags.forEach(function(f){if((f==="sodium"&&!PROF.salt)||f==="aluminium"||f==="gmo_suspect")return;/* sodyum etiketi yalnızca tuz kısıtlaması seçiliyse */var a=veriS(FLAGS[f]||f,"e.bayrak."+f);bay.push(a);pn.appendChild(el("span","chip",a))});
+  it.flags.forEach(function(f){if((f==="sodium"&&!PROF.salt)||f==="aluminium"||f==="gmo_suspect")return;/* sodyum etiketi yalnızca tuz kısıtlaması seçiliyse */var yd=yasakDurum(it).filter(function(x){return x.f===f})[0],a=yd?t("gida.yasak."+yd.b+"_"+yd.d):veriS(FLAGS[f]||f,"e.bayrak."+f);bay.push(a);pn.appendChild(el("span","chip",a))});
   if(bay.length)d.appendChild(el("div","ln neden",bay.join(" · ")));
   var us=uretimSinif(r.ids,IDX);   // üretim yolu: gri bilgi etiketi, risk rengini değiştirmez
   if(us){var uc=el("span","chip uret");var ui=el("span","uic");ui.setAttribute("aria-hidden","true");uc.appendChild(ui);uc.appendChild(document.createTextNode(t(URETIM_AD[us])));pn.appendChild(uc)}
@@ -203,9 +205,17 @@ function comboCard(c){
   b.onclick=function(){pn.hidden=!pn.hidden;b.setAttribute("aria-expanded",pn.hidden?"false":"true");b.classList.toggle("on",!pn.hidden)};
   return d;
 }
+var COMBO_ODAK=false;   // "Yeniden dene"ye basıldı: yine inmezse odak yeni düğmede kalır
 function comboSection(box,list){
-  if(!list.length)return;
+  if(COMBO&&COMBO_ODAK)COMBO_ODAK=false;
+  if(!list.length&&!COMBO_YOK)return;
   box.appendChild(el("h2",null,t("eslesme.baslik")));
+  if(COMBO_YOK){   // kurallar indirilemedi: sessizce eksik kalmaz
+    var d=el("div","res u"),b=el("button",null,t("ocr.tekrar"));d.appendChild(el("div","ln",t("eslesme.yuklenemedi")));b.type="button";
+    b.onclick=function(){COMBO_ODAK=true;b.disabled=true;b.textContent=t("gida.yukleniyor");comboYukle()};d.appendChild(b);box.appendChild(d);
+    if(COMBO_ODAK){COMBO_ODAK=false;setTimeout(function(){if(b.isConnected&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}
+    return;
+  }
   list.forEach(function(c){box.appendChild(comboCard(c))});
 }
 function render(res){

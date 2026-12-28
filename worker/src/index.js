@@ -388,9 +388,9 @@ async function urun(request, env, kod, R) {
   const once = results || [];
   // Aynı katkıcı kimliği bir barkodda tek satırdır (yeniden gönderince yenilenir): tek kimlik barkodu dolduramaz
   const kalan = kim ? once.filter((s) => s.kim !== kim) : once;
-  if (kalan.length >= KATKI_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (kalan.length >= KATKI_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   const iz = await katkiIz(env, request, k);
-  if (iz && kalan.filter((s) => s.iz === iz).length >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (iz && kalan.filter((s) => s.iz === iz).length >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   const yeni = { tur, dil, metin, t: Date.now(), kim, iz };
   if (kalan.length < once.length) await db.prepare("DELETE FROM katki WHERE kod = ? AND kim = ?").bind(k, kim).run();
   await db.prepare("INSERT INTO katki (kod, tur, dil, metin, t, kim, iz) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(k, tur, dil, metin, yeni.t, kim, iz).run();
@@ -420,11 +420,11 @@ async function besinEkle(request, env, R) {
   const iz = await katkiIz(env, request, kod);
   if (iz) {   // aynı izden en çok KATKI_IZ_EN_COK tablo (aynı kimliğin kendi satırı sayılmaz, aşağıda yenilenir)
     const m = await db.prepare("SELECT COUNT(*) AS n FROM besin WHERE kod = ? AND iz = ? AND (kim IS NULL OR kim != ?)").bind(kod, iz, kim || "").first();
-    if (m && m.n >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+    if (m && m.n >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   }
   if (kim) await db.prepare("DELETE FROM besin WHERE kod = ? AND kim = ?").bind(kod, kim).run();
   const n = await db.prepare("SELECT COUNT(*) AS n FROM besin WHERE kod = ?").bind(kod).first();
-  if (n && n.n >= BESIN_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (n && n.n >= BESIN_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   await db.prepare("INSERT INTO besin (kod, besin, t, kim, iz) VALUES (?, ?, ?, ?, ?)").bind(kod, JSON.stringify(b), Date.now(), kim, iz).run();
   return R(201, { tamam: true });
 }

@@ -11,7 +11,7 @@ const KOD='4006381333931';
 const HATA='Katkınız gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.',BHATA='Besin tablosu gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.';
 
 module.exports=async({br,B,opt,ok})=>{
-  // y: {urun:[…], besin:[…]} sıradaki yanıtlar (sonuncusu yinelenir): durum kodu | 'kesik' | 'asla' | {kapi: söz}; izin: katkı tercihi
+  // y: {urun:[…], besin:[…]} sıradaki yanıtlar (sonuncusu yinelenir): durum kodu | 'yeter' (429 kod:yeterli) | 'kesik' | 'asla' | {kapi: söz}; izin: katkı tercihi
   async function kur(y,izin){
     const ctx=await br.newContext({...opt,viewport:{width:390,height:844},locale:'tr-TR'});
     if(izin)await ctx.addInitScript(v=>localStorage.setItem('barkod_katki',v),izin);
@@ -27,6 +27,7 @@ module.exports=async({br,B,opt,ok})=>{
       if(c==='asla')return;
       if(c&&c.kapi){await c.kapi;c=201}
       if(c==='kesik')return r.abort().catch(()=>{});
+      if(c==='yeter')return r.fulfill({status:429,contentType:'application/json',headers:CORS,body:'{"error":"x","kod":"yeterli"}'}).catch(()=>{});
       return r.fulfill(c===204?{status:204,headers:CORS}:{status:c,contentType:'application/json',headers:CORS,body:'{"tamam":true}'}).catch(()=>{});
     });
     await p.goto(B+'ocr.html');await p.waitForLoadState('networkidle');
@@ -116,6 +117,16 @@ module.exports=async({br,B,opt,ok})=>{
     await r.oku(ICERIK);await r.kaydet();
     ok(await r.var_(HATA)&&!tesekkur(await r.metin()),'K5: yanıtsız istek süre dolunca "gönderilemedi"');
     await bitir(r,'K5 süre');}
+
+  // K5b: ürünün yeterli kaydı var (429, kod "yeterli"): teşekkür ve açıklama; hata iletisi ve düğme yok, yeniden gitmez
+  {const r=await kur({urun:['yeter'],besin:['yeter']});
+    await r.oku(ICERIK+'\n'+TAB);await r.kaydet();
+    ok(await r.var_('Bu ürün için yeterli kayıt zaten var')&&await r.var_('yeterli besin tablosu zaten var'),'K5b: iki parça için açıklama');
+    const m=await r.metin();
+    ok(!m.includes(HATA)&&!m.includes(BHATA)&&await r.tekrar().count()===0,'K5b: hata iletisi ve düğme yok');
+    await r.p.evaluate(()=>run());await uyu(400);   // bekleme-bilerek: fazladan gidecek istek sayılsın
+    ok(r.log.urun.length===1&&r.log.besin.length===1,'K5b: yeniden gönderilmez '+r.log.urun.length+'/'+r.log.besin.length);
+    await bitir(r,'K5b');}
 
   // K6: yanıt beklerken yeni ürün okundu: eski yanıt yeni ürünün ekranına kart basmaz
   {let ac;const kapi=new Promise(c=>{ac=c});

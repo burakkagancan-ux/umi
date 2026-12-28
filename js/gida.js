@@ -297,6 +297,15 @@ export function analyze(text,idx){
 /* Analiz sonucunu özet bilgiye çevirir: şeker, palm, UPF, alerjen, laktoz, vegan, vejetaryen */
 /* Ekranda maddenin adı: E kodunda seçili dildeki resmi ad (İngilizcede name_en), bileşende veri çevirisi; yoksa Türkçe */
 export function itAd(it){return it.isB?veriS(it.name,"b."+it.id+".ad"):veriS(it.primary_name,"e."+it.id+".ad",{en:it.name_en})}
+/* Yasak bayrağının gerçek durumu: d "yasak" | "geri" (izni geri çekildi) | "liste" (izin listesinde yok), b bölge ("ab" | "abd").
+   AB: eu_status (banned, withdrawn, ötekiler listede yok); ABD: kurum kaydı FDA_revoked_* ise izni geri çekildi, değilse yasak. */
+export var BAN_ULKE={ab:["AT","BE","BG","CY","CZ","DE","DK","EE","ES","FI","FR","GR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SE","SI","SK"],abd:["US"]};
+export function yasakDurum(it){
+  var fl=it.flags||[],o=[];
+  if(fl.indexOf("banned_eu")>-1)o.push({f:"banned_eu",b:"ab",d:it.eu_status==="banned"?"yasak":it.eu_status==="withdrawn"?"geri":"liste"});
+  if(fl.indexOf("fda_banned")>-1)o.push({f:"fda_banned",b:"abd",d:(it.agencies||[]).some(function(a){return /^FDA_revoked/.test(a)})?"geri":"yasak"});
+  return o;
+}
 export function summarize(res,idx){
   var bm=idx.bmeta,upfE=bm.upf_e_categories||{};
   var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],ban:[],
@@ -313,7 +322,7 @@ export function summarize(res,idx){
       if(!it.isB&&it.reason&&/kanserojen/.test(it.reason)&&!/Grup 3/.test(it.reason))push(o.cancer,{name:name,may:r.may});   // maddenin kendisi IARC 1/2A/2B; benzoatların benzen notu (koşula bağlı) sayılmaz
       if(!it.isB){   // Özet'in "Başka ülkede yasak" satırı (RF-05): AB ya da ABD bayrağı; aynı katkı iki adla yazılsa da bir kez; ad belirsizse ("paraben" altı koda gider) yalnız olasıların hepsi yasaksa
         var bf=fl.filter(function(f){return f==="banned_eu"||f==="fda_banned"});
-        if(bf.length&&r.ids.every(function(x){return (idx.byId[x].flags||[]).some(function(f){return f==="banned_eu"||f==="fda_banned"})})&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf});
+        if(bf.length&&r.ids.every(function(x){return (idx.byId[x].flags||[]).some(function(f){return f==="banned_eu"||f==="fda_banned"})})&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf,d:yasakDurum(it)});
       }
       if(it.isB){
         if(r.aroma){

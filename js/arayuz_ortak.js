@@ -50,7 +50,7 @@ function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
 // Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
 // Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
 var COMBO=null,COMBO_YOK=false;
-function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO)COMBO_YOK=true})}
+function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO){COMBO_YOK=true;gecListe()}})}   // inmezse sonuçta not ve "Yeniden dene" (js/arayuz_sonuc.js comboSection)
 comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJsonDene("data/ulke.json").then(function(j){

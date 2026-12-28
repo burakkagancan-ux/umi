@@ -57,7 +57,7 @@ module.exports=async({br,B,opt,ok})=>{
     await p.evaluate(()=>document.body.classList.add('fotolu'));ok(!await gor(),'S5: fotoğraf ekrandayken satır gizlenmeli');
     await p.evaluate(()=>document.body.classList.remove('fotolu'));ok(await gor(),'S5: fotoğraf kapanınca satır geri gelmeli');
     const oz=await p.evaluate(()=>{const S=summarize(analyze('İçindekiler: Şeker, E171, amarant, su',IDX),IDX),d=summaryCard(S,analyze('İçindekiler: Şeker, E171, amarant, su',IDX));
-      return {s:d.innerText||d.textContent,ab:FLAGS.banned_eu,abd:FLAGS.fda_banned}});
+      return {s:d.innerText||d.textContent,ab:t('gida.bolge.ab'),abd:t('gida.bolge.abd')}});
     ok(oz.s.split('Başka ülkede yasak').length===2&&oz.s.includes('('+oz.ab+')')&&oz.s.includes('('+oz.abd+')')&&/E171/.test(oz.s)&&/E123/.test(oz.s),'S6: iki katkı tek satırda, bölgesiyle: '+JSON.stringify(oz));
     ok(!errs.length,'S4-S6: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
