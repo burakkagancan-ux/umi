@@ -177,6 +177,23 @@ ok(sayac("2027-12") === 0, "geçersiz ağ sınırında aylık sayaç yazılmaz")
   ok((await api({ OCR_AY_TAVAN: "100", OCR_AG_GUN: "x", KATKI_TUZ: TUZ })).sinir === "gecersiz", "yönetim: geçersiz sınır \"gecersiz\"");
   ok((await api({ OCR_AY_TAVAN: "100" })).sinir === null, "yönetim: sınır tanımsızsa null"); }
 
+// 13) W-05: IPv6 /48 başına günlük sınır ve bütün kullanıcılar için günlük tavan
+{ simdi = Date.parse("2028-01-10T12:00:00Z"); google = 0; const o = { OCR_AY_TAVAN: "100", OCR_AG_GUN: "2", OCR_BLOK_GUN: "3", KATKI_TUZ: TUZ }, e = env(o);
+  const r = []; for (let i = 1; i <= 4; i++) r.push(await oku(e, "2001:db8:7:" + i + "::1"));
+  ok(r.map((x) => x.s).join() === "200,200,200,429" && r[3].j.kod === "kisi" && google === 3 && sayac("2028-01") === 3, "aynı /48'de /64 değiştirmek blok sınırını aşmaz", r.map((x) => x.s));
+  ok((await oku(e, "2001:db8:8:1::1")).s === 200, "başka /48 ayrı sayılır");
+  ok((await oku(e, "7.7.7.7")).s === 200 && (await oku(e, "::ffff:7.7.7.7")).s === 200 && (await oku(e, "7.7.7.7")).s === 429, "IPv4 ve IPv4 eşlemeli adreste blok yok, ağ sınırı aynı");
+  const a = (await (await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { Authorization: "Bearer " + ANAHTAR } }), env({ ...o, OCR_GUN_TAVAN: "9" }))).json()).ocr;
+  ok(a.ag.ag === 5 && a.gunluk.blok === 3 && a.gunluk.tavan === 9, "yönetim: blok izleri ağ sayısına katılmaz", a); }
+{ simdi = Date.parse("2028-02-10T12:00:00Z"); google = 0; KAYIT.length = 0; const e = env({ OCR_AY_TAVAN: "100", OCR_GUN_TAVAN: "2" });
+  const r = await Promise.all(["1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"].map((ip) => oku(e, ip)));
+  ok(r.filter((x) => x.s === 200).length === 2 && r.filter((x) => x.s === 503 && x.j.kod === "gun").length === 2 && google === 2 && sayac("2028-02") === 2 && sayac("2028-02-10") === 2, "günlük tavan 2: eşzamanlı 4 okumadan 2'si, aylık sayaç da 2", r.map((x) => [x.s, x.j.kod]));
+  ok(KAYIT.some((k) => JSON.parse(k).olay === "gun_tavan_doldu"), "gun_tavan_doldu kaydı");
+  simdi = Date.parse("2028-02-11T12:00:00Z"); ok((await oku(e)).s === 200, "ertesi gün okuma açık"); }
+for (const o of [{ OCR_GUN_TAVAN: "0" }, { OCR_AG_GUN: "3", OCR_BLOK_GUN: "x", KATKI_TUZ: TUZ }]) {
+  google = 0; const r = await oku(env({ OCR_AY_TAVAN: "100", ...o }));
+  ok(r.s === 503 && r.j.kod === "gecici" && google === 0, "geçersiz günlük tavan ya da blok sınırı: 503 gecici, Google'a gidilmez", r); }
+
 // 11) Kayıtta içerik, IP yok
 ok(!KAYIT.some((k) => /1\.2\.3\.4|2001:|9\.9\.9\.9|Su, şeker/.test(k)), "kayıtlarda IP ve okunan metin yok");
 

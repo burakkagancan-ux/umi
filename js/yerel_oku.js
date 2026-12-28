@@ -86,8 +86,8 @@ export function yerelKirp(c){
 
 /* Okuma hatası → {anahtar: çeviri anahtarı, tekrar: "Yeniden dene" işe yarar mı}. Sunucunun metni ekrana yazılmaz (denetim W-12: Google'ın
    ham İngilizce iletisi ve Türkçe metin her dilde görünüyordu); yalnız kod çevrilir. e.srv: yanıt sunucudan geldi; yoksa bağlantı kurulamadı
-   ya da süre doldu. tavan/kisi: yeniden denemek sonucu değiştirmez (C-19); buyuk/bicim: aynı fotoğraf yine reddedilir. */
-var OCR_HATA={tavan:["ocr.tavan",false],kisi:["ocr.kisi",false],gecici:["ocr.gecici",true],yogun:["ocr.gecici",true],sik:["ocr.sik",true],
+   ya da süre doldu. tavan/gun/kisi: yeniden denemek sonucu değiştirmez (C-19); buyuk/bicim: aynı fotoğraf yine reddedilir. */
+var OCR_HATA={tavan:["ocr.tavan",false],gun:["ocr.gun",false],kisi:["ocr.kisi",false],gecici:["ocr.gecici",true],yogun:["ocr.gecici",true],sik:["ocr.sik",true],
   buyuk:["ocr.buyuk",false],bicim:["ocr.bicim",false]};
 export function ocrHata(e){
   var k=e&&e.srv&&typeof e.kod==="string"&&Object.prototype.hasOwnProperty.call(OCR_HATA,e.kod)?OCR_HATA[e.kod]:null;

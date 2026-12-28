@@ -29,9 +29,13 @@ invocation_logs = false
 # IPv6 /64) günde en çok bu kadar Google okuması; dolunca "bugün bu bağlantıdan…" mesajı. KATKI_TUZ secret'ı yoksa uygulanmaz (yönetimde
 # "kapalı"). 10 seçildi (doğrulanmadı): 10 × 31 = 310 < 1000, tek ağ ayın en çok üçte birini kullanır. Mobil operatörlerin ortak IPv4
 # adresinde (CGNAT) birçok kullanıcı aynı sınırı paylaşır. test/ocr_tavan_ayar.js OCR_AG_GUN × 31 < OCR_AY_TAVAN'ı denetler.
+# W-05 (28.12.2026, kullanıcı kararı; sayılar seçildi, ölçülmedi): OCR_BLOK_GUN geniş IPv6 bloğu (/48) başına, OCR_GUN_TAVAN bütün
+# kullanıcılar için günde en çok Google okuması. Günlük tavan dolunca "bugünün kapasitesi doldu" mesajı.
 [vars]
 OCR_AY_TAVAN = "1000"
 OCR_AG_GUN = "10"
+OCR_BLOK_GUN = "30"
+OCR_GUN_TAVAN = "100"
 
 # IP başına dakikada en fazla 6 okuma
 [[ratelimits]]

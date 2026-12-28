@@ -54,7 +54,7 @@ ok(yerelKirp(null)===null&&yerelKirp({})===null&&yerelKirp({x:'0',y:0,w:1,h:1})=
 // Okuma hatası → çeviri anahtarı ve "Yeniden dene" (sunucunun metni ve tarayıcının ham hatası ekrana yazılmaz)
 const TRJ=require('../i18n/tr.json'),ENJ=require('../i18n/en.json');
 const hk=(kod,srv)=>{const e=new Error('Failed to fetch');if(srv!==false)e.srv=true;if(kod!==undefined)e.kod=kod;return ocrHata(e)};
-for(const [kod,anahtar,tekrar] of [['tavan','ocr.tavan',false],['kisi','ocr.kisi',false],['gecici','ocr.gecici',true],['yogun','ocr.gecici',true],['sik','ocr.sik',true],
+for(const [kod,anahtar,tekrar] of [['tavan','ocr.tavan',false],['gun','ocr.gun',false],['kisi','ocr.kisi',false],['gecici','ocr.gecici',true],['yogun','ocr.gecici',true],['sik','ocr.sik',true],
   ['buyuk','ocr.buyuk',false],['bicim','ocr.bicim',false]]){
   const h=hk(kod);ok(h.anahtar===anahtar&&h.tekrar===tekrar,'hata kodu '+kod+' → '+anahtar+(tekrar?' + yeniden dene':' (yeniden dene yok)'));
 }
@@ -62,7 +62,7 @@ for(const kod of ['sure','koken','off_hata','xyz','',undefined,null,5,'construct
   const h=hk(kod);ok(h.anahtar==='ocr.hata_genel'&&h.tekrar===true,'bilinmeyen sunucu hatası genel iletiye gider: '+String(kod));}
 ok(hk('tavan',false).anahtar==='ocr.hata_internet'&&hk(undefined,false).tekrar===true,'sunucudan gelmeyen hata (ağ, süre) bağlantı iletisi + yeniden dene');
 ok(ocrHata(null).anahtar==='ocr.hata_internet'&&ocrHata(undefined).anahtar==='ocr.hata_internet'&&ocrHata('x').anahtar==='ocr.hata_internet','hata nesnesi yoksa bağlantı iletisi');
-for(const a of ['ocr.tavan','ocr.kisi','ocr.gecici','ocr.sik','ocr.buyuk','ocr.bicim','ocr.hata_genel','ocr.hata_internet','ocr.tekrar','ocr.not_net'])
+for(const a of ['ocr.tavan','ocr.gun','ocr.kisi','ocr.gecici','ocr.sik','ocr.buyuk','ocr.bicim','ocr.hata_genel','ocr.hata_internet','ocr.tekrar','ocr.not_net'])
   ok(typeof TRJ[a]==='string'&&TRJ[a]&&typeof ENJ[a]==='string'&&ENJ[a]&&!/\{/.test(TRJ[a]+ENJ[a]),'çeviri var ve yer tutucusuz: '+a);
 ok(!/Failed to fetch|TypeError|HTTP \d/.test(TRJ['ocr.hata_internet']+ENJ['ocr.hata_internet']+TRJ['ocr.hata_genel']+ENJ['ocr.hata_genel']),'hata iletilerinde ham hata metni yok');
 
