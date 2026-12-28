@@ -185,7 +185,7 @@ module.exports=async({br,B,opt,ok})=>{
       await yaz(tur,metin);const c=await cipler();ok(c.length===1&&var_.test(c[0])&&!yok.test(c[0]),'R9 '+metin+': '+JSON.stringify(c))}
     // Temizlikte iki düzey: ağır olan önce, düzey sözcüğü kartınkiyle aynı
     await yaz('tem','Tehlike! H314 Ciddi cilt yanıklarına ve göz hasarına yol açar. İçindekiler: methylisothiazolinone, limonene.');let c=await cipler();
-    ok(c.length===2&&/H314.*Ciddi tehlike$/.test(c[0])&&/METHYLISOTHIAZOLINONE.*Uyarı$/.test(c[1]),'R8: temizlikte ağır düzey önce değil '+JSON.stringify(c));
+    ok(c.length===2&&/H314.*Ciddi tehlike$/.test(c[0])&&/METHYLISOTHIAZOLINONE.*Dikkat$/.test(c[1]),'R8: temizlikte ağır düzey önce değil '+JSON.stringify(c));
     // "Durum doğrulanmadı" riskli sayılmaz. Veride bugün böyle madde yok (23.12.2026): düzey burada değiştirilir
     await yaz('gida','İçindekiler: un, E100, E110.');ok((await cipler()).length===1,'ön koşul: E100 riskli görünüyor');
     await p.evaluate(()=>{IDX.byId.E100.risk_level='unrated'});await yaz('gida','İçindekiler: un, su, E100, E110.');c=await cipler();

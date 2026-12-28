@@ -107,7 +107,6 @@ function premiumAc(neden,ret){
     magazaGeriYukle().then(function(s){isl=false;ciz();if(s==="tamam"){closeSheet();premiumTesekkur()}else if(s==="bulunamadi")dur.textContent=t("prem.geri_yok")})
       .catch(function(){isl=false;ciz();dur.textContent=t("prem.hata")});
   };
-  if(typeof faOlay==="function")faOlay("premium_ekran",{neden:neden||"profil"});
   openSheet("Umi Premium",null,b,ret||document.activeElement,"premsheet");
 }
 /* Teşekkür Profilim'deki Premium kutusuna da yazılır: Profilim açıkken #st gizlidir (css/ocr.css mode-profil), ileti görünmüyordu

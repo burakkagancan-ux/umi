@@ -23,7 +23,7 @@ function suggestCardT(){
 }
 /* Kozmetiğe özgü CosIng işlevleri (veri değerleri, kozmetik_inci.json "functions"; arayüz metni değil) */
 var TFUNC_SKIP=["Saç boyası","Deodorant","Saç bakımı","Cilt bakımı","Ağız bakımı","Tırnak bakımı","Keratolitik","Bronzlaştırıcı","Cilt koruyucu","Kepek önleyici"];
-var TCLS={red:"r",yellow:"y",info:"g n"},TLBL={red:"tem.seviye.red",yellow:"risk.uyari",info:"tem.seviye.info"};   // çeviri anahtarları
+var TCLS={red:"r",yellow:"y",info:"g n"},TLBL={red:"tem.seviye.red",yellow:"risk.dikkat",info:"tem.seviye.info"};   // çeviri anahtarları
 function srcLinks(urls){
   var ps=el("div","how",t("ortak.kaynak"));
   (urls||[]).forEach(function(u,i){var a=el("a",null,u.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]);a.href=u;a.target="_blank";a.rel="noopener";if(i)ps.appendChild(document.createTextNode(" · "));ps.appendChild(a)});

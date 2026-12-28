@@ -60,8 +60,8 @@ async function riskAyrimi(p,tema,ok){
 // anlamı renk değil, yanındaki söz ya da simge taşır; denetlenen kural budur:
 //  (1) zemini ya da simgesi bu renklerden biri olan her görünen öğenin kendisinde ya da kapsayıcısında yazı vardır,
 //  (2) aynı kısa söz aynı ekranda iki ayrı anlam rengiyle geçmez (geçerse farkı yalnız renk söylüyordur).
-// Tek muafiyet: ansiklopedi grup başlığındaki dağılım şeridinin parçaları (.gdag>span). Şerit aria-hidden özet; uyarı ve dikkat sayısı yanında
-// yazar (.gsay), basamakların birbirinden ayrımını riskAyrimi ölçer. Yeşil/gri farkının görünür sözü yok: TEKNIK_BORC "Gözlem notlarından gelen test işleri".
+// Tek muafiyet: ansiklopedi grup başlığındaki dağılım şeridinin uyarı parçası (.gdag>.r; açık temada --hic ile --hi aynı renk) ve yalnız
+// aynı başlıkta sayısı yazıyorsa (.gsay). Şeritte yeşil parça yoktur: uyarısız maddeler tek gri parçadır (28.12.2026).
 const ANLAM=['--amb','--hi','--red','--yesil','--tgida','--tkoz','--ttem'];
 async function renkYalniz(p){
   return p.evaluate(adlar=>{
@@ -70,7 +70,7 @@ async function renkYalniz(p){
     const gor=e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return b.width>1&&b.height>1&&s.visibility!=='hidden'&&+s.opacity>.3&&!e.closest('.vh,[hidden]')};
     const yazi=e=>/[\p{L}\p{N}]/u.test(e.innerText||'');
     for(const e of document.querySelectorAll('body *')){
-      if(e.closest('svg')&&e.tagName!=='svg'||e.matches('.gdag>span')||!gor(e))continue;
+      if(e.closest('svg')&&e.tagName!=='svg'||(e.matches('.gdag>.r')&&e.closest('summary').querySelector('.gsay'))||!gor(e))continue;
       const s=getComputedStyle(e),z=R.get(s.backgroundColor),y=R.get(s.color);
       if(z||(e.tagName==='svg'&&y)){n++;
         const kap=e.parentElement&&e.parentElement!==document.body?e.parentElement:e;

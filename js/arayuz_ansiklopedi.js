@@ -225,16 +225,17 @@ function showSearch(){
   footer(box,null);
 }
 
-/* Grup başlığındaki renk dağılımı şeridi: uyarı, dikkat, doğal (yeşil), diğer uyarısız (gri); sayılar ekran okuyucuya metin olarak */
+/* Grup başlığındaki renk dağılımı şeridi: uyarı, dikkat, uyarısız (gri). Doğal kaynaklı ile öteki uyarısızlar burada ayrılmaz: iki rengin
+   farkını söyleyen görünür söz yoktu (28.12.2026); satırlardaki simge ayırır. Sayılar ekran okuyucuya metin olarak */
 function gDagilim(hd,L){
-  var s={r:0,y:0,g:0,n:0};L.forEach(function(r){s[r.risk_level==="red"?"r":r.risk_level==="amber"?"y":notr(r)?"n":"g"]++});
+  var s={r:0,y:0,n:0};L.forEach(function(r){s[r.risk_level==="red"?"r":r.risk_level==="amber"?"y":"n"]++});
   var d=h("span","gdag");d.setAttribute("aria-hidden","true");
-  ["r","y","g","n"].forEach(function(k){if(s[k]){var e=h("span",k);e.style.flex=String(s[k]);d.appendChild(e)}});
+  ["r","y","n"].forEach(function(k){if(s[k]){var e=h("span",k);e.style.flex=String(s[k]);d.appendChild(e)}});
   hd.appendChild(d);
   // Uyarı ve dikkat sayısı görünür metin (renk tek başına değil; UI/UX değerlendirmesi U7, 17.12.2026); uyarısızların sayısı yalnız ekran okuyucuya
   var gs=[[s.r,"risk.uyari"],[s.y,"risk.dikkat"]].filter(function(x){return x[0]}).map(function(x){return t(x[1])+" "+dilSayi(x[0])});
   if(gs.length)hd.appendChild(h("span","gsay",gs.join(" · ")));
-  if(s.g+s.n)hd.appendChild(h("span","vh",(gs.length?", ":"")+t("risk.yok")+" "+dilSayi(s.g+s.n)));
+  if(s.n)hd.appendChild(h("span","vh",(gs.length?", ":"")+t("risk.yok")+" "+dilSayi(s.n)));
 }
 
 /* ---------- Açılış ---------- */
