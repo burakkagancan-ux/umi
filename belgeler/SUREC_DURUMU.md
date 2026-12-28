@@ -19,7 +19,7 @@ Bu dosya yalnız ölçülebilen durumu taşır: mağaza durumu canlı okundu, or
 - [x] ACILIS · açılış (F1·10a): Tek açılış ekranı: ortada ürün logosu + adı, altta küçük Little Hazelnut imzası, 1,5 sn (karar 12.11 + 13.11.2026)
 - [x] IMZA · imza (F1·10a): 28.12.2026, `python3 test/acilis_imza.py` 275 denetim: imza içeriği 393x852'de 97,8 pt (istenen 88-104; #263 ile düzeldi)
 - [x] DIL · dil (F1·9): 19/19; her dilin başlığı var
-- [ ] DILSECIM · dilseçim (F1·9): L-DIL-SECIMI: Uygulama içi dil seçimi: yollar.dil_secimi tanımlı değil (eksik ekran, kimlik, test)
+- [x] DILSECIM · dilseçim (F1·9): Dil uygulamanın içinden seçilir ("dilsec"), ilk seçenek Sistem, testi var (28.12.2026)
 - [?] ANALITIK · analitik (F1 (karar 07.12)): GA bağlı: A-GA-BAGLI UYARI: Firebase proje kimliği depoda okunamadı: Google Analytics bağlantısı sınanmadı
 - [x] MANIFEST · manifest (F4·23): Uygulama düzeyi PrivacyInfo.xcprivacy Runner hedefinde (Intona; SoClose/Onecade 11.11); NSPrivacyTracking true ise en az bir alan adı (Intona 1.0.1+8 ITMS-91064 reddi)
 - [x] WEB · web (F4·24): GET https://littlehazelnut.com/umi/gizlilik/ 200; GET https://littlehazelnut.com/umi/gizlilik/ 200; GET https://littlehazelnut.com/umi/destek/ 200; Gizlilik politikası bağlantısı uygulama…
@@ -32,7 +32,6 @@ Bu dosya yalnız ölçülebilen durumu taşır: mağaza durumu canlı okundu, or
 - [x] SOZCUK · sözcük (F5·30): ABD rakip sözcük taraması en çok 30 günlük (3 gün); yerel dil sözcük taraması en çok 30 günlük (2 gün)
 
 ## Açık [C] (Claude)
-- Uygulama içi dil seçimi (DILSECIM): Ayarlar'a tek satır + test. Ayrıntı `TEKNIK_BORC.md`.
 - Betiklerin kalıba geçişi (KALIP): bir sonraki sürümde.
 - İmza boyu (IMZA): düzeltme umi#263'te; birleşince kapanır.
 - GIT: yerel `main` uzaktakinden geride (316b697 ≠ 10006a0); `git pull` ile kapanır.

@@ -60,6 +60,8 @@ function metinYok(dene){
    (İlk ziyarette sayfa henüz service worker'ın denetiminde değil; kendi isteği önbelleğe yazılmaz.) */
 function dilOnbellege(u){try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({onbellek:u})})}catch(e){}}
 function dilKayitli(){return depoMetin("dil")}
+/* Profilim'deki "Sistem" seçeneğinin gösterdiği dil: kayıtlı seçime bakılmaksızın cihazın dili (yalnız DIL kurulduktan sonra çağrılır) */
+function dilCihaz(){return dilSec(null,navigator.languages||[navigator.language],Object.keys(DIL.bilgi))}
 function ulkeKayitli(){return depoMetin("ulke")}
 function ulke(){return ulkeSec(ulkeKayitli(),DIL.kod)}   // ULKELER'den biri ya da "" (seçilmedi)
 /* <html data-ulke>: alt menüdeki Liste (Bakanlık listesi) yalnızca Türkiye seçiliyken görünür (tema.css). Dil dosyası inmeden önce tahminle

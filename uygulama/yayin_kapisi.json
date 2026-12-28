@@ -27,7 +27,12 @@
     "manifest": "ios-kaynak/PrivacyInfo.xcprivacy",
     "uzanti": [
       ".js"
-    ]
+    ],
+    "dil_secimi": {
+      "ekran": "../js/arayuz_profil.js",
+      "kimlik": "dilsec",
+      "test": "../test/arayuz/21_dil_sistem.js"
+    }
   },
   "web": {
     "gizlilik": "https://littlehazelnut.com/umi/gizlilik/",

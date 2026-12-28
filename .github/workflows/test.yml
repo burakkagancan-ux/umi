@@ -50,14 +50,14 @@ jobs:
   # Arayüz: sayfalar gerçek tarayıcıda (Chromium) açılıp tıklanır; üç modda analiz, karşılaştırma, ansiklopedi, çevrimdışı açılış.
   # Takım parçalara bölünüp paralel koşar (O-16, 22.12.2026): 81 dosyalık takım tek işte 15 dakikalık sınıra dayanmıştı. "i/n" parçası
   # dosya listesinin her n dosyasından i'incisidir (test/arayuz/parca.js). Matris 1/n … n/n olmalı; eksik parça o testleri sessizce
-  # düşürür, bunu birim işindeki test/arayuz_parca.js yakalar. Süre yine uzarsa matrise parça eklenir (5 parça: "1/5" … "5/5"; 28.12.2026'da 3'ten 4'e).
+  # düşürür, bunu birim işindeki test/arayuz_parca.js yakalar. Süre yine uzarsa matrise parça eklenir (7 parça: "1/7" … "7/7"; 28.12.2026'da 3'ten 4'e, aynı gün 6'ya).
   arayuz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        parca: ["1/4", "2/4", "3/4", "4/4"]
+        parca: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

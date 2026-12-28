@@ -184,10 +184,13 @@ function buildProfile(){
   }
   updBmi();
   // Ayarlar: dil, ülke, görünüm, barkodlu ürün katkısı (satırda ad solda, seçim sağda)
-  // Dil: seçim localStorage "dil"de; sayfa o dilde yeniden yüklenir (i18n/diller.json'daki her dil kendi adıyla)
+  // Dil: ilk seçenek "Sistem (<cihazın dili>)" kaydı siler ve cihaz dilini izler; elle seçim localStorage "dil"de kalır.
+  // Sayfa seçilen dilde yeniden yüklenir (i18n/diller.json'daki her dil kendi adıyla)
   var dl=el("label","pn"),ds=document.createElement("select");ds.id="dilsec";ds.setAttribute("aria-label",t("profil.dil"));
-  Object.keys(DIL.bilgi).forEach(function(k){var op=document.createElement("option");op.value=k;op.textContent=DIL.bilgi[k].ad;op.lang=k;if(k===DIL.kod)op.selected=true;ds.appendChild(op)});
-  ds.onchange=function(){depoYazMetin("dil",ds.value);location.reload()};
+  // Kayıt yoksa ya da desteklenmiyorsa hiçbir seçenek işaretlenmez, kutu ilk seçeneği (Sistem) gösterir: dilSec de cihaz dilini seçmiştir
+  var dk=dilKayitli();
+  [""].concat(Object.keys(DIL.bilgi)).forEach(function(k){var op=document.createElement("option");op.value=k;op.textContent=k?DIL.bilgi[k].ad:t("profil.dil_sistem",{ad:DIL.bilgi[dilCihaz()].ad});if(k)op.lang=k;if(k===dk)op.selected=true;ds.appendChild(op)});
+  ds.onchange=function(){if(ds.value)depoYazMetin("dil",ds.value);else depoSil("dil");location.reload()};
   dl.appendChild(el("span",null,t("profil.dil")));dl.appendChild(ds);ay.appendChild(dl);
   // Ülke: seçim localStorage "ulke"de ("" = seçilmedi); ülkeye özgü kartlar ve notlar buna göre gösterilir
   var ul=el("label","pn"),us=document.createElement("select");us.id="ulkesec";us.setAttribute("aria-label",t("profil.ulke"));
