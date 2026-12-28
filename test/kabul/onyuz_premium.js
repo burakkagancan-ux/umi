@@ -114,23 +114,17 @@ const premiumPencere=(p,D)=>p.getByRole('dialog',{name:D.p.baslik});
 // Sonuç gösterildi = Paylaş düğmesi (aria adıyla) görünür; Premium penceresi açıkken arka plan aria-hidden olduğundan görünmez sayılır
 const sonucVar=(p,D,ms)=>gorunur(p.getByRole('button',{name:D.paylas}),ms||1500);
 
-// "Karşılaştır"a kullanıcı gibi basar. Tür değişince o türün listesi arka planda iner; inmeden basılırsa pencere açılmaz,
-// durum satırında "... listeleri yükleniyor, biraz sonra yeniden deneyin." yazar ve pencere sonra kendiliğinden açılmaz.
-// Yalnız o ileti görüldüyse yeniden basılır (toplam 20 sn içinde); ileti yokken açılmayan pencere gerçek hatadır.
-// İleti yükleme bitince hemen değişebildiği için basışın ardından sık aralıkla, hangisi önce görünürse o beklenir.
+// "Karşılaştır"a kullanıcı gibi bir kez basar. Tür değişince o türün listesi arka planda iner; inmeden basılırsa durum satırında
+// "... listeleri yükleniyor..." yazar ve pencere yükleme bitince kendiliğinden açılır (28.12.2026): ileti görüldüyse yeniden basılmaz,
+// pencere 20 sn beklenir. İleti yokken açılmayan pencere gerçek hatadır.
 async function karsBas(p,D,tur){
   const dugme=p.getByRole('button',{name:D.kars,exact:true});
   const dlg=p.getByRole('dialog',{name:D.kars,exact:true}),prem=premiumPencere(p,D);
   const ileti=p.getByRole('status').filter({hasText:SOZLUK[D.kod]['kars.yukleniyor_'+tur]});
   const acildi=async()=>await dlg.isVisible()||await prem.isVisible();
-  const son=Date.now()+20000;
-  for(;;){
-    await dugme.click();
-    const ne=await yokla(async()=>await acildi()?'pencere':await ileti.first().isVisible()?'ileti':false,2500,30);
-    if(ne!=='ileti'||Date.now()>son)return;
-    await sleep(500);
-    if(await acildi())return;
-  }
+  await dugme.click();
+  const ne=await yokla(async()=>await acildi()?'pencere':await ileti.first().isVisible()?'ileti':false,2500,30);
+  if(ne==='ileti')await yokla(acildi,20000,100);
 }
 // Karşılaştırma denemesi (sayfa yeniden yüklenerek başlar). Döner: {sonuc:bool, kalan:sayı|null, premium:bool}
 async function karsDene(ctx,B,D,tur,q){
