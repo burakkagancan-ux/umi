@@ -57,11 +57,20 @@ jobs:
           git push -f origin "$dal"
           # Bu PR'ı bot açtığı için Testler kendiliğinden çalışmaz; renk değişikliği denetiminin sonucu açıklamaya yazılır
           renk=$(python3 degisiklik_kaydi.py 2>&1 || true)
-          gh pr create --base main --head "$dal" --title "CosIng güncellemesi $(date +%Y-%m)" \
+          # PR açılamazsa iş kırmızı biter; yalnız "bu dal için PR zaten açık" geçer. Eskiden her hata bu
+          # iletiyle yutuluyordu: Kasım ve Aralık 2026'da "GitHub Actions is not permitted to create or approve
+          # pull requests" hatasına rağmen iş yeşil bitti, veri dalda kaldı (test/is_akisi_pr.py bunu denetler).
+          if ! pr_cikti=$(gh pr create --base main --head "$dal" --title "CosIng güncellemesi $(date +%Y-%m)" \
             --body "CosIng'den aylık indirme. Yeni bir AB değişikliği varsa kaynak/kozmetik_guncellemeler.tsv'ye Türkçe not ve Türkiye durumu eklenmeli (bkz. TEKNIK_BORC.md). Testler bu iş içinde çalıştı. $(cat altin.txt 2>/dev/null)
 
           Renk değişiklikleri (O-05; KAYIT YOK satırı varsa birleştirmeden önce kaynak/degisiklik_kaydi.tsv'ye yazılıp python3 degisiklik_kaydi.py --guncelle çalıştırılmalı):
           \`\`\`
           $renk
-          \`\`\`" \
-            || echo "Bu ay için PR zaten açık"
+          \`\`\`" 2>&1); then
+            echo "$pr_cikti"
+            case "$pr_cikti" in
+              *"already exists"*) echo "Bu ay için PR zaten açık" ;;
+              *) echo "::error::PR açılamadı; veri $dal dalına itildi, PR elle açılmalı: $pr_cikti"; exit 1 ;;
+            esac
+          fi
+          echo "$pr_cikti"
