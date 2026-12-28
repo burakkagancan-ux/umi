@@ -233,6 +233,7 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 .pbol>.how{margin:8px 4px 0}
 /* Seçimler (.profuyari) ya da ayar (.ayaruyari) cihaza yazılamadı (js/arayuz_profil.js): kalıcı; Profilim kaydırılırken üstte kalır */
 .profuyari:not(:empty),.ayaruyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
+.profuyari.bilgi:not(:empty){border-color:var(--line);background:var(--card);color:var(--ink)}   /* yer açmak için eski tarama silindi: hata değil, bilgi */
 .plist .sorumlu{margin:0;padding:0 16px;border-top:0;font-size:13px}.plist .sorumlu p{margin:0 0 8px;color:var(--mute)}
 .plist details.gzp{padding:0 16px;font-size:13px;color:var(--mute)}.plist details.gzp ul{margin:0 0 12px;padding-inline-start:18px}.plist details.gzp li{margin:4px 0}
 .gzbag{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 8px}.gzbag a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ok)}

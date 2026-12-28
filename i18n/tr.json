@@ -807,6 +807,10 @@
  "profil.boy": "Boy",
  "profil.cihazda": "Seçimleriniz yalnızca bu cihazda saklanır.",
  "profil.kaydedilemedi": "Seçimleriniz bu cihaza kaydedilemedi; uygulama kapanınca silinir.",
+ "profil.tarama_silindi": {
+  "one": "Yer açmak için en eski {n} tarama silindi.",
+  "other": "Yer açmak için en eski {n} tarama silindi."
+ },
  "profil.ayar_kaydedilemedi": "Seçiminiz bu cihaza kaydedilemedi; değişiklik uygulanmadı.",
  "profil.cinsiyet": "Cinsiyet",
  "profil.diger": "Diğer",

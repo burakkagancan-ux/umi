@@ -60,13 +60,14 @@ function profDepola(){
 function profDepoYaz(k,v){
   if(depoYaz(k,v))return true;
   var ilk=histLoad(),a=ilk.slice();   // en yeni başta (histAdd)
-  while(a.length){a.pop();if(!histStore(a))break;if(depoYaz(k,v))return true}
+  while(a.length){a.pop();if(!histStore(a))break;if(depoYaz(k,v)){PROF_SILINEN+=ilk.length-a.length;if(typeof sonCiz==="function")sonCiz();return true}}
   if(a.length<ilk.length)histStore(ilk);
   return false;
 }
-function profUyariYaz(d){var m=PROF_BEKLER||AILE_BEKLER?t("profil.kaydedilemedi"):"";if(d.textContent!==m)d.textContent=m}
+var PROF_SILINEN=0;   // yer açmak için silinen eski tarama sayısı: kullanıcıya söylenir (kullanıcı kararı 28.12.2026), sayfadan çıkınca sıfırlanır
+function profUyariYaz(d){var h=PROF_BEKLER||AILE_BEKLER,m=h?t("profil.kaydedilemedi"):PROF_SILINEN?t("profil.tarama_silindi",{n:PROF_SILINEN}):"";d.classList.toggle("bilgi",!h);if(d.textContent!==m)d.textContent=m}
 function profUyari(){var d=el("div","profuyari");d.setAttribute("role","alert");profUyariYaz(d);return d}
-window.addEventListener("hashchange",function(){if(PROF_BEKLER||AILE_BEKLER)profDepola()});
+window.addEventListener("hashchange",function(){if(location.hash!=="#profil")PROF_SILINEN=0;if(PROF_BEKLER||AILE_BEKLER)profDepola();else document.querySelectorAll(".profuyari").forEach(profUyariYaz)});
 /* Profil değişince (aile üyesi seçimi, Premium açılıp kapanması) Profilim yeniden çizilir, ekrandaki sonuç yeni profile göre yenilenir */
 function aileDegisti(){profYukle();if(BDB&&$("profil"))buildProfile();else updProfSum();if((typeof LAST!=="undefined"&&LAST.length)||$("metin").value.trim())run()}
 /* Profilim › Aile: profil seçici (Ben + üyeler), üye ekleme (Premium) ve silme */

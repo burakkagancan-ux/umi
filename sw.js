@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-4ba5cc6f3751";
+const CACHE = "tagsis-4f3d2f8a2918";
 const CORE = [
   "./",
   "index.html",
@@ -112,7 +112,7 @@ const OZET = {
   "apple-touch-icon.png": "53c910b7",
   "fonts/ansiklopedi.css": "d392e71f",
   "tema.css": "97b6857c",
-  "css/ocr.css": "e028fbb6",
+  "css/ocr.css": "e0dc5e39",
   "js/depo.js": "f8fce6cf",
   "js/tema.js": "0d9b1a97",
   "js/veri_surum.js": "a0df7af9",
@@ -126,8 +126,8 @@ const OZET = {
   "js/arayuz_ortak.js": "e6f18a2c",
   "js/magaza.js": "876c7be2",
   "js/arayuz_premium.js": "a5bc9bd6",
-  "js/arayuz_profil.js": "bec150d7",
-  "js/arayuz_sonuc.js": "0e09a434",
+  "js/arayuz_profil.js": "a719600d",
+  "js/arayuz_sonuc.js": "a488f0df",
   "js/arayuz_kozmetik.js": "589f84b3",
   "js/arayuz_temizlik.js": "ec7b4334",
   "js/arayuz_karsilastir.js": "fd7144ca",
@@ -141,7 +141,7 @@ const OZET = {
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
   "js/arayuz_olcum.js": "caaba11f",
-  "js/arayuz_sayfa.js": "8b3c387e",
+  "js/arayuz_sayfa.js": "c1acd3e7",
   "css/ansiklopedi.css": "73bca894",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
@@ -156,8 +156,8 @@ const OZET = {
   "js/eslesme.js": "40eb885e",
   "js/degerlendirme.js": "bae8c137",
   "js/temizlik.js": "963919d2",
-  "js/karsilastir_ayar.js": "b49c4e77",
-  "js/karsilastir.js": "7e4364c1",
+  "js/karsilastir_ayar.js": "d4b6e2af",
+  "js/karsilastir.js": "89e81448",
   "js/paylas_ayar.js": "0e4dad8d",
   "js/paylas.js": "d1631315",
   "js/kayit.js": "9a19be0c",
@@ -193,7 +193,7 @@ const OZET = {
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "ea03ed37",
+  "i18n/tr.json": "9591afe5",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>

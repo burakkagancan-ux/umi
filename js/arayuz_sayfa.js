@@ -236,7 +236,7 @@ function fotoAcilamadi(){
 function fotoTemizle(){
   var im=$("pre");fotoBirak();im.onload=im.onerror=null;im.removeAttribute("src");YEREL.kaynak=null;
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();document.body.classList.remove("fotolu");
-  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
+  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);OKU.zam=null;BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
   if(OKU.iptal)OKU.iptal();mesgulBitti();
 }
 /* Okuma sürerken durum: #st (ekran okuyucuya duyurulur) ve fotoğrafın üstünde görünen şerit (#okudur, aria-hidden). Durum satırı fotoğrafın
@@ -325,7 +325,9 @@ function okuGeriYukle(o){
   okuKokYeni(!k||k.s!==false,!k||k.c!==false);
   if(o&&o.not===true&&$("metin").value.trim())OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
 }
-function okuIste(ms){if(typeof barkodBirak==="function")barkodBirak();kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
+function okuIste(ms){if(typeof barkodBirak==="function")barkodBirak();kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(function(){OKU.zam=null;fotoOku()},ms)}
+/* Fotoğraf seçildi, sonucu daha gelmedi (yükleniyor, sırada ya da okunuyor); okuma hata verdiyse sürmüyordur (hata() t0'ı siler) */
+function okuSuruyor(){return OKU.mesgul||OKU.zam!=null||(document.body.classList.contains("fotolu")&&!OKU.okundu&&OKU.t0!=null)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
   if(!OKU.not||!$("metin").value.trim()||sonucAraMesaj($("sonuc").textContent))return;   // "listeler yükleniyor" ara yazısına not konmaz: kaydırma bayrağı erken iniyordu

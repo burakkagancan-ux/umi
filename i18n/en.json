@@ -869,6 +869,10 @@
  "profil.boy": "Height",
  "profil.cihazda": "Your choices are stored only on this device.",
  "profil.kaydedilemedi": "Your selections couldn't be saved on this device and will be lost when the app closes.",
+ "profil.tarama_silindi": {
+  "one": "{n} oldest scan was deleted to free up space.",
+  "other": "{n} oldest scans were deleted to free up space."
+ },
  "profil.ayar_kaydedilemedi": "Your choice could not be saved on this device; nothing was changed.",
  "profil.cinsiyet": "Sex",
  "profil.diger": "Other",
