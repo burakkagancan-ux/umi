@@ -48,6 +48,14 @@ GERCEK = open(os.path.join(U, "ios", "App", "App.xcodeproj", "project.pbxproj"),
 ok("GoogleService-Info.plist" not in GERCEK, "gerçek Xcode projesinde GoogleService-Info.plist bağlantısı kalmadı (eski bağ silinir)")
 yap = json.load(open(os.path.join(U, "capacitor.config.json"), encoding="utf-8"))
 ok(yap.get("experimental", {}).get("ios", {}).get("spm", {}).get("packageTraits", {}).get("@capacitor-firebase/analytics") == ["AnalyticsWithoutAdIdSupport"], "eklenti IDFA'sız bağlanır")
+# cap sync'in yazdığı paket listesi (gözlem 0218): package.json'daki her iOS eklentisi Package.swift'te, sürüm @capacitor/ios ile aynı
+SPM = open(os.path.join(U, "ios", "App", "CapApp-SPM", "Package.swift"), encoding="utf-8").read()
+BAG = json.load(open(os.path.join(U, "package.json"), encoding="utf-8"))["dependencies"]
+EKLENTI = sorted(set(BAG) - {"@capacitor/core", "@capacitor/ios"})
+yok = [e for e in EKLENTI if f'node_modules/{e}"' not in SPM]
+ok(EKLENTI and not yok, f"Package.swift {len(EKLENTI)} eklentinin hepsini bağlar" + (f" (yok: {yok}; npm run sync)" if yok else ""))
+ok(f'capacitor-swift-pm.git", exact: "{BAG["@capacitor/ios"]}"' in SPM, "Package.swift Capacitor sürümü package.json ile aynı")
+ok(re.search(r'node_modules/@capacitor-firebase/analytics", traits: \["AnalyticsWithoutAdIdSupport"\]', SPM), "Package.swift'te Analytics IDFA'sız")
 VG, VG_BF = kimlik("InfoPlist.strings", "vg"), kimlik("InfoPlist.strings", "bf")
 DILLER = sorted(json.load(open(os.path.join(os.path.dirname(U), "i18n", "diller.json"), encoding="utf-8"))["diller"])
 LREF = {dl: kimlik(dl + ".lproj/InfoPlist.strings", "ref") for dl in DILLER}
