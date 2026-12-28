@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-4f3d2f8a2918";
+const CACHE = "tagsis-82fc514640a1";
 const CORE = [
   "./",
   "index.html",
@@ -140,7 +140,7 @@ const OZET = {
   "js/arayuz_eklediklerim.js": "2824f59d",
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
-  "js/arayuz_olcum.js": "caaba11f",
+  "js/arayuz_olcum.js": "b67d19a7",
   "js/arayuz_sayfa.js": "c1acd3e7",
   "css/ansiklopedi.css": "73bca894",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
@@ -167,7 +167,7 @@ const OZET = {
   "js/rozet.js": "7bf3a03c",
   "js/profil_kart.js": "25ed3fd1",
   "js/kacin.js": "50d6a533",
-  "js/olcum.js": "1b5d950e",
+  "js/olcum.js": "1d7f6965",
   "js/ulke.js": "0d7a7013",
   "js/aylik.js": "b33f75dc",
   "js/foto.js": "5b27ee59",
@@ -193,7 +193,7 @@ const OZET = {
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "9591afe5",
+  "i18n/tr.json": "8bf64610",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>

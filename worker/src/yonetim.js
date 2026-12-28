@@ -503,6 +503,12 @@ function olcum(){
       r.appendChild(el("td",null,a[1]));r.appendChild(el("td",null,s.n));r.appendChild(el("td",null,(s.hedef/1000)+" sn"));r.appendChild(el("td",null,s.n?yuzde(s.hedefAlti,s.n):"—"));
       s.kova.forEach(function(v){r.appendChild(el("td","gizle",v))});st.appendChild(r)});
     var sw=el("div","tablo");sw.appendChild(st);d.appendChild(sw);
+    // ONYUZ-10: uygulamadaki beklenmedik hatalar; yalnız tür ve dosya:satır
+    d.appendChild(el("h2",null,"Beklenmedik Hatalar (Son 7 Gün)"));
+    if(!o.hata.length)d.appendChild(el("p",null,"Bildirilen hata yok."));
+    else{var ht=el("table"),hh=el("tr");["Tür","Yer","Sayı"].forEach(function(x){hh.appendChild(el("th",null,x))});ht.appendChild(hh);
+      o.hata.forEach(function(x){var r=el("tr");r.appendChild(el("td",null,x.tur));r.appendChild(el("td","kod",x.yer));r.appendChild(el("td",null,x.n));ht.appendChild(r)});
+      var hw=el("div","tablo");hw.appendChild(ht);d.appendChild(hw)}
     d.appendChild(el("h2",null,"Gün Gün"));
     var tb=el("table"),h=el("tr");["Gün","Açan","Yeni","Tarama","Gıda / Koz. / Tem.","Foto / Barkod / Yok","Paylaşım","7. Gün","30. Gün"].forEach(function(x,i){h.appendChild(el("th",i===4||i===5?"gizle":null,x))});tb.appendChild(h);
     j.gunler.forEach(function(g){

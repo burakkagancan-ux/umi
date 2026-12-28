@@ -82,7 +82,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 | Aile profilleri yalnız Premium açıkken (19.12.2026) | **değişmiyor**: hak kapanınca aynı yol (bitiş olayı) |
 | Bölgesel fiyat bütün uygulamalarda App Store'da yazılı (25.12.2026) | **değişmiyor**: Umi'de ürün yok; ürünler açılınca uygulanır (§7). Bu iş yazmadı |
 | Gizlilik metnine RevenueCat satırı (18.12.2026 açık madde) | **değişmesi öneriliyor**: madde kalkar, RevenueCat yok |
-| Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. `premium_ekran` olayı duruyor. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
+| Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. Hiç gönderilmeyen `premium_ekran` çağrısı 28.12.2026'da silindi. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
 
 ## 7. Fiyat onaylanınca yapılacaklar (sırayla)
 Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-release` becerisiyle, önce ucuz denemeyle.

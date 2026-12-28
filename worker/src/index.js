@@ -61,13 +61,14 @@
 // Ölçüm (A-03, 16.10.2026): POST /olcum?o=a|n|t|d7|d30[&k=f|b|y&m=gida|koz|tem][&ilk=YYYY-AA-GG] (gövdesiz) D1 `olcum` tablosunda
 //   (gun, ad) satırını bir artırır: a günlük açan cihaz, n yeni cihaz, t:<kaynak>:<tür> tarama, d7/d30 geri dönüş (gun = ilk kullanım günü).
 //   Kimlik, ürün, metin, barkod ve IP yazılmaz; bilinmeyen değer 400 (js/olcum.js olcumAnahtar). Okuma yalnızca yönetim sayfasından.
+//   o=h&h=<hata türü>&y=<dosya:satır>: uygulamadaki beklenmedik hata (ONYUZ-10); ileti ve yığın gelmez, tür sabit listeden.
 //   KV yerine D1: ücretsiz katmanda KV günde 1.000, D1 100.000 yazma; UPSERT eşzamanlı istekte de sayıyı kaybetmez.
 
 import { duz, jsonOku } from "./govde.js";
 import { kurucu } from "./kurucu.js";
 import { barkodGecerli, besinKatki, besinOff, besinSec, katkiOzet, kisitliKosul, sozcukler, toplamFark, toplulukSay, urunSec } from "./barkod.js";
 import { YONETIM_CSP, YONETIM_CSS, YONETIM_HTML, YONETIM_JS, ocrAy, ocrGun, sayacGunler, toplamUygula, yonetimApi, yonetimYetki } from "./yonetim.js";
-import { olcumAnahtar } from "../../js/olcum.js";
+import { OLCUM_AYAR, olcumAnahtar } from "../../js/olcum.js";
 import { barkodKisitli } from "../../js/barkod.js";
 // C-10: ürünü tanımlamayan barkod (GS1 önek tablosu, kaynak/gs1_onek.tsv) OFF'a sorulmaz, D1'de aranmaz, hiçbir tabloya yazılmaz. Uygulama da
 // aramaz; bu denetim eski uygulama sürümleri ve doğrudan istekler için. Yanıt: GET → bulundu:false + kisitli, POST → 400 + kisitli.
@@ -220,7 +221,9 @@ async function olcum(request, env, allowed, R) {
   if (!a) return R(400, { error: "Geçersiz ölçüm." });
   if (!env.URUNLER) return new Response(null, { status: 204 });
   const db = await d1(env);
-  await db.prepare("INSERT INTO olcum (gun, ad, n) VALUES (?, ?, 1) ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad).run();
+  // Hata satırı (ONYUZ-10) istemcinin yazdığı yerden oluşur: günde en çok hataGunEnCok farklı satır, var olan satır her zaman artar
+  if (a.ad.startsWith("h:")) await db.prepare("INSERT INTO olcum (gun, ad, n) SELECT ?1, ?2, 1 WHERE EXISTS (SELECT 1 FROM olcum WHERE gun = ?1 AND ad = ?2) OR (SELECT COUNT(*) FROM olcum WHERE gun = ?1 AND ad >= 'h:' AND ad < 'h;') < ?3 ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad, OLCUM_AYAR.hataGunEnCok).run();
+  else await db.prepare("INSERT INTO olcum (gun, ad, n) VALUES (?, ?, 1) ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad).run();
   return new Response(null, { status: 204 });
 }
 

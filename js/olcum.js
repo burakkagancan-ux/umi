@@ -16,7 +16,9 @@ export const OLCUM_AYAR={
   sureHedef:{b:1000,c:2000,g:2000},   // b barkod, c cihaz içi okuma, g Google okuması (hedefler seçildi, doğrulanmadı; okuma.md §4)
   // C-20 (okuma.md §3): gıdada barkod-önce eşiği (kullanıcı kararı 17.12.2026); oran ancak en az ulkeEnAz okumayla "geçti" sayılır (seçildi)
   barkodEsik:0.5,
-  ulkeEnAz:30
+  ulkeEnAz:30,
+  hataGunEnCok:200, // ONYUZ-10: bir günde en çok bu kadar farklı hata satırı yazılır (uydurma istek tabloyu şişirmesin; seçildi)
+  hataSayfa:5       // bir sayfa açılışında en çok bu kadar farklı hata bildirilir (seçildi)
 };
 const TURLER=new Set(["gida","koz","tem"]);
 const KAYNAKLAR=new Set(["f","b"]);   // f: fotoğraf, b: barkodla bulunan ürün; y (barkodla bulunamayan) türsüz sayılır
@@ -61,8 +63,23 @@ export function olcumKova(ms){
 export function olcumSureOlay(k,ms){const z=olcumKova(ms);return SURE_K.has(k)&&z!=null?{o:"s",k,z}:null}
 /* Barkod araması sonuçlandı (C-20): ülke ayarı (B-05; uygulamanın listesinde değilse ya da seçilmemişse "-"), içerik bulundu mu */
 export function olcumUlkeOlay(ulke,bulundu){return {o:"u",u:ULKE.has(ulke)?ulke:"-",s:bulundu?"b":"y"}}
+/* Beklenmedik hata (ONYUZ-10, kullanıcı kararı 28.12.2026): yalnız hata türü ve dosya:satır; ileti, etiket metni ve kişisel bilgi gitmez.
+   Tür sabit listeden (listede olmayan ad "Error" yazılır: özel ada metin karışamaz), dosya bizim adlarımızın biçiminde. Yer yoksa null (gönderilmez). */
+const HATA_TUR=new Set(["Error","TypeError","ReferenceError","RangeError","SyntaxError","URIError","EvalError","AggregateError","AbortError","DataCloneError","DataError","EncodingError",
+  "InvalidAccessError","InvalidStateError","NetworkError","NotAllowedError","NotFoundError","NotReadableError","NotSupportedError","OperationError","QuotaExceededError","SecurityError","TimeoutError"]);
+const HATA_YER=/^[a-z0-9_]{1,40}\.(js|html):\d{1,5}$/;
+export function olcumHataOlay(tur,adres,satir){
+  const d=String(adres||"").split(/[?#]/)[0],ad=d?(d.split("/").pop()||"index.html"):"",y=ad+":"+satir;
+  return HATA_YER.test(y)?{o:"h",h:HATA_TUR.has(tur)?tur:"Error",y}:null;
+}
+/* Yakalanmamış söz reddinin yeri: yığındaki ilk bizim dosyamız ("…/js/x.js:12:34"; Chromium ve WebKit yazımı) → [adres, satır] ya da null */
+export function olcumYigin(yigin,kok){
+  const re=/([a-z][a-z0-9+.-]*:\/\/[^\s()@]+?):(\d+):\d+/gi;let m;
+  while((m=re.exec(String(yigin||""))))if(kok&&m[1].startsWith(kok))return [m[1],+m[2]];
+  return null;
+}
 /* Olayın sorgu metni (gövdesiz istek; sendBeacon) */
-export function olcumSorgu(ol){return ["o","k","m","u","s","z","ilk"].filter(a=>ol[a]!=null).map(a=>a+"="+encodeURIComponent(ol[a])).join("&")}
+export function olcumSorgu(ol){return ["o","k","m","u","s","z","h","y","ilk"].filter(a=>ol[a]!=null).map(a=>a+"="+encodeURIComponent(ol[a])).join("&")}
 
 /* Worker: sorgudan sayılacak satır {gun, ad} ya da null (geçersiz). q: URLSearchParams gibi get(ad) olan nesne.
    Bilinmeyen değer hiçbir satıra yazılmaz: toplam tablosu küçük ve tahmin edilebilir kalır. */
@@ -81,6 +98,10 @@ export function olcumAnahtar(q,simdi){
   if(o==="s"){
     const k=q.get("k"),z=q.get("z");
     return SURE_K.has(k)&&/^[0-6]$/.test(z||"")&&+z<=OLCUM_AYAR.sureKova.length?{gun:bugun,ad:"s:"+k+":"+z}:null;
+  }
+  if(o==="h"){
+    const h=q.get("h"),y=q.get("y");
+    return HATA_TUR.has(h)&&HATA_YER.test(y||"")?{gun:bugun,ad:"h:"+h+":"+y}:null;
   }
   if(o==="d7"||o==="d30"){
     const ilk=q.get("ilk");if(!olcumGunGecerli(ilk))return null;
@@ -129,5 +150,9 @@ export function olcumOzet(satirlar,paylasim,simdi,gunSay){
     const n=kova.reduce((a,b)=>a+b,0),hedefAlti=kova.reduce((a,v,i)=>a+(i<OLCUM_AYAR.sureKova.length&&OLCUM_AYAR.sureKova[i]<=OLCUM_AYAR.sureHedef[k]?v:0),0);
     ozet.sure[k]={kova,n,hedefAlti,oran:n?hedefAlti/n:null,hedef:OLCUM_AYAR.sureHedef[k]};
   }
+  // ONYUZ-10: son 7 günün hataları, çoktan aza (en çok 30 satır)
+  const H={},bas=gunler[Math.min(6,gunler.length-1)].gun;
+  for(const r of satirlar||[])if(String(r.ad).startsWith("h:")&&r.gun>=bas)H[r.ad.slice(2)]=(H[r.ad.slice(2)]||0)+(Number(r.n)||0);
+  ozet.hata=Object.keys(H).map(k=>{const i=k.indexOf(":");return {tur:k.slice(0,i),yer:k.slice(i+1),n:H[k]}}).sort((a,b)=>b.n-a.n||(a.yer<b.yer?-1:1)).slice(0,30);
   return {bugun,gunler,ozet};
 }
