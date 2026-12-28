@@ -1,6 +1,6 @@
 // Arayüz testi, 18. grup: denetim verisi inmeyince yanlış güvence verilmez (denetim ONYUZ-01, ONYUZ-07; 22.12.2026). Kabul testi
 // test/kabul/veri_eksik.js'in görmediği köşeler: geçmiş kaydı, tek "Yeniden dene", ikinci kez düşen deneme, kendiliğinden yeniden
-// isteme, kozmetik ve temizlik türleri, alerjen sözlüğü, marka listesinin gereksiz yeniden çizmemesi.
+// isteme, kozmetik ve temizlik türleri, alerjen sözlüğü.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const {newPage,watch,yerlesince}=require('./ortak.js');
 const K=require('./koken_ortak.js');
@@ -86,22 +86,6 @@ module.exports=async({br,B,opt,ok})=>{
     await ctx.close();
   }
 
-  // 6) Marka listesi: eşleşme yoksa geç gelişi sonucu yeniden çizmez; hiç gelmezse tanınmayan metinde de satır var
-  {const ctx=await br.newContext(opt),p=await newPage(ctx);let birak;const bekle=new Promise(r=>birak=r);
-    await p.addInitScript(()=>{localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR')});
-    await p.route('**/data/tagsis.json',async r=>{await bekle;await r.continue()});
-    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);
-    await p.evaluate(m=>{document.getElementById('metin').value=m;run();document.querySelector('#sonuc .resbar').dataset.iz='1'},GIDA);
-    ok(!/marka denetimi yapılamadı/.test(await p.textContent('#sonuc')),'liste yalnız yavaşsa "yapılamadı" yazmaz');
-    birak();await p.waitForFunction(()=>!!BRANDS);
-    ok(await p.locator('#sonuc .resbar[data-iz="1"]').count()===1,'eşleşme yoksa geç gelen liste sonucu yeniden çizmez');await ctx.close()}
-  {const bozuk={tagsis:true},{ctx,p,yaz}=await ac(bozuk);
-    await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);await yaz('zzqx wwkk');
-    ok(await gor(p,'#sonuc .markayok'),'liste alınamadı: tanınmayan metinde de satır var');
-    await yaz(GIDA);ok(await p.locator('#sonuc .markayok').count()===1,'liste alınamadı: sonuçta tek satır');
-    bozuk.tagsis=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
-    ok(await p.waitForSelector('#sonuc .markayok',{state:'detached',timeout:8000}).then(()=>true,()=>false),'bağlantı geri gelince satır kalkar');await ctx.close()}
-
   // 7) Yeniden deneme sürerken metin kutusuna geçen kullanıcının odağı alınmaz (bozma turu); başarılı denemeden sonra da
   {const bozuk={bilesenler:true,kozmetik_inci:true},{ctx,p,yaz}=await ac(bozuk);
     const kutuda=()=>p.evaluate(()=>{document.getElementById('okunan').open=true;const m=document.getElementById('metin');m.focus();return document.activeElement===m}),odak=()=>p.evaluate(()=>document.activeElement.id);
@@ -122,22 +106,6 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await gor(p,KART),m+': liste gelmeyince kart');
     }await ctx.close()}
 
-  // 9) Geç gelen marka listesi yalnız kendi yerini doldurur: açık besin formu, açılmış bölüm ve rozet kartı bozulmaz (bozma turu)
-  for(const gelir of [true,false]){const ad='geç marka listesi '+(gelir?'(marka var)':'(alınamadı)'),ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);let birak;const bekle=new Promise(r=>birak=r);
-    await p.addInitScript(()=>{localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR')});
-    await p.route('**/data/tagsis.json',async r=>{await bekle;await (gelir?r.continue():r.fulfill({status:503,body:''}))});
-    await p.goto(B+'ocr.html');await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);
-    const marka=await p.evaluate(async()=>{const d=await (await fetch('data/tagsis.json?dogrudan')).json(),b=buildBrands(d);for(const l of Object.values(d.listeler))for(const k of l){const m=String(k.Marka||'').trim();if(/^[A-Z]{7,14}$/.test(m)&&findBrands(m+' süt tozu',b).length)return m}});
-    ok(!!marka,ad+': veride tek sözcüklü marka var');
-    await yazP(p,marka+' '+GIDA);await p.waitForSelector('#sonuc .resbar');
-    await p.evaluate(()=>{document.querySelector('#sonuc .resbar').dataset.iz='1'});
-    await p.locator('#sonuc .besin button').last().click();await p.fill('.bform input[data-alan="kcal"]','250');
-    birak();await p.waitForFunction(()=>BRANDS||BRANDS_YOK,null,{timeout:12000});
-    ok(await gor(p,gelir?'#sonuc .markayer .res:not(.markayok)':'#sonuc .markayok',6000),ad+': uyarı ya da satır gelir');
-    ok(await p.locator('#sonuc .resbar[data-iz="1"]').count()===1,ad+': sonuç baştan çizilmez');
-    await p.locator('.bform .brad button').first().click();await p.locator('.bform > button').first().click();
-    ok(await p.waitForFunction(()=>/250 kcal/.test(document.querySelector('#sonuc .besin').textContent),null,{timeout:4000}).then(()=>true,()=>false),ad+': o sırada girilen besin değeri ekrana gelir');
-    ok(await gecmis(p)===1&&!errs.length,ad+': tek geçmiş kaydı, sayfa hatası yok: '+errs.join(' | '));await ctx.close()}
 
   // 10) Alerjen sözlüğü sonradan gelirse (bağlantı geri gelince) "tam denetlenemedi" kartı sayfa yenilenmeden kalkar (bozma turu)
   {const bozuk={alerjen_sozluk:true},{ctx,p,yaz}=await ac(bozuk,'gida',{alOzel:['kiwi']});

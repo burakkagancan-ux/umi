@@ -1,12 +1,11 @@
 # Umi
 
-Gıda, kozmetik ve temizlik ürünlerinin etiketindeki içerik listesini fotoğraftan okuyup analiz eden, ayrıca Tarım ve Orman Bakanlığı taklit/tağşiş listesini gösteren bir PWA.
+Gıda, kozmetik ve temizlik ürünlerinin etiketindeki içerik listesini fotoğraftan okuyup analiz eden bir PWA.
 
 Site: https://burakkagancan-ux.github.io/umi/
 
 ## Ne yapar
 
-- **Liste:** Bakanlığın taklit/tağşiş listesi (firma ve ürün arama). Veri her gün otomatik güncellenir.
 - **Etiket Oku:** Etiket fotoğrafından (ya da yazılan metinden) içerikleri okur; Gıda, Kozmetik ve Temizlik modları vardır.
   - Gıda: E kodları, bileşen grupları, birlikte dikkat edilecek eşleşmeler, günlük kabul edilebilir alım, üretim yolu.
   - Kozmetik: AB 1223/2009 ekleri, CosIng INCI listesi, tartışmalı madde notları.
@@ -28,7 +27,7 @@ Düz HTML/JS; derleme adımı yoktur.
 
 | Yol | İçerik |
 | --- | --- |
-| `index.html`, `ocr.html`, `ansiklopedi.html` | Sayfalar |
+| `ocr.html`, `ansiklopedi.html`, `yontem.html` | Sayfalar (`index.html` yalnız Etiket Oku'ya yönlendirir) |
 | `js/` | Saf mantık (`gida.js`, `kozmetik.js`, `temizlik.js`, …) ve arayüz (`arayuz*.js`) |
 | `data/` | Üretilmiş JSON verisi (uygulama bunu okur) |
 | `kaynak/` | Elle yazılan kaynak veri (JSON/TSV) |

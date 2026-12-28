@@ -1,4 +1,4 @@
-const {idx,L,tg}=require('./run.js');
+const {idx,L}=require('./run.js');
 function ids(t){return L.analyze(t,idx).map(x=>x.ids.join('+')+(x.may?'~may':'')+(x.neg?'~neg':'')+(x.aroma?'~aroma':''))}
 const cases=[
  ["Un, su, tuz, maya", ["B:un","B:n_hamur_mayasi"], []],
@@ -59,9 +59,6 @@ console.log(cases.length+' durum, '+fail+' hata');
 console.log('karamel:',ids("Renklendirici (karamel), karamel aroması").join(', '));
 console.log('peynir aromalı:',ids("Şeker, peynir aromalı çeşni").join(', '));
 // Marka
-const br=L.buildBrands(tg);console.log('marka sayısı',Object.keys(br).length);
-console.log(L.findBrands("Üretici: DOY HOREKA Gıda. İçindekiler: süt, tuz",br));
-console.log(L.findBrands("İçindekiler: doğal köy yoğurdu, petek bal, royal jelly, yıldız",br));
 
 // Faz 2 özet kontrolleri
 const life=t=>L.summarize(L.analyze(t,idx),idx).life;

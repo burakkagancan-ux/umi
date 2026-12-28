@@ -65,10 +65,6 @@ function dilCihaz(){return dilSec(null,navigator.languages||[navigator.language]
 function ulkeKayitli(){return depoMetin("ulke")}
 var DIL_SECILEN="";   // seçilen dil; sözlüğü inmediyse ekrandaki dil (DIL.kod) başka olabilir, ülke tahmini seçilene göre kalır
 function ulke(){return ulkeSec(ulkeKayitli(),DIL_SECILEN||DIL.kod)}   // ULKELER'den biri ya da "" (seçilmedi)
-/* <html data-ulke>: alt menüdeki Liste (Bakanlık listesi) yalnızca Türkiye seçiliyken görünür (tema.css). Dil dosyası inmeden önce tahminle
-   konur ki Türkiye'de menü açılışta kaymasın; dil kurulunca ve ülke değişince kesinleşir. */
-function ulkeIsaretle(u){document.documentElement.setAttribute("data-ulke",u)}
-ulkeIsaretle(ulkeSec(ulkeKayitli(),dilSec(dilKayitli(),navigator.languages||[navigator.language],["tr","en"])));
 var DIL_KURULDU=false;   // DIL_HAZIR'ın eşzamanlı hâli: false iken t() ham anahtar döndürür, ekrana yazan iş beklemeli
 var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {diller:{tr:{ad:"Türkçe",yon:"ltr"},en:{ad:"English",yon:"ltr"}}}}).then(function(b){
   var bilgi=b.diller||{},destek=Object.keys(bilgi);
@@ -84,7 +80,7 @@ var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {
     // dilde olur. Kayıtlı seçim değişmez; bağlantı gelince sonraki açılış seçilen dilde olur.
     DIL_SECILEN=kod;
     var etkin=[kod,DIL_YEDEK,DIL_KAYNAK].filter(function(k){return s[k]&&Object.keys(s[k]).length})[0]||kod;
-    dilKur(etkin,s,bilgi,vd);DIL_KURULDU=true;dilUygula(document);ulkeIsaretle(ulke());
+    dilKur(etkin,s,bilgi,vd);DIL_KURULDU=true;dilUygula(document);
     var mf=dilManifest(document);
     dilOnbellege(u.concat(v[gerek.length]?[vu]:[],DIL.yazi&&DIL.yazi.css?[DIL.yazi.css]:[],mf?[mf]:[]));
   });
@@ -97,7 +93,7 @@ function dilManifest(doc){
   var p="i18n/manifest/"+DIL.kod+".webmanifest";l.setAttribute("href",p);return p;
 }
 /* <html lang dir>, yazı tipi (dil dosyasında tanımlıysa) ve data-i18n / data-i18n-attr ("aria-label:anahtar;placeholder:anahtar").
-   lang/dir yalnızca arayüzü çevrilen sayfada değişir (<html data-cevrilen>: ocr.html, ansiklopedi.html, index.html). */
+   lang/dir yalnızca arayüzü çevrilen sayfada değişir (<html data-cevrilen>: ocr.html, ansiklopedi.html, yontem.html). */
 function dilUygula(doc){
   var h=doc.documentElement;if(!h.hasAttribute("data-cevrilen"))return;
   h.lang=DIL.kod;h.dir=DIL.yon;

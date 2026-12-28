@@ -91,15 +91,6 @@ function summaryCard(S,res){
   if(u.length)d.appendChild(el("div","how upfnote",t("gida.ozet.upf_not")));
   return d;
 }
-function brandCard(br){
-  var d=el("div","res u");d.appendChild(el("div","t",t("ulke.tr.marka.baslik")));
-  br.forEach(function(b){
-    var r=el("div","ln");r.appendChild(document.createTextNode(t("ulke.tr.marka.satir",{ad:b.label,n:b.n})));
-    var a=el("a",null,t("ulke.tr.marka.gor"));a.href="index.html?q="+encodeURIComponent(b.q);r.appendChild(a);d.appendChild(r);
-  });
-  d.appendChild(el("div","how",t("ulke.tr.marka.not")));
-  return d;
-}
 // Günlük kabul edilebilir alım (ADI) satırı; değer mg/kg vücut ağırlığı (per=hafta: haftalık)
 function sayi(x){return dilSayi(Math.round(x*100)/100)}
 function yuv(x){return x>=100?Math.round(x):x>=10?Math.round(x*10)/10:x}
@@ -217,14 +208,14 @@ function comboSection(box,list){
   box.appendChild(el("h2",null,t("eslesme.baslik")));
   list.forEach(function(c){box.appendChild(comboCard(c))});
 }
-function render(res,br){
-  var box=$("sonuc");box.textContent="";LAST=res;LASTBR=br||[];
+function render(res){
+  var box=$("sonuc");box.textContent="";LAST=res;
   var S=summarize(res,IDX);LASTSUM=S;
-  if(!res.length&&!LASTBR.length){
+  if(!res.length){
     ortakBosSonuc(box,t("gida.eslesme_yok"),"gida");
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
     var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
-    markaCiz(box);return;
+    return;
   }
   if(S.cancer.length){
     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
@@ -242,7 +233,6 @@ function render(res,br){
   profileCards(S).forEach(function(c){box.appendChild(c)});
   if(PROF.kilo==null&&E.some(function(r){return r.ids.some(function(id){var a=IDX.byId[id].adi;return a&&a.st==="set"})}))box.appendChild(kiloNotu());
   box.appendChild(besinKart($("metin").value));   // besin değeri tablosu (js/arayuz_besin.js)
-  markaCiz(box);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
   comboSection(box,findCombos(COMBO,"gida",comboItemsFood(res,IDX)));
   if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));var cip=[];gruplu(box,E,function(r){return r.rank},function(r){var k=additiveCard(r);if(r.rank>1)cip.push({kart:k,dz:LBL(r.rank),c:CLS[r.rank],bz:r.how!=="kod"&&r.how!=="isim",ib:r.may});return k});ozetCipler(box,cip)}
   box.appendChild(summaryCard(S,res));   // satır satır özet riskli maddelerin arkasında (UX-04)
@@ -275,7 +265,7 @@ function runIc(){
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
   if(!IDX&&BILESEN_YOK){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
   if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
-  try{render(analyze(tx,IDX),BRANDS?findBrands(tx,BRANDS):[]);histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
+  try{render(analyze(tx,IDX));histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
   if(looksCleaning(tx))sonucUst(suggestCardT());
   else if(looksCosmetic(tx))sonucUst(suggestCard());
 }

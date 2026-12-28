@@ -55,7 +55,7 @@ Yol haritasına giren işler: A-08, C-09, G-06, U-09; değişen satırlar: E-01,
 | Dağıtım | Play ve App Store | PWA, mağazada yok (C-01–C-03) | Lupa |
 | Dil ve ülke | Türkçe, Türkiye | TR + EN, 24 ülke seçimi, çok dilli altyapı, ülke katmanı planı (B-05) | Umi |
 | Mevzuat kaynakları | EFSA, IARC, TGK | AB, TR, ABD, Kaliforniya, ASEAN, REACH, CLP; aylık izleme (A-06) | Umi |
-| Bakanlık taklit/tağşiş listesi | Yok | Var | Umi |
+| Bakanlık taklit/tağşiş listesi | Yok | Yok (29.12.2026'da kaldırıldı) | - |
 
 ## 5. Değerlendirme
 
@@ -63,7 +63,7 @@ Yol haritasına giren işler: A-08, C-09, G-06, U-09; değişen satırlar: E-01,
 
 **Küresel ölçekte** Lupa'nın yapısı ölçeklenmiyor: güvenilirliği elle doğrulanmış kataloğundan geliyor ve bu emek her ülkede yeniden gerekiyor. Open Food Facts bağlamak eksik ve hatalı veriyi getirir; "tahmin etmeyiz" ilkesiyle çatışır. Dil eklemek mevzuatı çözmez. Küreselde aynı bileşim (OFF + Nutri-Score + katkı puanı) zaten Yuka'nın alanı.
 
-**Bizim ayrıştığımız yerler** (korunacak, öne çıkarılacak): barkodsuz etiket fotoğrafıyla her ürün (katalog beklemeden her ülkede çalışır), kozmetik ve temizlik, puansız ve kaynaklı anlatım, Bakanlık listesi, çok dilli ve çok ülkeli altyapı.
+**Bizim ayrıştığımız yerler** (korunacak, öne çıkarılacak): barkodsuz etiket fotoğrafıyla her ürün (katalog beklemeden her ülkede çalışır), kozmetik ve temizlik, puansız ve kaynaklı anlatım, çok dilli ve çok ülkeli altyapı.
 
 **Puan konusu:** Puan vermemek değişmez kararımız (CLAUDE.md). Lupa'nın bile "kendi yorumumuzdur" diye yazmak zorunda kalması bu kararın gerekçesini destekliyor. Kullanıcının "tek bakışta" ihtiyacı puansız karşılanır: sonuç üstündeki sayılar ve renkler. Bunun yetip yetmediği ölçümle izlenir (A-03: tarama sonrası geri dönüş, paylaşım).
 

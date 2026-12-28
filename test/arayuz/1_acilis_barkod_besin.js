@@ -5,7 +5,7 @@ const {R,newPage,watch,onbellekte,sample,scan,pairs,ACILIS,yerlesince}=require('
 module.exports=async({br,B,opt,ok,server})=>{
   // 1) Ana sayfa ve Etiket Oku açılışı
   let ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);
-  await p.goto(B+'index.html');await p.waitForLoadState('networkidle');
+  await p.goto(B+'index.html');await p.waitForURL('**/ocr.html');await p.waitForLoadState('networkidle');   // kök adres Etiket Oku'ya geçer
   ok(!errs.length,'index.html konsol hatası: '+errs.join(' | '));errs.length=0;
   ok(await p.evaluate(()=>localStorage.getItem('veri_surum')===String(VERI_SURUM)),'açılışta cihaz verisi sürümü yazılır (O-06)');
   // Sürümsüz eski veri: bozuk kayıt açılıştan önce temizlenir, sayfa hatasız açılır

@@ -1,34 +1,31 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-e40f1cf624a2";
+const CACHE = "tagsis-74498030ac29";
 const CORE = [
   "./",
   "index.html",
   "ocr.html",
   "ansiklopedi.html",
   "yontem.html",
+  "favicon-32.png",
   "manifest.webmanifest",
   "favicon-16.png",
-  "favicon-32.png",
   "icon-192.png",
   "apple-touch-icon.png",
   "fonts/ansiklopedi.css",
   "tema.css",
-  "css/liste.css",
+  "css/ocr.css",
   "js/depo.js",
   "js/tema.js",
   "js/veri_surum.js",
-  "js/giris_liste.js",
+  "js/giris_ocr.js",
   "js/dil.js",
   "js/yukari.js",
   "js/alt_menu.js",
   "js/hareket.js",
   "js/uygulama_olcum.js",
   "js/uygulama_acilis.js",
-  "js/arayuz_liste.js",
-  "css/ocr.css",
-  "js/giris_ocr.js",
   "js/arayuz_ortak.js",
   "js/magaza.js",
   "js/arayuz_premium.js",
@@ -90,9 +87,6 @@ const CORE = [
   "data/besin.json",
   "data/kozmetik.json",
   "data/kozmetik_inci.json",
-  "data/tagsis.json",
-  "data/arsiv.json",
-  "data/durum.json",
   "data/e_kodlari.json",
   "data/eslesmeler.json",
   "data/ulke.json",
@@ -105,43 +99,38 @@ const CORE = [
   "i18n/tr.json",
   "data/ansiklopedi_tr.json",
 ];
-// Her gün değişen Bakanlık verisi: özete girmez, her durumda önce ağdan sorulur
-const GUNLUK = ["data/arsiv.json", "data/durum.json", "data/tagsis.json"];
 // Dosya başına içerik özeti (SHA-256'nın ilk 8 basamağı): kurulumda inen dosya bu sürümün dosyası mı
 const OZET = {
-  "index.html": "ac9d5d18",
-  "ocr.html": "119ce069",
-  "ansiklopedi.html": "4cb9f32e",
-  "yontem.html": "bd13cd09",
+  "index.html": "2ba2871a",
+  "ocr.html": "232b8390",
+  "ansiklopedi.html": "efa6ee13",
+  "yontem.html": "6851a183",
+  "favicon-32.png": "b2d5d64a",
   "manifest.webmanifest": "c6f4e39f",
   "favicon-16.png": "14f57c9d",
-  "favicon-32.png": "b2d5d64a",
   "icon-192.png": "89e9788e",
   "apple-touch-icon.png": "53c910b7",
   "fonts/ansiklopedi.css": "d392e71f",
-  "tema.css": "31cb41b8",
-  "css/liste.css": "511e9c9a",
+  "tema.css": "97b6857c",
+  "css/ocr.css": "f48350e0",
   "js/depo.js": "f8fce6cf",
-  "js/tema.js": "9d92fef1",
-  "js/veri_surum.js": "aa15d3b7",
-  "js/giris_liste.js": "ee105d26",
-  "js/dil.js": "ba96c916",
-  "js/yukari.js": "d5ab2d74",
-  "js/alt_menu.js": "d0ef8d07",
-  "js/hareket.js": "026cf0f2",
-  "js/uygulama_olcum.js": "05bf62e4",
-  "js/uygulama_acilis.js": "f96245d6",
-  "js/arayuz_liste.js": "92070feb",
-  "css/ocr.css": "bdf440b1",
+  "js/tema.js": "0d9b1a97",
+  "js/veri_surum.js": "a0df7af9",
   "js/giris_ocr.js": "46f0d1da",
-  "js/arayuz_ortak.js": "60518943",
+  "js/dil.js": "e526f90a",
+  "js/yukari.js": "ba00604d",
+  "js/alt_menu.js": "ab605eb2",
+  "js/hareket.js": "5cc500bd",
+  "js/uygulama_olcum.js": "10b28113",
+  "js/uygulama_acilis.js": "f96245d6",
+  "js/arayuz_ortak.js": "04dfbebe",
   "js/magaza.js": "876c7be2",
-  "js/arayuz_premium.js": "a7c54aa4",
-  "js/arayuz_profil.js": "39d6dce3",
-  "js/arayuz_sonuc.js": "4c4afc15",
-  "js/arayuz_kozmetik.js": "e54d0cc9",
-  "js/arayuz_temizlik.js": "84e4ea5b",
-  "js/arayuz_karsilastir.js": "91ecc63d",
+  "js/arayuz_premium.js": "a5bc9bd6",
+  "js/arayuz_profil.js": "4c668070",
+  "js/arayuz_sonuc.js": "667db13e",
+  "js/arayuz_kozmetik.js": "589f84b3",
+  "js/arayuz_temizlik.js": "ec7b4334",
+  "js/arayuz_karsilastir.js": "bea53ef5",
   "js/arayuz_paylas.js": "e78cadb4",
   "js/arayuz_kayit.js": "2f510c3a",
   "js/arayuz_son.js": "3b5222b4",
@@ -152,21 +141,21 @@ const OZET = {
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
   "js/arayuz_olcum.js": "caaba11f",
-  "js/arayuz_sayfa.js": "4e48c09f",
-  "css/ansiklopedi.css": "f003a052",
+  "js/arayuz_sayfa.js": "8b3c387e",
+  "css/ansiklopedi.css": "73bca894",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
-  "js/arayuz_ansiklopedi.js": "64b3b2d4",
+  "js/arayuz_ansiklopedi.js": "9f990a4b",
   "css/yontem.css": "25347af2",
   "js/giris_yontem.js": "14de703b",
   "js/kopru.js": "9fbd7a45",
-  "js/ceviri.js": "ed608be4",
+  "js/ceviri.js": "51e4cf4a",
   "js/ortak.js": "bbf56b0a",
-  "js/gida.js": "4a8af1c6",
+  "js/gida.js": "425595da",
   "js/kozmetik.js": "5035a6e6",
   "js/eslesme.js": "40eb885e",
   "js/degerlendirme.js": "bae8c137",
-  "js/temizlik.js": "15eec8e3",
+  "js/temizlik.js": "963919d2",
   "js/karsilastir_ayar.js": "b49c4e77",
   "js/karsilastir.js": "7e4364c1",
   "js/paylas_ayar.js": "0e4dad8d",
@@ -179,14 +168,14 @@ const OZET = {
   "js/profil_kart.js": "25ed3fd1",
   "js/kacin.js": "50d6a533",
   "js/olcum.js": "1b5d950e",
-  "js/ulke.js": "973a63b9",
+  "js/ulke.js": "0d7a7013",
   "js/aylik.js": "b33f75dc",
   "js/foto.js": "5b27ee59",
   "js/yerel_oku.js": "e78506e0",
   "js/premium.js": "a20008a9",
   "js/ansiklopedi.js": "0e635051",
   "js/barkod_onek.js": "0e9295ef",
-  "js/ulke_oz.js": "9b8029ec",
+  "js/ulke_oz.js": "5baf3157",
   "fonts/manrope-latin-ext-wght-normal.woff2": "3911b66d",
   "fonts/manrope-latin-wght-normal.woff2": "a30ddcd3",
   "icon-512.png": "0589f225",
@@ -197,27 +186,27 @@ const OZET = {
   "data/kozmetik_inci.json": "493b0881",
   "data/e_kodlari.json": "484630e2",
   "data/eslesmeler.json": "b4123948",
-  "data/ulke.json": "faa46fec",
+  "data/ulke.json": "e8e1d055",
   "data/alerjen_sozluk.json": "a36e5c23",
   "data/bilesenler.json": "dca3007c",
   "data/rozetler.json": "b843b16f",
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "b7bd36ac",
+  "i18n/tr.json": "5eea53cc",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>
 // Kurulumda inmeyen, dile ve sayfaya bağlı dosyalar: i18n/<dil>.json, i18n/veri/<dil>.json, data/ansiklopedi_<dil>.json, data/ansiklopedi/…,
 // dile özel yazı tipi, i18n/manifest/<dil>.webmanifest. Kullanıcı yalnızca kendi dilini ve açtığı sayfaları indirir (YOL_HARITASI.md O-10). Boyut bütçesi: test/onbellek.js
 const DINAMIK = /^(i18n\/|data\/ansiklopedi[_/]|fonts\/)[\w./-]+\.(json|css|woff2|webmanifest)$/;
-// Kurulumda alınamazsa kurulumu düşürmeyenler: sayfa bunlarsız da çalışır (günlük veri önce ağdan okunur; görsel ve yazı tipinin yedeği var)
-const SECMELI = (u) => GUNLUK.includes(u) || /\.(png|woff2)$/.test(u);
+// Kurulumda alınamazsa kurulumu düşürmeyenler: sayfa bunlarsız da çalışır (görsel ve yazı tipinin yedeği var)
+const SECMELI = (u) => /\.(png|woff2)$/.test(u);
 // Süreler ms (seçildi, doğrulanmadı): SINIR ağın yanıtı için beklenen en uzun süre; YAVAS bundan geç gelen sayfa "yavaş ağ" sayılır;
 // INDIRME kurulumda dosya başına üst sınır (askıda kalan tek dosya güncellemeyi kilitlemesin; dosyalar birlikte indiğinden çok yavaş ağda
 // her biri uzun sürer); SABIR yeni sürümün sayfasında geciken dosya için SINIR'dan sonraki ek bekleme
-// (ikisinin toplamı sayfanın kendi süresinden, js/dil.js GETIR_SURE 8 sn, kısa olmalı); GUNLUK_INDIRME kurulumda, cihazda kopyası olan günlük veri için
-const SINIR = 2500, YAVAS = 600, INDIRME = 180000, SABIR = 5000, GUNLUK_INDIRME = 30000;
+// (ikisinin toplamı sayfanın kendi süresinden, js/dil.js GETIR_SURE 8 sn, kısa olmalı)
+const SINIR = 2500, YAVAS = 600, INDIRME = 180000, SABIR = 5000;
 const yol = (u) => new URL(u, self.registration.scope).pathname.slice(new URL(self.registration.scope).pathname.length);
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const onbellek = () => caches.open(CACHE);
@@ -229,8 +218,7 @@ const TAZELE = "__tazele";
 /* ---------- Kurulum: ya bütün sürüm ya hiçbiri (ONYUZ-05) ----------
    Zorunlu dosyalardan biri inmezse kurulum düşer; eski sürüm ve önbelleği çalışmaya devam eder, tarayıcı sonraki açılışta yeniden dener.
    İnenler kalır (önbellek adı içerik özeti): yeniden deneme yalnız eksikleri indirir. İçerik OZET ile karşılaştırılır: yayından hemen
-   sonra ara sunucu eski dosyayı verirse o dosya yeni sürüme karışmaz. Günlük veri en son, kurulum tamamlanınca iner: yarım kalan
-   kurulumda eskiyip, etkinleşirken çalışan sürümün daha yeni listesinin yerine geçmesin. */
+   sonra ara sunucu eski dosyayı verirse o dosya yeni sürüme karışmaz. */
 self.addEventListener("install", (e) => { e.waitUntil(kur().then(() => self.skipWaiting())); });
 async function kur() {
   const c = await onbellek();
@@ -239,19 +227,9 @@ async function kur() {
     if (!res) throw new Error("kurulum: " + u);
     await c.put(u, res);
   };
-  const kod = CORE.filter((u) => !GUNLUK.includes(u));
-  const s = await Promise.allSettled(kod.map(async (u) => { if (!await c.match(u)) await al(u, INDIRME); }));
-  const eksik = kod.filter((u, i) => s[i].status === "rejected" && !SECMELI(u));
+  const s = await Promise.allSettled(CORE.map(async (u) => { if (!await c.match(u)) await al(u, INDIRME); }));
+  const eksik = CORE.filter((u, i) => s[i].status === "rejected" && !SECMELI(u));
   if (eksik.length) throw new Error("kurulum yarım: " + eksik.length + " dosya");
-  // İnmezse: çalışan sürümde kopyası varsa etkinleşirken o taşınsın diye buradaki silinir; başka kopya yoksa eldeki korunur
-  await Promise.allSettled(GUNLUK.map(async (u) => {
-    const baska = await baskaKopya(u);
-    await al(u, baska || await c.match(u) ? GUNLUK_INDIRME : INDIRME).catch(() => baska && c.delete(u));
-  }));
-}
-async function baskaKopya(u) {
-  for (const k of await caches.keys()) if (k !== CACHE && await (await caches.open(k)).match(u)) return true;
-  return false;
 }
 async function indir(u) {
   const res = await fetch(new Request(u, { cache: "reload" }));
@@ -266,7 +244,7 @@ async function indir(u) {
 }
 
 /* ---------- Etkinleşme: ağa gidilmez ----------
-   Sayfanın istekleri etkinleşme bitene dek bekler; burada ağ beklenirse uygulama açılmaz. Dile ve sayfaya bağlı dosyalar ve inmemiş günlük veri olduğu gibi
+   Sayfanın istekleri etkinleşme bitene dek bekler; burada ağ beklenirse uygulama açılmaz. Dile ve sayfaya bağlı dosyalar olduğu gibi
    taşınır, tazelenecekler TAZELE kaydına yazılır ve sonraki açılışlarda arka planda yenilenir (tazele). */
 self.addEventListener("activate", (e) => { e.waitUntil(etkinles().then(() => self.clients.claim())); });
 async function etkinles() {
@@ -275,7 +253,7 @@ async function etkinles() {
     const eski = await caches.open(k);
     for (const r of await eski.keys()) {
       const y = yol(r.url);
-      if (!(GUNLUK.includes(y) || DINAMIK.test(y) && !CORE.includes(y)) || await yeni.match(r)) continue;
+      if (!DINAMIK.test(y) || CORE.includes(y) || await yeni.match(r)) continue;
       const res = await eski.match(r);
       if (res) { await yeni.put(r, res); liste.add(y); }
     }
@@ -289,7 +267,7 @@ async function tazele() {
   const kalan = [];
   await Promise.all((await not.json()).map(async (u) => {
     // Bu sürümden yenisi yayındaysa onun metni bu önbelleğe girmesin; yeni sürüm kurulunca kendi tazelemesini yapar
-    if (!GUNLUK.includes(u) && await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni") { kalan.push(u); return; }
+    if (await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni") { kalan.push(u); return; }
     const r = await Promise.race([fetch(u, { cache: "no-cache" }).catch(() => null), bekle(INDIRME)]);
     if (r && r.ok) await c.put(u, r); else if (!r || r.status !== 404) kalan.push(u);
   }));
@@ -302,7 +280,6 @@ async function tazele() {
    önbellekten gelir (KAYITLI). Sayfa ağdan geldiyse geciken dosyada yayındaki sürüme bakılır (SURUM: gelen sayfa kopyadan farklıysa ya da açılışta sorulan
    sw.js'in CACHE adı başkaysa yeni; sayfa farkı, ara sunucu sw.js'i bayat verse de yeni sürümü gösterir):
    aynı sürümse kalanlar önbellekten; yeni sürümse eski kopya son çaredir, ağ SABIR kadar daha beklenir; bilinmiyorsa yalnız o dosya kopyadan.
-   Bakanlık verisi (GUNLUK) her durumda önce ağdan sorulur.
    cache: "no-cache": tarayıcının HTTP önbelleği (GitHub Pages max-age=600) atlanır, her dosya sunucuya sorulur (değişmediyse 304, ucuz).
    Yoksa yayından sonraki 10 dakikada yeni tr.json ile eski arayuz.js karışıp ekranda çeviri anahtarı görünebiliyordu (14.10.2026). */
 const KAYITLI = new Set();   // önbellekten açılan sayfaların istemci kimlikleri
@@ -330,12 +307,12 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.mode === "navigate") { e.respondWith(gezinme(e)); e.waitUntil(tazele().catch(() => null)); return; }
-  if (KAYITLI.has(e.clientId) && !GUNLUK.includes(yol(req.url))) e.respondWith(kayitli(e));
+  if (KAYITLI.has(e.clientId)) e.respondWith(kayitli(e));
   else e.respondWith(agdan(e));
 });
 async function gezinme(e) {
   const req = e.request, bas = Date.now(), ag = fetch(req, { cache: "no-cache" });
-  const k = kopya(req, true);   // index.html?q=... gibi adresler için sorgu kısmı yok sayılır
+  const k = kopya(req, true);   // ansiklopedi.html?id=... gibi adresler için sorgu kısmı yok sayılır
   const kg = Promise.race([k.then((h) => h && h.clone().arrayBuffer()), bekle(SINIR)]).catch(() => null);
   // Sayfa bütünüyle insin: başlık gelip gövde askıda kalırsa boş ekran yerine kopya açılır
   const sayfa = Promise.race([ag.then((r) => r.clone().arrayBuffer().then((g) => ({ r, g }))).catch(() => null), bekle(SINIR)]);
@@ -370,7 +347,6 @@ async function agdan(e) {
   if (iyi(r)) return r;
   const hit = await kopya(req);
   if (!hit) return r || ag;             // kopyası yok: ağın kendi yanıtı (süreyi sayfa sınırlar, js/dil.js jsonGetir)
-  if (GUNLUK.includes(y)) return hit;
   const s = await surum(e.clientId);
   if (s === "ayni") isaretle(e.clientId);   // kalan dosyalar için yeniden beklenmesin; içerik zaten aynı
   if (s !== "yeni") return hit;
@@ -378,12 +354,12 @@ async function agdan(e) {
   r = await Promise.race([yine.catch(() => null), bekle(SABIR)]);
   return iyi(r) ? r : hit;
 }
-// Kurulumda inen dosyanın üstüne yazılmaz: önbellek tek sürüm kalır, yenisi yeni kurulumla gelir. Günlük veri her
-// zaman, dinamik dosya yalnız yayındaki sürümün hâlâ bu sürüm olduğu görülürse yenilenir (sayfa açıkken yeni sürüm yayınlanmış olabilir)
+// Kurulumda inen dosyanın üstüne yazılmaz: önbellek tek sürüm kalır, yenisi yeni kurulumla gelir. Dinamik dosya
+// yalnız yayındaki sürümün hâlâ bu sürüm olduğu görülürse yenilenir (sayfa açıkken yeni sürüm yayınlanmış olabilir)
 async function sakla(req, y, res, id) {
   if (!res) return;
   const c = await onbellek();
-  if (!GUNLUK.includes(y) && await c.match(req) && (CORE.includes(y) || await surum(id, SINIR) === "yeni" || await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni")) return;
+  if (await c.match(req) && (CORE.includes(y) || await surum(id, SINIR) === "yeni" || await Promise.race([yayin(5000), bekle(SINIR)]) !== "ayni")) return;
   await c.put(req, res);
 }
 // İnternet yok ve istenen sayfa bu cihazda yok: başka sayfa açılmaz, açıkça söylenir (dil: cihazın dili, inmemişse İngilizce,

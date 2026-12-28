@@ -1,6 +1,6 @@
 /* Alt menünün küçülmesi (16.10.2026, kullanıcı isteği: "sayfayı aşağı kaydırınca biraz küçülsün", Instagram'daki gibi): aşağı kayınca .tabbar'a
    .kucuk sınıfı eklenir (yazılar gizlenir, simgeler kalır), yukarı kayınca ya da sayfanın başına dönünce kaldırılır. Görünüm tema.css'te.
-   Üç sayfada (ocr.html, ansiklopedi.html, index.html) yukari.js'ten sonra. */
+   Üç sayfada (ocr.html, ansiklopedi.html, yontem.html) yukari.js'ten sonra. */
 (function(){
   var ESIK=8,UST=24;   // parmak titremesi küçültüp büyütmesin; sayfanın başında hep tam boy
   var son=window.scrollY,bekliyor=false;
@@ -39,7 +39,7 @@
     if(x&&a&&x!==a&&x.pathname!==location.pathname){try{sessionStorage.setItem("sekme_once",a.getAttribute("data-tab"))}catch(er){}}
   });
   new MutationObserver(function(){var a=secili();if(a!==son){son=a;koy(a,true);zipla(a)}}).observe(m,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
-  // Sekme genişliği değişince (ekran döndü, dil değişti, Liste sekmesi açıldı) işaret yeniden yerine konur
+  // Sekme genişliği değişince (ekran döndü, dil değişti) işaret yeniden yerine konur
   if(typeof ResizeObserver==="function"){var ilk=true,ro=new ResizeObserver(function(){if(ilk){ilk=false;return}koy(secili(),false)});   // ilk bildirim gözlem başlarken gelir; açılıştaki kaymayı bozmasın
   [].forEach.call(m.querySelectorAll("a[data-tab]"),function(a){ro.observe(a)})}
   else window.addEventListener("resize",function(){koy(secili(),false)});

@@ -3,7 +3,7 @@
 /* getJsonDene ayarları (ms; seçildi, doğrulanmadı). Dosya yüklenirken çağrılır, onun için en başta: sonra tanımlanırsa ilk çağrı düşer */
 var VERI_BEKLE=[300,1000,2200],VERI_SURE=[8000,10000,12000];
 var OCR_URL="https://inapp-ocr-3a8f.burakkagancan.workers.dev";   // Cloudflare Worker adresi; boşsa telefonda Tesseract kullanılır
-var DB=null,BDB=null,ABOUT={},IDX=null,FLAGS={},BRANDS=null,ST=document.getElementById("st"),LAST=[],LASTSUM=null,LASTBR=[];
+var DB=null,BDB=null,ABOUT={},IDX=null,FLAGS={},ST=document.getElementById("st"),LAST=[],LASTSUM=null;
 var CLS=["g","u","y","r"],LBL_K=["risk.yok","risk.dogrulanmadi","risk.dikkat","risk.uyari"];
 function LBL(i){return t(LBL_K[i])}
 /* Ortak değerlendirme modelinin (js/degerlendirme.js) dizinleri: yüklenmemiş olan null */
@@ -45,7 +45,7 @@ window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l}
 
 /* ---------- Veri yükleme ---------- */
 var PATHS=["data/e_kodlari.json","e_kodlari.json"];
-/* Sonuçtan sonra inen eşleşme/marka listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
+/* Sonuçtan sonra inen eşleşme listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
 function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
 // Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
 // Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
@@ -106,7 +106,6 @@ function veriEksik(mod){
   if(typeof durumEylemKaldir==="function"&&ST_EYLEM&&ST_EYLEM.k.textContent===t("ocr.tekrar"))durumEylemKaldir();
   var yeni=!box.querySelector(".verieksik");
   box.textContent="";box.appendChild(k);kisiselBulunan(box,mod);
-  if(mod==="gida")markaCiz(box);
   b.onclick=function(){VERI_ODAK=true;veriTekrar()};
   if(VERI_ODAK&&document.activeElement===document.body)b.focus();   // düğme kayboldu: odak yenisine; yazanınki alınmaz
   VERI_ODAK=false;
@@ -118,33 +117,9 @@ function veriEksik(mod){
 }
 function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister
-  if(BRANDS_YOK)markaYukle();
-}
-/* Bakanlık marka listesi (ONYUZ-07): geç gelirse yalnız .markayer dolar (açık besin formu, rozet kartı bozulmasın); gelmezse "yapılamadı" */
-var BRANDS_YOK=false,MARKA_YUK=false;
-function markaYukle(){
-  if(BRANDS||MARKA_YUK)return;
-  MARKA_YUK=true;
-  getJsonDene("data/tagsis.json").then(buildBrands).then(function(b){BRANDS=b;BRANDS_YOK=false},function(){BRANDS_YOK=true}).then(function(){
-    MARKA_YUK=false;var y=$("sonuc").querySelector(".markayer");
-    if(y&&markaDoldur(y)&&y._m===$("metin").value&&!$("sonuc").querySelector(".ozet,.verieksik"))run();   // "eşleşme yok" yazısı kalkar
-  });
-}
-function markaCiz(box){
-  if(!ulkeOz("marka_listesi"))return;
-  var y=el("div","markayer");y._m=$("metin").value;box.appendChild(y);markaDoldur(y);
-}
-/* Liste yükleniyorsa boş. y._m: sonucun metni */
-function markaDoldur(y){
-  var br=BRANDS?findBrands(y._m,BRANDS):[];y.textContent="";
-  if(y._m===$("metin").value)LASTBR=br;   // geç gelen liste: ekrandaki sonucun marka eşleşmesi de güncellenir
-  if(br.length)y.appendChild(brandCard(br));
-  else if(BRANDS_YOK)y.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
-  return br.length;
 }
 /* Bağlantı geri geldi: alınamayan listeler kendiliğinden yeniden istenir */
 window.addEventListener("online",function(){
-  if(BRANDS_YOK)markaYukle();
   if(BILESEN_YOK)loadDb();
   if(COMBO_YOK)comboYukle();
   if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();

@@ -18,7 +18,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 ## Konu dizini
 | Dosya | İçerik (ne zaman okunur) |
 |---|---|
-| [Ürün ve veri kaynakları](belgeler/mimari/urun.md) | gıda, kozmetik, temizlik verisi; K3 listeleri, ADI, üretim yolu, birlikte dikkat, ansiklopedi, görünüm, Bakanlık verisi, OCR |
+| [Ürün ve veri kaynakları](belgeler/mimari/urun.md) | gıda, kozmetik, temizlik verisi; K3 listeleri, ADI, üretim yolu, birlikte dikkat, ansiklopedi, görünüm, OCR |
 | [Veri üretimi](belgeler/mimari/veri_uretimi.md) | kaynak/ altındaki TSV/JSON, gen_*.py, uret.py, sw.js üretimi, İngilizce eş anlamlılar |
 | [Etiket Oku (ocr.html) ve sonuç ekranı](belgeler/mimari/etiket_oku.md) | arayüz dosyaları, modül yapısı, cihaz deposu, profil kartları, analiz kuralları (olumsuzluk, benzer yazım, İngilizce metin), değerlendirme modeli, karşılaştırma, kayıtlı ürünler, paylaşım kartı |
 | [Çok dil](belgeler/mimari/cok_dil.md) | çeviri anahtarları, veri çevirisi, bayat çeviri, yeni dil ekleme, manifest, sağdan sola |
@@ -37,7 +37,7 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 | i18n/sozluk.md | terim sözlüğü ve başlık yazımı (arayüz metni yazarken) |
 
 ## Dosya haritası
-- Sayfalar: ocr.html (Etiket Oku), ansiklopedi.html, index.html (Liste), yontem.html (Yöntem, E-01; durağan metin, data-i18n `yontem.*`). Stil: fonts/ansiklopedi.css → tema.css → css/<sayfa>.css.
+- Sayfalar: ocr.html (Etiket Oku), ansiklopedi.html, yontem.html (Yöntem, E-01; durağan metin, data-i18n `yontem.*`); index.html yalnız ocr.html'e yönlendirir. Stil: fonts/ansiklopedi.css → tema.css → css/<sayfa>.css.
 - js/ saf mantık (ES modülü, testli): ceviri, ortak, gida, kozmetik, temizlik, eslesme, degerlendirme (ortak ürün modeli), profil_kart, karsilastir(_ayar), paylas(_ayar), kayit, besin, barkod, rozet, topluluk, ansiklopedi, olcum. Sayfa girişleri giris_*.js + kopru.js.
 - js/ arayüz (klasik betik, `defer`, sayfadaki sırayla; yalnızca depo.js ve tema.js <head>'de defer'siz): depo.js (cihaz deposu, ilk), tema.js (açık/koyu), veri_surum.js, dil.js, yukari.js, alt_menu.js, sonuca_don.js ("Sonuca dön" bağlantısı; Ansiklopedi ve Yöntem), hareket.js (küçük hareket detayları), arayuz_ortak/profil/sonuc.js, arayuz_<alan>.js.
 - worker/: Cloudflare Worker (OCR, barkod, D1, yönetim); ortak hesapları js/'ten içe aktarır.
@@ -73,7 +73,6 @@ Bu dosya her oturumda kendiliğinden okunur; kısa tutulur (15.10.2026'dan beri 
 
 ## Değişmez kararlar (tam metin ve diğer kararlar: belgeler/mimari/kararlar.md)
 - Uygulama asla "güvenli/uygun" demez; "bulunamadı, bu bir onay değildir" der. "Zararlı" ifadesi her zaman kaynağa (yönetmelik, tarih) bağlanır.
-- Bakanlık verisi değiştirilmez. Marka eşleşmesi suçlama değil, nötr bağlantı.
 - Skor yok (bizim puanımız yok; başka kurumun resmi yöntemiyle hesaplanan derece, ör. Nutri-Score, kaynağı ve yöntemiyle bilgi olarak gösterilebilir: 22.10.2026, kullanıcı kararı, YOL_HARITASI.md U-10); dil olasılık bildirir ("yol açabilir / bildirilmiştir"); renk hiçbir zaman tek başına değil.
 - Lisans: depo "tüm hakları saklıdır"; üçüncü taraf verisinin kaynağı ve lisansı dosya başına ve LICENSE'a yazılır.
 

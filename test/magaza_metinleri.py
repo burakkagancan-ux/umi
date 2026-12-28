@@ -88,7 +88,7 @@ GENEL = ["app", "apps", "application", "umi", "uygulama", "anwendung", "aplicaci
 # Açıklamada aynen bulunması gereken uygulama adları ve cümleleri (i18n/<dil>.json; uygulamanın dillerinde aranır).
 UYGULAMA_ADLARI = [
     "sayfa.baslik", "foto.cek", "barkod.dugme", "kayit.tur.gida", "kayit.tur.koz", "kayit.tur.tem",
-    "gida.adi.gunluk", "eslesme.baslik", "besin.baslik", "nav.ansiklopedi", "ulke.tr.liste.baslik", "profil.baslik",
+    "gida.adi.gunluk", "eslesme.baslik", "besin.baslik", "nav.ansiklopedi", "profil.baslik",
     "kars.dugme", "kayit.baslik", "pay.dugme", "fa.ayar_baslik",
     "sayfa.aciklama",            # "… resmi kaynaklarla karşılaştırır; onay vermez."
     "ortak.onay_degil_etiket",   # "Bu bir onay değildir; etiketi kendiniz kontrol edin."

@@ -1,4 +1,4 @@
-/* Gıda: E kodu ve bileşen dizini, içerik listesi analizi, özet, marka eşleşmesi. Saf mantık; testler de yükler. */
+/* Gıda: E kodu ve bileşen dizini, içerik listesi analizi, özet. Saf mantık; testler de yükler. */
 import {t, veriS} from "./ceviri.js";
 import {RANK, ROMAN, SENT, SEP, UNITS, hasSep, lev, norm, normText} from "./ortak.js";
 /* db: e_kodlari.json; bdb: bilesenler.json (isteğe bağlı). Bileşen kimlikleri "B:" ile başlar. */
@@ -356,30 +356,6 @@ export function summarize(res,idx){
   if(LF.sweet.length>1)LF.sweet=LF.sweet.filter(function(x){return x!==ga});   // genel "tatlandırıcı" sözcüğü, adı geçen tatlandırıcı varken tekrar edilmez
   return o;
 }
-/* Bakanlık listesindeki marka adlarını metinde arar (yalnızca bilgi amaçlı bağlantı) */
-export var GENERIC=("sut urunleri urun gida ciftlik ciftligi mandira mandirasi koy koyu koop doga dogal yore yoresel kasap kasabi lokma petek royal elmas zirve sirin damar fidan sacak pelit yildiz makbul gurme baharat baharatlari peynir peyniri sucuk sucugu et eti bal bali zeytinyagi sizma naturel taze tam yagli kasar isil islem gormus ve ltd sti san tic sanayi ticaret limited sirketi organik ev evi evim lezzet lezzeti anadolu ege karadeniz akdeniz altin ozel premium gold super hakiki asil nefis kral sultan saray tatli aile usta has saf tabii kuzu kinali yaylasi yayla yag yagi tereyagi kaymak yogurt ayran helva lokum pekmez tahin firin firini unlu mamulleri kahve cay bitki market gurme lezzetleri kofte doner tavuk dana sigir tadinda tadi kekik oregano zeytin bahcesi keyif zamani dunyasi natural siyah mevsimsel park gross pek ala al guven sera lop i ehl urla binbir since life balance kids hayat ornek harika mutlu cenneti piknik").split(" ");
-export function buildBrands(tg){
-  var stop={},map={};GENERIC.forEach(function(w){stop[w]=1});
-  var recs=[];Object.keys(tg.listeler||{}).forEach(function(k){recs=recs.concat(tg.listeler[k]||[])});
-  recs.forEach(function(r){[r.FirmaIl,r.FirmaIlce].forEach(function(x){if(x)norm(x).split(" ").forEach(function(w){stop[w]=1})})});
-  recs.forEach(function(r){
-    var raw=(r.Marka||"").trim();if(!raw||raw==="-")return;
-    var w=norm(raw).split(" ").filter(Boolean);if(!w.length)return;
-    if(w.length>4)w=w.slice(0,2);
-    if(w.every(function(x){return stop[x]||/^\d+$/.test(x)}))return;
-    var p=w.join(" ");
-    if(w.length===1&&p.length<5)return;
-    if(p.length<6&&w.length>1)return;
-    var e=map[p]=map[p]||{label:raw,q:w.length>2||raw.length<=40?raw:w.join(" "),n:0};e.n++;
-  });
-  return map;
-}
-export function findBrands(text,brands){
-  var tok=normText(text).split(" ").filter(Boolean).map(function(tk){return SEP[tk]?"|":tk}),s=" "+tok.join(" ")+" ",out=[];
-  Object.keys(brands).forEach(function(p){if(s.indexOf(" "+p+" ")>-1)out.push(brands[p])});
-  return out;
-}
-
 /* Üretim yolu (05.10.2026): risk rengini değiştirmez, gri bilgi etiketi. dogal ve belirsiz için etiket yok. */
 export var URETIM_AD={sentetik:"gida.uretim.sentetik",islenmis:"gida.uretim.islenmis",fermente:"gida.uretim.fermente"};   // çeviri anahtarları
 export function uretimSinif(ids,idx){   // birden çok olası kod varsa hepsi aynı sınıftaysa

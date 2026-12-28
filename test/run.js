@@ -1,10 +1,9 @@
 const fs=require('fs');
-Object.assign(globalThis,require('./yukle.js'));global.L={buildIndex,analyze,summarize,buildBrands,findBrands,normText};
+Object.assign(globalThis,require('./yukle.js'));global.L={buildIndex,analyze,summarize,normText};
 const db=JSON.parse(fs.readFileSync(__dirname+'/../data/e_kodlari.json'));
 const bdb=JSON.parse(fs.readFileSync(__dirname+'/../data/bilesenler.json'));
-const tg=JSON.parse(fs.readFileSync(__dirname+'/../data/tagsis.json'));
 const idx=L.buildIndex(db,bdb);
-module.exports={idx,L,tg};
+module.exports={idx,L};
 if(require.main===module){
   const t=process.argv[2];
   const r=L.analyze(t,idx);

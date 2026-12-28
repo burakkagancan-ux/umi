@@ -59,7 +59,7 @@ export function veriMetin(tr,anahtar,resmi){
 }
 /* Yalnızca metin (işaret konamayan yerler: listeler, birleşik cümleler) */
 export function veriS(tr,anahtar,resmi){return veriMetin(tr,anahtar,resmi).s}
-/* Ülke katmanı (B-05 ilk adımı, 09.10.2026): ülkeye özgü bilgiler (yerel mevzuat adı, zehir danışma hattı, Bakanlık listesi)
+/* Ülke katmanı (B-05 ilk adımı, 09.10.2026): ülkeye özgü bilgiler (yerel mevzuat adı, zehir danışma hattı)
 yalnızca seçilen ülkede gösterilir. Kayıtlı seçim ("" = seçilmedi) > dil Türkçeyse Türkiye > seçilmedi. Yeni ülke ULKELER'e eklenir
 (ad: ulke.ad.<kod>). Türkiye dışındakiler (12.10.2026): ana dili İngilizce ya da İngilizcenin çok yaygın konuşulduğu ülkeler; henüz ülkeye özgü bilgileri yok. */
 export var ULKELER=["TR","US","GB","IE","CA","AU","NZ","ZA","IN","PK","SG","PH","MY","NG","KE","GH","UG","JM","MT","NL","SE","DK","NO","FI"];

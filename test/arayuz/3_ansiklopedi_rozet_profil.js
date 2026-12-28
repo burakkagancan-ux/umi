@@ -264,9 +264,6 @@ module.exports=async({br,B,opt,ok,server})=>{
    await p.click('#ana .rfil.red');const r=await p.evaluate(()=>{document.querySelectorAll('#ana details.gdrop').forEach(d=>d.open=true);return [...document.querySelectorAll('#ana a.row .rk')].map(x=>x.textContent)});
    ok(r.length===36&&r.every(x=>/Uyarı$/.test(x)),'renk süzgeci: yalnızca uyarılı 36 madde');
    {const s1=await sag();ok(s1.length===1&&s1[0]===s0[0],'renk süzgecinde de sayılar aynı sütunda: '+s1.join()+' / '+s0.join())}await p.click('#ana .rfil.tum')}
-  // Liste (Türkiye): Türkçe açılış, sayaç ve süzgeç metinleri
-  await p.goto(B+'index.html');await p.waitForFunction(()=>/Listelendi/.test((document.getElementById('count')||{}).textContent||''),null,{timeout:10000});
-  ok((await p.textContent('h1'))==='Taklit/Tağşiş Listesi'&&(await p.textContent('#il option'))==='Tüm iller','Liste Türkçe açılış');
   ok(!errs.length,'ansiklopedi konsol hatası: '+errs.join(' | '));errs.length=0;
   await ctx.close();
   // 4c) Ölçüm (A-03): gönderilen yalnızca olay adı; eski cihaz yeni sayılmaz; Ayarlar'dan ve tarayıcının izlenme karşıtı ayarıyla kapanır

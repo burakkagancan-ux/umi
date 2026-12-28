@@ -3,7 +3,7 @@
 // 1b) İngilizcede {n} içeren metin tekilde de doğru (çoğul nesnesi); 1c) sayfa.vaat yayın kapısındaki reklam/hesap alanlarıyla çelişmiyor.
 // 2) Kodda (js/*.js, sayfalar) kullanılan her anahtar tanımlı; tr.json'da kullanılmayan anahtar yok.
 // 3) Arayüz dosyalarında anahtara taşınmamış Türkçe metin kalmadı (ğüşıöç taraması; bilinçli istisnalar aşağıda, gerekçesiyle).
-// 4) Sayfalardaki (ocr.html, ansiklopedi.html, index.html, yontem.html) data-i18n metinleri tr.json ile aynı (sayfa ilk açılışta Türkçe görünür, dil dosyası gelince aynı metin yazılır).
+// 4) Sayfalardaki (ocr.html, ansiklopedi.html, yontem.html) data-i18n metinleri tr.json ile aynı (sayfa ilk açılışta Türkçe görünür, dil dosyası gelince aynı metin yazılır).
 // 5) Hiçbir js dosyası t() işlevini yerel bir "t" değişkeniyle gölgelemiyor.
 // 6) t(), çoğul, sayı ve tarih biçimi (Türkçe çıktı eski görünümle aynı).
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),I=path.join(R,'i18n');
@@ -42,17 +42,10 @@ const VD=path.join(I,'veri');if(fs.existsSync(VD))for(const f of fs.readdirSync(
   const varMi={alerjen:new Set(B.meta.allergens.map(a=>a[0])),'e.bayrak':new Set(Object.keys(E.meta.flags)),'k.bayrak':new Set(Object.keys(K.meta.flags)),'k.bayrak_neden':new Set(Object.keys(K.meta.inci_flag_reasons)),
     'k.liste':new Set(Object.keys(K.meta.watch_lists)),'t.grup':new Set(T.groups.map(g=>g.id)),'t.bant':new Set(Object.keys(T.meta.bands)),'t.grup_etiket':new Set(Object.keys(T.meta.group_labels)),b:new Set(B.items.map(x=>x.id)),e:new Set(E.ingredients.map(x=>x.id))};
   const islev=new Set(KI.functions);
-  // Bakanlık listesindeki ürün grubu ve uygunsuzluk türü adları (js/arayuz_liste.js build ile aynı ayıklama; arşivdekiler dahil)
-  var LADLAR=new Set();{const cl=s=>String(s||'').replace(/\s+/g,' ').trim(),L=D('tagsis.json').listeler,A=D('arsiv.json').kayitlar;
-    [].concat(...Object.values(L),A.map(a=>a.kayit)).forEach(r=>{LADLAR.add(cl(r.UrunGrupAdi));String(r.Uygunsuzluk||'').split(/<\/br>/i).forEach(x=>LADLAR.add(cl(x).replace(/[,\s]+$/,'')))});
-    LADLAR.forEach(x=>{if(/^[-–—\s]*$/.test(x))LADLAR.delete(x)})}
-  // Bakanlık yeni ad eklerse günlük güncelleme testi kırmasın: çevirisi olmayan ad yalnızca bildirilir (ekranda Türkçe görünür)
-  if(fs.existsSync(VD))for(const f of fs.readdirSync(VD)){const d=oku(path.join(VD,f)),yok=[...LADLAR].filter(x=>!('liste:'+x in d));if(yok.length)console.log('BİLGİ i18n/veri/'+f+': çevirisi olmayan Liste adı ('+yok.length+'): '+yok.join(' | '))}
   if(fs.existsSync(VD))for(const f of fs.readdirSync(VD))for(const k of Object.keys(oku(path.join(VD,f)))){
     if(k.startsWith('_'))continue;
     if(k.startsWith('metin:')){const m=k.slice(6),js=JSON.stringify(m).slice(1,-1);ok(tum.indexOf('"'+js+'"')>-1||tum.indexOf(js)>-1&&/^[a-zçğıöşü]/.test(m)||Object.keys(E.ingredients.reduce((o,x)=>(x.category&&(o[x.category]=1),o),{})).includes(m)||B.items.some(x=>x.upf_class&&x.upf_class[0].toLocaleUpperCase('tr')+x.upf_class.slice(1)===m),'i18n/veri/'+f+': veride olmayan metin: '+k);continue}
     if(k.startsWith('k.islev:')){ok(islev.has(k.slice(8)),'i18n/veri/'+f+': CosIng işlevi yok: '+k);continue}
-    if(k.startsWith('liste:')){ok(LADLAR.has(k.slice(6)),'i18n/veri/'+f+': Bakanlık listesinde böyle bir ürün grubu/uygunsuzluk yok: '+k);continue}
     if(k==='t.uzem'||k.startsWith('t.karistirma.')||k.startsWith('t.kapsul.'))continue;
     // Kimliği nokta içerebilen anahtarlar: kozmetik kayıt (II/12), K3 notu (liste.INCI), temizlik madde/ifade notu, eşleşme kuralı, Türkiye durumu
     if(k.startsWith('k.izle.')){const r=k.slice(7),i=r.indexOf('.');ok(K.watch.some(w=>w.list===r.slice(0,i)&&(w.inci||[])[0]===r.slice(i+1)),'i18n/veri/'+f+': K3 kaydı yok: '+k);continue}
@@ -107,8 +100,8 @@ function parcala(src){
 }
 const JS=fs.readdirSync(path.join(R,'js')).filter(f=>f.endsWith('.js'));
 const kaynak={};JS.forEach(f=>kaynak['js/'+f]=fs.readFileSync(path.join(R,'js',f),'utf8'));
-// Arayüzü çevrilen sayfalar (data-i18n). index.html'in satır içi betiği yalnızca Bakanlık önizleme verisini (RAW) taşır.
-const SAYFALAR=['ocr.html','ansiklopedi.html','index.html','yontem.html'];
+// Arayüzü çevrilen sayfalar (data-i18n); index.html yalnız ocr.html'e yönlendirir
+const SAYFALAR=['ocr.html','ansiklopedi.html','yontem.html'];
 const sayfaHtml={};SAYFALAR.forEach(f=>sayfaHtml[f]=fs.readFileSync(path.join(R,f),'utf8'));
 
 // 2) Kullanılan anahtarlar: koddaki anahtar biçimli dizgeler + sayfalardaki data-i18n. Birleştirilerek kurulan anahtarlar ("kars.az_"+tür) DINAMIK listesinde.
@@ -152,7 +145,7 @@ for(const [f,src] of Object.entries(kaynak)){
   for(const {s} of parcala(src).str){
     if(!TR.test(s)||s.length<=2)continue;   // tek harf eşlemeleri (ç->c) metin değil
     if(ist.some(x=>s===x||s.indexOf(x)===0&&x.length>12))continue;
-    if(/^[a-zçğıöşü ]+$/.test(s)&&s.split(' ').length>8)continue;   // uzun sözcük listeleri (GENERIC, CMP_SADE): tanıma sözlüğü
+    if(/^[a-zçğıöşü ]+$/.test(s)&&s.split(' ').length>8)continue;   // uzun sözcük listeleri (CMP_SADE): tanıma sözlüğü
     ok(false,f+': anahtara taşınmamış Türkçe metin: "'+s.slice(0,80)+'"');
   }
 }

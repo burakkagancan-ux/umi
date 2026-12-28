@@ -133,7 +133,7 @@ Kaynak denetimi general-purpose ajanla yapıldı. "Kısmen" yazan maddelerde sa�
 
 ### 5.4 Türkiye resmi kaynakları
 - **TİTCK ÜTS (kozmetik):** Vatandaş sorgusunda barkodla arama var. Kamuya açık API ya da toplu veri bulunamadı, makine erişimi yalnızca kayıtlı firmaya. Kazınmaz.
-- **Tarım ve Orman Bakanlığı:** Barkodla ürün sorgusu bulunamadı. Taklit/tağşiş listesi zaten kullanılıyor (data/tagsis.json).
+- **Tarım ve Orman Bakanlığı:** Barkodla ürün sorgusu bulunamadı. Taklit/tağşiş listesi 29.12.2026'da uygulamadan kaldırıldı (kararlar.md).
 - **Gelecek fırsatı:** ÜTS için resmi veri paylaşımı başvurusu, kozmetikte barkod → kayıtlı ürün eşleşmesi demek. Tarafsızlık ilkesine uygun ve rakiplerde yok. E-05 hukuki görüşünden sonra, F-01 öncesi değerlendirilir; şimdilik iş açılmadı, §9 kararlar'a not.
 
 ### 5.5 KVKK / GDPR

@@ -25,12 +25,12 @@ ok(/Kuzey İrlanda/.test(U.ulkeNot(U.ulkeKatman(V,'GB').katki('E171').not,'tr'))
 ok(d('US','E170')==='kisitli'&&d('US','E180')==='izinli_degil','US: E170 yalnızca belirli gıdalarda (73.70), E180 listede yok');
 // AB'de katkı sayılmayan madde (jelatin) hiçbir ülkede 'izinli değil' görünmez (bozma turu: "jelatin İngiltere'de yasak" okunuyordu)
 for(const k of Object.keys(V.u))E.filter(x=>x.eu_status==='not_an_additive_in_eu').forEach(x=>ok(d(k,x.id)!=='izinli_degil',k+' '+x.id+': AB\'de katkı değil, izinli değil denmez'));
-// data/ulke.json gelmese de özellikler kodla gelir (zehir hattı, marka listesi kaybolmaz)
+// data/ulke.json gelmese de özellikler kodla gelir (zehir hattı kaybolmaz)
 ok(U.ulkeOzellik(U.ulkeKatman(null,'TR'),'zehir_hatti')===true&&U.ulkeKatman(null,'TR').katki('E171')===null,'veri yokken TR özellikleri ULKE_OZ\'den');
 ok(U.ulkeKatman(V,'TR').katki('E150a').d==='izinli','alt türlü kod (E150a) listede sayılır');
 // Model: seçilmemiş ya da katmanı olmayan ülke → null (bugünkü davranış)
 ok(U.ulkeKatman(V,'')===null&&U.ulkeKatman(V,'IE')===null&&U.ulkeKatman(null,'IE')===null,'katmanı olmayan ülke: null');
-ok(U.ulkeOzellik(U.ulkeKatman(V,'TR'),'marka_listesi')===true&&U.ulkeOzellik(U.ulkeKatman(V,'GB'),'marka_listesi')===null,'ülkeye özgü kart özellikle');
+ok(U.ulkeOzellik(U.ulkeKatman(V,'TR'),'zehir_hatti')===true&&U.ulkeOzellik(U.ulkeKatman(V,'GB'),'zehir_hatti')===null,'ülkeye özgü kart özellikle');
 ok(U.ulkeNot({tr:'a',en:'b'},'tr')==='a'&&U.ulkeNot({tr:'',en:'b'},'de')==='b'&&U.ulkeNot('x','en')==='x'&&U.ulkeNot('', 'tr')==='','not dili: seçili → İngilizce');
 // Kodda ülke adı/kodu koşulu yok (B-05 kabul ölçütü)
 const js=fs.readdirSync(path.join(R,'js')).filter(f=>/\.js$/.test(f));

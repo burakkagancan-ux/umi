@@ -140,7 +140,7 @@ function ulkeSor(){
   l.appendChild(el("span",null,t("profil.ulke")));l.appendChild(k);g.appendChild(l);g.appendChild(u);g.appendChild(b);
   b.onclick=function(){
     if(!depoYazMetin("ulke",k.value)){u.textContent=t("profil.ayar_kaydedilemedi");return}
-    ulkeIsaretle(ulke());var a=$("ulkesec");if(a)a.value=ulke();
+    var a=$("ulkesec");if(a)a.value=ulke();
     closeSheet();if(LAST.length||$("metin").value.trim())run();
   };
   openSheet(t("ulke.soru"),t("ulke.soru_not"),g,null);
@@ -226,7 +226,7 @@ function buildProfile(){
   // Ülke: seçim localStorage "ulke"de ("" = seçilmedi); ülkeye özgü kartlar ve notlar buna göre gösterilir
   var ul=el("label","pn"),us=document.createElement("select");us.id="ulkesec";us.setAttribute("aria-label",t("profil.ulke"));
   ulkeSecenek(us,ulke());
-  us.onchange=function(){if(!yazildi(us,ulke(),depoYazMetin("ulke",us.value)))return;ulkeIsaretle(ulke());if(LAST.length||$("metin").value.trim())run()};
+  us.onchange=function(){if(!yazildi(us,ulke(),depoYazMetin("ulke",us.value)))return;if(LAST.length||$("metin").value.trim())run()};
   ul.appendChild(el("span",null,t("profil.ulke")));ul.appendChild(us);ay.appendChild(ul);
   // Görünüm: telefona göre, açık ya da koyu (js/tema.js; seçim cihaz deposunda "tema", hemen uygulanır)
   var tl=el("label","pn"),ts=document.createElement("select");ts.id="temasec";ts.setAttribute("aria-label",t("profil.tema"));
