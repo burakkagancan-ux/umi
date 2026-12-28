@@ -31,7 +31,7 @@ const DIL={
     tur:{gida:'Food',koz:'Cosmetics',tem:'Cleaning'}},
 };
 const OLAYLAR=['tarama','okuma_suresi','barkod_sonuc','screen_view'];
-const SAYFA={'ocr.html':'etiket_oku','index.html':'liste','ansiklopedi.html':'ansiklopedi','yontem.html':'yontem'};
+const SAYFA={'ocr.html':'etiket_oku','ansiklopedi.html':'ansiklopedi','yontem.html':'yontem'};
 const YASAK_DEGER=/DMDM|HYDANTOIN|şeker|buğday|wheat|sugar|tartrazin|\d{8,}/i;
 // Fotoğraf taramasının Worker'dan dönen metni (tür başına); YASAK_DEGER'deki parçaları taşır ki olaya sızma görülsün
 const METIN={gida:'İçindekiler: Buğday unu, şeker, E102 (tartrazin), tuz.',koz:'Ingredients: Aqua, Glycerin, DMDM Hydantoin, Parfum.',

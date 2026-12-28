@@ -1,13 +1,13 @@
 // Kabul testi: iOS uygulamasında tek açılış ekranı (kullanıcıya görünen sözleşme; istenen davranıştan, koddan önce yazıldı).
 // Sahte Capacitor kabuğu context.addInitScript ile kurulur; SplashScreen.hide çağrısı, çağrıldığı andaki sayfa saatiyle
 // (performance.now(); sayfa gezinmesinin başlangıcından beri ms) context.exposeBinding ile Node tarafına yazılır.
-//  1. Kabukta (isNativePlatform() true + Plugins.SplashScreen var) her sayfa açılışında (ocr, index, ansiklopedi, yontem)
+//  1. Kabukta (isNativePlatform() true + Plugins.SplashScreen var) her sayfa açılışında (ocr, ansiklopedi, yontem)
 //     SplashScreen.hide tam bir kez çağrılır.
 //  2. hide en erken 1500 ms (açılış ekranı en az 1,5 sn görünür), en geç 6000 ms içinde çağrılır (takılı kalmaz).
 //  3. Eklenti hide sözünü reddetse de ya da SplashScreen eklentisi hiç yoksa sayfada yakalanmamış hata (pageerror) olmaz.
 //  4. Tarayıcıda (Capacitor yok) hata yok, sayfa eskisi gibi açılır.
 const {ac,gorunur,yerlesince}=require('./_ortak.js');
-const SAYFALAR=['ocr.html','index.html','ansiklopedi.html','yontem.html'];
+const SAYFALAR=['ocr.html','ansiklopedi.html','yontem.html'];
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 async function bekleKosul(f,ms){const son=Date.now()+(ms||8000);while(Date.now()<son){if(await f())return true;await bekle(100)}return false}
 
@@ -55,7 +55,7 @@ module.exports=async({br,B,opt,ok})=>{
   }
   // K3: hide reddedilse de hata yok; eklenti hiç yoksa da hata yok
   for(const mod of ['reddet','eklentisiz']){
-    for(const s of ['ocr.html','index.html']){
+    for(const s of ['ocr.html','ansiklopedi.html']){
       const ad='K3 '+mod+' '+s,r=await kur(br,B,opt,mod,s);
       try{
         ok(await gorunur(r.p.getByRole('navigation').first(),8000),ad+': sayfa açılmadı');

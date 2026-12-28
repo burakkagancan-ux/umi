@@ -9,7 +9,7 @@
 //  YASAK (onay): "güvenli", "güvenlidir", "güvenle", "zararsız", "uygun", "uygundur" sözcükleri tek başına.
 //  SERBEST (onay değil, tr.json'da olumsuz ya da başka anlamda geçenler):
 //   - "uygun değil/değildir", "uygun olduğu anlamına gelmez" (profil.sorumluluk.3), "uygunluğu belirsiz"
-//     (gida.prof.vegan_belirsiz), "Uygunsuzluk" (ulke.tr.liste.*), "uygun_degil" gibi olumsuz kullanımlar;
+//     (gida.prof.vegan_belirsiz), "uygun_degil" gibi olumsuz kullanımlar;
 //   - "güvenliği" (tem.cocuk_guvenligi "Çocuk güvenliği" başlığı), "güvenilir" (ortak.onay_degil_vegan) başka sözcüklerdir.
 //  Sözcük sınırı Unicode harfe göre konur (JS \b Türkçe harfleri tanımaz; "güvenliği" yanlışlıkla yakalanmasın).
 // "Bulunamadı" anlamı: "bulunamadı" / "bulunamaması" / "onay değildir" ifadelerinden biri sonuçta görünür olmalı.
