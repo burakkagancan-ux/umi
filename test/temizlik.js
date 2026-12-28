@@ -427,6 +427,29 @@ ASIT_BOZMA.forEach(([b,v,m])=>ok(TL.analyzeT(m,T,K).subs.some(x=>x.s.kosul)===!!
 // Aynı kural asit adı çok tekrarlanınca da kilitlenmesin (30.000 karakter 7,6 sn sürüyordu; şimdi 0,2 sn'nin altında)
 {let s='';try{require('vm').runInNewContext('f()',{f:()=>L_ASIT.tAsitEtkin('sitrik asit ve '.repeat(2000),T)},{timeout:5000})}catch(e){s=e.code||e.message}
  ok(!s,'asit adı tekrarı kilitliyor: '+s);}
+// "Karıştırmayın" cümlesinde anılan madde ürünün içeriği sayılmaz (tYalnizUyari): tuz ruhu, hipoklorit, amonyak, klor grubu. Sınıf ürünün kendi maddesinden gelir; kuşkuda sayılır.
+const UYARIDA=[
+['klor',"Bleach. Contains sodium hypochlorite. Do not mix with acids or ammonia."],
+['klor',"Bleach. Sodium hypochlorite <5%. Never mix with ammonia, hydrochloric acid or toilet cleaners."],
+['klor',"Çamaşır suyu. İçindekiler: su, sodyum hipoklorit. Tuz ruhu ile karıştırmayınız."],
+['klor',"Çamaşır suyu. Sodyum hipoklorit (%5'ten az). Tuz ruhu, amonyak ve asitlerle karıştırmayınız."],
+['klor',"Çamaşır suyu\nİçindekiler: su, sodyum hipoklorit asitli ürünlerle karıştırmayınız"],
+['klor',"Çamaşır suyu\nSodyum hipoklorit\nAsitlerle karıştırmayınız"],
+['klor',"Sodyum hipoklorit, sitrik asit ile karıştırmayın"],
+['asit',"Tuz ruhu. Hidroklorik asit %18. Çamaşır suyu ile karıştırmayınız."],
+['asit',"Hidroklorik asit içerir. Çamaşır suyu ile karıştırmayın. H314"],
+['asit',"Tuz ruhu çamaşır suyu ile karıştırmayınız"],
+['',"Sıvı deterjan. Su, tensit. Sodyum hipoklorit veya amonyak içeren ürünlerle karıştırmayın."],
+['',"Detergent. Water, surfactant. Do not mix with chlorine-based bleaching agents."],
+['klor',"%5'ten az klor bazlı ağartıcı, parfüm. Asitli ürünlerle karıştırmayınız."],
+['amonyak',"Cam temizleyici. Su, amonyak, parfüm. Çamaşır suyu ile karıştırmayın."],
+['amonyak',"Glass cleaner. Water, ammonia. Do not mix with bleach."],
+['klor',"Do not mix with acids\nSodium hypochlorite <5%"],
+['klor',"Do not mix with acids, sodium hypochlorite 4%"],
+['klor',"Çamaşır suyu, sodyum hipoklorit. Şunlarla karıştırmayınız:\n- Amonyak\n- Tuz ruhu"],
+];
+UYARIDA.forEach(([b,m])=>{const s=[].concat(L_ASIT.tSiniflar(TL.analyzeT(m,T,K))).join();ok(s===b,'karıştırma cümlesi: beklenen "'+b+'", çıkan "'+s+'": '+m)});
+
 ASIT.forEach(([olcut,id,m,ad])=>{
   const e=L_ASIT.tAsitEtkin(m,T,ad)[id]||'',A=TL.analyzeT(m,T,K,ad),var_=A.subs.some(x=>x.s.id===id);
   ok(e===olcut,'etkin asit: beklenen "'+olcut+'", çıkan "'+e+'": '+m);

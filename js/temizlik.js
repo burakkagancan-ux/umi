@@ -257,7 +257,7 @@ function tBasta(ad,on,ard,R){
   var m,x=null,mm,alt;U_ONCE.lastIndex=0;
   while((m=U_ONCE.exec(on))){x=on.slice(m.index+m[0].length);mm=m[0]}
   // Başlık biçimi: "Do not mix with:" ve her satırda bir ad; asit adı ya da çoğul tür listededir, tekil tür ("DESCALER") sonraki ürünün adıdır
-  alt=/^\s?:\n/.test(x||"")&&/(?:s|l[ae]r[a-z]*|asi[td]|acid|tuzu)$/.test(ad+/^[a-z]{0,12}/.exec(ard)[0]);
+  alt=/^\s?:\n/.test(x||"")&&/(?:s|l[ae]r[a-z]*|asi[td]|acid|tuzu|ruhu|amonyak|ammonia|hipoklorit|hypochlorite)$/.test(ad+/^[a-z]{0,12}/.exec(ard)[0]);
   // "Descaler (do not mix with bleach), surfactant, …": uyarının ayracı kapanınca ya da noktalı virgülde liste biter
   // "bleach; ammonia; descaler": noktalı virgül ya da çizgiden sonra doğrudan ad geliyorsa liste sürer
   if(x!==null){x=x.replace(/\[/g,"(").replace(/\]/g,")").replace(/(?:e\.g|i\.e)\./g,",").replace(/\s[-–—]\s/g,";");
@@ -295,7 +295,7 @@ function tSonda(ad,ard,liste,R,asit,nesne){
   if(!ilk.every(function(x,k){return U_GENEL.test(x)||x==="ile"||(G.length===1&&(U_DOLGU.test(x)||U_KLOR.test(x)&&k>b&&(b>-1||U_BAG.test(kok))))}))return false;
   // "Kireç çözücüyü klorlu ürünlerle", "tuvalet temizleyici diğer ürünlerle": "-le" yeni başlayan tamlamanındır, ad ürünün kendisidir
   bas=ilk.filter(function(x){return !/^(?:asla|kesinlikle|sakin|ozellikle|urunu)$/.test(x)})[0]||"";
-  if(!nesne&&!U_BAG.test(kok)&&(/^(?:diger|baska|temizlik|kimyasal[a-z]*)$/.test(bas)||U_KLOR.test(bas)))return false;
+  if(!nesne&&!U_BAG.test(kok)&&(/^(?:diger|baska|temizlik|kimyasal[a-z]*)$/.test(bas)||U_KLOR.test(bas)||/^(?:klor|amonyak)$/.test(asit)&&/^asit/.test(bas)))return false;   // "hipoklorit asitli ürünlerle": klor ve amonyakta "asitli" ötekidir
   if(G.length===1)return b>-1||U_BAG.test(kok)||U_KAT.test(w[v])&&!/^karis/.test(w[v]);
   if(liste||G.some(function(g){return g.length>6}))return false;
   if(b<0&&!U_BAG.test(kok)&&!U_KAT.test(w[v]))return false;
@@ -303,12 +303,15 @@ function tSonda(ad,ard,liste,R,asit,nesne){
   // "sitrik asit, parfüm çamaşır suyu veya amonyakla": içerik listesinin sonuna yapışan uyarı "çamaşır suyu"yla başlar, asit listede kalır
   if(asit&&G.slice(1).some(function(g){return g.length>1&&!U_KLOR.test(g[0])&&!U_GENEL.test(g[0])&&!U_DOLGU.test(g[0])&&g.slice(1).some(function(x){return U_KLOR.test(x)})}))return false;
   // "Kireç çözücü, çamaşır suyu ile karıştırmayın": tekil ad ve ardında yalnız klorlu ya da genel madde varsa ad ürünün kendisidir
+  // "Tuz ruhu, amonyak ve asitlerle": adın kendi sınıfı da listedeyse ad ürünün değil listenindir
+  if(asit==="asit"&&G.slice(1).some(function(g){return g.some(function(x){return /^asit(?!li)/.test(x)})}))return true;
   cogul=/l[ae]r[a-z]*$/.test(ilk.length?ilk[ilk.length-1]:kok);
   if(cogul||U_BAG.test(kok))return true;
   if(G.slice(1).every(function(g){return g.every(function(x){return U_KLOR.test(x)||U_GENEL.test(x)||U_DOLGU.test(x)||U_BAG.test(x)})}))return false;
   return conj||son.indexOf("gibi")>-1||/(?:^|\s)v[bs](?:\s|$)/.test(son.join(" "))||R.tur1.some(function(r){return r.test(" "+G.slice(1).map(function(g){return g.join(" ")}).join(" , "))});
 }
-/* "Bu kireç çözücü ve çamaşır suyu birlikte kullanılmaz": "bu" ürünün kendisini gösterir. asit: ad bir asit adıysa içerik listesinde olabilir; ürün türü içerik listesinde geçmez */
+/* "Bu kireç çözücü ve çamaşır suyu birlikte kullanılmaz": "bu" ürünün kendisini gösterir. asit: ad bir asit adıysa içerik listesinde olabilir; ürün türü içerik listesinde geçmez.
+   Klorlu maddede, amonyakta ve tuz ruhunda sınıf adı ("klor", "amonyak", "asit"), koşullu asitlerde true gelir. Önceden yalnız yeni asitlerde çağrılırdı; 29.12.2026'dan beri bütün karıştırma maddelerinde (tYalnizUyari). */
 function tUyarida(M,C,s,e,R,asit){
   var c=tCumle(M,C,s,e),bas=0,i;
   // Nokta ile ayrılmış parçanın başı: madde imli liste satırları da içinde
@@ -376,8 +379,21 @@ export function tAsitEtkin(text,T,ad,ekler){
   });
   return out;
 }
+/* Karıştırma maddesi (tuz ruhu, hipoklorit, amonyak; içerik grubunda klor bazlı ağartıcı) metinde yalnız "karıştırmayın" uyarısında mı anılıyor? Bütün
+   geçişleri uyarınınsa madde ürünün içeriği sayılmaz. Kuşkuda sayılır: oranı yazıyorsa, ham metinde yeri bulunamıyorsa ya da tek geçişi bile listedeyse. */
+function tYalnizUyari(M,C,N,rx,ek,R,sinif){
+  var yer=[],n=0,i=-1,x=low(ek||"");
+  rx.forEach(function(r){var m;
+    r.lastIndex=0;while((m=r.exec(M)))yer.push([m.index+(/^[^a-z]/.test(m[0])?1:0),m.index+m[0].length]);
+    r.lastIndex=0;while(r.exec(N))n++;r.lastIndex=0});
+  if(n>yer.length)return false;   // ham metinde başka yazımla ("sodyum-hipoklorit") geçen ad
+  while(x&&(i=M.indexOf(x,i+1))>-1)if(!yer.some(function(y){return y[0]<i+x.length&&i<y[1]}))yer.push([i,i+x.length]);
+  return yer.length>0&&yer.every(function(y){return !R.oranArd.test(tSik(M.slice(y[1],y[1]+T_YAKIN)))&&tUyarida(M,C,y[0],y[1],R,sinif)});
+}
 /* ad: ürünün kayıtlı adı (varsa); yalnız etkin asit ölçütünde ürün türü için okunur */
 export function analyzeT(text,T,K,ad){
+  var ham=String(text||""),M=low(ham),C=null,uy={};
+  function uyarida(id,rx,ek,sinif){if(!T.asit)return false;if(uy[id]===undefined)uy[id]=tYalnizUyari(M,C=C||tKesim(M,ham),N,rx,ek,T.asit,sinif);return uy[id]}
   var N=tPrep(text),hz={},order=[];
   function add(code,how){var h=T.byCode[code];if(!h)return;if(!hz[code]){hz[code]={code:code,h:h,how:[]};order.push(code)}if(hz[code].how.indexOf(how)<0)hz[code].how.push(how)}
   tCodes(text,T).forEach(function(c){add(c,"kod")});
@@ -386,13 +402,16 @@ export function analyzeT(text,T,K,ad){
   var hazards=order.map(function(c){return hz[c]});
   // İçerik grupları tanınan tehlike/önlem ifadelerinin metninde aranmaz: P302+P352'nin 2013 yazımı "Bol sabun ve su ile yıkayın" sabun grubu değildir
   // Resmi olmayan başlıksız yazımlar ("Bol sabun ve su ile yıkayın.", veride `maske`) yalnızca maskelenir, ifade olarak listelenmez
-  var groups=tGroups(tPrep(tMaske(text,hzP.hepsi.concat(pP.hepsi,tPhrases(text,T,T.mphrases,true).hepsi))),T);
+  var groups=tGroups(tPrep(tMaske(text,hzP.hepsi.concat(pP.hepsi,tPhrases(text,T,T.mphrases,true).hepsi))),T).filter(function(g){
+    return !g.g.mix||g.neg||!uyarida("g:"+g.id,T.groups.filter(function(G){return G.g===g.g})[0].rx,"","klor")});
   var subs=[],seenS={};
   function addSub(s,how){if(seenS[s.id])return;seenS[s.id]=1;subs.push({s:s,how:how})}
   var inci=K?tInci(text,K,T):[],ek={};
-  inci.forEach(function(x){var s=T.subByInci[x.name];if(s&&s.kosul)ek[s.id]=x.raw});
+  inci.forEach(function(x){var s=T.subByInci[x.name];if(s&&(s.kosul||s.mix))ek[s.id]=x.raw});
+  function anilan(s){if(s.kosul||!s.mix)return false;return uyarida(s.id,T.subs.filter(function(S){return S.s===s})[0].rx,ek[s.id],s.kind)}
+  inci=inci.filter(function(x){var s=T.subByInci[x.name];return !s||!anilan(s)});   // uyarıda anılan madde "tanınan maddeler"de de yazılmaz
   var etkin=tAsitEtkin(text,T,ad,ek);   // koşullu asitler: pH ayarlayıcı olarak yazılan sitrik asit madde notu ve uyarı üretmez
-  T.subs.forEach(function(S){(S.s.kosul?etkin[S.s.id]:S.rx.some(function(r){r.lastIndex=0;return r.test(N)}))&&addSub(S.s,"isim")});
+  T.subs.forEach(function(S){(S.s.kosul?etkin[S.s.id]:S.rx.some(function(r){r.lastIndex=0;return r.test(N)})&&!anilan(S.s))&&addSub(S.s,"isim")});
   inci.forEach(function(x){var s=T.subByInci[x.name];if(s&&!s.kosul)addSub(s,"isim")});
   var pr={},po=[];
   function addP(c,how){if(!T.pByCode[c])return;if(!pr[c]){pr[c]={code:c,p:T.pByCode[c],how:[]};po.push(c)}if(pr[c].how.indexOf(how)<0)pr[c].how.push(how)}
