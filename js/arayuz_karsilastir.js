@@ -5,7 +5,7 @@ var HCUR=null,HSCAN=true,HOCR=false,CMP_IDS=null;   // HCUR: ekrandaki taramanı
 var HMOD=null;
 /* HGOR: ekranda yeniden gösterilen kayıt {mode, text} (Son Okutulanlar, kayıtlı ürün, sekmeyle tür değişimi). Aynı tür + metin analizleri geçmişe ve aylık özete
    yazılmaz; yalnızca ilk histSave'i değil, veri yüklenince gelen ikinci run'ı da kapsar (bozma turu 21.10.2026: HMOD tek kullanımlıktı, bekleyen
-   loadK().then(run) "elle düzeltme" sayılıp kaydı başa taşıyor, aylık özete yazıyordu). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır. */
+   geç inen listenin yeniden çizimi "elle düzeltme" sayılıp kaydı başa taşıyor, aylık özete yazıyordu). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır. */
 var HGOR=null,HYAZ=null;   // HYAZ: geçmişe en son işlenen "tür\nmetin" (sonucSakla)
 /* Geçersiz kayıtlar (bozuk veri, eski sürüm) okurken atılır: tek bozuk kayıt açılışı ve geçmişi kullanan her işi durdurmasın (bozma turu 21.10.2026) */
 function histLoad(){return depoDizi("taramalar").filter(histGecerli)}

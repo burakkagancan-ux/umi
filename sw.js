@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-e77f955cd390";
+const CACHE = "tagsis-e8a1e621493f";
 const CORE = [
   "./",
   "index.html",
@@ -125,14 +125,14 @@ const OZET = {
   "js/yerel_yetenek.js": "61064fff",
   "js/uygulama_olcum.js": "10b28113",
   "js/uygulama_acilis.js": "f96245d6",
-  "js/arayuz_ortak.js": "e6f18a2c",
+  "js/arayuz_ortak.js": "c9391db4",
   "js/magaza.js": "876c7be2",
   "js/arayuz_premium.js": "a5bc9bd6",
   "js/arayuz_profil.js": "a719600d",
-  "js/arayuz_sonuc.js": "a488f0df",
+  "js/arayuz_sonuc.js": "00ccabbe",
   "js/arayuz_kozmetik.js": "589f84b3",
   "js/arayuz_temizlik.js": "ec7b4334",
-  "js/arayuz_karsilastir.js": "fd7144ca",
+  "js/arayuz_karsilastir.js": "31e09d64",
   "js/arayuz_paylas.js": "9f46b7db",
   "js/arayuz_kayit.js": "3fefbaec",
   "js/arayuz_son.js": "7d6ccf32",

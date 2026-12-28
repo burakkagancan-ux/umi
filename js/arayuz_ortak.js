@@ -47,6 +47,16 @@ window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l}
 var PATHS=["data/e_kodlari.json","e_kodlari.json"];
 /* Sonuçtan sonra inen eşleşme listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
 function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
+/* Geç inen liste (tür listeleri, ülke verisi) yalnız metin sonucunu tazeler. Sonuç alanında başka bir kart duruyorsa (barkod kartı, analiz hatası)
+   dokunmaz: kart çizilirken kutu boşaldığından yerine "Önce metin girin" yazılıyordu (29.12.2026; test/arayuz/22_gec_liste.js). Metin sonucu:
+   çizilmiş sonuç, "liste yüklenemedi" kartı, "tanınmadı" iletisi, henüz boş alan ya da "yükleniyor" ara yazısı (kutu boşaldıysa da: takılı kalmasın).
+   Liste inince yeniden çizen her çağrı run yerine bunu kullanır; karşılaştırma ayrı bölümdedir (#kars), altındaki sonuç çizilir, ona dokunulmaz. */
+function metinSonucu(){
+  var s=$("sonuc"),dolu=!!$("metin").value.trim();
+  if(s.firstElementChild)return dolu&&!!s.querySelector(".resbar,.verieksik,.bosmsg");
+  return sonucAraMesaj(s.textContent)||dolu&&!s.textContent;
+}
+function listeIndi(){if(metinSonucu())run()}
 // Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
 // Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
 var COMBO=null,COMBO_YOK=false;
@@ -54,7 +64,7 @@ function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json")
 comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJsonDene("data/ulke.json").then(function(j){
-  ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
+  ULKE_VERI=j;if(ULKE_GEC)listeIndi();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
 },function(){ULKE_VERI=null}),ULKE_GEC=false;
 /* Gıda listesi ülke verisini en çok 3 sn bekler (askıda kalan tek dosya ana listeyi kilitlemesin; bozma turu 21.10.2026) */
 function ulkeBekle(){return Promise.race([ULKE_HAZIR,new Promise(function(r){setTimeout(function(){ULKE_GEC=!ULKE_VERI;r()},3000)})])}
@@ -84,11 +94,11 @@ function loadDb(){
     setSt("gida",t("gida.yuklendi",{n:DB.ingredients.length,b:BDB.items.length}),true);
     buildProfile();
     // Liste gelmeden analiz istendiyse (metin kutusu doluyken açılış, Son Okutulanlar'dan erken dokunuş) "henüz yüklenmedi" yazısı takılı kalmasın
-    if(MODE==="gida"&&$("metin").value.trim())run();
+    if(MODE==="gida")listeIndi();
     if(typeof sonCiz==="function"&&!document.body.classList.contains("sonuclu"))sonCiz();   // eski kayıtların özeti artık hesaplanabilir
   },function(){
     GLOAD=null;BILESEN_YOK=true;BILESEN_AN=Date.now();setSt("gida",t("gida.yuklenemedi_st"),false,true);buildProfile();
-    if(MODE==="gida"&&$("metin").value.trim())run();
+    if(MODE==="gida")listeIndi();
   });
 }
 /* Kullanıcının kendi eklediklerinden metinde BULUNANLAR (yalnız kırmızı/sarı kart; "bulunamadı" demez) */

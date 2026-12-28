@@ -261,14 +261,14 @@ function runIc(){
   var tx=$("metin").value;
   if(MODE==="koz"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(run,function(){veriEksik("koz")});return}
+    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(listeIndi,function(){if(metinSonucu())veriEksik("koz")});return}
     try{renderK(analyzeK(tx,KIDX,{ptype:PTYPE}));histSave(tx,"koz")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     if(looksCleaning(tx))sonucUst(suggestCardT());
     return;
   }
   if(MODE==="tem"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(run,function(){veriEksik("tem")});return}
+    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(listeIndi,function(){if(metinSonucu())veriEksik("tem")});return}
     try{renderT(analyzeT(tx,TIDX,KIDX,temUrunAdi(tx)));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
