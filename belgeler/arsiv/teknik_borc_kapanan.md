@@ -207,3 +207,69 @@ Eski madde: (20.10.2026, bozma turunda görüldü; 20.10.2026'dan beri tanınan 
 - **Süre ve kaynak** (0314, 0323): arayuz_parca.js en ağır parça sınırın %70'ini aşınca düşsün; arayuz.js grup sayısını makine genelinde kilide ya da boş belleğe göre seçsin.
 - **`uret.py --denetle` ağaca yazıyor** (0282; okundu 24.12.2026: `main()` üreteçleri yerinde koşup `git diff` okuyor): geçici kopyada koşmalı.
 - Çözüm: belgeler/mimari/testler.md "Yerel CI, kanıt ve sayaç denetimleri (28.12.2026)".
+
+## Günlük Bakanlık verisi GitHub koşucusundan alınamıyor (22.12.2026) — KAPANDI (29.12.2026)
+- update.yml ve veri_bayat.yml 24.12.2026'da kapatıldı (kullanıcı kararı): Bakanlık listesi kendiliğinden yenilenmez; elle yol veri_uretimi.md'de, geri açma `gh workflow enable update.yml`. Önceki durum: update.yml 10.12.2026'dan beri her gün düşüyor (12/12; son başarı 09.12.2026, run 48375499037; okundu: gh run list). Hata: 10–14.12 TLS el sıkışması zaman aşımı (5 koşu), 16–21.12 JSON olmayan ya da boş yanıt (7 koşu, "Expecting value: line 1 column 1"; ör. run 50800617149). Aynı istek 22.12.2026'da Mac'ten 0,4 saniyede çalıştı; veri elle yenilendi (606 kayıt).
+- Yorum: site GitHub koşucusunun ağını engelliyor ya da süzüyor olabilir (olası; kesin değil: yanıt gövdesi eski kodda günlüğe yazılmıyordu, artık ilk 200 karakteri yazılıyor; birleştikten sonraki ilk koşunun günlüğü okunmalı). Mac'ten de bir istek bir kez zaman aşımına uğradı, yani sitenin kendi kararsızlığı da var.
+- O zamana kadar: veri kendiliğinden yenilenmez. Bayatlık nöbetçisi 3 gün sonra depo sorunu açar; elle yenileme belgeler/mimari/veri_uretimi.md'de.
+- Seçenekler (karar kullanıcının): (a) Mac'te zamanlanmış koşu: ücretsiz, erişim denendi; Mac'in açık ve ağda olması ve git gönderme yetkisi gerekir. (b) Cloudflare Worker cron: Mac'e bağlı değil; Cloudflare çıkışının engellenmediği denenmedi, depoya yazan bir GitHub anahtarının Worker'da saklanması gerekir. (c) Türkiye çıkışlı vekil sunucu: iş akışı aynı kalır; aylık ücret (fiyat bakılmadı) ve üçüncü tarafa güven.
+- Çözüm: Kullanıcı kararı 28.12.2026: liste tamamen kaldırıldı (e4adf30); yenilenecek veri kalmadı.
+
+## Kurucu sayacı beslenmiyor (25.12.2026) — KAPANDI (29.12.2026)
+- Ömür boyu satışları sayan `POST /kurucu/rc` RevenueCat webhook'uydu; uygulama artık RevenueCat kullanmıyor. Sayaç 0'da kalır, her alıcı 1. kurucu kademesinden alır.
+- Yapılacak: App Store Server Notifications V2 ucu `/kurucu/apple` (imza doğrulaması, yalnız Production, `notificationUUID` bir kez), testi, dağıtımı, App Store Connect'e adres. Adımlar belgeler/mimari/magaza.md §7 adım 5. Engel: satın alma yayın kapısında açılınca `L-KURUCU-SAYAC` şartı zorunlu (test/magaza_urun.js).
+- Çözüm: `POST /kurucu/apple` yazıldı, `/kurucu/rc` silindi (3cf0fc4; belgeler/mimari/magaza.md §7). Kalan elle adım: App Store Connect'e bildirim adresi (magaza.md §7 adım 5).
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026) — KAPANDI (29.12.2026)
+- Karıştırma uyarısı cümlesi içerik sanılıyor (U-11-asit sırasında görüldü, 22.12.2026; hata önceden vardı, düzeltilmedi): çamaşır suyu etiketindeki "Do not mix with acids or ammonia" ürüne amonyak, "Tuz ruhu ile karıştırmayınız" asit sınıfı veriyor (ölçüldü: tSiniflar; js/temizlik.js; yeni beş asit tUyarida ile korunuyor, eski maddeler korunmuyor). Sonuç yanlış fazladan karıştırma kartı. Çözüm adayı: tUyarida'yı bütün karıştırma maddelerine uygulamak; altın çıktı değişir, kendi PR'ı ister.
+- Çözüm: `tUyarida` ayrımı tuz ruhu, hipoklorit, amonyak ve klor grubuna uygulandı (7a1d069). Altın çıktı test turunda bakılacak.
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026), ürün kararları — KAPANDI (29.12.2026)
+- (a) fotoğraf okunurken metin yapıştırılırsa okuma bitince fotoğrafın metni yapıştırılanın yerine geçiyor; (c) ekranda sonuç varken başka ürün yapıştırılırsa ya da kutu boşaltılıp başka ürün yazılırsa geçmişteki açık kaydın üstüne yazılıyor (HCUR; "elle düzeltme aynı kaydı günceller" kuralının sonucu); (d) "Başka ülkede yasak" başlığı listeden çıkarılmış ya da geri çekilmiş katkıları da kapsıyor (ör. E160f), ülke ABD seçiliyken E127 "(ABD'de)" diye yazılıyor; (e) 429'da (yeterli katkı var) katkı gönderimi bağlantı hatası gibi görünüyor, yeniden denemek sonuç vermiyor (kabul testi böyle istiyor); (f) orta güvenli okumanın "Okuma net değil" notu karşılaştırmada ve kayıtlı üründe görünmüyor (koddan: not yalnız bellekte ve sonuca dönüşün oturum kaydında tutulur; tür değişiminde ve tablo fotoğrafından sonra durur, okuma.md §4; katkı engeli her durumda sürüyor); orta güvenli içeriğe eklenen net besin tablosu da gönderilmiyor; (h) cihazda yer açmak için en eski taramalar kullanıcıya söylenmeden siliniyor
+- Çözüm: (a) okuma iptal olur, yapıştırılan kalır; (c) farklı ürün yapıştırılınca yeni kayıt (Dice < 0,5: seçildi, ölçülmedi); (h) silinen tarama sayısı Profilim'de yazar (dd25f2b). (d) gerçek yasak durumu ve seçili ülke; (e) teşekkür kartı (17dbf13). (f) not kayıtla ve karşılaştırmada (bc4f594).
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026), bilinen açıklar — KAPANDI (29.12.2026)
+- Profilim veri yokken "Yeniden dene" sunmuyor; biçimi bozuk marka listesi ({}) boş liste sayılıyor; olumsuzluk boşlukları ("E171 ihtiva etmez", "E171'siz", "Free of titanium dioxide", "No artificial colours (E171)" katkıyı var sayıyor: yanlış alarm yönünde; ölçüldü, ana dalda da aynı); barkod çözücüsü inmeyince ileti "Kamera açılamadı" ya da "barkod okunamadı" diyor (asıl neden ağ); okuma kökeni (OKU.kok) yalnız bellekte ve sonuca dönüşün oturum kaydında: kayıtlı ürün ve Son Okutulanlar kaydı köken taşımaz, açık doğar (barkod bağları olmadığından tek çıkış eşleştirmedir, o da son fotoğrafın kökenini katar; kökenin kayıtla ve geçmişle saklanması ayrı iş); cihaz deposu tümüyle kapalıyken "Kaydı sil" yazma sonucuna bakmadan "silindi" diyor (koddan);
+- Çözüm: bc4f594; marka listesi e4adf30 ile kalktı. Kayıt artık doğrulanmamış kaynağı ve okuma notunu taşır; barkod bağı kayıtta yine yoktur (kural değişmedi).
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026), bütünleşmiş dalın bozma turu — KAPANDI (29.12.2026)
+- (b) dil dosyası 2,5 sn gecikirken (okundu: aynı rapor) Kozmetik'e dokununca ekranda ham "koz.yukleniyor" anahtarı görünüyor (ana dalda bakılmadı); (c) eslesmeler.json bütün denemelerde inmezse "Birlikte Dikkat" uyarıları sessizce eksik, bildirim metni ürün kararı; (g) katkı sorusu kartı ("…kaydedelim mi?") kısa ekranda alt menünün altında açılıyor (okundu: tanı betiğinin çıktısı, 22.12.2026, Chromium; barkodu bulunamayan ürün + içerik fotoğrafı): 375x667'de "Kaydet" / "Hayır" düğmeleri y 708–752, menünün üstü 611; 320x568'de 747–791, menü 512; 390x844'te düğmeler görünür (708–752, menü 788) ama "seçimi hatırla" kutusu menünün altına giriyor (772–792). Ana dalda kart daha aşağıdaydı (üst kenarı 1054–1064; 320x568'de 919), gerileme değil; kaydırmayla ulaşılıyor, soru kendiliğinden görünür alana gelsin mi ürün kararı (sonuç ekranı işiyle birlikte)
+- Çözüm: (b) a5263ee; (c) 17dbf13 (not ve Yeniden dene); (g) UX-04 ile daha önce kapanmıştı (68b8262), madde açık kalmıştı.
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026) — KAPANDI (29.12.2026)
+- Temizlik sonucunda düzey sözcüğü iki türlü (23.12.2026, UX-04 sırasında görüldü; eskiden de vardı, düzeltilmedi): özet başlığı sarı düzeyi "dikkat" diye sayar ("1 maddede uyarı, 4 dikkat"), aynı maddelerin kartı ve özet çipi "Uyarı" yazar (js/arayuz_temizlik.js TLBL.yellow = risk.uyari). Hangisinin doğru olduğu ürün kararıdır: "Uyarı" ambalajdaki CLP uyarı kelimesiyle de karışıyor.
+- Çözüm: Sarı düzeyin adı her yerde "Dikkat" (c1c65ba).
+
+## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026), barkodla bulunan ürün — KAPANDI (29.12.2026)
+- (a) doğrulanmamış kullanıcı kaydından gelen sonuç "Kaydet" ile saklanıp sonra açılınca doğrulanmamış olduğu hiçbir yerde yazmıyor (320 ve 390 genişlikte denendi); kaydın kaynağı ve doğrulanma durumu kayıtla birlikte saklanmalı.
+- Çözüm: Kaydın kaynağı ve doğrulanma durumu kayıtla, yedekle ve geçmişle saklanır, açılınca yazar (bc4f594).
+
+## Yöntem sayfası bozma turundan kalanlar (21.10.2026, E-01) — KAPANDI (29.12.2026)
+- Özet kartı (Etiket Oku'nun en üstü) uyarısız maddelerde, doğal olmasalar da yeşil; madde kartları ise gri (ortak simge kuralı, urun.md). Kural özet kartına da uygulanacak mı, kullanıcı kararı; yöntem sayfası "madde kartlarında" diye yazıyor.
+- Çözüm: Kullanıcı kararı: özet kartı da gri (17dbf13).
+
+## Çok dil: seçilmemiş ülke dille birlikte değişiyor (28.12.2026) — KAPANDI (29.12.2026)
+- Ülkeye hiç dokunmamış kullanıcı Türkçeden İngilizceye geçince ülke "Türkiye"den "seçilmedi"ye döner; Türkiye'ye özgü bilgiler (UZEM hattı, TGK adı, Bakanlık listesi) gizlenir (`ulkeSec(kayitli, DIL.kod)`, js/dil.js; tarayıcıda görüldü). Elle seçilmiş ülke korunur.
+- Yalnız cihaz diline bağlamak çözüm değil: İngilizce telefonda Türkçe seçen kullanıcı Türkiye varsayılanını kaybeder. Aday: cihaz dili ya da seçilen dil Türkçeyse Türkiye. Kural belgeler/mimari/kararlar.md "Ülke ayarı"nda (09.10.2026), değişirse kabul testleriyle birlikte.
+- Çözüm: Kullanıcı kararı: ülkesini seçmemiş kullanıcıya dil değişince bir kez sorulur (caafeba; cok_dil.md).
+
+## Çok dil: dil seçicisi bozma turu (28.12.2026) — KAPANDI (29.12.2026)
+- **B1 (orta, iOS'ta doğrulanmadı):** Ayarlar kutularının 44 px yüksekliği ve "320 px'te adın yanında" vaadi yalnız Chromium'da ölçüldü. Playwright WebKit'te (macOS form çizimi) 320x640'ta #dilsec/#ulkesec/#temasec 24 px, Türkçe arayüzde Dil ve Ülke adın altına iniyor; satıra dokununca odak kutuya geçiyor, taşma yok. Arayüz ve kabul testleri yalnız Chromium'da koşuyor, mağaza uygulaması WKWebView'da. Yapılacak: simülatörde (iPhone SE) ölçmek; gerçekse kutuya iOS'ta geçerli yükseklik ve test/arayuz/21_dil_sistem.js'in 3. bölümünü WebKit'le de koşmak (yerelde webkit kurulu; CI'da bakılmadı).
+- **B3 (düşük, main'den kalma):** localStorage yazımı/silimi başarısızken dil seçimi sessizce eski hâline döner (Ülke ve Görünüm de aynı); profil kayıtlarındaki `profil.kaydedilemedi` uyarısı yok. Ürün kararı.
+- **B4 (düşük, main'den kalma):** Çevrimdışıyken hiç inmemiş bir dil seçilince `<html lang="en">` olur ama metinler Türkçe kalır (DIL_HAZIR yolu); ekran okuyucu Türkçeyi İngilizce sesle okur.
+- Çözüm: caafeba. B1'in kod tarafı: kutuların yerel görünümü kapatıldı; WebKit'te ve iOS'ta ölçüm "Test turu"nda.
+
+## Gözlem notlarından gelen test işleri (24.12.2026) — KAPANDI (29.12.2026)
+- **Ansiklopedi dağılım şeridinde yeşil ile gri yalnız renkle ayrılıyor** (28.12.2026, 5. grubun yeni denetimi buldu): grup başlığındaki şerit doğal kaynaklı (yeşil) ve diğer uyarısız (gri) maddeleri iki renkle gösterir; görünür metin yalnız uyarı ve dikkat sayısını yazar, ekran okuyucu metni ikisini "Özel uyarı yok" diye toplar (js/arayuz_ansiklopedi.js gDagilim). Satırlardaki simge farkı gösterir, başlık göstermez. Çözüm görünen değişiklik (iki rengi birleştirmek ya da sayısını yazmak): kabul testiyle ayrı PR; o zaman 5. gruptaki `.gdag>span` muafiyeti kalkar.
+- **Karşılaştır'a listeler yüklenirken basılınca basış kayboluyor** (28.12.2026): tür değişince liste arka planda yüklenir; o sırada Karşılaştır yalnız "Kozmetik listeleri yükleniyor, biraz sonra yeniden deneyin." yazar, liste inince pencere kendiliğinden açılmaz (js/arayuz_karsilastir.js karsOpen). `kabul/onyuz_premium` C1 bu yüzden CI'da ara sıra düşüyordu (18, 23, 27 ve 28.12.2026 koşuları; kanıt: düşüş anındaki sayfada durum satırı "Kozmetik listeleri yüklendi"). Çözüm: yükleme bitince pencereyi açmak; görünen değişiklik, kabul testiyle ayrı PR.
+- Çözüm: Şeritte uyarısızlar tek gri parça (c1c65ba); Karşılaştır yükleme bitince kendiliğinden açılır (10be328).
+
+## Gizlilik sayfasında ölçüm bilgisi eksik (28.12.2026) — KAPANDI (29.12.2026)
+- `premium_ekran` olayı kodda duruyor ama FA_OLAYLAR listesinde olmadığı için gönderilmiyor (js/arayuz_premium.js). Göndermek istenirse önce gizlilik sayfasına yazılır; istenmezse çağrı silinir.
+- Çözüm: Çağrı silindi (c1c65ba).
+
+## Mağaza uygulamasında titreşim ve paylaşım (D-YEREL-YETENEK, 28.12.2026) — KAPANDI (29.12.2026)
+- `navigator.vibrate` iOS web görünümünde yok: barkod okununca titreşim uygulamada çalışmaz (js/arayuz_barkod.js:877; `if` ile korunuyor, hata vermez). Çözüm: `@capacitor/haptics`.
+- `navigator.share` (js/arayuz_paylas.js, js/arayuz_rozet.js) yerel eklentisiz; gerçek cihazdaki davranışı doğrulanmadı. Çözüm: cihazda çalışıyorsa kapıda gerekçeli izin, çalışmıyorsa `@capacitor/share`.
+- İkisi de kullanıcıya görünen değişiklik: kabul testi ve bozma turu ister, yeni uygulama derlemesiyle birlikte yapılır.
+- Çözüm: `@capacitor/haptics` ve `@capacitor/share` bağlandı (1126438; okuma.md "Titreşim ve paylaşım menüsü"). Yeni derleme ve cihaz denemesi "Test turu"nda.
