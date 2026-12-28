@@ -51,8 +51,15 @@ function histOrnek(tx){for(var k in DIL.sozluk){var s=DIL.sozluk[k]||{};if(["gid
 var KARS_TUR={gida:"gida",koz:"koz",tem:"tem"};   // çeviri anahtarı ekleri (kars.az_*, kars.yukleniyor_*, kars.baslik_*)
 function karsReady(mode){return degHazir(mode,degBaglam())}
 function karsProduct(e){var c=degBaglam();if(e.pt!=null)c.ptype=e.pt;return degerlendir(e.mode,e.text,c,PROF,e.name)}   // e.pt: kaydın kendi ürün tipi (kozmetik; kayıtlı ürün izleme)
-/* Fotoğraf düğmelerinin altındaki düğme: ekrandaki türün son taramalarından iki ürün seçtirir */
+/* Ekranda başka bir pencere (alt sayfa, izin sorusu) ya da tam ekran bölüm (Profilim, kayıtlılar, karşılaştırma…) açık mı */
+function pencereAcik(){
+  return /(^|\s)mode-/.test(document.body.className)||[].some.call(document.querySelectorAll('[aria-modal="true"]'),function(x){return x.getClientRects().length>0});
+}
+/* Fotoğraf düğmelerinin altındaki düğme: ekrandaki türün son taramalarından iki ürün seçtirir. Listeler inmeden basılırsa basış kaybolmaz:
+   yükleme bitince tür aynıysa ve başka pencere açılmadıysa seçim penceresi kendiliğinden açılır (KARS_BEKLE: son basış geçerlidir) */
+var KARS_BEKLE=null;
 function karsOpen(pre,ret){
+  KARS_BEKLE=null;
   if(!KARS_AYAR.acik)return;
   var mode=MODE||"gida",list=histLoad().filter(function(x){return (x.mode||"gida")===mode});
   if(typeof kayitLoad==="function")kayitLoad().forEach(function(k){   // kayıtlı ürünler de listede; aynı metinli tarama yerine kayıtlı ad görünür
@@ -61,7 +68,11 @@ function karsOpen(pre,ret){
   });
   if(list.length<2){ST.textContent=t("kars.az_"+KARS_TUR[mode]);return}
   if(!karsReady(mode)){
-    if(mode==="gida")loadDb();else(mode==="koz"?loadK():loadT()).catch(function(){});   // önceki yükleme düştüyse yeniden istenir
+    if(mode==="gida")loadDb();   // önceki yükleme düştüyse yeniden istenir; sözü GLOAD'da
+    var bek=KARS_BEKLE={};
+    (mode==="gida"?Promise.resolve(GLOAD):mode==="koz"?loadK():loadT()).then(function(){
+      if(KARS_BEKLE===bek&&MODE===mode&&karsReady(mode)&&!pencereAcik())karsOpen(pre,ret);
+    },function(){}).then(function(){if(KARS_BEKLE===bek)KARS_BEKLE=null});   // yüklenemedi: iletiyi yükleyicinin kendisi yazar
     ST.textContent=t("kars.yukleniyor_"+KARS_TUR[mode]);return
   }
   var sel=pre&&list.some(function(x){return x.id===pre})?[pre]:[],body=el("div","kpick"),btns={};
