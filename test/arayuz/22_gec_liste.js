@@ -23,7 +23,8 @@ module.exports=async({br,B,opt,ok})=>{
     return {ctx,p,errs,birak:h=>coz(!!h)};
   }
   const HTML=p=>p.evaluate(()=>document.getElementById('sonuc').innerHTML);
-  const yaz=(p,m)=>p.evaluate(m=>{document.getElementById('metin').value=m;HSCAN=HOCR=true;run()},m);
+  // Kullanıcı gibi: "Okunan Metin" açılır, kutuya yazılır; yazma durunca (600 ms) uygulama kendisi analiz eder
+  const yaz=async(p,m)=>{if(!await p.isVisible('#metin'))await p.click('#okunan>summary',{timeout:5000});await p.fill('#metin',m,{timeout:5000})};
   const bekliyor=p=>p.waitForFunction(()=>sonucAraMesaj(document.getElementById('sonuc').textContent),null,{timeout:8000});
   const kart=(p,re)=>p.waitForFunction(s=>new RegExp(s).test((document.querySelector('#sonuc .bkaynak')||{}).textContent||''),re,{timeout:15000});
   // Liste kuruldu ve ona bağlı bütün işleyiciler çalıştı (söz işleyicileri dizini kuran görevde biter; waitForFunction sonraki karede bakar)
