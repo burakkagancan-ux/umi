@@ -372,7 +372,7 @@ async function d1(env) {
       // Yönetimde silinen satırlar geri alınabilsin diye (yonetim.js): islem = her silme ve geri alma; silinen = silinen satırın
       // tamamı (JSON), SILINEN_OMUR_GUN gün sonra kalıcı silinir
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS islem (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, ne TEXT NOT NULL, ayrinti TEXT NOT NULL, geri INTEGER)"),
-      // Umi Premium kurucu sayacı (src/kurucu.js): ömür boyu satın alma olayları; kimlik yok, yalnız RevenueCat olay kimliği ve ürün
+      // Umi Premium kurucu sayacı (src/kurucu.js): ömür boyu satın alma olayları; kişi bilgisi yok, yalnız Apple bildirim kimliği ve ürün
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS kurucu (olay TEXT PRIMARY KEY, urun TEXT NOT NULL, t INTEGER NOT NULL)"),
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS kurucu_say (k INTEGER PRIMARY KEY, n INTEGER NOT NULL)"),   // sayaç tek satır (GET bir satır okur)
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS silinen (id INTEGER PRIMARY KEY AUTOINCREMENT, islem INTEGER NOT NULL, tablo TEXT NOT NULL, satir TEXT NOT NULL, t INTEGER NOT NULL)"),
@@ -591,7 +591,7 @@ async function isle(request, env) {
   if (yol === "/olcum") return olcum(request, env, allowed, R);
   if (/^\/(off|urun|besin|katki|aranan|topluluk)(\/|$)/.test(yol)) return barkod(request, env, allowed, R, yol);
   if (yol === "/yonetim" || yol.startsWith("/yonetim/")) return yonetim(request, env, yol);
-  if (yol === "/kurucu" || yol === "/kurucu/rc") return kurucu(request, env, R, yol, d1);   // Umi Premium kurucu sayacı (src/kurucu.js)
+  if (yol === "/kurucu" || yol === "/kurucu/apple") return kurucu(request, env, R, yol, d1);   // Umi Premium kurucu sayacı (src/kurucu.js)
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: allowed ? 204 : 403, headers: cors(env, origin) });
