@@ -145,10 +145,20 @@ function ulkeSor(){
   };
   openSheet(t("ulke.soru"),t("ulke.soru_not"),g,null);
 }
+var PROFIL_ODAK=false;   // "Yeniden dene"ye basıldı
 function buildProfile(){
   var box=$("profil");box.textContent="";
   box.appendChild(profUyari());
-  if(!BDB){box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));return}
+  if(!BDB){
+    box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));
+    if(BILESEN_YOK){   // indirilemedi: yeniden denenir (loadDb bitince Profilim yeniden çizilir; yine inmezse odak yeni düğmede kalır)
+      var yr=el("div","row"),yb=el("button",null,t("ocr.tekrar"));yb.type="button";
+      yb.onclick=function(){PROFIL_ODAK=true;yb.disabled=true;yb.textContent=t("gida.yukleniyor");loadDb()};
+      yr.appendChild(yb);box.appendChild(yr);if(PROFIL_ODAK)yb.focus({preventScroll:true});
+    }
+    PROFIL_ODAK=false;return;
+  }
+  PROFIL_ODAK=false;
   box.appendChild(premiumKutusu());box.appendChild(aileBolum());   // Umi Premium ve aile profilleri (18.12.2026)
   function degisti(){saveProf();updProfSum();[b1,b4,b2,b3].forEach(function(b){if(b)b._upd()});if(LAST.length||$("metin").value.trim())run()}
   function cb(label,checked,on){var l=el("label","pc");var i=document.createElement("input");i.type="checkbox";i.checked=checked;i.onchange=function(){on(i.checked);degisti()};l.appendChild(i);l.appendChild(document.createTextNode(" "+label));return l}

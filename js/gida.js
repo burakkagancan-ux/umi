@@ -199,6 +199,15 @@ export function mayZones(tok,idx){
 // Olumsuzluk: madde ile "içermez" arasında geçebilecek sözcükler ve maddeleri bağlayan sözcükler
 export var NEGFILL={kaynakli:1,kokenli:1,menseli:1,madde:1,maddesi:1,maddeler:1,maddeleri:1,urun:1,urunu:1,urunleri:1,eti:1,yagi:1,yaglari:1,turevi:1,turevleri:1,katki:1,katkisi:1,katkilar:1,katkilari:1,bilesen:1,bileseni:1,bilesenler:1,bilesenleri:1,hicbir:1,kesinlikle:1,iz:1,miktarda:1};
 export var NEGJOIN={ve:1,veya:1,ile:1,ya:1,da:1,de:1,hem:1,ne:1,"|":1,and:1,or:1,nor:1};
+/* "No artificial colours (E171)": olumsuzluk ayraçtan önceki genel adın önünde. Yalnız bu genel sözcükler geçilir; başka sözcük varsa
+   ("non-dairy creamer (milk protein)") olumsuzluk ayraç içine taşınmaz. */
+export var NEGGENEL={artificial:1,added:1,synthetic:1,colour:1,colours:1,color:1,colors:1,colouring:1,colourings:1,coloring:1,colorings:1,dyes:1,preservative:1,preservatives:1,sweetener:1,sweeteners:1,flavour:1,flavours:1,flavor:1,flavors:1,flavouring:1,flavourings:1,flavoring:1,flavorings:1,additive:1,additives:1,antioxidant:1,antioxidants:1,emulsifier:1,emulsifiers:1,stabiliser:1,stabilisers:1,stabilizer:1,stabilizers:1,thickener:1,thickeners:1,enhancer:1,enhancers:1};
+function ayracOnuOlumsuz(tok,a,npre){
+  for(var q=a-1;q>=0&&tok[q]!=="(";q--)if(tok[q]===")"||tok[q]===SENT||tok[q]===":")return false;
+  if(q<0)return false;
+  for(var i=q-1,n=0;i>=0&&NEGGENEL[tok[i]];i--)n++;
+  return n>0&&i>=0&&!!(npre[tok[i]]||npre[(tok[i-1]||"")+" "+tok[i]]);
+}
 export function analyze(text,idx){
   var tok=normText(text).split(" ").filter(Boolean),en=enMetin(tok);
   var all=findCodes(tok,idx).concat(findNames(tok,idx,en),findContext(tok,idx));
@@ -236,7 +245,10 @@ export function analyze(text,idx){
     var n1=tok[m.b]||"",n2=tok[m.b+1]||"";
     m.neg=!!(negs[n1]||negs[n1+" "+n2]||(negs[n2]&&!SEP[n1]&&n1!=="ve"));   // iki sözcüklü olumsuzluk: "ilave edilmemiştir"
     if(!m.neg){var q=m.b;while(q<m.b+5&&(NEGFILL[tok[q]]||(NEGJOIN[tok[q]]&&tok[q]!=="|")))q++;m.neg=q>m.b&&!!(negs[tok[q]]||negs[tok[q]+" "+(tok[q+1]||"")])}   // "domuz kaynaklı madde içermez"
-    if(!m.neg&&en){var p1=tok[m.a-1]||"",p2=tok[m.a-2]||"";m.neg=m.pre=!!(npre[p1]||npre[p2+" "+p1]||(p1===":"&&npre[p2+" "+(tok[m.a-3]||"")]))}   // İngilizce önden olumsuzluk: "no added sugar", "free from milk"
+    if(!m.neg&&m.how==="kod"&&(n1==="siz"||n1==="suz"))m.neg=true;   // kesmeyle ayrılan ek: "E171'siz"
+    var p1=tok[m.a-1]||"",p2=tok[m.a-2]||"";
+    if(!m.neg&&(en||(p2==="free"&&(p1==="of"||p1==="from")))){m.neg=m.pre=!!(npre[p1]||npre[p2+" "+p1]||(p1===":"&&npre[p2+" "+(tok[m.a-3]||"")]))}   // İngilizce önden olumsuzluk: "no added sugar", "free from milk", "free of E171"
+    if(!m.neg&&ayracOnuOlumsuz(tok,m.a,npre))m.neg=true;
     m.aroma=!!(arn[n1]&&m.ids.every(function(id){var it=idx.byId[id];return it.isB&&!it.upf_class}));
   });
   // Sıralı olumsuzluk: "alkol ve domuz içermez", "koruyucu, renklendirici içermez" -> öndeki maddeler de olumsuz.

@@ -80,7 +80,7 @@ function kayitForm(mode,text,ret){
     var name=inp.value.trim();if(!name){msg.textContent=t("kayit.form.ad_ver");inp.focus();return}
     var list=kayitLoad();
     if(!kayitFind(list,mode,text)&&list.length>=KAYIT_AYAR.enFazla){msg.textContent=t("kayit.form.sinir",{n:KAYIT_AYAR.enFazla});return}
-    list=kayitAdd(list,{id:"k"+Date.now(),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text),pt:mode==="koz"?PTYPE:undefined},KAYIT_AYAR.enFazla);
+    list=kayitAdd(list,{id:"k"+Date.now(),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text),pt:mode==="koz"?PTYPE:undefined,kok:kokSimdi(mode,text)},KAYIT_AYAR.enFazla);
     if(!kayitStore(list)){msg.textContent=t("kayit.form.yer_yok");return}
     if(h&&h.name!==name)histRename(h.id,name);   // karşılaştırma ve paylaşım kartı da bu adı kullanır
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();
@@ -90,10 +90,32 @@ function kayitForm(mode,text,ret){
   body.appendChild(msg);body.appendChild(go);
   if(k){var del=el("button","alt ksil",t("kayit.form.sil"));del.type="button";
     del.onclick=function(){if(!confirm(t("kayit.islem.sil_onay",{ad:k.name})))return;
-      kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
+      if(!kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}))){msg.textContent=t("kayit.form.silinemedi");return}   // cihaz deposu kapalı: "silindi" denmez
+      closeSheet();setSt(mode,t("kayit.form.silindi",{ad:k.name}));kayitBarYenile();kayitProfil()};
     body.appendChild(del)}
   openSheet(t(k?"kayit.form.baslik_kayitli":"kayit.form.baslik"),null,body,ret);
   setTimeout(function(){if(!body.contains(document.activeElement))inp.focus()},50);   // kullanıcı bu arada not kutusuna geçtiyse odak ondan alınmaz
+}
+/* Metnin kökeni kayıtla saklanır (kok; js/kayit.js kayitKokNorm): barkodla bulunan içeriğin kaynağı ve doğrulanma durumu, "Okuma net değil"
+   notu. Kayıtta ve tarama geçmişinde aynı alan; kaynak metne aittir, metin değişince düşer. */
+function kokKayit(mode,tx){
+  var x=String(tx||"").trim(),e=kayitFind(kayitLoad(),mode,x)||histLoad().filter(function(h){return (h.mode||"gida")===mode&&h.text.trim()===x})[0];
+  return e?kayitKokNorm(e.kok):null;
+}
+function kokSimdi(mode,tx){
+  var o={},B=typeof BARKOD!=="undefined"?BARKOD:null,e;
+  if(B){if(B.r&&!B.foto&&barkodEkranda(tx)){o.kaynak=B.r.kaynak==="off"?"off":"urun";o.dogru=o.kaynak==="urun"&&!!B.r.dogrulandi}}
+  else if((e=kokKayit(mode,tx))){o.kaynak=e.kaynak;o.dogru=e.dogru}
+  if(typeof OKU==="object"&&OKU&&OKU.not)o.belirsiz=true;
+  return kayitKokNorm(o);
+}
+/* Kayıt ya da eski tarama açılıyor (fotoTemizle'den sonra): "Okuma net değil" notu onunla döner */
+function kokAc(e){var k=kayitKokNorm(e&&e.kok);if(typeof OKU==="object"&&OKU)OKU.not=!!(k&&k.belirsiz)}
+/* Kayıttan ya da geçmişten açılan metnin doğrulanmamış kullanıcı kaydından geldiği özette yazar (barkodla bulunduğunda bunu barkodSonra yazar) */
+function kokOzet(){
+  var oz=document.querySelector("#sonuc .ozet");if(!oz||(typeof BARKOD!=="undefined"&&BARKOD)||oz.querySelector(".oz-kayit"))return;
+  var k=kokKayit(MODE,$("metin").value);
+  if(k&&k.kaynak==="urun"&&!k.dogru)oz.insertBefore(el("div","oz-kayit",t("ozet.kayit_dogrulanmadi")),oz.firstChild);
 }
 function kayitBarYenile(){var o=document.querySelector("#sonuc .resbar .kayitb");if(!o)return;
   var od=document.activeElement===o,b=kayitBtn(MODE);o.parentNode.replaceChild(b,o);if(od)b.focus()}   // odak eski düğmeyle birlikte sayfanın başına düşmesin
@@ -222,12 +244,14 @@ function kayitIslem(k,ret){
   btn(t("kayit.islem.duzenle"),"alt",function(){closeSheet();kayitSonuc(k,"duzenle")});
   btn(t("kayit.islem.sil"),"alt kclr",function(){
     if(!confirm(t("kayit.islem.sil_onay",{ad:k.name})))return;
-    kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}));closeSheet();
+    if(!kayitStore(kayitLoad().filter(function(x){return x.id!==k.id}))){uy.textContent=t("kayit.form.silinemedi");return}
+    closeSheet();
     // Satır listede görünüyorsa küçülüp kaybolur, alttakiler yukarı gelir, sonra liste yeniden çizilir (js/hareket.js)
     var sat=[].filter.call(document.querySelectorAll(".kkayit"),function(x){return x.getAttribute("data-k")===String(k.id)})[0];
     function yenile(){kayitProfil();kayitAc()}
     if(sat&&typeof hareketCik==="function")hareketCik(sat,yenile);else yenile();
   });
+  var uy=el("div","kuyari");uy.setAttribute("role","alert");body.appendChild(uy);
   openSheet(k.name,t(KAYIT_TUR[k.mode])+" · "+kayitTarih(k.u||k.t),body,ret);
 }
 /* Kaydı sonuç ekranında açar: tür seçilir, metin kutuya konur, analiz edilir (tarama geçmişine yazılmaz).
@@ -236,7 +260,7 @@ function kayitSonuc(k,sonra){
   kayitKapat();
   if(location.hash==="#profil"){history.replaceState(null,"",location.pathname+location.search);$("pd").open=false;tabSync()}
   if(CMP_IDS)closeCompare();
-  barkodUnut();KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(typeof okuKokYeni==="function")okuKokYeni(false,false);if(sonra)PAY_SRC=null;   // kutu kayıtla değişti, barkod bağı yok: okuma kökeni yenilenir (js/arayuz_sayfa.js)
+  barkodUnut();KAYIT_ACILAN=k.id;$("metin").value=k.text;HSCAN=false;HMOD="gor";HCUR=hcurBul(k.mode,k.text);HGOR={mode:k.mode,text:(k.text||"").trim()};fotoTemizle();if(typeof okuKokYeni==="function")okuKokYeni(false,false);kokAc(k);if(sonra)PAY_SRC=null;   // kutu kayıtla değişti, barkod bağı yok: okuma kökeni yenilenir (js/arayuz_sayfa.js)
   if(MODE!==k.mode)setMode(k.mode,true);else run();
   if(sonra){var sec=sonra==="paylas"?"#sonuc .resbar .pay:not(.kayitb)":"#sonuc .resbar .kayitb";
     var w=setInterval(function(){var b=PAY_SRC&&PAY_SRC.mode===k.mode&&document.querySelector(sec);if(b){clearInterval(w);b.click()}},100);setTimeout(function(){clearInterval(w)},8000)}

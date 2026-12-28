@@ -48,6 +48,14 @@ const cases=[
  ["Rom aroması, şeker alkolü (maltitol)", ["E965"], ["B:alkol"]],
  ["Alkol içermez. Üzüm pekmezi, soğanlı, sarımsak tozu", ["B:alkol~neg","B:pekmez","B:sogan"], ["B:uzum","B:alkol"]],
  ["Çiğ süt, kuru üzüm, makadamya", ["B:cig_sut","B:uzum","B:makadamya"], ["B:sut","B:pikan"]],
+ // Olumsuzluk boşlukları (29.12.2026): iki sözcüklü fiil, kesmeli ek, "free of", ayraçtan önceki genel ad
+ ["Ürünümüz E171 ihtiva etmez.", ["E171~neg"], ["E171"]],
+ ["Ürünümüz E171 ihtiva etmemektedir.", ["E171~neg"], ["E171"]],
+ ["E171'siz formül", ["E171~neg"], ["E171"]],
+ ["Free of titanium dioxide", ["E171~neg"], ["E171"]],
+ ["No artificial colours (E171)", ["E171~neg"], ["E171"]],
+ ["Ingredients: sugar, colours (E171)", ["E171"], ["E171~neg"]],
+ ["Ingredients: non-dairy creamer (milk protein), sugar", ["B:sut"], []],
 ];
 let fail=0;
 for(const [t,must,mustNot] of cases){

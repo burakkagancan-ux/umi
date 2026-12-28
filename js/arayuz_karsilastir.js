@@ -1,4 +1,4 @@
-/* Arayüz: aynı türden (gıda, kozmetik ya da temizlik) iki ürünü karşılaştırma ve tarama geçmişi (localStorage "taramalar" {id,t,mode,name,text,oz}; Etiket Oku'daki Son Okutulanlar da bunu gösterir, js/arayuz_son.js). Saf mantık js/karsilastir.js, ayarlar js/karsilastir_ayar.js. */
+/* Arayüz: aynı türden (gıda, kozmetik ya da temizlik) iki ürünü karşılaştırma ve tarama geçmişi (localStorage "taramalar" {id,t,mode,name,text,oz,kok?}; Etiket Oku'daki Son Okutulanlar da bunu gösterir, js/arayuz_son.js). Saf mantık js/karsilastir.js, ayarlar js/karsilastir_ayar.js. */
 var HCUR=null,HSCAN=true,HOCR=false,CMP_IDS=null;   // HCUR: ekrandaki taramanın kaydı (kutuya başka ürün koyan her yol bunu da ayarlar: hcurBul, js/arayuz_son.js); HSCAN: sonraki analiz yeni kayıt açar; HOCR: metin fotoğraftan/örnekten geldi
 // Mod değişince kutudaki metin yeni modda yeniden analiz edilir. HMOD: "gor" sekmeyle geçiş (geçmişe yazılmaz, tarama kendi türünde kalır),
 // "tasi" öneri kartıyla geçiş ("Kozmetik olarak analiz et": ekrandaki tarama yeni türe taşınır). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır.
@@ -37,6 +37,7 @@ function histSave(text,mode){
   else e={id:"h"+Date.now(),t:Date.now(),mode:mode,name:histName(a),text:tx};
   var P=histUrun(mode,tx);
   e.oz=P?kayitOzet(P):e.oz||null;
+  var kk=typeof kokSimdi==="function"?kokSimdi(mode,tx):null;if(kk)e.kok=kk;else delete e.kok;   // metnin kökeni (js/kayit.js kayitKokNorm)
   a=histAdd(a.filter(function(x){return x.id!==e.id}),e,KARS_AYAR.gecmisBoyut);
   histStore(a);HCUR=e.id;
   histAylik(e.id,tx,P);
@@ -134,7 +135,9 @@ function showCompare(ida,idb){
       if(x[0]===1&&!P.counts[1])return;
       var s=el("span","kc");s.appendChild(cmpIcon(x[0]));s.appendChild(document.createTextNode(t(x[1],{n:P.counts[x[0]]})));cn.appendChild(s);
     });
-    c.appendChild(cn);hd.appendChild(c);
+    c.appendChild(cn);
+    if(pe[1].kok&&pe[1].kok.belirsiz)c.appendChild(el("div","how",t("ocr.not_net")));   // orta güvenli okuma: not karşılaştırmada da görünür
+    hd.appendChild(c);
   });
   box.appendChild(hd);
   // 2) Karar kartı

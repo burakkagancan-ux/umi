@@ -779,7 +779,7 @@ function barkodDur(){
 function barkodZxYukle(){
   if(window.ZXing)return Promise.resolve(window.ZXing);
   if(BARKOD_ZX)return BARKOD_ZX;
-  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";s.onload=function(){ok(window.ZXing)};s.onerror=function(e){BARKOD_ZX=null;s.remove();no(e)};document.head.appendChild(s)});   // inemezse söz unutulur: sonraki deneme yeniden ister (INC-14)
+  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";function dustu(){BARKOD_ZX=null;s.remove();var e=new Error("zxing");e.ag=true;no(e)}s.onload=function(){if(window.ZXing)ok(window.ZXing);else dustu()};s.onerror=dustu;document.head.appendChild(s)});   // inemezse söz unutulur: sonraki deneme yeniden ister (INC-14)
   return BARKOD_ZX;
 }
 /* Çözücü: (kaynak: video, resim ya da tuval; tum: bütün yönler bir seferde, fotoğraf için) → barkod metni ya da null */
@@ -860,7 +860,7 @@ function barkodAc(ret,isle){
   fi.onchange=function(){
     var fl0=fi.files[0];if(!fl0)return;var im=new Image();st.textContent=t("barkod.foto_okunuyor");
     im.onload=function(){(coz||barkodCozucu()).then(function(c){coz=coz||Promise.resolve(c);return c(im,true)}).then(function(k){
-      URL.revokeObjectURL(im.src);if(k&&barkodGecerli(k))bitti(k);else st.textContent=t("barkod.fotoda_yok")}).catch(function(){st.textContent=t("barkod.fotoda_yok")})};
+      URL.revokeObjectURL(im.src);if(k&&barkodGecerli(k))bitti(k);else st.textContent=t("barkod.fotoda_yok")}).catch(function(e){st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.fotoda_yok")})};   // ag: çözücü inmedi (barkodZxYukle)
     im.src=URL.createObjectURL(fl0);fi.value="";
   };
   openSheet(t("barkod.baslik"),null,body,ret,null,barkodDur);
@@ -880,7 +880,7 @@ function barkodAc(ret,isle){
         })();
       });
     });
-  }).catch(function(){barkodDur();vid.hidden=true;st.textContent=t("barkod.kamera_yok")});
+  }).catch(function(e){barkodDur();vid.hidden=true;st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.kamera_yok")});
 }
 if($("barkodb")){
   $("barkodb").hidden=!BARKOD_AYAR.acik;

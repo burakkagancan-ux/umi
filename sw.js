@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-74498030ac29";
+const CACHE = "tagsis-bc96224f6558";
 const CORE = [
   "./",
   "index.html",
@@ -126,16 +126,16 @@ const OZET = {
   "js/arayuz_ortak.js": "04dfbebe",
   "js/magaza.js": "876c7be2",
   "js/arayuz_premium.js": "a5bc9bd6",
-  "js/arayuz_profil.js": "4c668070",
-  "js/arayuz_sonuc.js": "667db13e",
+  "js/arayuz_profil.js": "bec150d7",
+  "js/arayuz_sonuc.js": "89129660",
   "js/arayuz_kozmetik.js": "589f84b3",
   "js/arayuz_temizlik.js": "ec7b4334",
-  "js/arayuz_karsilastir.js": "bea53ef5",
+  "js/arayuz_karsilastir.js": "fd7144ca",
   "js/arayuz_paylas.js": "e78cadb4",
-  "js/arayuz_kayit.js": "2f510c3a",
-  "js/arayuz_son.js": "3b5222b4",
+  "js/arayuz_kayit.js": "3fefbaec",
+  "js/arayuz_son.js": "7d6ccf32",
   "js/arayuz_aylik.js": "85a44074",
-  "js/arayuz_barkod.js": "468047c4",
+  "js/arayuz_barkod.js": "db814f26",
   "js/arayuz_rozet.js": "f3401058",
   "js/arayuz_eklediklerim.js": "2824f59d",
   "js/arayuz_topluluk.js": "138c56c9",
@@ -151,7 +151,7 @@ const OZET = {
   "js/kopru.js": "9fbd7a45",
   "js/ceviri.js": "51e4cf4a",
   "js/ortak.js": "bbf56b0a",
-  "js/gida.js": "425595da",
+  "js/gida.js": "e871220b",
   "js/kozmetik.js": "5035a6e6",
   "js/eslesme.js": "40eb885e",
   "js/degerlendirme.js": "bae8c137",
@@ -160,7 +160,7 @@ const OZET = {
   "js/karsilastir.js": "7e4364c1",
   "js/paylas_ayar.js": "0e4dad8d",
   "js/paylas.js": "d1631315",
-  "js/kayit.js": "0993a60d",
+  "js/kayit.js": "9a19be0c",
   "js/besin.js": "3a8ec213",
   "js/barkod.js": "be3a235e",
   "js/topluluk.js": "71c8cfca",
@@ -188,12 +188,12 @@ const OZET = {
   "data/eslesmeler.json": "b4123948",
   "data/ulke.json": "e8e1d055",
   "data/alerjen_sozluk.json": "a36e5c23",
-  "data/bilesenler.json": "dca3007c",
+  "data/bilesenler.json": "89942ee7",
   "data/rozetler.json": "b843b16f",
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "5eea53cc",
+  "i18n/tr.json": "01e9b463",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>
