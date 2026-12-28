@@ -180,8 +180,9 @@ ok(ay('Şeker, E 150c, tuz, E1422')===null,'yalnızca E kodlu içerik listesi ta
 a=ay('100 ml: Enerji 132 kcal, Yağ 0 g, Doymuş yağ 0 g, Karbonhidrat 8,1 g, Şekerler 8,1 g, Protein 0 g, Tuz 0 g');
 ok(a&&a.sorun.includes('kj_kcal'),'kJ yerine kcal (metin) '+j(a&&a.sorun));
 // Hız: uzun metin
-const uzun=(T1+'\n').repeat(40);const t0=Date.now();for(let i=0;i<20;i++)ay(uzun);
-ok(Date.now()-t0<2000,'hız: 20 uzun metin '+(Date.now()-t0)+' ms');
+const uzun=(T1+'\n').repeat(40);const t0=process.cpuUsage().user;for(let i=0;i<20;i++)ay(uzun);
+// İşlemci süresi, duvar saati değil: makine yüklüyken (paralel derleme) kod aynıyken düşüyordu (gözlem 0127, 0323)
+const cpu=(process.cpuUsage().user-t0)/1000;ok(cpu<2000,'hız: 20 uzun metin '+cpu.toFixed(0)+' ms işlemci');
 // 4) Renkli gösterim (3. adım): eşikler (Birleşik Krallık FoP 2016, Ek 3), sınırlar, "<" değer, birim ve şüphede renk yok
 const dz=B.besinDuzey;
 ok(dz('yag',3,false,'g')==='dusuk'&&dz('yag',3.01,false,'g')==='orta'&&dz('yag',17.5,false,'g')==='orta'&&dz('yag',17.51,false,'g')==='yuksek','yağ sınırları (≤3 düşük, >17,5 yüksek)');

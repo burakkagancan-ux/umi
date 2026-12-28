@@ -17,7 +17,7 @@ Bu dosya yalnız ölçülebilen durumu taşır: mağaza durumu canlı okundu, or
 - [x] CI · ci (F1 çıkış): main son koşu Veri bayatlık nöbetçisi 2026-12-24: success
 - [x] KAPI · kapı (F1·8): uygulama/yayin_kapisi.json
 - [x] ACILIS · açılış (F1·10a): Tek açılış ekranı: ortada ürün logosu + adı, altta küçük Little Hazelnut imzası, 1,5 sn (karar 12.11 + 13.11.2026)
-- [ ] IMZA · imza (F1·10a): D-ACILIS-IMZA: Açılışta Little Hazelnut imzası standart boyda: içerik 393 pt ekranda 88-104 pt (1000x400 görsel 250x100 pt); ölçülen 75 pt
+- [x] IMZA · imza (F1·10a): 28.12.2026, `python3 test/acilis_imza.py` 275 denetim: imza içeriği 393x852'de 97,8 pt (istenen 88-104; #263 ile düzeldi)
 - [x] DIL · dil (F1·9): 19/19; her dilin başlığı var
 - [x] DILSECIM · dilseçim (F1·9): Dil uygulamanın içinden seçilir ("dilsec"), ilk seçenek Sistem, testi var (28.12.2026)
 - [?] ANALITIK · analitik (F1 (karar 07.12)): GA bağlı: A-GA-BAGLI UYARI: Firebase proje kimliği depoda okunamadı: Google Analytics bağlantısı sınanmadı

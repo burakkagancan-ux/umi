@@ -2,7 +2,7 @@
 // seçili sekme işareti sekmenin ortasında ve sekme değişince oraya kayar (aynı sayfada ve sayfalar arası), sayılar sayıp birebir eski metne döner,
 // silinen öğe kaybolduktan sonra işlem tamamlanır, ✓ sınıfı konur; "hareketi azalt" açıkken sayılar değişmez ve silme hemen tamamlanır.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
-const {newPage,watch,sample,ACILIS}=require('./ortak.js');
+const {newPage,watch,sample,ACILIS,yerlesince}=require('./ortak.js');
 module.exports=async({br,B,opt,ok})=>{
   let ctx=await br.newContext({...opt,reducedMotion:'no-preference'}),errs=[],p=await newPage(ctx);watch(p,errs);
   // İşaret sayfaya ilk konduğu andaki konumu (sayfalar arası kaymanın eski sekmeden başladığını görmek için)
@@ -37,7 +37,7 @@ module.exports=async({br,B,opt,ok})=>{
   await p.evaluate(()=>{window.__pop=false;new MutationObserver(m=>{if(m.some(r=>r.target.matches('.rfil.red.pop')))window.__pop=true}).observe(document.getElementById('ana'),{subtree:true,attributes:true,attributeFilter:['class']})});
   await p.click('#ana .rfil.red');
   ok(await p.evaluate(()=>document.querySelector('#ana .rfil.red').getAttribute('aria-pressed')==='true'&&window.__pop),'seçilen süzgeç bir an büyür (.pop)');
-  await p.waitForTimeout(450);
+  await p.waitForFunction(()=>!document.querySelector('#ana .pop'),null,{timeout:5000}).catch(()=>{});
   ok(await p.evaluate(()=>!document.querySelector('#ana .pop')),'.pop kısa süre sonra kalkar');
   await p.click('#ana .okfil');await p.click('#ana .okfil');
   ok(await p.evaluate(()=>!document.querySelector('#ana .okfil').classList.contains('pop')),'seçimi kaldırılan düğme pop almaz');
@@ -66,8 +66,8 @@ module.exports=async({br,B,opt,ok})=>{
   ok(yard.tm,'iş bitince düğmede ✓ (.tamam)');
   // Özet kartı gerçek analizde de sonunda doğru sayıyı gösterir
   await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS,null,{timeout:15000});await sample(p,'gida');
-  await p.waitForTimeout(600);
-  ok(await p.evaluate(()=>{const o=document.querySelector('#sonuc .ozet .oz-ust');return !!o&&/[1-9]/.test(o.textContent)}),'özet kartı sayma sonrası sıfır olmayan sayıyı gösterir');
+  const ust=await yerlesince(()=>p.evaluate(()=>(document.querySelector('#sonuc .ozet .oz-ust')||{}).textContent||''));
+  ok(/[1-9]/.test(ust),'özet kartı sayma sonrası sıfır olmayan sayıyı gösterir');
   ok(!errs.length,'hareket açıkken konsol hatası yok: '+errs.join(' | '));
   await ctx.close();
   // "Hareketi azalt" açık: sayılar değişmez, silme hemen tamamlanır, süzgeç pop almaz

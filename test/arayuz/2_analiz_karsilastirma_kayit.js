@@ -114,7 +114,8 @@ module.exports=async({br,B,opt,ok,server})=>{
   ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('taramalar')||'[]').length)===hl,'açmak geçmişe yazmaz');
   // Değerlendirme değişti bildirimi: kayıttaki özet bilerek bozulur, açınca kart çıkar ve özet düzelir
   await p.evaluate(()=>{const a=JSON.parse(localStorage.getItem('kayitli'));a.forEach(x=>{if(x.name==='Gofret A')x.oz={u:5,d:0,top:[]}});localStorage.setItem('kayitli',JSON.stringify(a))});
-  await p.evaluate(()=>kayitSonuc(kayitLoad().filter(x=>x.name==='Gofret A')[0]));await p.waitForTimeout(500);
+  await p.evaluate(()=>kayitSonuc(kayitLoad().filter(x=>x.name==='Gofret A')[0]));
+  await p.waitForFunction(()=>/değerlendirme değişti/.test(document.getElementById('sonuc').textContent)&&kayitLoad().filter(x=>x.name==='Gofret A')[0].oz.u===0,null,{timeout:8000}).catch(()=>{});
   ok(/değerlendirme değişti/.test(await p.textContent('#sonuc')),'değerlendirme değişti kartı');
   ok(await p.evaluate(()=>kayitLoad().filter(x=>x.name==='Gofret A')[0].oz.u)===0,'özet güncellendi');
   // Karşılaştırma: iki kayıtlı gıda
@@ -136,7 +137,8 @@ module.exports=async({br,B,opt,ok,server})=>{
   await p.waitForFunction(id=>!document.querySelector('#kayit .kkayit[data-k="'+id+'"]'),sid);   // satır küçülüp kaybolduktan sonra liste yeniden çizilir (js/hareket.js)
   ok(await p.evaluate(()=>kayitLoad().length)===3,'silme');
   // Yedekten geri yükleme (dosya seçimi)
-  await p.setInputFiles('#kyedekdosya',{name:'y.json',mimeType:'application/json',buffer:Buffer.from(yedek)});await p.waitForTimeout(400);
+  await p.setInputFiles('#kyedekdosya',{name:'y.json',mimeType:'application/json',buffer:Buffer.from(yedek)});
+  await p.waitForFunction(()=>/ürün eklendi/.test((document.querySelector('#kayit .kyedek')||{}).textContent||''),null,{timeout:8000}).catch(()=>{});
   ok(await p.evaluate(()=>kayitLoad().length)===4&&/1 ürün eklendi/.test(await p.textContent('#kayit .kyedek')),'yedekten geri yükleme: '+(await p.textContent('#kayit .kyedek')).slice(-60));
   await p.evaluate(()=>kayitKapat());
   ok(!errs.length,'kayıt konsol hatası: '+errs.join(' | '));errs.length=0;
