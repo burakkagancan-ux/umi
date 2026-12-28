@@ -29,8 +29,8 @@ function temaCubuk(s){
     return true;
   }catch(e){return false}
 }
-/* Seçimi kaydeder ve uygular ("" = telefona göre) */
-function temaSec(s){if(s==="acik"||s==="koyu")depoYazMetin("tema",s);else depoSil("tema");temaUygula()}
+/* Seçimi kaydeder ve uygular ("" = telefona göre). Döner: cihaza yazılabildi mi (yazılamadıysa eski görünüm kalır) */
+function temaSec(s){var y=s==="acik"||s==="koyu"?depoYazMetin("tema",s):depoSil("tema");temaUygula();return y}
 temaUygula();
 (function(){
   try{var mq=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");

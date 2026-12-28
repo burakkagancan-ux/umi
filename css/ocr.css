@@ -226,9 +226,13 @@ body.mode-rozet .w>:not(#rozet){display:none!important}#rozet[hidden]{display:no
 @media (max-width:279px){.kisayol{grid-template-columns:minmax(0,1fr)}.pkacinf{flex-wrap:wrap}}
 .pset .pbark{margin:0;padding:12px 16px 14px}.pset .pbark .pt{display:flex;align-items:center;font-size:14.5px;margin:4px 0}.pset .pbark .mut{font-size:12px}
 .pset .pbark select{margin-top:8px;width:100%;min-height:44px;border-radius:12px;background:var(--sunk);border:0}
+/* WebKit (iOS) yerel açılır kutusu min-height'ı yok sayıp 24 px çiziyordu (B1): yerel görünüm kapatılır, ok elle çizilir. iOS'ta ölçülmedi */
+.pset>.pn select,.pset .pbark select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:right 5px center,right 0 center}
+.pset>.pn select{padding-inline-end:16px}.pset .pbark select{padding-inline:12px 28px;background-position:right 17px center,right 12px center}
+[dir="rtl"] .pset>.pn select{background-position:left 0 center,left 5px center}[dir="rtl"] .pset .pbark select{background-position:left 12px center,left 17px center}
 .pbol>.how{margin:8px 4px 0}
-/* Seçimler cihaza yazılamadı (js/arayuz_profil.js profUyari): kalıcı; Profilim kaydırılırken üstte kalır */
-.profuyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
+/* Seçimler (.profuyari) ya da ayar (.ayaruyari) cihaza yazılamadı (js/arayuz_profil.js): kalıcı; Profilim kaydırılırken üstte kalır */
+.profuyari:not(:empty),.ayaruyari:not(:empty){position:sticky;top:calc(var(--ust) + 8px);z-index:5;margin:10px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:600}
 .plist .sorumlu{margin:0;padding:0 16px;border-top:0;font-size:13px}.plist .sorumlu p{margin:0 0 8px;color:var(--mute)}
 .plist details.gzp{padding:0 16px;font-size:13px;color:var(--mute)}.plist details.gzp ul{margin:0 0 12px;padding-inline-start:18px}.plist details.gzp li{margin:4px 0}
 .gzbag{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 8px}.gzbag a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ok)}

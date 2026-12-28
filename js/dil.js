@@ -63,7 +63,8 @@ function dilKayitli(){return depoMetin("dil")}
 /* Profilim'deki "Sistem" seçeneğinin gösterdiği dil: kayıtlı seçime bakılmaksızın cihazın dili (yalnız DIL kurulduktan sonra çağrılır) */
 function dilCihaz(){return dilSec(null,navigator.languages||[navigator.language],Object.keys(DIL.bilgi))}
 function ulkeKayitli(){return depoMetin("ulke")}
-function ulke(){return ulkeSec(ulkeKayitli(),DIL.kod)}   // ULKELER'den biri ya da "" (seçilmedi)
+var DIL_SECILEN="";   // seçilen dil; sözlüğü inmediyse ekrandaki dil (DIL.kod) başka olabilir, ülke tahmini seçilene göre kalır
+function ulke(){return ulkeSec(ulkeKayitli(),DIL_SECILEN||DIL.kod)}   // ULKELER'den biri ya da "" (seçilmedi)
 /* <html data-ulke>: alt menüdeki Liste (Bakanlık listesi) yalnızca Türkiye seçiliyken görünür (tema.css). Dil dosyası inmeden önce tahminle
    konur ki Türkiye'de menü açılışta kaymasın; dil kurulunca ve ülke değişince kesinleşir. */
 function ulkeIsaretle(u){document.documentElement.setAttribute("data-ulke",u)}
@@ -79,7 +80,11 @@ var DIL_HAZIR=dilGetir("i18n/diller.json",[4000,4000]).catch(function(){return {
     var v=x[0].concat([x[1]]);
     var s={};gerek.forEach(function(k,i){s[k]=v[i]});
     var vd={};if(v[gerek.length])vd[kod]=v[gerek.length];
-    dilKur(kod,s,bilgi,vd);DIL_KURULDU=true;dilUygula(document);ulkeIsaretle(ulke());
+    // Seçilen dilin sözlüğü alınamadıysa (çevrimdışı, hiç inmemiş) metinler yedek dilde çıkar: <html lang>, sayı/tarih biçimi ve veri metinleri de o
+    // dilde olur. Kayıtlı seçim değişmez; bağlantı gelince sonraki açılış seçilen dilde olur.
+    DIL_SECILEN=kod;
+    var etkin=[kod,DIL_YEDEK,DIL_KAYNAK].filter(function(k){return s[k]&&Object.keys(s[k]).length})[0]||kod;
+    dilKur(etkin,s,bilgi,vd);DIL_KURULDU=true;dilUygula(document);ulkeIsaretle(ulke());
     var mf=dilManifest(document);
     dilOnbellege(u.concat(v[gerek.length]?[vu]:[],DIL.yazi&&DIL.yazi.css?[DIL.yazi.css]:[],mf?[mf]:[]));
   });

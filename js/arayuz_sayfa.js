@@ -25,6 +25,7 @@ DIL_HAZIR.then(function(){
   toplulukProfil();window.addEventListener("hashchange",toplulukHash);toplulukHash();   // ortak hedef ve eksik ürünler (G-04)
   aylikProfil();window.addEventListener("hashchange",aylikHash);aylikHash();   // Aylık Özetim (U-09, js/arayuz_aylik.js)
   olcumAc();   // A-03: günlük açan cihaz, yeni cihaz, geri dönüş (js/arayuz_olcum.js)
+  ulkeSor();   // dil değiştikten sonra bir kez (js/arayuz_profil.js)
   yerelBasla();   // uygulamada: yerel tarayıcı/seçici var mı, okuma modeli ısınsın (aşağıda)
 });
 /* Sonucun özet kartı ve "Sonuç" başlığı ilk ekranda, alt menünün üstünde görünüyor mu (18.12.2026): sonuç varken giriş bölümü tek satıra
