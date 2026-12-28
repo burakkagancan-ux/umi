@@ -29,7 +29,7 @@
 // Kasım 2026: B'nin aynısı yeniden okutulur → Kasım'da Gıda 1, toplam 1; Ekim değişmez.
 //
 // Sayılar ekranın görünen metninden okunur: etiketin (ör. "Gıda") bulunduğu satırda ya da hemen komşu satırda o sayı.
-const {gorunur,bolumAc}=require('./_ortak.js');
+const {gorunur,bolumAc,ulkeSorusuKapat}=require('./_ortak.js');
 
 const EKIM='2026-10-15T10:00:00',KASIM='2026-11-12T10:00:00';
 const dis=u=>!/^http:\/\/localhost:/.test(u);
@@ -276,7 +276,7 @@ module.exports=async({br,B,opt,ok})=>{
       const dil=pp.getByLabel(/Dil · Language/);
       ok(await gorunur(dil,5000),'İngilizce: "Dil · Language" seçimi görünmüyor');
       await dil.first().selectOption({label:'English'});
-      await pp.waitForTimeout(1500);
+      ok(await ulkeSorusuKapat(pp),'İngilizce: dil değişince ülke sorusu gelmedi');
       await pp.close();
       const {p,errs}=await ac(ctx2,B+'ocr.html?ornek=1#profil',EKIM);
       const kisa=p.getByRole('button',{name:/My Monthly Summary/});

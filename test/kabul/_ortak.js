@@ -39,4 +39,14 @@ async function bolumAc(baslik,icerik,ms){
   await baslik.first().click();
   return gorunur(icerik,8000);
 }
-module.exports={ac,gorunur,yerlesince,bolumAc};
+// Ülkesini seçmemiş kullanıcıya dil değişince bir kez ülke sorulur (kullanıcı kararı 28.12.2026). Dil seçildikten sonra çağrılır: soru açılınca
+// Escape ile kapatılır; kapatılmadan geçilirse sonraki sayfada açılır ve arkasındaki düğmeler erişilemez olur. Soru hiç gelmezse false.
+async function ulkeSorusuKapat(p,ms){
+  const soru=p.getByRole('dialog',{name:/Hangi Ülkedesin\?|Which Country Are You In\?/});
+  if(!await gorunur(soru,ms||8000))return false;
+  await p.keyboard.press('Escape');
+  await soru.first().waitFor({state:'hidden',timeout:3000}).catch(()=>{});
+  return true;
+}
+
+module.exports={ac,gorunur,yerlesince,bolumAc,ulkeSorusuKapat};

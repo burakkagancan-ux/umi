@@ -9,7 +9,7 @@
 //     "N maddede dikkat" ya da "Özel uyarısı olan madde yok") zemini en yüksek durumun açık tonunda:
 //       uyarı varsa turuncu-açık   açık #FCE9DA, koyu #36200F
 //       uyarı yok, dikkat varsa    sarı-açık  açık #FFF3D1, koyu #2F260E
-//       hiç özel uyarı yoksa       yeşil-açık açık #E6EFE9, koyu #14261D
+//       hiç özel uyarı yoksa       normal kart rengi (28.12.2026, kullanıcı kararı: yeşil onay sanılmasın; önceden #E6EFE9/#14261D)
 //     Değerlendirilecek madde yoksa ("Değerlendirilecek madde bulunamadı") kart normal kart renginde kalır.
 //  3. Renk tek başına bilgi taşımaz: özet başlığındaki yazı aynen görünür (TR ve EN).
 //
@@ -20,7 +20,7 @@
 // Renk ekran görüntüsünden piksel okunarak ölçülür (evaluate yok): özet kartının sağ iç kenarında yukarıdan aşağı bir
 // sütun örneklenir, en sık görülen renk kartın zeminidir (yazı ve çubuklar o sütuna ulaşmaz ya da azınlıkta kalır).
 const zlib=require('zlib');
-const {ac,gorunur,bolumAc}=require('./_ortak.js');
+const {ac,gorunur,bolumAc,ulkeSorusuKapat}=require('./_ortak.js');
 
 // --- PNG (ekran görüntüsü) çözücü: 8 bit RGB/RGBA, taramasız (eklediklerim_renk.js ile aynı) ---
 function pngCoz(buf){
@@ -49,14 +49,14 @@ const fark=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
 const yaz=c=>'rgb('+c.join(',')+')';
 
 const RENK={
-  'Açık':{uyari:'#FCE9DA',dikkat:'#FFF3D1',temiz:'#E6EFE9',kart:'#FFFFFF'},
-  'Koyu':{uyari:'#36200F',dikkat:'#2F260E',temiz:'#14261D',kart:'#1F272A'},
+  'Açık':{uyari:'#FCE9DA',dikkat:'#FFF3D1',kart:'#FFFFFF'},
+  'Koyu':{uyari:'#36200F',dikkat:'#2F260E',kart:'#1F272A'},
 };
 const DURUMLAR=[
   {ad:'uyarı',tur:'Gıda',metin:'İçindekiler: un, E102, E211, su.',baslik:'1 maddede uyarı',renk:'uyari'},
   {ad:'dikkat',tur:'Gıda',metin:'İçindekiler: un, E211, su.',baslik:'1 maddede dikkat',renk:'dikkat'},
-  {ad:'özel uyarı yok',tur:'Gıda',metin:'İçindekiler: un, E330, su.',baslik:'Özel uyarısı olan madde yok',renk:'temiz'},
-  {ad:'özel uyarı yok (kozmetik)',tur:'Kozmetik',metin:'Aqua, glycerin.',baslik:'Özel uyarısı olan madde yok',renk:'temiz'},
+  {ad:'özel uyarı yok',tur:'Gıda',metin:'İçindekiler: un, E330, su.',baslik:'Özel uyarısı olan madde yok',renk:'kart'},
+  {ad:'özel uyarı yok (kozmetik)',tur:'Kozmetik',metin:'Aqua, glycerin.',baslik:'Özel uyarısı olan madde yok',renk:'kart'},
   {ad:'değerlendirilecek madde yok',tur:'Gıda',metin:'İçindekiler: un, şeker, su.',baslik:'Değerlendirilecek madde bulunamadı',renk:'kart'},
 ];
 const EN_DURUMLAR=[
@@ -75,7 +75,7 @@ async function dilSec(ctx,B,dil,ok){
   const {p}=await ac(ctx,B+'ocr.html#profil');
   const s=p.getByLabel(/Dil · Language/);
   ok(await gorunur(s,5000),'"Dil · Language" seçimi görünmüyor');
-  if(await s.count()){await s.first().selectOption({label:dil});await p.waitForTimeout(1500)}
+  if(await s.count()){await s.first().selectOption({label:dil});ok(await ulkeSorusuKapat(p),'English: dil değişince ülke sorusu gelmedi');}
   await p.close();
 }
 
