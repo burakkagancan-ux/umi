@@ -149,7 +149,7 @@ module.exports=async({br,B,opt,ok,server})=>{
       await p.click('#eklebar button');await p.waitForFunction(()=>location.hash==='#eklediklerim');
       await p.goBack();await p.waitForFunction(()=>location.hash==='#profil');
       await p.click('#kayitbar button');await p.waitForFunction(()=>document.body.classList.contains('mode-kayit'));
-      await p.goForward();await p.waitForFunction(()=>location.hash==='#eklediklerim');await p.waitForTimeout(300);
+      await p.goForward();await p.waitForFunction(()=>location.hash==='#eklediklerim'&&document.body.classList.contains('mode-ekle')&&!document.body.classList.contains('mode-kayit'),null,{timeout:8000}).catch(()=>{});
       const cl=await p.evaluate(()=>document.body.className);
       ok(/mode-ekle/.test(cl)&&!/mode-kayit/.test(cl)&&await p.evaluate(()=>document.getElementById('kayit').hidden),'ileri ile açılan Eklediklerim Kaydedilen Ürünlerim\'in üstüne açılmaz: '+cl);
       await p.goto(B+'ocr.html#profil');await p.click('#kayitbar button');await p.waitForFunction(()=>document.body.classList.contains('mode-kayit'));

@@ -58,7 +58,7 @@ module.exports=async({br,B,opt,ok})=>{
   for(const bozuk of [[{id:'h1',t:1,mode:'gida',name:'X',text:12345}],[{id:'h2',mode:'gida',name:'Y',text:'İçindekiler: su'}]]){
     const ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);
     await p.goto(B+'ocr.html');await p.evaluate(b=>localStorage.setItem('taramalar',JSON.stringify(b)),bozuk);
-    await p.goto(B+'ocr.html#profil');await p.waitForFunction(ACILIS);await p.waitForTimeout(600);
+    await p.goto(B+'ocr.html#profil');await p.waitForFunction(ACILIS);await p.waitForSelector('#aylikbar button',{timeout:8000}).catch(()=>{});await p.waitForSelector('#rozetbar button',{timeout:8000}).catch(()=>{});
     ok(await p.locator('#aylikbar button').count()===1&&await p.locator('#rozetbar button').count()===1,'H3: bozuk geçmiş kaydında Profilim kısayolları çizilir');
     ok(!errs.length,'H3: sayfa hatası yok: '+errs.join(' | '));await ctx.close();}
   // H4: İngilizcede tekil; H5: odak ay seçicide kalır
@@ -72,7 +72,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!/1 products/.test(await p.innerText('#aylikbar')),'H4: kısayolda tekil');
     await p.getByRole('button',{name:'Previous month'}).click();
     ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.closest('.aynav')!==null}),'H5: en eski aya gelince odak ay seçicide');
-    await p.keyboard.press('Enter');await p.waitForTimeout(200);
+    await p.keyboard.press('Enter');await p.waitForTimeout(200);   // bekleme-bilerek: olumsuz iddia (ekran değişmez), beklenecek bir olay yok
     ok(await p.evaluate(()=>location.hash==='#aylik'),'H5: Enter ekrandan çıkarmaz');
     await p.getByRole('button',{name:'Next month'}).click();
     ok(await p.evaluate(()=>document.activeElement.closest('.aynav')!==null),'H5: bu aya gelince odak ay seçicide');

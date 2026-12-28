@@ -16,6 +16,8 @@
 //    üyeyi siler (onay penceresi kabul edilir).
 const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
 
+const SOZLUK={tr:require('../../i18n/tr.json'),en:require('../../i18n/en.json')};
+
 const KURUCU=/inapp-ocr-3a8f\.burakkagancan\.workers\.dev\/kurucu/;
 const dis=u=>!/^http:\/\/localhost:/.test(u);
 
@@ -63,9 +65,9 @@ const EN={
 const OPT_EN=opt=>({...opt,locale:'en-US'});
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function yokla(fn,ms){
+async function yokla(fn,ms,aralik){
   const son=Date.now()+(ms||8000);
-  for(;;){let v=false;try{v=await fn()}catch(e){v=false}if(v)return v;if(Date.now()>son)return false;await sleep(150)}
+  for(;;){let v=false;try{v=await fn()}catch(e){v=false}if(v)return v;if(Date.now()>son)return false;await sleep(aralik||150)}
 }
 const kutu=async loc=>{try{return await loc.first().boundingBox()}catch(e){return null}};
 
@@ -112,11 +114,29 @@ const premiumPencere=(p,D)=>p.getByRole('dialog',{name:D.p.baslik});
 // Sonuç gösterildi = Paylaş düğmesi (aria adıyla) görünür; Premium penceresi açıkken arka plan aria-hidden olduğundan görünmez sayılır
 const sonucVar=(p,D,ms)=>gorunur(p.getByRole('button',{name:D.paylas}),ms||1500);
 
+// "Karşılaştır"a kullanıcı gibi basar. Tür değişince o türün listesi arka planda iner; inmeden basılırsa pencere açılmaz,
+// durum satırında "... listeleri yükleniyor, biraz sonra yeniden deneyin." yazar ve pencere sonra kendiliğinden açılmaz.
+// Yalnız o ileti görüldüyse yeniden basılır (toplam 20 sn içinde); ileti yokken açılmayan pencere gerçek hatadır.
+// İleti yükleme bitince hemen değişebildiği için basışın ardından sık aralıkla, hangisi önce görünürse o beklenir.
+async function karsBas(p,D,tur){
+  const dugme=p.getByRole('button',{name:D.kars,exact:true});
+  const dlg=p.getByRole('dialog',{name:D.kars,exact:true}),prem=premiumPencere(p,D);
+  const ileti=p.getByRole('status').filter({hasText:SOZLUK[D.kod]['kars.yukleniyor_'+tur]});
+  const acildi=async()=>await dlg.isVisible()||await prem.isVisible();
+  const son=Date.now()+20000;
+  for(;;){
+    await dugme.click();
+    const ne=await yokla(async()=>await acildi()?'pencere':await ileti.first().isVisible()?'ileti':false,2500,30);
+    if(ne!=='ileti'||Date.now()>son)return;
+    await sleep(500);
+    if(await acildi())return;
+  }
+}
 // Karşılaştırma denemesi (sayfa yeniden yüklenerek başlar). Döner: {sonuc:bool, kalan:sayı|null, premium:bool}
 async function karsDene(ctx,B,D,tur,q){
   const {p}=await ac2(ctx,B+'ocr.html'+q);
   await p.getByRole('radio',{name:D.tur[tur]}).click();
-  await p.getByRole('button',{name:D.kars,exact:true}).click();
+  await karsBas(p,D,tur);
   const dlg=p.getByRole('dialog',{name:D.kars,exact:true});
   if(await gorunur(dlg,2500)){
     const satir=dlg.getByRole('button',{name:D.satir});

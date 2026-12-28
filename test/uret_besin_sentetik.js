@@ -2,14 +2,14 @@
 // sarılı, bulanık + düşük JPEG) fotoğrafa çevrilir ve uygulamanın Worker'ıyla (Google Cloud Vision, kutu:true) bir kez okunur.
 // Çalıştır: node test/uret_besin_sentetik.js [foto_klasörü]   → test/veri/besin_sentetik.json (Worker'ın yanıtı olduğu gibi saklanır:
 // metin + boyut + sözcük kutuları; gözlem 0018: yarının yöntemi bugün kullanılmayan alana ihtiyaç duyabilir).
-// Fotoğraflar depoda değil (varsayılan ~/Documents/Claude_Yedek/besin_sentetik_foto/); betik aynı etiketleri yeniden çizer.
+// Fotoğraflar depoya eklenmez (varsayılan test/veri/besin_sentetik_foto/, .gitignore); betik aynı etiketleri yeniden çizer.
 // Etiket tasarımı gerçek etiketlerde görülen okuma sorunlarını taklit eder (TEKNIK_BORC "Besin tablosu okuma oranı"): çok sütunlu ızgara,
 // adlardan uzak sağa yaslı değerler, iki dilli adlar, ayrı kJ/kcal satırları, yatay tablo, içerik listesiyle yan yana küçük tablo.
 // Doğru değerler (d) çizilen tablodan gelir; enerji makrolarla tutarlıdır (9/4/4/2 kcal/g).
 const {chromium}=require('playwright');
-const fs=require('fs'),path=require('path'),os=require('os');
+const fs=require('fs'),path=require('path');
 const OCR_URL='https://inapp-ocr-3a8f.burakkagancan.workers.dev',ORIGIN='https://burakkagancan-ux.github.io';
-const DIZIN=process.argv[2]||path.join(os.homedir(),'Documents/Claude_Yedek/besin_sentetik_foto');
+const DIZIN=process.argv[2]||path.join(__dirname,'veri/besin_sentetik_foto');
 const CIKTI=path.join(__dirname,'veri/besin_sentetik.json');
 
 // d: [kcal, yag, doymus, karb, seker, lif, protein, tuz]
