@@ -3,6 +3,18 @@
 Bilerek ertelenen işler. Yayına (mağaza/duyuru) çıkmadan önce kapatılmalı.
 Kapanan maddeler aynı başlıklarla belgeler/arsiv/teknik_borc_kapanan.md'de (15.10.2026'dan beri; madde kapanınca oraya taşınır, silinmez).
 
+## Sınıflar (28.12.2026, kullanıcı kararı: sonraki sürümle kapanacaklar kapandı sayılır, testler sonra tek seferde)
+Bölümler yerinde duruyor; bu tablo her birinin hangi sırada ele alınacağını söyler. Satır kapanınca buradan da çıkar.
+
+| Sınıf | Bölümler |
+|---|---|
+| Kapandı sayıldı: 1.0 gönderimiyle gider | Gizlilik sayfasında ölçüm bilgisi eksik (sayfa yayını kullanıcının işaretiyle); mağaza uygulamasında titreşim ve paylaşım (yeni derlemeyle); Barkod: mağaza sürümünde Worker uçları (C-08) |
+| Kararı verildi, kodu yazılacak (kabul testi ve bozma turu ister) | Kurucu sayacı (Apple bildirimleri); Bakanlık verisi (liste tamamen kaldırılır, yenileme sorunu onunla biter); Genel denetim: 429 teşekkürü, yasak durumlarının ayrımı, "Birlikte Dikkat" yeniden dene, temizlikte sarı düzeyin adı "Dikkat", son taramalar kartları; Yöntem sayfası: uyarısız madde özet kartında da gri |
+| Küçük hata, kodu yazılacak (kabul testi ister) | Karşılaştır'a yüklenirken basınca basışın kaybolması; ansiklopedi dağılım şeridi yalnız renkle; Genel denetim: "Do not mix with acids" cümlesinin içerik sanılması, ham `koz.yukleniyor` anahtarı, katkı kartının kısa ekranda menü altında kalması; `premium_ekran` çağrısı |
+| Test turu | Kararsız kabul testleri; ilk TestFlight derlemesinde doğrulanacaklar; yazı ölçeği 1,3 ve 2,0; Kural 1 bozma turunun kalan 139 yaması; Gözlem notlarından gelen test işleri (bekleme tabanı, iç durum tabanı) |
+| Veri ve ölçüm işi (yeni iş, borç değil) | OFF toplu dökümü (C-16); C-04 kırıntıları; besin tablosu okuma oranı (A-02); ansiklopedi genişletme; ikinci ülke verisi (B-05); RCN-8 öneki |
+| Bilinen sınır (kabul edildi) | Eksik tabloya renk (karar 04.11.2026); Kural 1 köken modelinin bedelleri; İngilizce etiket tanımanın kalanları; Barkod: geç inen gömülü veri, topluluk sayaçları; Kozmetik 4 ve 5'in kalanları |
+
 ## Günlük Bakanlık verisi GitHub koşucusundan alınamıyor (VERI-GUNCELLEME, 22.12.2026) — kullanıcı kararı bekliyor
 - update.yml ve veri_bayat.yml 24.12.2026'da kapatıldı (kullanıcı kararı): Bakanlık listesi kendiliğinden yenilenmez; elle yol veri_uretimi.md'de, geri açma `gh workflow enable update.yml`. Önceki durum: update.yml 10.12.2026'dan beri her gün düşüyor (12/12; son başarı 09.12.2026, run 48375499037; okundu: gh run list). Hata: 10–14.12 TLS el sıkışması zaman aşımı (5 koşu), 16–21.12 JSON olmayan ya da boş yanıt (7 koşu, "Expecting value: line 1 column 1"; ör. run 50800617149). Aynı istek 22.12.2026'da Mac'ten 0,4 saniyede çalıştı; veri elle yenilendi (606 kayıt).
 - Yorum: site GitHub koşucusunun ağını engelliyor ya da süzüyor olabilir (olası; kesin değil: yanıt gövdesi eski kodda günlüğe yazılmıyordu, artık ilk 200 karakteri yazılıyor; birleştikten sonraki ilk koşunun günlüğü okunmalı). Mac'ten de bir istek bir kez zaman aşımına uğradı, yani sitenin kendi kararsızlığı da var.
