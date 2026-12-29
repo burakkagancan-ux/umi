@@ -8,7 +8,7 @@
 // Yapıştırma gerçektir: metin ayrı bir boş sayfada Ctrl/Cmd+C ile panoya alınır, kutuda Ctrl/Cmd+V (tarayıcı "paste" olayını
 // ve insertFromPaste girdisini üretir). Pano tarayıcıda ortak olduğundan kopyala+yapıştır sıraya sokulur.
 // "Odak kutuda kalmaz" kullanıcı gibi ölçülür: ardından basılan tuşlar kutuya girmez.
-const {ac,gorunur,yerlesince,bolumAc}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,bolumAc,panodanYapistir:yapistir}=require('./_ortak.js');
 
 const DIL={
   tr:{loc:'tr-TR',sayfa:'Etiket Oku',dugme:'Metin yapıştır',baslik:'Okunan Metin',ph:/Okunan metin burada görünür/,ozet:'Özet',sonuc:'Sonuç',
@@ -21,24 +21,6 @@ const DIL={
 const EKRAN=[{width:320,height:568},{width:390,height:844}];
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 
-let sira=Promise.resolve();
-// Metni panoya alıp p sayfasında odaktaki öğeye yapıştırır
-function yapistir(ctx,p,metin,once){
-  const is=sira.then(async()=>{
-    const k=await ctx.newPage();
-    await k.setContent('<textarea aria-label="kaynak"></textarea>');
-    const t=k.getByLabel('kaynak');
-    await t.fill(metin);
-    await t.press('ControlOrMeta+A');
-    await k.keyboard.press('ControlOrMeta+C');
-    await k.close();
-    await p.bringToFront();
-    if(once)await once();
-    await p.keyboard.press('ControlOrMeta+V');
-  });
-  sira=is.catch(()=>{});
-  return is;
-}
 async function kutuOf(loc){
   for(let i=0,n=await loc.count();i<n;i++){const e=loc.nth(i);if(await e.isVisible()){const b=await e.boundingBox();if(b)return b}}
   return null;

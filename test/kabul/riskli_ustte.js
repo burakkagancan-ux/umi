@@ -17,7 +17,7 @@
 //  K9  Barkodla eklemede kaydetme sorusu ("Kaydet", "Hayır", "hatırla" satırı) kaydırmadan alt çubuğun üstünde (390x844, 375x667,
 //      320x568; risksiz ve riskli içerik; riskli içerikte aynı anda ilk çip de); teşekkür kartının başlığı ve Kapat'ı görünür.
 //  K10 Çip bölümünde güvenli/uygun/safe/zararlı ve puan yok; sayfa hatası yok; yatay kaydırma yok (tam sayfa görüntüsünün eni).
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,panodanYapistir}=require('./_ortak.js');
 const O=require('./_okuma_ortak.js');
 
 const TARTI='İçindekiler: buğday unu, şeker, su, ';
@@ -89,7 +89,7 @@ async function yapistir(p,d,metin){
   const dg=p.getByRole('button',{name:d.yapistir,exact:true});
   if(!await gorunur(dg,8000))throw new Error('"'+d.yapistir+'" düğmesi yok');
   await dg.click();
-  await p.keyboard.insertText(metin);
+  await panodanYapistir(p.context(),p,metin);
   const reg=p.getByRole('region',{name:d.ozet,exact:true});
   if(!await gorunur(reg,10000))throw new Error('sonucun "'+d.ozet+'" bölümü gelmedi');
   await yerles([reg]);
