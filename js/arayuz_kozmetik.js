@@ -168,7 +168,7 @@ function renderK(res){
   if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"),"koz");return}
   var S=summarizeK(res,KIDX);
   if(S.cancer.length){
-    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));
+    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");
     hd.appendChild(el("div","t",t("kanser.baslik")));hd.appendChild(b);cd.appendChild(hd);
     cd.appendChild(el("div","ln",S.cancer.join(", ")));
     var ipan=el("div","ipanel");ipan.hidden=true;

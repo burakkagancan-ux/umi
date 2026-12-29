@@ -526,7 +526,9 @@ function barkodParcaYolla(B,ad){
 }
 /* Gönderim sürerken başka ürüne geçildi ya da metin değişti, sonra istek düştü (29.12.2026; önceden hiçbir şey yazılmıyordu). Yeniden yollanamaz:
    katkı kendi okuma kökenine bağlıdır (okuKatkiAcik). Ekrandaki sonuçta tek not çıkar; sonuç yoksa (barkod kartı) ilk sonuçta. Not o sonucun
-   metni değişene dek yeniden çizimlerde durur; aynı barkod yeniden ekrana gelirse katkı zaten yeniden sorulur, not düşer. */
+   metni değişene dek yeniden çizimlerde durur. Fotoğraf okunurken yerleştirilmez: ekrandaki metin değişmek üzeredir, not eski metne bağlanıp
+   onunla kayboluyordu; okuma bitince (js/arayuz_sayfa.js bitti) yerleşir. Aynı barkod yeniden ekrana gelirse not düşer: katkı ya yeniden sorulur
+   ya da ürünün içeriği artık veritabanındadır (kopan istek sunucuya ulaşmış da olabilir). */
 var BARKOD_GITMEYEN=[];   // {kod, kart, tx: ilk gösterildiği metin}
 function barkodGitmedi(B){
   if(BARKOD_GITMEYEN.some(function(x){return x.kod===B.kod}))return;   // içerik ve tablo birlikte düştü: tek not
@@ -534,7 +536,7 @@ function barkodGitmedi(B){
   k.setAttribute("role","status");BARKOD_GITMEYEN.push({kod:B.kod,kart:k,tx:null});barkodGitmeyenYerles();
 }
 function barkodGitmeyenYerles(){
-  if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar"))return;
+  if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar")||typeof okuSuruyor==="function"&&okuSuruyor())return;
   var tx=$("metin").value.trim();
   BARKOD_GITMEYEN=BARKOD_GITMEYEN.filter(function(x){
     if(BARKOD&&BARKOD.kod===x.kod||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}

@@ -131,4 +131,33 @@ module.exports=async({br,B,opt,ok})=>{
     else ok(Math.abs(son[0]-ilk[0])<=2&&son[1]-ilk[1]>50,m('bakılan yer kaymaz: '+ilk+' / '+son));
     if(hal==='alt sayfa'){await p.keyboard.press('Escape');ok(await d.evaluate(x=>x===document.activeElement),m('sayfa kapanınca odak yeni çizilen karta döner'))}
   });
+
+  // 9) Kanser açıklaması açıkken liste iner (bozma turu 29.12.2026): (i) düğmesi kapalıyken aria-expanded taşımıyordu, yeniden açılmıyordu.
+  // Özet sayıları da yeniden çizimde sıfırdan saymaz: her karede ya önceki ya yeni özet yazar ("0 maddede uyarı" görünmez)
+  const KANSER={gida:'İçindekiler: Su, şeker, tuz, süt, sosis, E250, E251, E102, E211, E300, E322.',
+    koz:'Ingredients: Aqua, Glycerin, Trimethylbenzoyl Diphenylphosphine Oxide, Butylphenyl Methylpropional, Methylparaben, Retinol, Linalool, Parfum.',
+    tem:'DİKKAT. H351 Kansere yol açma şüphesi var. Çamaşır suyu, sodium hypochlorite, hydrochloric acid, amonyak. Parfüm.'};
+  for(const tur of ['gida','koz','tem'])await durum(tur+' / kanser açıklaması',[tur,'eslesmeler',null],async({p,birak},m)=>{
+    await p.waitForFunction(d=>!!window[d],DIZIN[tur],{timeout:20000});
+    await p.evaluate(()=>{window.KARE=[];(function k(){const o=document.querySelector('#sonuc .ozet');if(o&&KARE[KARE.length-1]!==o.textContent)KARE.push(o.textContent);requestAnimationFrame(k)})()});
+    await yaz(p,KANSER[tur]);await p.waitForSelector('#sonuc .resbar',{timeout:15000});
+    const oz=()=>yerlesince(()=>p.evaluate(()=>document.querySelector('#sonuc .ozet').textContent),6000,600),once=await oz();
+    ok(await p.evaluate(()=>KARE.length)>1,m('ön koşul: ilk çizimde sayılar sayar'));
+    const b=p.locator('#sonuc').getByRole('button',{name:await p.evaluate(k=>t(k),tur==='tem'?'kanser.tem_hakkinda':'kanser.hakkinda'),exact:true});
+    ok(await b.count()===1&&await b.getAttribute('aria-expanded')==='false',m('kapalı düğme kapalı olduğunu bildirir: '+await b.count()));
+    await b.click();ok(await b.getAttribute('aria-expanded')==='true',m('ön koşul: açıldı'));
+    await p.evaluate(()=>{KARE.length=0;document.querySelector('#sonuc .resbar').dataset.eski='1'});
+    birak();await p.waitForSelector('#sonuc .resbar:not([data-eski])',{state:'attached',timeout:15000});
+    const son=await oz(),kare=await p.evaluate(()=>KARE);
+    ok(await b.getAttribute('aria-expanded')==='true'&&await b.evaluate(x=>{const i=x.closest('.res').querySelector('.ipanel');return !!i&&!i.hidden}),m('açıklama açık kalır'));
+    ok(kare.length>0&&kare.every(x=>x===once||x===son),m('özet sayıları yeniden saymaz: '+kare.slice(0,4).join(' / ')));
+  });
+
+  // 10) İlk sonuç olağan canlandırmayla çizilir: önce yalnız "liste yüklenemedi" ya da "yükleniyor" yazıyorsa ekranda okunan bir sayı yoktur
+  await durum('tem / ilk sonuç',['tem','temizlik',null],async({p,birak},m)=>{
+    await yaz(p,METIN.tem);await bekliyor(p);
+    await p.evaluate(()=>{window.SAYAC=0;const f=window.hareketSay;window.hareketSay=d=>{SAYAC++;return f(d)}});
+    birak();await p.waitForSelector('#sonuc .resbar',{timeout:15000});
+    ok(await p.evaluate(()=>SAYAC)===1&&await p.evaluate(()=>YENIDEN)===false,m('ilk sonuçta sayaç oynar'));
+  });
 };

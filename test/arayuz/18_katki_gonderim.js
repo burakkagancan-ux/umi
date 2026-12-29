@@ -230,4 +230,33 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await olunca(()=>r.p.evaluate(()=>!BARKOD_GITMEYEN.length)),'K12: not bırakılmaz');await uyu(300);   // bekleme-bilerek: hatanın işlendiği an sayfada iz bırakmıyor
     const m=await r.metin();ok(!m.includes(NOT)&&/içeriğini başka kullanıcılar için kaydedelim/.test(m),'K12: not yok, soru var: '+m.slice(0,200));
     await bitir(r,'K12');}
+
+  // K13 (bozma turu 29.12.2026): istek, yeni fotoğraf okunurken düşer. Not ekrandaki eski metne bağlanıp okunan metin gelince kayboluyordu.
+  // foto: fotoğraf geldi, okunmadı; kırpma: okunmuş fotoğrafın çerçevesi yeniden okunuyor; düşerse: o okuma da başarısız, eski sonuç kalır
+  const png13=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
+  for(const hal of ['foto','kırpma','kırpma düşerse']){
+    const ad='K13 '+hal;let ac,oc;const kapi=new Promise(c=>{ac=c});let okuma=new Promise(c=>{oc=c});let yanit=ICERIK2,istek=0;
+    const r=await kur({urun:[{kapi,sonra:'kesik'}]});
+    await r.p.route(u=>/workers\.dev$/.test(u.host)&&u.pathname==='/',async q=>{
+      if(q.request().method()==='OPTIONS')return q.fulfill({status:204,headers:CORS}).catch(()=>{});
+      istek++;await okuma;
+      return q.fulfill(yanit?{status:200,headers:CORS,contentType:'application/json',body:JSON.stringify({text:yanit})}:{status:500,headers:CORS,contentType:'application/json',body:'{"error":"x"}'}).catch(()=>{})});
+    await r.oku(ICERIK);await r.kaydet();ok(await olunca(()=>r.log.urun.length===1),ad+' ön koşul: istek yolda');
+    const kutu=()=>r.p.evaluate(()=>document.getElementById('metin').value.trim()),not=()=>r.p.locator('#sonuc .gitmedi').count();
+    // Fotoğrafın geldiği an ile okumanın başlaması arasında durulur: önizlemenin yüklendi olayı tutulur (yavaş açılan fotoğraf)
+    if(hal==='foto')await r.p.evaluate(()=>{const im=document.getElementById('pre'),tut=e=>{e.stopImmediatePropagation();im.removeEventListener('load',tut,true);
+      window.BASLAT=()=>im.dispatchEvent(new Event('load'))};im.addEventListener('load',tut,true)});
+    await r.p.setInputFiles('#dosya',{name:'t.png',mimeType:'image/png',buffer:png13});
+    if(hal==='foto')ok(await olunca(()=>r.p.evaluate(()=>!!window.BASLAT)),ad+' ön koşul: fotoğraf geldi');
+    else{
+      oc();ok(await olunca(async()=>await kutu()===ICERIK2&&!await r.p.evaluate(()=>okuSuruyor())),ad+' ön koşul: yeni ürün okundu');
+      okuma=new Promise(c=>{oc=c});yanit=hal==='kırpma'?ICERIK2+' malik asit':null;istek=0;
+      await r.p.evaluate(()=>okuIste(0));ok(await olunca(()=>istek===1),ad+' ön koşul: çerçeve yeniden okunuyor')}
+    ac();ok(await olunca(()=>r.p.evaluate(()=>BARKOD_GITMEYEN.length===1)),ad+' ön koşul: istek düştü');
+    ok(await not()===0&&await r.p.evaluate(()=>!!document.querySelector('#sonuc .resbar')),ad+': okunurken eski sonuca yazılmaz');
+    if(hal==='foto')await r.p.evaluate(()=>BASLAT());
+    oc();const bek=hal==='kırpma'?ICERIK2+' malik asit':ICERIK2;
+    ok(await olunca(async()=>await kutu()===bek&&!await r.p.evaluate(()=>okuSuruyor()),15000),ad+': okuma bitti: '+(await kutu()).slice(-30));
+    ok(await olunca(async()=>await not()===1),ad+': not okuma bitince çıkar: '+await not());
+    await bitir(r,ad);}
 };

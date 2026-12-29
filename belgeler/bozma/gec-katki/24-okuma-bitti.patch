@@ -1,0 +1,14 @@
+# kural: okuma bitince not yerleşir
+diff --git a/js/arayuz_sayfa.js b/js/arayuz_sayfa.js
+index 2c857e8..3a5d013 100644
+--- a/js/arayuz_sayfa.js
++++ b/js/arayuz_sayfa.js
+@@ -388,7 +388,7 @@ function fotoOku(){
+     if(tekrar)durumEylem(m,t("ocr.tekrar"),function(){okuIste(0)});else{durumEylemKaldir();ST.textContent=m}
+     durumGoster();
+   }
+-  function bitti(){OKU.mesgul=false;OKU.iptal=null;if(OKU.bekle){OKU.bekle=false;fotoOku()}else mesgulBitti();if(typeof barkodGitmeyenYerles==="function")barkodGitmeyenYerles()}
++  function bitti(){OKU.mesgul=false;OKU.iptal=null;if(OKU.bekle){OKU.bekle=false;fotoOku()}else mesgulBitti();}
+   function sn(){return dilSayi((Date.now()-tb)/1000,1,true)}
+   // Gönderilecek görüntü (seçilen alan, JPEG base64). Yerel kaynakta önizleme henüz yüklenmemiş olabilir: yüklenmesi beklenir.
+   function gorselB64(){return b64||(b64=prep(im,false).toDataURL("image/jpeg",0.85).split(",")[1])}

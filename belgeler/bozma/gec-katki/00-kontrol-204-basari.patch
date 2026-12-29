@@ -1,6 +1,6 @@
 # kural: gövdesiz 204 kaydedildi sayılmaz
 diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
-index d855da1..0276931 100644
+index 54263dc..0bc17c1 100644
 --- a/js/arayuz_barkod.js
 +++ b/js/arayuz_barkod.js
 @@ -38,7 +38,7 @@ function barkodWorker(yol,opt,iz,kokNo){

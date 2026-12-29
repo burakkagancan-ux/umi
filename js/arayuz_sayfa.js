@@ -388,7 +388,7 @@ function fotoOku(){
     if(tekrar)durumEylem(m,t("ocr.tekrar"),function(){okuIste(0)});else{durumEylemKaldir();ST.textContent=m}
     durumGoster();
   }
-  function bitti(){OKU.mesgul=false;OKU.iptal=null;if(OKU.bekle){OKU.bekle=false;fotoOku()}else mesgulBitti()}
+  function bitti(){OKU.mesgul=false;OKU.iptal=null;if(OKU.bekle){OKU.bekle=false;fotoOku()}else mesgulBitti();if(typeof barkodGitmeyenYerles==="function")barkodGitmeyenYerles()}
   function sn(){return dilSayi((Date.now()-tb)/1000,1,true)}
   // Gönderilecek görüntü (seçilen alan, JPEG base64). Yerel kaynakta önizleme henüz yüklenmemiş olabilir: yüklenmesi beklenir.
   function gorselB64(){return b64||(b64=prep(im,false).toDataURL("image/jpeg",0.85).split(",")[1])}

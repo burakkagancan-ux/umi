@@ -1,14 +1,14 @@
 # kural: açık kart açık kalır
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..85d65e1 100644
+index cc32471..c6483e1 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -66,7 +66,7 @@ function yenidenCiz(){
-   run();
+@@ -67,7 +67,7 @@ function yenidenCiz(){
+   YENIDEN=vardi;try{run()}finally{YENIDEN=false}
    var bul=function(a,sec){var e=acilirAnahtar(s,sec).filter(function(o){return o.a===a})[0];return e?e.x:null};
    // Belge sırasıyla açılır: açılan bölümün içindeki düğmeler de aynı sırada durur
 -  acik.forEach(function(o){var x=bul(o.a,ACILIR);if(!x||acilirAcik(x))return;if(x.tagName==="SUMMARY")x.parentNode.open=true;else x.click()});
 +  acik.forEach(function(o){var x=bul(o.a,ACILIR);if(!x||acilirAcik(x))return;if(x.tagName==="SUMMARY")x.parentNode.open=true;else x.focus()});
-   // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" yazıyordu) oynar
-   if(hepsi.length&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
+   // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" ya da "liste yüklenemedi" yazıyordu) oynar
+   if(vardi&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
    if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner

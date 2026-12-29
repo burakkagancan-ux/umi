@@ -1,9 +1,9 @@
 # kural: geç inen liste açık kartı kapatmaz
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..c669b6a 100644
+index cc32471..a1a150e 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -83,7 +83,7 @@ function metinSonucu(){
+@@ -84,7 +84,7 @@ function metinSonucu(){
    if(s.firstElementChild)return dolu&&!!s.querySelector(".resbar,.verieksik,.bosmsg");
    return sonucAraMesaj(s.textContent)||dolu&&!s.textContent;
  }

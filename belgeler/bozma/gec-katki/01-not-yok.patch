@@ -1,6 +1,6 @@
 # kural: ürün değişince de gidemediği söylenir
 diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
-index d855da1..72cf07b 100644
+index 54263dc..7d6011e 100644
 --- a/js/arayuz_barkod.js
 +++ b/js/arayuz_barkod.js
 @@ -520,7 +520,7 @@ function barkodParcaYolla(B,ad){

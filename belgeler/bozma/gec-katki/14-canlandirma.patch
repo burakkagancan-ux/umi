@@ -1,14 +1,14 @@
 # kural: yer, giriş canlandırması bitmiş hâliyle ölçülür
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..8204a97 100644
+index cc32471..957e277 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -68,7 +68,7 @@ function yenidenCiz(){
+@@ -69,7 +69,7 @@ function yenidenCiz(){
    // Belge sırasıyla açılır: açılan bölümün içindeki düğmeler de aynı sırada durur
    acik.forEach(function(o){var x=bul(o.a,ACILIR);if(!x||acilirAcik(x))return;if(x.tagName==="SUMMARY")x.parentNode.open=true;else x.click()});
-   // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" yazıyordu) oynar
--  if(hepsi.length&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
-+  if(hepsi.length&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.play()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
+   // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" ya da "liste yüklenemedi" yazıyordu) oynar
+-  if(vardi&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
++  if(vardi&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.play()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
    if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner
    var f=odak&&bul(odak.a,TUTULUR),d=dur&&bul(dur.a,TUTULUR);
    if(f)f.focus({preventScroll:true});

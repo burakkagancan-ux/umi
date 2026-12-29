@@ -1,9 +1,9 @@
 # kural: bakılan yer kaymaz
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..9dce86d 100644
+index cc32471..527ae6a 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -72,7 +72,7 @@ function yenidenCiz(){
+@@ -73,7 +73,7 @@ function yenidenCiz(){
    if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner
    var f=odak&&bul(odak.a,TUTULUR),d=dur&&bul(dur.a,TUTULUR);
    if(f)f.focus({preventScroll:true});

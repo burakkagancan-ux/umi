@@ -4,7 +4,7 @@ BOZMALAR=[
 ("00-kontrol-204-basari",B,'iz[r.ok&&r.status!==204?"tamam":"hata"]=true','iz[r.ok?"tamam":"hata"]=true',"gövdesiz 204 kaydedildi sayılmaz"),
 ("01-not-yok",B,'if(d==="hata"&&B!==BARKOD){barkodGitmedi(B);return}','if(d==="hata"&&B!==BARKOD){return}',"ürün değişince de gidemediği söylenir"),
 ("02-iki-not",B,'if(BARKOD_GITMEYEN.some(function(x){return x.kod===B.kod}))return;','if(BARKOD_GITMEYEN.some(function(x){return false}))return;',"barkod başına tek not"),
-("03-kart-ustune",B,'if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar"))return;','if(!BARKOD_GITMEYEN.length)return;',"barkod kartının üstüne yazılmaz"),
+("03-kart-ustune",B,'if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar")||','if(!BARKOD_GITMEYEN.length||',"barkod kartının üstüne yazılmaz"),
 ("04-not-kalkmaz",B,'x.tx!==null&&x.tx!==tx','x.tx!==null&&x.tx!==x.tx',"metin değişince not kalkar"),
 ("05-ayni-barkod",B,'BARKOD&&BARKOD.kod===x.kod||','BARKOD&&BARKOD.kod===x.tx||',"aynı barkod yeniden okununca not çıkmaz"),
 ("06-yeniden-cizimde-duser",B,"if(!x.kart.isConnected)sonucAlt(x.kart);return true;","if(!x.kart.isConnected)sonucAlt(x.kart);return false;","yeniden çizimde not durur"),
@@ -19,4 +19,12 @@ BOZMALAR=[
 ("17-yapiskan",O,'!o.x.closest(".resbar")&&','!o.x.closest(".resbar2")&&',"yapışkan çubuk sabit nokta sayılmaz"),
 ("16-acilmamis",O,'return ayni(o.x)}),yerli).filter(','return ayni(o.x)}),[]).filter(',"hiçbir şey açılmamışken de yer korunur"),
 ("12-cogul",S,"n:UO.sentetik.length+UO.islenmis.length+UO.fermente.length}","n:2}","tek katkıda tekil yazılır"),
+("18-kanser-gida",S,'b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");','b.setAttribute("aria-label",t("kanser.hakkinda"));',"kanser açıklaması yeniden çizimde açık kalır (gıda)"),
+("19-kanser-koz","js/arayuz_kozmetik.js",'b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");','b.setAttribute("aria-label",t("kanser.hakkinda"));',"kanser açıklaması yeniden çizimde açık kalır (kozmetik)"),
+("20-kanser-tem","js/arayuz_temizlik.js",'b.setAttribute("aria-label",t("kanser.tem_hakkinda"));b.setAttribute("aria-expanded","false");','b.setAttribute("aria-label",t("kanser.tem_hakkinda"));',"kanser açıklaması yeniden çizimde açık kalır (temizlik)"),
+("21-sayac",S,'if(!YENIDEN&&typeof hareketSay','if(typeof hareketSay',"özet sayıları yeniden çizimde sıfırdan saymaz"),
+("22-ilk-sayac",O,'YENIDEN=vardi;try','YENIDEN=true;try',"ilk çizilen sonuçta sayılar sayar"),
+("23-okurken-not",B,'typeof okuSuruyor==="function"&&okuSuruyor()','typeof okuSuruyor==="number"',"fotoğraf okunurken not yerleştirilmez"),
+("24-okuma-bitti","js/arayuz_sayfa.js",'if(typeof barkodGitmeyenYerles==="function")barkodGitmeyenYerles()}','}',"okuma bitince not yerleşir"),
+# Yaması yok: canlandırmanın "liste yüklenemedi" kartından sonra oynaması (yalnız görünüş) ve bağlantı dönünce sözlüğün yenidenCiz çağırması (aynı işlev 07-17 ile sınanır)
 ]

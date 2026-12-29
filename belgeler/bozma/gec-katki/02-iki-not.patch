@@ -1,10 +1,10 @@
 # kural: barkod başına tek not
 diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
-index d855da1..e4a6c8d 100644
+index 54263dc..b2b3b63 100644
 --- a/js/arayuz_barkod.js
 +++ b/js/arayuz_barkod.js
-@@ -529,7 +529,7 @@ function barkodParcaYolla(B,ad){
-    metni değişene dek yeniden çizimlerde durur; aynı barkod yeniden ekrana gelirse katkı zaten yeniden sorulur, not düşer. */
+@@ -531,7 +531,7 @@ function barkodParcaYolla(B,ad){
+    ya da ürünün içeriği artık veritabanındadır (kopan istek sunucuya ulaşmış da olabilir). */
  var BARKOD_GITMEYEN=[];   // {kod, kart, tx: ilk gösterildiği metin}
  function barkodGitmedi(B){
 -  if(BARKOD_GITMEYEN.some(function(x){return x.kod===B.kod}))return;   // içerik ve tablo birlikte düştü: tek not

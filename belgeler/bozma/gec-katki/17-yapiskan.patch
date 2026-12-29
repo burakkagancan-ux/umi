@@ -1,11 +1,11 @@
 # kural: yapışkan çubuk sabit nokta sayılmaz
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..1688834 100644
+index cc32471..311801d 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -57,7 +57,7 @@ function acilirAnahtar(kok,sec){
- }
+@@ -58,7 +58,7 @@ function acilirAnahtar(kok,sec){
  function acilirAcik(x){return x.tagName==="SUMMARY"?x.parentNode.open:x.getAttribute("aria-expanded")==="true"}
+ var YENIDEN=false;   // ekrandaki sonuç kullanıcı istemeden yeniden çiziliyor: giriş canlandırması ve sayaç oynamaz
  function yenidenCiz(){
 -  var s=$("sonuc"),acik=acilirAnahtar(s,ACILIR).filter(function(o){return acilirAcik(o.x)}),hepsi=acilirAnahtar(s,TUTULUR),yerli=hepsi.filter(function(o){return !o.x.closest(".resbar")&&o.x.getClientRects().length}),
 +  var s=$("sonuc"),acik=acilirAnahtar(s,ACILIR).filter(function(o){return acilirAcik(o.x)}),hepsi=acilirAnahtar(s,TUTULUR),yerli=hepsi.filter(function(o){return !o.x.closest(".resbar2")&&o.x.getClientRects().length}),

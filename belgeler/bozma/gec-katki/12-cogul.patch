@@ -1,6 +1,6 @@
 # kural: tek katkıda tekil yazılır
 diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
-index 2bde014..51f6482 100644
+index b12bc07..3a646f0 100644
 --- a/js/arayuz_sonuc.js
 +++ b/js/arayuz_sonuc.js
 @@ -84,7 +84,7 @@ function summaryCard(S,res){

@@ -1,9 +1,9 @@
 # kural: alt sayfa açıkken altındaki yer kaymaz
 diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
-index 49774ec..e151544 100644
+index cc32471..8126ef1 100644
 --- a/js/arayuz_ortak.js
 +++ b/js/arayuz_ortak.js
-@@ -59,7 +59,7 @@ function acilirAcik(x){return x.tagName==="SUMMARY"?x.parentNode.open:x.getAttri
+@@ -60,7 +60,7 @@ var YENIDEN=false;   // ekrandaki sonuç kullanıcı istemeden yeniden çiziliyo
  function yenidenCiz(){
    var s=$("sonuc"),acik=acilirAnahtar(s,ACILIR).filter(function(o){return acilirAcik(o.x)}),hepsi=acilirAnahtar(s,TUTULUR),yerli=hepsi.filter(function(o){return !o.x.closest(".resbar")&&o.x.getClientRects().length}),
      ust=function(o){return o.x.getBoundingClientRect()},ayni=function(x){return hepsi.filter(function(o){return o.x===x})[0]||null},
@@ -11,4 +11,4 @@ index 49774ec..e151544 100644
 +    odak=ayni(document.activeElement),acan=$("sheet").hidden?null:ayni(null),
      aday=[odak,acan].concat(acik.map(function(o){return ayni(o.x)}),yerli).filter(function(o){return yerli.indexOf(o)>-1}),
      dur=aday.filter(function(o){var r=ust(o);return r.bottom>0&&r.top<innerHeight})[0]||yerli.filter(function(o){return ust(o).bottom<=0}).pop(),
-     y=dur?ust(dur).top:0;
+     y=dur?ust(dur).top:0,vardi=!!s.querySelector(".resbar");

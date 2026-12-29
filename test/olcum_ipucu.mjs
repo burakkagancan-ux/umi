@@ -32,12 +32,16 @@ export function say(liste, okunan) {
   return { d, fark };
 }
 if (process.argv[1] && import.meta.url.endsWith("/" + path.basename(process.argv[1]))) {
-  const arg = process.argv.slice(2), kuru = arg.includes("--kuru"), i = arg.indexOf("--en-cok"), enCok = i < 0 ? 40 : +arg[i + 1], [set, cikti] = arg;
+  const arg = process.argv.slice(2), kuru = arg.includes("--kuru"), i = arg.indexOf("--en-cok"), enCok = i < 0 ? 40 : +arg[i + 1];
+  const [set, cikti] = arg.filter((x, n) => !x.startsWith("--") && (i < 0 || n !== i + 1));   // bayrak yollardan önce de yazılabilir
+  if (!cikti || !(enCok > 0)) { console.error("kullanım: node test/olcum_ipucu.mjs <set> <çıktı.json> [--kuru] [--en-cok 40]"); process.exit(2); }
   const liste = sec(set), okunan = fs.existsSync(cikti) ? JSON.parse(fs.readFileSync(cikti, "utf8")) : {};
   const is = liste.flatMap((x) => ["var", "yok"].map((k) => [x, k])).filter(([x, k]) => (okunan[x.e.ad] || {})[k] === undefined);
   console.log(`${liste.length} etiket, kalan okuma ${is.length}`);
   if (!kuru) {
     if (!process.env.UMI_YONETIM) { console.error("UMI_YONETIM yok"); process.exit(2); }
+    // Bozuk yapıştırılmış anahtarı (ortasında satır sonu) fetch hata iletisine olduğu gibi basıyor: değer yazılmadan çıkılır
+    if (!/^[\x21-\x7e]+$/.test(process.env.UMI_YONETIM)) { console.error("UMI_YONETIM biçimi bozuk (boşluk ya da satır sonu var)"); process.exit(2); }
     for (const [x, k] of is.slice(0, enCok)) {
       const r = await fetch(ADRES, { method: "POST", headers: { "Content-Type": "application/json", Origin: KOKEN, Authorization: "Bearer " + process.env.UMI_YONETIM },
         body: JSON.stringify({ image: fs.readFileSync(x.dosya).toString("base64"), deneme: true, ipucu: k === "var" }) });

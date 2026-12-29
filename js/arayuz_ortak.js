@@ -56,19 +56,20 @@ function acilirAnahtar(kok,sec){
   var say={};return [].map.call(kok.querySelectorAll(sec),function(x){var a=x.tagName+"|"+(x.getAttribute("aria-label")||x.textContent);say[a]=(say[a]||0)+1;return {x:x,a:a+"|"+say[a]}});
 }
 function acilirAcik(x){return x.tagName==="SUMMARY"?x.parentNode.open:x.getAttribute("aria-expanded")==="true"}
+var YENIDEN=false;   // ekrandaki sonuç kullanıcı istemeden yeniden çiziliyor: giriş canlandırması ve sayaç oynamaz
 function yenidenCiz(){
   var s=$("sonuc"),acik=acilirAnahtar(s,ACILIR).filter(function(o){return acilirAcik(o.x)}),hepsi=acilirAnahtar(s,TUTULUR),yerli=hepsi.filter(function(o){return !o.x.closest(".resbar")&&o.x.getClientRects().length}),
     ust=function(o){return o.x.getBoundingClientRect()},ayni=function(x){return hepsi.filter(function(o){return o.x===x})[0]||null},
     odak=ayni(document.activeElement),acan=$("sheet").hidden?null:ayni(SHEET_RET),
     aday=[odak,acan].concat(acik.map(function(o){return ayni(o.x)}),yerli).filter(function(o){return yerli.indexOf(o)>-1}),
     dur=aday.filter(function(o){var r=ust(o);return r.bottom>0&&r.top<innerHeight})[0]||yerli.filter(function(o){return ust(o).bottom<=0}).pop(),
-    y=dur?ust(dur).top:0;
-  run();
+    y=dur?ust(dur).top:0,vardi=!!s.querySelector(".resbar");
+  YENIDEN=vardi;try{run()}finally{YENIDEN=false}
   var bul=function(a,sec){var e=acilirAnahtar(s,sec).filter(function(o){return o.a===a})[0];return e?e.x:null};
   // Belge sırasıyla açılır: açılan bölümün içindeki düğmeler de aynı sırada durur
   acik.forEach(function(o){var x=bul(o.a,ACILIR);if(!x||acilirAcik(x))return;if(x.tagName==="SUMMARY")x.parentNode.open=true;else x.click()});
-  // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" yazıyordu) oynar
-  if(hepsi.length&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
+  // Giriş canlandırması yeni sonuç içindir: burada oynarsa kartlar okunurken sıçrar, ölçülen yer de kayık çıkar. İlk kez çizilen sonuçta (önce "yükleniyor" ya da "liste yüklenemedi" yazıyordu) oynar
+  if(vardi&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
   if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner
   var f=odak&&bul(odak.a,TUTULUR),d=dur&&bul(dur.a,TUTULUR);
   if(f)f.focus({preventScroll:true});
@@ -160,7 +161,7 @@ window.addEventListener("online",function(){
   if(BILESEN_YOK)loadDb();
   if(COMBO_YOK)comboYukle();
   if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();
-  if(ozelSozlukYok())sozlukYukle().then(function(){if(!ozelSozlukYok()&&(PROF.alOzel.length||PROF.kacinOzel.length)&&$("sonuc").querySelector(".resbar"))run()});
+  if(ozelSozlukYok())sozlukYukle().then(function(){if(!ozelSozlukYok()&&(PROF.alOzel.length||PROF.kacinOzel.length)&&$("sonuc").querySelector(".resbar"))yenidenCiz()});
 });
 
 /* ---------- Alt sayfa ---------- */

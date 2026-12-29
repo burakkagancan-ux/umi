@@ -1,0 +1,14 @@
+# kural: kanser açıklaması yeniden çizimde açık kalır (kozmetik)
+diff --git a/js/arayuz_kozmetik.js b/js/arayuz_kozmetik.js
+index ac86efa..7e518d2 100644
+--- a/js/arayuz_kozmetik.js
++++ b/js/arayuz_kozmetik.js
+@@ -168,7 +168,7 @@ function renderK(res){
+   if(!res.length){ortakBosSonuc(box,t("koz.liste_yok"),"koz");return}
+   var S=summarizeK(res,KIDX);
+   if(S.cancer.length){
+-    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");
++    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));
+     hd.appendChild(el("div","t",t("kanser.baslik")));hd.appendChild(b);cd.appendChild(hd);
+     cd.appendChild(el("div","ln",S.cancer.join(", ")));
+     var ipan=el("div","ipanel");ipan.hidden=true;
