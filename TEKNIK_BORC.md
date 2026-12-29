@@ -141,7 +141,3 @@ Altyapı ve İngilizce arayüz tamam (belgeler/mimari/cok_dil.md "Çok dil"). Bi
 - **Bekleme tabanının kabul testlerindeki kalanı** (0044, 0276): test/bekleme_denetle.js tabanında 5 "bekle, sonra oku" (besin_konum 1, firma_bildirim_turu 1, kirpma_onerisi 2, ulke_katmani 1) ve 2 kısa süreli sorgu (barkod_aranamadi) kaldı. Kabul testlerini yalnız sınayan ajan değiştirir; o testlere dokunulan ilk işte çevrilir.
 - **İç durumu elle yazan testlerin tabanı** (0317): test/ic_durum_denetle.js tabanında 62 atama var (en çoğu 1_acilis_barkod_besin.js 26); dosyaya dokunan iş azaltır.
 - **Bilinen sınır cümlesine CI engeli** (0315, aday): bu cümlelere dokunan commit iletisi çürütme geçişinin sonucunu taşımıyorsa kabul_denetle.py reddetsin.
-
-## Gizlilik sayfasında ölçüm bilgisi eksik (0215, 28.12.2026)
-- 29.12.2026'da kodla gelen, sayfaya da yazılacaklar (uygulama içi metin güncellendi: gizlilik.6, gizlilik.7): beklenmedik hata sayımı (hata türü, dosya adı ve satır; ileti ve adres gitmez; Anonim Kullanım Sayımı ayarına bağlı), IPv6'da daha geniş ağ bloğunun (/48) günlük sayımı.
-- Yayındaki gizlilik sayfası (littlehazelnut.com/umi/gizlilik/, EN ve TR; okundu 28.12.2026) ölçüme giden `barkod_sonuc.ulke` bilgisini (Profilim'de seçilen ülke) söylemiyor; ülkeyi yalnız IP adresinden çıkarılan konum olarak anlatıyor. Sayfaya "seçtiğin ülke" eklenir; yayını kullanıcının işaretini bekler. Eklenince test/veri/gizlilik_olay.json'daki "sayfada_yok" sayfanın sözüyle değişir (test/gizlilik_olay.js).
