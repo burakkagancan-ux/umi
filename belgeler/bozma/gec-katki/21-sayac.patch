@@ -1,0 +1,14 @@
+# kural: özet sayıları yeniden çizimde sıfırdan saymaz
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index b12bc07..4f4c9d1 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -25,7 +25,7 @@ function ozetKart(tur,ranks){
+   var alt=[];if(c[3]&&c[2])alt.push(t("ozet.say.dikkat",{n:c[2]}));if(c[1])alt.push(t("ozet.say.dogrulanmadi",{n:c[1]}));if(c[0]&&(c[3]||c[2]))alt.push(t("ozet.say.yok",{n:c[0]}));
+   if(alt.length)d.appendChild(el("div","oz-alt",alt.join(" · ")));
+   if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",k?CLS[k]:"n"))});d.appendChild(sr)}
+-  if(!YENIDEN&&typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js); geç inen listenin yeniden çiziminde saymaz: okunan sayı 0 görünüyordu
++  if(typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js); geç inen listenin yeniden çiziminde saymaz: okunan sayı 0 görünüyordu
+   return d;
+ }
+ /* Kilo girilmemişse günlük sınır notu sayfada bir kez (her kartta tekrar etmez) */

@@ -1,0 +1,14 @@
+# kural: barkod başına tek not
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index 54263dc..b2b3b63 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -531,7 +531,7 @@ function barkodParcaYolla(B,ad){
+    ya da ürünün içeriği artık veritabanındadır (kopan istek sunucuya ulaşmış da olabilir). */
+ var BARKOD_GITMEYEN=[];   // {kod, kart, tx: ilk gösterildiği metin}
+ function barkodGitmedi(B){
+-  if(BARKOD_GITMEYEN.some(function(x){return x.kod===B.kod}))return;   // içerik ve tablo birlikte düştü: tek not
++  if(BARKOD_GITMEYEN.some(function(x){return false}))return;   // içerik ve tablo birlikte düştü: tek not
+   var k=el("div","res u bkaynak how gitmedi",t("barkod.gitmedi_eski",{ad:B.ad||barkodAd(B.r)||t("barkod.kod",{kod:B.kod})}));
+   k.setAttribute("role","status");BARKOD_GITMEYEN.push({kod:B.kod,kart:k,tx:null});barkodGitmeyenYerles();
+ }

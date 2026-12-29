@@ -43,6 +43,6 @@ for(const [ad,p] of Object.entries(V.olaylar)){
 }
 // Sayfanın söylemediği bilgi: yalnız açık borç olarak yazılmış olan (TEKNIK_BORC.md); yenisi eklenemez
 const borc=fs.readFileSync(path.join(K,'TEKNIK_BORC.md'),'utf8');
-ok(yok.every(x=>x==='barkod_sonuc.ulke'),'gizlilik sayfasında anlatılmayan yeni bilgi: '+yok);
+ok(!yok.length,'gizlilik sayfasında anlatılmayan yeni bilgi: '+yok);
 yok.forEach(x=>ok(borc.includes('`'+x+'`'),x+': sayfada yok ama TEKNIK_BORC.md\'de de yazmıyor'));
 console.log(n+' gizlilik/olay denetimi (sayfada olmayan '+yok.length+'), '+fail+' hata');process.exit(fail?1:0);

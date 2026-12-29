@@ -105,7 +105,7 @@ function renderT(A){
   if(!A.hazards.length&&!A.groups.length&&!A.inci.length&&!A.subs.length){ortakBosSonuc(box,t("tem.bos"),"tem");return}
   var S=summarizeT(A),M=TIDX.meta;
   if(S.cancer.length){
-    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.tem_hakkinda"));
+    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.tem_hakkinda"));b.setAttribute("aria-expanded","false");
     hd.appendChild(el("div","t",t("kanser.tem_baslik")));hd.appendChild(b);cd.appendChild(hd);
     cd.appendChild(el("div","ln",S.cancer.map(function(c){return c+" "+hzMetin(TIDX.byCode[c])}).join(" ")));
     var ipan=el("div","ipanel");ipan.hidden=true;

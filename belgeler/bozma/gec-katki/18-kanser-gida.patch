@@ -1,0 +1,14 @@
+# kural: kanser açıklaması yeniden çizimde açık kalır (gıda)
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index b12bc07..f5a5497 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -229,7 +229,7 @@ function render(res){
+   }
+   if(S.cancer.length){
+     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
+-    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");
++    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));
+     hd.appendChild(el("div","t",t("kanser.baslik")));hd.appendChild(b);cd.appendChild(hd);
+     if(canc.yes.length)cd.appendChild(el("div","ln",canc.yes.join(", ")));
+     if(canc.may.length){var d=el("div","ln");d.appendChild(el("b",null,t("ortak.icerebilir_iki")));d.appendChild(document.createTextNode(canc.may.join(", ")));cd.appendChild(d)}

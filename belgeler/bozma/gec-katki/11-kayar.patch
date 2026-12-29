@@ -1,0 +1,14 @@
+# kural: bakılan yer kaymaz
+diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
+index cc32471..527ae6a 100644
+--- a/js/arayuz_ortak.js
++++ b/js/arayuz_ortak.js
+@@ -73,7 +73,7 @@ function yenidenCiz(){
+   if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner
+   var f=odak&&bul(odak.a,TUTULUR),d=dur&&bul(dur.a,TUTULUR);
+   if(f)f.focus({preventScroll:true});
+-  if(d)window.scrollBy({top:d.getBoundingClientRect().top-y,behavior:"instant"});
++  if(d)window.scrollBy({top:0,behavior:"instant"});
+ }
+ /* Geç inen liste (tür listeleri, ülke verisi) yalnız metin sonucunu tazeler. Sonuç alanında başka bir kart duruyorsa (barkod kartı, analiz hatası)
+    dokunmaz: kart çizilirken kutu boşaldığından yerine "Önce metin girin" yazılıyordu (29.12.2026; test/arayuz/22_gec_liste.js). Metin sonucu:

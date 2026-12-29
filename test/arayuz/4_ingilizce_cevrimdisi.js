@@ -35,6 +35,15 @@ module.exports=async({br,B,opt,ok,server})=>{
   // Resmi İngilizce: E kodu adı (name_en), CLP tehlike ifadesi
   ok(/E110 Sunset Yellow FCF/i.test(await p.textContent('#sonuc')),'E kodu resmi İngilizce adı');
   await sample(p,'tem');ok(/Causes serious eye damage/.test(await p.textContent('#sonuc')),'CLP ifadesinin resmi İngilizcesi');
+  // Üretim satırı (gıda): tek katkıda tekil, birden çoğunda çoğul (29.12.2026; önceden "additive(s)" yazıyordu)
+  const uretimAd=JSON.parse(fs.readFileSync(path.join(R,'i18n/en.json'),'utf8'))['gida.ozet.uretim'];
+  // E322 doğal kaynaklı: üretim sayımına girmez
+  for(const [mt,say,bek] of [['Ingredients: water, sugar, E211',1,/\badditive\b(?!s|\()/],['Ingredients: water, sugar, E211, E330, E322',2,/\badditives\b/]]){
+    await scan(p,'gida',mt);
+    const sm=await p.evaluate(()=>{const u=uretimOzet(LAST,IDX);return {n:u.sentetik.length+u.islenmis.length+u.fermente.length,s:document.getElementById('sonuc').textContent}});
+    const st=(/.{0,60}additive(?:\(s\)|s)?/.exec(sm.s.slice(sm.s.lastIndexOf(uretimAd)))||[''])[0];
+    ok(sm.n===say&&bek.test(st)&&!sm.s.includes('additive(s)'),'en üretim satırı '+sm.n+' (beklenen '+say+'): '+st);
+  }
   // Karşılaştırma (üç mod)
   for(const m of Object.keys(pairs)){
     await p.evaluate(()=>{document.getElementById('metin').value='';localStorage.removeItem('taramalar')});

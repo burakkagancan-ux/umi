@@ -25,7 +25,7 @@ function ozetKart(tur,ranks){
   var alt=[];if(c[3]&&c[2])alt.push(t("ozet.say.dikkat",{n:c[2]}));if(c[1])alt.push(t("ozet.say.dogrulanmadi",{n:c[1]}));if(c[0]&&(c[3]||c[2]))alt.push(t("ozet.say.yok",{n:c[0]}));
   if(alt.length)d.appendChild(el("div","oz-alt",alt.join(" · ")));
   if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",k?CLS[k]:"n"))});d.appendChild(sr)}
-  if(typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js)
+  if(!YENIDEN&&typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js); geç inen listenin yeniden çiziminde saymaz: okunan sayı 0 görünüyordu
   return d;
 }
 /* Kilo girilmemişse günlük sınır notu sayfada bir kez (her kartta tekrar etmez) */
@@ -84,7 +84,7 @@ function summaryCard(S,res){
   var ay=[],am=[];Object.keys(S.allergen).forEach(function(f){var a=S.allergen[f];if(a.yes.length)ay.push(alName(f));else if(a.may.length)am.push(alName(f))});
   row(t("profil.alerjenler"),ay.length||am.length?((ay.length?t("ortak.icerir_l",{l:ay.join(", ")}):"")+(ay.length&&am.length?" · ":"")+(am.length?t("ortak.icerebilir_l",{l:am.join(", ")}):"")):t("ortak.bulunamadi"));
   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
-  if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um}));
+  if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um,n:UO.sentetik.length+UO.islenmis.length+UO.fermente.length}));
   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
   // Durum ayrı yazılır: yasak, izni geri çekildi, izin listesinde yok (kullanıcı kararı 28.12.2026); seçili ülkedeki durum "başka ülke" değildir
   var BD={};S.ban.forEach(function(b){b.d.forEach(function(x){var k=(BAN_ULKE[x.b].indexOf(ulke())>-1?"burada_":"")+x.d;(BD[k]=BD[k]||[]).push(b.name+" ("+t("gida.bolge."+x.b)+")")})});
@@ -229,7 +229,7 @@ function render(res){
   }
   if(S.cancer.length){
     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
-    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));
+    var cd=el("div","res prof r"),hd=el("div","hd"),b=el("button","info sm","i");b.type="button";b.setAttribute("aria-label",t("kanser.hakkinda"));b.setAttribute("aria-expanded","false");
     hd.appendChild(el("div","t",t("kanser.baslik")));hd.appendChild(b);cd.appendChild(hd);
     if(canc.yes.length)cd.appendChild(el("div","ln",canc.yes.join(", ")));
     if(canc.may.length){var d=el("div","ln");d.appendChild(el("b",null,t("ortak.icerebilir_iki")));d.appendChild(document.createTextNode(canc.may.join(", ")));cd.appendChild(d)}

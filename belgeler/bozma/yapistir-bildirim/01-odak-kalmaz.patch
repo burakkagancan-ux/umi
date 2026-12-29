@@ -1,0 +1,14 @@
+# kural: yine inmezse odak yeni düğmede kalır
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index 2bde014..a5dd1d0 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -213,7 +213,7 @@ function comboSection(box,list){
+   if(COMBO_YOK){   // kurallar indirilemedi: sessizce eksik kalmaz
+     var d=el("div","res u"),b=el("button",null,t("ocr.tekrar"));d.appendChild(el("div","ln",t("eslesme.yuklenemedi")));b.type="button";
+     b.onclick=function(){COMBO_ODAK=true;b.disabled=true;b.textContent=t("gida.yukleniyor");comboYukle()};d.appendChild(b);box.appendChild(d);
+-    if(COMBO_ODAK){COMBO_ODAK=false;setTimeout(function(){if(b.isConnected&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}
++    if(false){COMBO_ODAK=false;setTimeout(function(){if(b.isConnected&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}
+     return;
+   }
+   list.forEach(function(c){box.appendChild(comboCard(c))});

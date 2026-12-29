@@ -1,0 +1,14 @@
+# kural: küçük düzeltme aynı kaydı günceller
+diff --git a/js/karsilastir.js b/js/karsilastir.js
+index 0986aef..0d8c8a4 100644
+--- a/js/karsilastir.js
++++ b/js/karsilastir.js
+@@ -69,7 +69,7 @@ export function histFarkliUrun(eski,yeni,esik){
+   var a=norm(eski||""),b=norm(yeni||""),A,B2,n=0;
+   if(!a||!b||(" "+a+" ").indexOf(" "+b+" ")>-1||(" "+b+" ").indexOf(" "+a+" ")>-1)return false;
+   A=new Set(a.split(" "));B2=new Set(b.split(" "));A.forEach(function(x){if(B2.has(x))n++});
+-  return 2*n/(A.size+B2.size)<esik;
++  return 2*n/(A.size+B2.size)<esik*9;
+ }
+ export function histAdd(list,e,max){
+   var tx=(e.text||"").trim();if(!tx)return list.slice(0,max);

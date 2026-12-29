@@ -1,0 +1,14 @@
+# kural: başka ürün yeni kayıt açar
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index 2bde014..e183890 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -294,7 +294,7 @@ $("metin").addEventListener("input",function(e){
+   // fotoğrafı kalkar (çerçevesi değişince yeni ürünün metnini ezmesin); küçük düzeltme aynı kaydı günceller (kullanıcı kararı 28.12.2026)
+   if(typeof okuSuruyor==="function"&&okuSuruyor())fotoTemizle();
+   var e0=HCUR?histLoad().filter(function(x){return x.id===HCUR})[0]:null;
+-  if(e0&&histFarkliUrun(e0.text,this.value,KARS_AYAR.farkliUrun)){HSCAN=true;if(typeof fotoTemizle==="function")fotoTemizle()}
++  if(e0&&histFarkliUrun(e0.text,this.value,KARS_AYAR.farkliUrun)){HSCAN=false;if(typeof fotoTemizle==="function")fotoTemizle()}
+   RUN_T=null;this.blur();ST.textContent="";run();
+ });
+ /* Yazma beklemesindeki analiz hemen yapılır: ardından gelen iş (okunan tablo fotoğrafının metne eklenmesi, js/arayuz_sayfa.js fotoOku)

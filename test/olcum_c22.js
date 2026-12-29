@@ -29,27 +29,7 @@ const DZS=DZ?DZM.duzeltSozluk(DZM.duzeltAdlar(JSON.parse(fs.readFileSync(path.jo
   JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','bilesenler.json'),'utf8'))),{enKisa:ENKISA}):null;
 const ZARAR={ref:0,refSoz:0,refKayip:0,umiFazla:0,umiEksik:0,cihazSoz:0,ornek:[],dil:{},umiOrnek:[]};
 
-function norm(s){
-  return String(s||'').replace(/-\s*\n\s*/g,'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/ı/g,'i')
-    .replace(/\be[\s-]+(\d{3})/g,'e$1').replace(/\s+/g,' ').trim();
-}
-const kac=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function var_(metinN,terim){const t=norm(terim);if(!t)return false;return new RegExp('(?<![\\p{L}\\p{N}])'+kac(t)+'(?![\\p{L}\\p{N}])','u').test(metinN)}
-/* Etiketin bulguları: [{ad, yazimlar}] — okumada yazımlardan biri geçerse bulunmuş */
-function bulgular(e){
-  const refN=norm(e.ref),o=[],gorulen=new Set();
-  for(const a of e.alerjen||[]){const n=norm(a);if(!n||gorulen.has('a:'+n)||!var_(refN,a))continue;gorulen.add('a:'+n);o.push({ad:'alerjen:'+n,yazimlar:[a]})}
-  const K={};
-  for(const k of e.katki||[]){(K[k.id]=K[k.id]||new Set()).add(k.text)}
-  for(const id of Object.keys(K)){
-    const yaz=[...K[id]].filter(t=>var_(refN,t));
-    const kod=id.replace(/^e/,'E');
-    if(var_(refN,kod))yaz.push(kod);
-    if(yaz.length)o.push({ad:'katki:'+id,yazimlar:[...new Set(yaz.concat([kod]))]});
-  }
-  return o;
-}
-const eksikler=(B,metin)=>{const n=norm(metin);return B.filter(b=>!b.yazimlar.some(y=>var_(n,y))).map(b=>b.ad)};
+const {norm,kac,var_,bulgular,eksikler}=require('./olcum_bulgu.js');
 const umiEksik=(ref,metin)=>{const r=umiBulgu(ref),a=umiBulgu(metin);return {n:r.size,eksik:[...r].filter(x=>!a.has(x)&&!(/\?$/.test(x)&&a.has(x.slice(0,-1))))}};
 function kapsama(ref,metin){
   const rs=[...new Set(norm(ref).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3))];if(!rs.length)return null;

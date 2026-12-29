@@ -52,7 +52,7 @@ async function kur(br,B,opt,{kopru={},worker=[],izin=false,vp={width:390,height:
       if(post&&/"image"/.test(q.postData()||'')){const w=worker[Math.min(log.ocr,worker.length-1)]||{};log.ocr++;if(w.asla)return;await uyu(30);if(w.abort)return r.abort().catch(()=>{});return json(w.st||200,w.j||{text:''})}
       if(post&&/\/urun/.test(u))log.urun++;if(post&&/\/besin/.test(u))log.besin++;
       return json(200,post?{ok:true}:{bulundu:false})}
-    if(!/^http:\/\/localhost:/.test(u))return r.abort().catch(()=>{});
+    if(!/^(blob:)?http:\/\/localhost:/.test(u))return r.abort().catch(()=>{});
     if(liste&&/kozmetik\.json/.test(u))await liste;
     return r.continue()});
   await p.goto(B+'ocr.html');

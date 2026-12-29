@@ -1,0 +1,14 @@
+# kural: barkod kartının üstüne yazılmaz
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index 54263dc..4aeaeb0 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -536,7 +536,7 @@ function barkodGitmedi(B){
+   k.setAttribute("role","status");BARKOD_GITMEYEN.push({kod:B.kod,kart:k,tx:null});barkodGitmeyenYerles();
+ }
+ function barkodGitmeyenYerles(){
+-  if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar")||typeof okuSuruyor==="function"&&okuSuruyor())return;
++  if(!BARKOD_GITMEYEN.length||typeof okuSuruyor==="function"&&okuSuruyor())return;
+   var tx=$("metin").value.trim();
+   BARKOD_GITMEYEN=BARKOD_GITMEYEN.filter(function(x){
+     if(BARKOD&&BARKOD.kod===x.kod||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}

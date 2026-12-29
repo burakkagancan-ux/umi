@@ -29,7 +29,8 @@ var BARKOD_GOVDESIZ=["/aranan","/katki"];   // eksik ürün bildirimi (kod, tür
 function barkodSupheli(){return typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()}
 function barkodKokNo(){return typeof OKU!=="undefined"&&OKU&&OKU.kok?OKU.kok.no:null}
 /* iz verilirse yanıt alınamadığında (ağ hatası, zaman aşımı, 2xx dışı) iz.hata=true olur: "bulunamadı" ile "sorulamadı" ayrılır (bozma turu B4);
-   429 {kod:"yeterli"} gelince iz.yeter=true; 2xx gelince iz.tamam=true (gövdesiz 204 dahil; katkı gönderiminin başarısı yalnız bundan okunur) */
+   429 {kod:"yeterli"} gelince iz.yeter=true; 2xx gelince iz.tamam=true. Gövdesiz 204 başarı değildir: Worker onu yalnız veritabanı bağlı
+   değilken döner, hiçbir şey kaydedilmemiştir (29.12.2026). Katkı gönderiminin başarısı yalnız iz.tamam'dan okunur */
 function barkodWorker(yol,opt,iz,kokNo){
   if(!OCR_URL)return Promise.resolve(null);
   if(opt&&opt.method==="POST"&&BARKOD_GOVDESIZ.indexOf(yol)<0&&!(typeof okuKatkiAcik==="function"&&okuKatkiAcik(kokNo)))return Promise.resolve(null);
@@ -37,7 +38,7 @@ function barkodWorker(yol,opt,iz,kokNo){
   var o=opt||{};if(c)o.signal=c.signal;
   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){
     if(iz&&r.status===429)return r.json().then(function(j){iz[j&&j.kod==="yeterli"?"yeter":"hata"]=true;return null});   // yeterli: ürünün yeterli kaydı var (sık istek sınırı da 429, o hatadır)
-    if(iz)iz[r.ok?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
+    if(iz)iz[r.ok&&r.status!==204?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
 }
 /* Gömülü OFF verisi (~0,5 MB): barkod alt sayfası açılınca yüklenmeye başlar (barkodAc; kullanıcı nişan alırken iner, C-21). Yükleme sözü
    paylaşılır: aynı anda iki çağrı iki kez indirmez. İnemezse söz bırakılır, sonraki barkod yeniden dener.
@@ -379,6 +380,7 @@ function barkodSonra(){
     if(BARKOD&&BARKOD.foto&&$("metin").value.trim()&&OCR_URL)$("sonuc").appendChild(el("div","res u bkaynak how",t("barkod.uygun_degil",{kod:BARKOD.kod})));
     return;
   }
+  barkodGitmeyenYerles();
   if(!BARKOD){barkodEslestirOner();return}
   var tx=$("metin").value.trim(),ek=!!BARKOD.ek&&tx===BARKOD.ek;
   if(BARKOD.metin&&!BARKOD.foto&&(ek||tx===BARKOD.metin.trim())){
@@ -518,7 +520,27 @@ function barkodParcaYolla(B,ad){
     if(d==="gitti"&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
     if(B.gonderim!==G||G[ad]!==p)return;   // arada yeni içerik fotoğrafı okundu ya da tablo düzeltildi: eski yanıt ekranı değiştirmez
     p.durum=d;
+    if(d==="hata"&&B!==BARKOD){barkodGitmedi(B);return}   // ekranda başka ürün var: kart ve "Yeniden dene" çizilemez, sessiz de kalınmaz
     barkodGonderimCiz(B);
+  });
+}
+/* Gönderim sürerken başka ürüne geçildi ya da metin değişti, sonra istek düştü (29.12.2026; önceden hiçbir şey yazılmıyordu). Yeniden yollanamaz:
+   katkı kendi okuma kökenine bağlıdır (okuKatkiAcik). Ekrandaki sonuçta tek not çıkar; sonuç yoksa (barkod kartı) ilk sonuçta. Not o sonucun
+   metni değişene dek yeniden çizimlerde durur. Fotoğraf okunurken yerleştirilmez: ekrandaki metin değişmek üzeredir, not eski metne bağlanıp
+   onunla kayboluyordu; okuma bitince (js/arayuz_sayfa.js bitti) yerleşir. Aynı barkod yeniden ekrana gelirse not düşer: katkı ya yeniden sorulur
+   ya da ürünün içeriği artık veritabanındadır (kopan istek sunucuya ulaşmış da olabilir). */
+var BARKOD_GITMEYEN=[];   // {kod, kart, tx: ilk gösterildiği metin}
+function barkodGitmedi(B){
+  if(BARKOD_GITMEYEN.some(function(x){return x.kod===B.kod}))return;   // içerik ve tablo birlikte düştü: tek not
+  var k=el("div","res u bkaynak how gitmedi",t("barkod.gitmedi_eski",{ad:B.ad||barkodAd(B.r)||t("barkod.kod",{kod:B.kod})}));
+  k.setAttribute("role","status");BARKOD_GITMEYEN.push({kod:B.kod,kart:k,tx:null});barkodGitmeyenYerles();
+}
+function barkodGitmeyenYerles(){
+  if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar")||typeof okuSuruyor==="function"&&okuSuruyor())return;
+  var tx=$("metin").value.trim();
+  BARKOD_GITMEYEN=BARKOD_GITMEYEN.filter(function(x){
+    if(BARKOD&&BARKOD.kod===x.kod||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}
+    x.tx=tx;if(!x.kart.isConnected)sonucAlt(x.kart);return true;
   });
 }
 function barkodGonder(B,tx){

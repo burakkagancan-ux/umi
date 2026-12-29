@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-e8a1e621493f";
+const CACHE = "tagsis-bd7bf2e35721";
 const CORE = [
   "./",
   "index.html",
@@ -125,25 +125,25 @@ const OZET = {
   "js/yerel_yetenek.js": "61064fff",
   "js/uygulama_olcum.js": "10b28113",
   "js/uygulama_acilis.js": "f96245d6",
-  "js/arayuz_ortak.js": "c9391db4",
+  "js/arayuz_ortak.js": "c2057d1c",
   "js/magaza.js": "876c7be2",
   "js/arayuz_premium.js": "a5bc9bd6",
   "js/arayuz_profil.js": "a719600d",
-  "js/arayuz_sonuc.js": "00ccabbe",
-  "js/arayuz_kozmetik.js": "589f84b3",
-  "js/arayuz_temizlik.js": "ec7b4334",
+  "js/arayuz_sonuc.js": "5f74c475",
+  "js/arayuz_kozmetik.js": "02f0c391",
+  "js/arayuz_temizlik.js": "e41a0ce6",
   "js/arayuz_karsilastir.js": "31e09d64",
   "js/arayuz_paylas.js": "9f46b7db",
   "js/arayuz_kayit.js": "3fefbaec",
   "js/arayuz_son.js": "7d6ccf32",
   "js/arayuz_aylik.js": "85a44074",
-  "js/arayuz_barkod.js": "33c70005",
+  "js/arayuz_barkod.js": "63a3d31d",
   "js/arayuz_rozet.js": "e02f34af",
   "js/arayuz_eklediklerim.js": "2824f59d",
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
   "js/arayuz_olcum.js": "b67d19a7",
-  "js/arayuz_sayfa.js": "c1acd3e7",
+  "js/arayuz_sayfa.js": "e97a9540",
   "css/ansiklopedi.css": "73bca894",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
@@ -195,7 +195,7 @@ const OZET = {
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "988635f7",
+  "i18n/tr.json": "6207216c",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>

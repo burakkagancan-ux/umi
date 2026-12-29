@@ -1,0 +1,14 @@
+# kural: hatanın yeri dosya ve satırdır
+diff --git a/js/arayuz_olcum.js b/js/arayuz_olcum.js
+index 3f8e265..81db15f 100644
+--- a/js/arayuz_olcum.js
++++ b/js/arayuz_olcum.js
+@@ -40,7 +40,7 @@ function hataBildir(tur,adres,satir){
+     HATA_GIDEN[k]=1;olcumGonder(ol);
+   }catch(e){}   // bildirim hiçbir zaman yeni hata doğurmaz
+ }
+-window.addEventListener("error",function(e){if(e&&e.filename)hataBildir(e.error&&e.error.name,e.filename,e.lineno)});
++window.addEventListener("error",function(e){if(e&&e.filename)hataBildir(e.error&&e.error.name,e.filename,e.colno)});
+ window.addEventListener("unhandledrejection",function(e){
+   try{var r=e&&e.reason,y=r&&olcumYigin(r.stack,location.protocol+"//"+location.host+"/");if(y)hataBildir(r.name,y[0],y[1])}catch(x){}
+ });

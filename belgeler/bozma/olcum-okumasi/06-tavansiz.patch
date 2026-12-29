@@ -1,0 +1,14 @@
+# kural: ölçüm aylık tavana sayılır
+diff --git a/worker/src/index.js b/worker/src/index.js
+index 07184ff..5375636 100644
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -629,7 +629,7 @@ async function isle(request, env) {
+   if (!yer.ok) return ret(yer);
+   if (!(await sinirda(env.GLOBAL_LIMIT, "global"))) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin.", kod: "yogun" }, { "Retry-After": "60" }); }
+   if (!deneme) yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
+-  if (yer.ok) yer = await ocrTavan(env, true);
++  if (yer.ok && !deneme) yer = await ocrTavan(env, true);
+   if (!yer.ok) return ret(yer);
+ 
+   // 4) Google Cloud Vision
