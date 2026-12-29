@@ -259,4 +259,29 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await olunca(async()=>await kutu()===bek&&!await r.p.evaluate(()=>okuSuruyor()),15000),ad+': okuma bitti: '+(await kutu()).slice(-30));
     ok(await olunca(async()=>await not()===1),ad+': not okuma bitince çıkar: '+await not());
     await bitir(r,ad);}
+
+  // K14 (bozma turunun ikinci bakışı, 29.12.2026): fotoğraf, okuması hiç başlamadan kalkar (bozuk tablo fotoğrafı; çerçeve bırakıldıktan sonraki
+  // bekleme sırasında kaldırma). Bekleyen not başka bir eylem beklemeden ekrandaki sonuca yerleşir
+  for(const hal of ['bozuk dosya','okuma başlamadan kaldırıldı']){
+    const ad='K14 '+hal;let ac;const kapi=new Promise(c=>{ac=c});
+    const r=await kur({urun:[{kapi,sonra:'kesik'}]}),not=()=>r.p.locator('#sonuc .gitmedi').count();
+    await r.oku(ICERIK);await r.kaydet();ok(await olunca(()=>r.log.urun.length===1),ad+' ön koşul: istek yolda');
+    await r.p.evaluate(m=>{barkodUnut();document.getElementById('metin').value=m;run()},ICERIK2);
+    if(hal==='bozuk dosya'){
+      await r.p.evaluate(()=>{const im=document.getElementById('pre'),tut=e=>{e.stopImmediatePropagation();im.removeEventListener('error',tut,true);
+        window.BASLAT=()=>im.dispatchEvent(new Event('error'))};im.addEventListener('error',tut,true);
+        document.getElementById('dosya').addEventListener('click',e=>e.preventDefault(),{once:true});besinFotoIste(document.getElementById('metin').value,'dosya')});
+      await r.p.setInputFiles('#dosya',{name:'t.png',mimeType:'image/png',buffer:Buffer.from('bozuk')});
+      ok(await olunca(()=>r.p.evaluate(()=>!!window.BASLAT)),ad+' ön koşul: dosya geldi');
+    }else{
+      await r.p.setInputFiles('#dosya',{name:'t.png',mimeType:'image/png',buffer:png13});
+      ok(await olunca(()=>r.p.evaluate(()=>!okuSuruyor()),15000),ad+' ön koşul: ilk okuma bitti');
+      await r.p.evaluate(m=>{document.getElementById('metin').value=m;run();okuIste(60000)},ICERIK2)}
+    ok(await r.p.evaluate(()=>okuSuruyor()&&!!document.querySelector('#sonuc .resbar')),ad+' ön koşul: okuma bekliyor, sonuç ekranda');
+    ac();ok(await olunca(()=>r.p.evaluate(()=>BARKOD_GITMEYEN.length===1)),ad+' ön koşul: istek düştü');
+    ok(await not()===0,ad+': okuma beklerken yazılmaz');
+    await r.p.evaluate(b=>b?BASLAT():fotoTemizle(),hal==='bozuk dosya');
+    ok(await olunca(async()=>await not()===1),ad+': not ekrana gelir: '+await not());
+    ok(await r.p.evaluate(m=>document.getElementById('metin').value.trim()===m&&!okuSuruyor(),ICERIK2),ad+': ekrandaki ürün aynı');
+    await bitir(r,ad);}
 };

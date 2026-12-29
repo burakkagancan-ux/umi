@@ -1,9 +1,9 @@
 # kural: okuma bitince not yerleşir
 diff --git a/js/arayuz_sayfa.js b/js/arayuz_sayfa.js
-index 2c857e8..3a5d013 100644
+index 82790b8..53b5ba1 100644
 --- a/js/arayuz_sayfa.js
 +++ b/js/arayuz_sayfa.js
-@@ -388,7 +388,7 @@ function fotoOku(){
+@@ -390,7 +390,7 @@ function fotoOku(){
      if(tekrar)durumEylem(m,t("ocr.tekrar"),function(){okuIste(0)});else{durumEylemKaldir();ST.textContent=m}
      durumGoster();
    }

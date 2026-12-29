@@ -238,6 +238,8 @@ function fotoTemizle(){
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();document.body.classList.remove("fotolu");
   OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);OKU.zam=null;BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
   if(OKU.iptal)OKU.iptal();mesgulBitti();
+  // Okuma hiç başlamadıysa bitti() çalışmaz: bekleyen "gitmedi" notu burada yerleşir. Ertelenir, çünkü çağıran kutudaki metni bundan sonra değiştirebilir (sonAcHak)
+  if(typeof barkodGitmeyenYerles==="function")setTimeout(barkodGitmeyenYerles,0);
 }
 /* Okuma sürerken durum: #st (ekran okuyucuya duyurulur) ve fotoğrafın üstünde görünen şerit (#okudur, aria-hidden). Durum satırı fotoğrafın
    altında, çoğu ekranda görünür alanın dışında kalıyordu (denetim RF-01: okuma sürerken y=991, ekran altı 777). */

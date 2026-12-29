@@ -26,5 +26,6 @@ BOZMALAR=[
 ("22-ilk-sayac",O,'YENIDEN=vardi;try','YENIDEN=true;try',"ilk çizilen sonuçta sayılar sayar"),
 ("23-okurken-not",B,'typeof okuSuruyor==="function"&&okuSuruyor()','typeof okuSuruyor==="number"',"fotoğraf okunurken not yerleştirilmez"),
 ("24-okuma-bitti","js/arayuz_sayfa.js",'if(typeof barkodGitmeyenYerles==="function")barkodGitmeyenYerles()}','}',"okuma bitince not yerleşir"),
+("25-kaldirinca-not","js/arayuz_sayfa.js",'setTimeout(barkodGitmeyenYerles,0)','setTimeout(function(){},0)',"okuma başlamadan kaldırılan fotoğraftan sonra not yerleşir"),
 # Yaması yok: canlandırmanın "liste yüklenemedi" kartından sonra oynaması (yalnız görünüş) ve bağlantı dönünce sözlüğün yenidenCiz çağırması (aynı işlev 07-17 ile sınanır)
 ]
