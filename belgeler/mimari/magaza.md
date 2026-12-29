@@ -1,6 +1,6 @@
 # Umi Premium satın alma: StoreKit 2 doğrudan (25.12.2026)
 
-Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store kitte yap". Bu iş mağaza tarafına hiçbir şey yazmaz: App Store Connect'te ürün, abonelik grubu ve fiyat yok; bölgesel fiyat yazılmadı; Worker dağıtılmadı; RevenueCat ya da başka bir hesap açılmadı. Ne kuruldu, neden, hangi kararlara dokunduğu ve mağaza adımları aşağıda. **26.12.2026 (kullanıcı, birebir): "19.12 kararı geçerli"**: fiyatlar onaylı (§4); mağazaya yine yazılmadı.
+Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store kitte yap". O gün mağaza tarafına hiçbir şey yazılmadı (ürünler ve bölgesel fiyatlar 29.12.2026'da yazıldı, §7); Worker dağıtılmadı; RevenueCat ya da başka bir hesap açılmadı. Ne kuruldu, neden, hangi kararlara dokunduğu ve mağaza adımları aşağıda. **26.12.2026 (kullanıcı, birebir): "19.12 kararı geçerli"**: fiyatlar onaylı (§4); mağazaya yine yazılmadı.
 
 ## 1. Ne kuruldu
 - **iOS (Swift).** `uygulama/ios-kaynak/Magaza.swift`: StoreKit 2 doğrudan. Ürünleri yükler (`Product.products`), satın alır (`purchase`, iOS 17+'da onay penceresi uygulamanın sahnesinde), geri yükler (`AppStore.sync` + hak okuma), hakkı her istekte `Transaction.currentEntitlements`'tan okur ve uygulama açılır açılmaz `Transaction.updates`'i dinler (yenileme, iade, Ebeveyn onayı, başka cihazdaki alım). İmzası doğrulanamayan işlem hak vermez. Biten ama hak listesine birkaç kare geç düşen alım, liste onu gösterene dek hak sayılır (Skeinkeep'te ölçülen mağaza davranışı).
@@ -34,7 +34,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 - Arayüz fiyatı koddan değil, StoreKit'in döndürdüğü üründen (`displayPrice`) gösterir. Fiyat gelmezse "Fiyatlar yüklenemedi" der, Devam et kapalı kalır.
 - ABD fiyatları **onaylı**: aylık 2,49, yıllık 12,99, ömür boyu 9,99 / 19,99 / 24,99 / 49,99 $ (kullanıcı kararı 19.12.2026, `belgeler/rakipler/fiyatlar.md` "Onaylanan fiyatlar"; 25.12'deki "fiyat onayı yok" sözünden sonra 26.12.2026'da "19.12 kararı geçerli" diye teyit edildi). Tek kaynak `uygulama/arac/urunler.json` `fiyat_usd`; `Umi.storekit` bundan üretilir ve `test/magaza_urun.js` ikisinin aynı olduğunu denetler.
 - 25.12.2026'da bu değerler onaysız yer tutucu olarak girmişti (alan `yer_tutucu_fiyat_usd`, ürün adları "YER TUTUCU FIYAT"); 26.12'de kalktı.
-- App Store Connect'e ve bölgesel fiyata henüz hiçbir şey yazılmadı (§7 adım 3–4, kullanıcı onayıyla).
+- App Store Connect'e yazıldı 29.12.2026 (kullanıcı isteği: "storeda yayınlamadığımız uygulamaları app store a at ve gerekli bilgilerini doldur"): altı ürün, 20 yerelde ad ve açıklama, 175 ülkede bölgesel fiyat. Araç `uygulama/arac/appstore_urunleri.py` (`--apple` yazar, `--denetim` okur ve farkta 1 döner).
 
 ## 5. Testler ve sınanamayanlar
 - `bash uygulama/test/magaza_cekirdek_test.sh` (Mac, `npm test` içinde): saf hak mantığı, sınır değerler.
@@ -63,7 +63,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
   - Doğrulanmadı (tur kanıtlayamadı): saat geri alınıp ağsızken bitmiş aboneliğin `currentEntitlements`'ta kalıp kalmadığı; imzası doğrulanamayan iade olayı; aynı grupta yıllıktan aylığa geçişte dönen işlem; arka planda gelen olayın web görünümüne ulaşması. Telefonda ve sandbox'ta bakılır.
 - Simülatör koşusu (25.12.2026, iPhone 17e, iOS 27.0): yeni açılmış simülatörde ilk koşuda ürünler gelmedi (4 test `urunYok`, biri asılı kaldı; Skeinkeep'te de ölçülen durum), betiğin yinelemesinde 16/16 geçti; B1 testiyle 17 test.
 - **Sınanamayan:**
-  - gerçek App Store / sandbox hesabıyla satın alma (ürünler App Store Connect'te yok);
+  - gerçek App Store / sandbox hesabıyla satın alma (telefonda denenmedi);
   - SKTestSession'ın kuramadığı kullanıcı vazgeçmesi (web katmanında sahteyle sınanıyor);
   - aile paylaşımı (ürünlerde kapalı);
   - telefonda deneme (kullanıcı yapar).
@@ -80,28 +80,28 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 | Kodda fiyat yok, uygulama mağazanın yerel fiyat metnini gösterir (18.12.2026) | **değişmiyor** (StoreKit `displayPrice`) |
 | Web'de satın alma yok ("Satın alma Umi'nin iOS uygulamasında yapılır.") | **değişmiyor** |
 | Aile profilleri yalnız Premium açıkken (19.12.2026) | **değişmiyor**: hak kapanınca aynı yol (bitiş olayı) |
-| Bölgesel fiyat bütün uygulamalarda App Store'da yazılı (25.12.2026) | **değişmiyor**: Umi'de ürün yok; ürünler açılınca uygulanır (§7). Bu iş yazmadı |
+| Bölgesel fiyat bütün uygulamalarda App Store'da yazılı (25.12.2026) | **değişmiyor**: 29.12.2026'da ürünlerle birlikte yazıldı (§7 adım 4) |
 | Gizlilik metnine RevenueCat satırı (18.12.2026 açık madde) | **değişmesi öneriliyor**: madde kalkar, RevenueCat yok |
 | Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. Hiç gönderilmeyen `premium_ekran` çağrısı 28.12.2026'da silindi. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
 
 ## 7. Fiyat onaylanınca yapılacaklar (sırayla)
 Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-release` becerisiyle, önce ucuz denemeyle.
 1. ~~**Fiyat onayı (kullanıcı).**~~ Yapıldı 26.12.2026: 19.12 kararı geçerli; değerler `urunler.json` `fiyat_usd` (bu PR).
-2. **App Store Connect › Ücretli Uygulamalar sözleşmesi** Active, vergi ve banka tamam (kapı A-SOZLESME).
-3. **Ürünler.**
+2. ~~**App Store Connect › Ücretli Uygulamalar sözleşmesi**~~ Okundu 29.12.2026, Business sayfası: Paid Apps ve Free Apps sözleşmesi, banka ve vergi Active (kapı A-SOZLESME).
+3. **Ürünler.** Yazıldı 29.12.2026 (`appstore_urunleri.py --apple`); kalan: inceleme görüntüsü (`--inceleme G.png`).
    - "Umi Premium" abonelik grubu: `umi_premium_yillik` (1 yıl) ve `umi_premium_aylik` (1 ay) aynı grupta, yıllık üst sırada.
    - Dört tek seferlik ürün: `umi_omur_t1`..`t4`.
    - Her ürüne ad ve açıklama (mağaza dilleri), inceleme ekran görüntüsü ve notu.
    - Aile paylaşımı kapalı (kurucu koltuğu kişiye).
-4. **Bölgesel fiyat:** `bolge_fiyat.py --yaz` (kullanıcı onayıyla), ardından `--denetim`.
+4. ~~**Bölgesel fiyat**~~ Yazıldı 29.12.2026 (`appstore_urunleri.py`, tablo `bolge_fiyat.py`); `--denetim`: altı üründe kademe dışı ülke 0.
 5. **Kurucu sayacı:**
    - ~~Worker'a App Store Server Notifications V2 ucu `/kurucu/apple`~~ Yazıldı 28.12.2026 (imza zinciri Apple köküne dek, yalnız `ONE_TIME_CHARGE`, `umi_omur_t*`, `Production`, aynı `notificationUUID` bir kez); `POST /kurucu/rc` kaldırıldı. Testi worker/test_kurucu.mjs.
-   - App Store Connect › App Information › App Store Server Notifications'a Production adresi yazılır (Version 2): `https://inapp-ocr-3a8f.burakkagancan.workers.dev/kurucu/apple`.
+   - ~~App Store Server Notifications Production adresi (Version 2)~~ Yazıldı ve geri okundu 29.12.2026, API `apps.subscriptionStatusUrl`: `https://inapp-ocr-3a8f.burakkagancan.workers.dev/kurucu/apple`. Sandbox adresi boş: uç yalnız `Production` sayar.
    - Cloudflare'de `RC_WEBHOOK` tanımlıysa silinir (artık okunmuyor).
    - Kapı `L-KURUCU-SAYAC` OK olur.
-6. **App Privacy:** satın alma geçmişi uygulamadan toplanmıyor (StoreKit cihazda). Sunucu bildirimi kişiye bağlanmayan işlem kimliği taşır; beyan bu haliyle gözden geçirilir.
-7. **Yayın kapısı ve mağaza metni:** `uygulama/yayin_kapisi.json`'da `satin_alma` ve `abonelik` açılır, `kod_sartlari`'na `L-KURUCU-SAYAC` (desen `/kurucu/apple`, dosya `../worker/src/kurucu.js`) eklenir. Mağaza metninin 19 dildeki "satın alma yok" iddiası `belgeler/MAGAZA_METINLERI.md`'de Premium'u anlatacak biçimde yeniden yazılır, `test/magaza_metinleri.py`'deki bayrak denetimi buna göre değişir.
-8. **Sürüm:**
+6. ~~**App Privacy**~~ Yayınlandı ve geri okundu 29.12.2026 (6 tür, `uygulama/ios-kaynak/PrivacyInfo.xcprivacy` ile aynı). Satın alma geçmişi beyan edilmedi: StoreKit cihazda, sunucu bildirimi kişiye bağlanmayan işlem kimliği taşır.
+7. ~~**Yayın kapısı ve mağaza metni**~~ Yapıldı 29.12.2026. İstenen: `uygulama/yayin_kapisi.json`'da `satin_alma` ve `abonelik` açılır, `kod_sartlari`'na `L-KURUCU-SAYAC` (desen `/kurucu/apple`, dosya `../worker/src/kurucu.js`) eklenir. Mağaza metninin 19 dildeki "satın alma yok" iddiası `belgeler/MAGAZA_METINLERI.md`'de Premium'u anlatacak biçimde yeniden yazılır, `test/magaza_metinleri.py`'deki bayrak denetimi buna göre değişir.
+8. **Sürüm:** sayfa yapılandırması `uygulama/arac/asc_sayfa.json`, inceleme notu `belgeler/INCELEME_NOTU.md`, görüntüler `uygulama/arac/appstore_goruntu.sh`.
    - İlk ürünler sürümle birlikte seçilir (kapı A-ILK-URUNLER).
    - Açıklamada kullanım koşulları bağlantısı olur (A-EULA).
    - TestFlight'ta sandbox hesabıyla satın alma, geri yükleme ve iptal telefonda denenir (kullanıcı).

@@ -18,6 +18,8 @@ npm ci > "$G/npm.log" 2>&1 || { echo "npm ci düştü: $G/npm.log" >&2; exit 1; 
 npm run sync > "$G/sync.log" 2>&1 || { echo "sync düştü: $G/sync.log" >&2; exit 1; }
 KIRLI=$(git -C "$KOK" status --porcelain -- . ':!.claude' ':!uygulama/ios/DerivedData' ':!uygulama/build' ':!uygulama/node_modules')
 [ -z "$KIRLI" ] || { echo "sync ağacı değiştirdi (commit'lenmemiş üretim farkı); paket derlenmez:" >&2; echo "$KIRLI" >&2; exit 1; }
+# Simge her pakette denetlenir, --test-atla ile de: 1.0 (6)-(8) Capacitor'ın hazır simgesiyle çıktı.
+node "$KOK/test/uygulama_simgesi.js" || { echo "uygulama simgesi Umi'nin simgesi değil; paket derlenmez" >&2; exit 1; }
 if [ -n "$TESTSIZ" ]; then echo "TESTLER KOŞULMADI (--test-atla): paket incelemeye gönderilmez"
 else
   echo "testler (paketten önce): birim + paket"

@@ -9,12 +9,13 @@
   "ozellikler": {
     "reklam": false,
     "izleme": false,
-    "satin_alma": false,
-    "abonelik": false,
+    "satin_alma": true,
+    "abonelik": true,
     "hesap": false,
     "mikrofon": false,
     "cokme_raporu": false,
     "kisisel_hesap": false,
+    "saglik_kategorisi": true,
     "sdk": [
       "Firebase Analytics"
     ]
@@ -40,5 +41,39 @@
     "silme_basligi": "Delete Your Data",
     "destek": "https://littlehazelnut.com/umi/destek/"
   },
-  "elle": {}
+  "elle": {
+    "A-GIZLILIK-ETIKETI": {
+      "tarih": "2026-12-29",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 29.12.2026 (Chrome, Claude; yayından sonra sayfa yeniden açıldı): ASC > Umi > App Privacy 'Published'; 6 veri türü: UserID ve OtherUserContent (App Functionality, kullanıcıya bağlı); OtherDiagnosticData, DeviceID, CoarseLocation, ProductInteraction (Analytics, bağlı değil); izleme Hayır. Kaynak: uygulama/ios-kaynak/PrivacyInfo.xcprivacy."
+    },
+    "A-TACIR": {
+      "tarih": "2026-12-29",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 29.12.2026 (Chrome, Claude): ASC > Umi > App Compliance: 'This developer has identified itself as a trader for this app.'"
+    },
+    "A-SOZLESME": {
+      "tarih": "2026-12-29",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 29.12.2026 (Chrome, Claude): ASC > Business: Paid Apps Agreement Active (29 Eki 2026 - 28 Eki 2027), Free Apps Agreement Active, banka hesabı Active, iki vergi formu Active; hesap geneli."
+    },
+    "A-CIN-BEYAN": {
+      "tarih": "2026-12-29",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 29.12.2026 (Chrome, Claude; sayfa yenilenip okundu): App Compliance: Security Assessment Active, AI Generated or Synthetic Content Active (China mainland, Dec 29, 2026), ikisi 'No'."
+    },
+    "A-TIBBI-CIHAZ": {
+      "tarih": "2026-12-29",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 29.12.2026 (Chrome, Claude; sayfa yenilenip okundu): 'This app has been declared not a regulated medical device in any country or region.' Dayanak: uygulama teşhis ya da tedavi önermez, etikette yazanı kaynağıyla gösterir."
+    }
+  },
+  "kod_sartlari": [
+    {
+      "kod": "L-KURUCU-SAYAC",
+      "ad": "Kurucu sayacını App Store Server Notifications besler (belgeler/mimari/magaza.md §2); konsoldaki adres Worker'ın /kurucu/apple yolu",
+      "desen": "/kurucu/apple",
+      "dosya": "../worker/src/kurucu.js"
+    }
+  ]
 }

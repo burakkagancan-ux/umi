@@ -20,10 +20,10 @@ denetim `test/magaza_metinleri.py` ve `test/magaza_dilleri.py` o yükü okur (`n
   aynen (Etiket Oku, Fotoğraf çek, Barkod okut, Birlikte Dikkat, Günlük sınır, Profilim…); i18n değişince test düşürür.
 - Değişmez kararlar metinde: onay sözü ("safe / güvenli / healthy" ve her dildeki karşılıkları) ve skor ya da puan
   iddiası yok; "bulunamadı, bu bir onay değildir" uygulamadaki cümleyle. Fiyat ve "ücretsiz" sözü yok (mağazada
-  görünür), başka mağaza ya da uygulama adı yok, uygulamada olmayan özellik yok (helal, Nutri-Score, diyet profilleri,
-  Premium). Test dil başına reddeder.
-- "Reklam yok, hesap yok, uygulama içi satın alma yok" `uygulama/yayin_kapisi.json` `ozellikler`'e bağlı: özellik
-  açılırsa test düşer, önce metin güncellenir (D-02 satın alma geldiğinde).
+  görünür), başka mağaza ya da uygulama adı yok, uygulamada olmayan özellik yok (helal, Nutri-Score, diyet profilleri). Test dil başına reddeder.
+- "Reklam yok, hesap yok" ve Umi Premium maddesi `uygulama/yayin_kapisi.json` `ozellikler`'e bağlı: reklam ya da hesap
+  açılır, satın alma kapanırsa test düşer, önce metin güncellenir. Umi Premium maddesi 29.12.2026'da "satın alma yok"
+  yerine girdi (D-02); taramanın ve uyarıların herkese açık olduğunu her dilde söyler (değişmez ilke).
 - Kaynak adları her dilde çevrilmeden: EFSA, IARC, CosIng.
 - Yasal bağlantılar açıklamanın son üç satırı: gizlilik, kullanım koşulları (Apple standart EULA), destek. Gizlilik ve
   destek sayfaları yayında (okundu 22.12.2026: iki adres de HTTP 200). Uygulama aynı adresleri açar: js/arayuz_ortak.js
@@ -83,7 +83,8 @@ SOURCES, NOT VERDICTS
 • Umi is not medical advice.
 
 NO ADS, NO ACCOUNT
-• No ads, no account, no in-app purchases
+• No ads, no account
+• Umi Premium is an optional in-app purchase (monthly, yearly or lifetime): family profiles, unlimited comparison and unlimited history. Scanning, every warning and its source stay open to everyone.
 • Google Analytics only if you allow it; you can turn it off in My Profile
 • Photos are not stored. Most are read on your device; when a reading is uncertain, the photo is sent to Google Cloud Vision only to read the text.
 
@@ -136,7 +137,8 @@ HÜKÜM DEĞİL, KAYNAK
 • Umi tıbbi tavsiye vermez.
 
 REKLAM YOK, HESAP YOK
-• Reklam yok, hesap yok, uygulama içi satın alma yok
+• Reklam yok, hesap yok
+• Umi Premium isteğe bağlı bir uygulama içi satın almadır (aylık, yıllık ya da ömür boyu): aile profilleri, sınırsız karşılaştırma ve sınırsız geçmiş. Tarama, bütün uyarılar ve kaynakları herkese açık kalır.
 • Google Analytics yalnızca izin verirseniz; Profilim'den kapatabilirsiniz
 • Fotoğraf saklanmaz. Çoğu fotoğraf cihazınızda okunur; okuma belirsizse fotoğraf yalnızca yazının okunması için Google Cloud Vision'a gönderilir.
 
@@ -189,7 +191,8 @@ QUELLEN STATT URTEILE
 • Umi ist keine medizinische Beratung.
 
 KEINE WERBUNG, KEIN KONTO
-• Keine Werbung, kein Konto, keine In-App-Käufe
+• Keine Werbung, kein Konto
+• Umi Premium ist ein optionaler In-App-Kauf (monatlich, jährlich oder lebenslang): Familienprofile, unbegrenzter Vergleich und unbegrenzter Verlauf. Das Scannen, alle Warnhinweise und ihre Quellen bleiben für alle offen.
 • Google Analytics nur mit Ihrer Erlaubnis; in „Mein Profil“ abschaltbar
 • Fotos werden nicht gespeichert. Die meisten werden auf Ihrem Gerät gelesen; ist das Ergebnis unklar, geht das Foto nur zum Lesen des Textes an Google Cloud Vision.
 
@@ -242,7 +245,8 @@ FUENTES, NO VEREDICTOS
 • Umi no es consejo médico.
 
 SIN ANUNCIOS, SIN CUENTA
-• Sin anuncios, sin cuenta, sin compras dentro de la app
+• Sin anuncios, sin cuenta
+• Umi Premium es una compra opcional dentro de la app (mensual, anual o de por vida): perfiles familiares, comparación ilimitada e historial ilimitado. El escaneo, todas las advertencias y sus fuentes siguen abiertos para todos.
 • Google Analytics solo si lo permites; puedes desactivarlo en Mi perfil
 • Las fotos no se guardan. La mayoría se lee en tu dispositivo; si la lectura es dudosa, la foto se envía a Google Cloud Vision solo para leer el texto.
 
@@ -295,7 +299,8 @@ DES SOURCES, PAS DES VERDICTS
 • Umi n'est pas un avis médical.
 
 SANS PUBLICITÉ, SANS COMPTE
-• Sans publicité, sans compte, sans achats intégrés
+• Sans publicité, sans compte
+• Umi Premium est un achat intégré facultatif (mensuel, annuel ou à vie) : profils famille, comparaison illimitée et historique illimité. La lecture des étiquettes, tous les avertissements et leurs sources restent ouverts à tous.
 • Google Analytics uniquement si vous l'autorisez ; désactivable dans Mon profil
 • Les photos ne sont pas conservées. La plupart sont lues sur votre appareil ; si la lecture est incertaine, la photo est envoyée à Google Cloud Vision uniquement pour lire le texte.
 
@@ -348,7 +353,8 @@ FONTI, NON VERDETTI
 • Umi non è un parere medico.
 
 NIENTE PUBBLICITÀ, NIENTE ACCOUNT
-• Niente pubblicità, niente account, niente acquisti in-app
+• Niente pubblicità, niente account
+• Umi Premium è un acquisto in-app facoltativo (mensile, annuale o a vita): profili famiglia, confronto illimitato e cronologia illimitata. La scansione, tutti gli avvisi e le loro fonti restano aperti a tutti.
 • Google Analytics solo se lo consenti; puoi disattivarlo in Il mio profilo
 • Le foto non vengono conservate. La maggior parte viene letta sul tuo dispositivo; se la lettura è incerta, la foto viene inviata a Google Cloud Vision solo per leggere il testo.
 
@@ -401,7 +407,8 @@ FONTES, NÃO VEREDICTOS
 • O Umi não é aconselhamento médico.
 
 SEM ANÚNCIOS, SEM CONTA
-• Sem anúncios, sem conta, sem compras na app
+• Sem anúncios, sem conta
+• O Umi Premium é uma compra opcional na app (mensal, anual ou vitalícia): perfis de família, comparação ilimitada e histórico ilimitado. A leitura, todos os avisos e as respetivas fontes continuam abertos a todos.
 • Google Analytics apenas se o permitir; pode desativá-lo em O meu perfil
 • As fotos não são guardadas. A maioria é lida no seu dispositivo; se a leitura for incerta, a foto é enviada para o Google Cloud Vision apenas para ler o texto.
 
@@ -454,7 +461,8 @@ FONTES, NÃO VEREDITOS
 • O Umi não é orientação médica.
 
 SEM ANÚNCIOS, SEM CONTA
-• Sem anúncios, sem conta, sem compras no app
+• Sem anúncios, sem conta
+• O Umi Premium é uma compra opcional no app (mensal, anual ou vitalícia): perfis da família, comparação ilimitada e histórico ilimitado. A leitura, todos os avisos e suas fontes continuam abertos a todos.
 • Google Analytics somente se você permitir; dá para desativar em Meu perfil
 • As fotos não são armazenadas. A maioria é lida no seu dispositivo; se a leitura for incerta, a foto é enviada ao Google Cloud Vision somente para ler o texto.
 
@@ -507,7 +515,8 @@ Umi: Анализ состава
 • Umi не является медицинской консультацией.
 
 БЕЗ РЕКЛАМЫ, БЕЗ АККАУНТА
-• Без рекламы, без аккаунта, без встроенных покупок
+• Без рекламы, без аккаунта
+• Umi Premium — необязательная встроенная покупка (на месяц, на год или навсегда): профили семьи, сравнение и история без ограничений. Сканирование, все предупреждения и их источники остаются открытыми для всех.
 • Google Analytics только с вашего разрешения; отключается в разделе «Мой профиль»
 • Фотографии не сохраняются. Большинство читается на вашем устройстве; если чтение неуверенное, фото отправляется в Google Cloud Vision только для чтения текста.
 
@@ -560,7 +569,8 @@ DLA CIEBIE
 • Umi nie jest poradą medyczną.
 
 BEZ REKLAM, BEZ KONTA
-• Bez reklam, bez konta, bez zakupów w aplikacji
+• Bez reklam, bez konta
+• Umi Premium to opcjonalny zakup w aplikacji (miesięcznie, rocznie lub na zawsze): profile rodziny, porównania i historia bez ograniczeń. Skanowanie, wszystkie ostrzeżenia i ich źródła pozostają dostępne dla każdego.
 • Google Analytics tylko za Twoją zgodą; można wyłączyć w sekcji Mój profil
 • Zdjęcia nie są przechowywane. Większość jest odczytywana na Twoim urządzeniu; gdy odczyt jest niepewny, zdjęcie trafia do Google Cloud Vision wyłącznie w celu odczytania tekstu.
 
@@ -613,7 +623,8 @@ Umi: 成分チェッカー
 • Umiは医学的な助言ではありません。
 
 広告なし、アカウント不要
-• 広告なし、アカウント不要、アプリ内課金なし
+• 広告なし、アカウント不要
+• Umi Premiumは任意のアプリ内課金です（月額、年額、買い切り）：家族プロフィール、無制限の比較、無制限の履歴。読み取り、すべての警告とその出典は、だれでも利用できます。
 • Google Analyticsは許可した場合のみ。マイプロフィールからオフにできます
 • 写真は保存されません。ほとんどは端末上で読み取られ、読み取りが不確かな場合のみ、文字を読むためだけにGoogle Cloud Visionへ送信されます。
 
@@ -666,7 +677,8 @@ Umi: 성분 분석
 • Umi는 의학적 조언이 아닙니다.
 
 광고 없음, 계정 없음
-• 광고 없음, 계정 없음, 앱 내 구매 없음
+• 광고 없음, 계정 없음
+• Umi Premium은 선택 사항인 앱 내 구입입니다(월간, 연간, 평생): 가족 프로필, 무제한 비교, 무제한 기록. 스캔과 모든 경고, 그 출처는 누구에게나 열려 있습니다.
 • Google Analytics는 허용한 경우에만 사용되며, 내 프로필에서 끌 수 있습니다
 • 사진은 저장되지 않습니다. 대부분 기기에서 읽으며, 읽기가 불확실할 때만 글자를 읽기 위해 Google Cloud Vision으로 전송됩니다.
 
@@ -719,7 +731,8 @@ Umi: 成分查询
 • Umi 不构成医疗建议。
 
 无广告，无需账号
-• 无广告、无需账号、无应用内购买
+• 无广告、无需账号
+• Umi Premium是可选的应用内购买（月度、年度或终身）：家庭成员档案、不限次数的产品对比和历史记录。扫描、所有警示及其来源始终对所有人开放。
 • 仅在你允许时使用 Google Analytics；可在“我的资料”中关闭
 • 照片不会被保存。大多数在你的设备上读取；读取结果不确定时，照片才会发送至 Google Cloud Vision，且仅用于读取文字。
 
@@ -772,7 +785,8 @@ Umi: 成分查詢
 • Umi 不構成醫療建議。
 
 無廣告，無需帳號
-• 無廣告、無需帳號、無 App 內購買
+• 無廣告、無需帳號
+• Umi Premium是選購的App內購買（月訂閱、年訂閱或終身）：家庭成員檔案、不限次數的產品比較和歷史記錄。掃描、所有警示及其來源始終對所有人開放。
 • 僅在你允許時使用 Google Analytics；可在「我的檔案」中關閉
 • 照片不會被儲存。大多數在你的裝置上讀取；讀取結果不確定時，照片才會傳送至 Google Cloud Vision，且僅用於讀取文字。
 
@@ -825,7 +839,8 @@ SUMBER, BUKAN VONIS
 • Umi bukan nasihat medis.
 
 TANPA IKLAN, TANPA AKUN
-• Tanpa iklan, tanpa akun, tanpa pembelian dalam aplikasi
+• Tanpa iklan, tanpa akun
+• Umi Premium adalah pembelian opsional dalam aplikasi (bulanan, tahunan, atau seumur hidup): profil keluarga, perbandingan tanpa batas, dan riwayat tanpa batas. Pemindaian, semua peringatan, dan sumbernya tetap terbuka untuk semua orang.
 • Google Analytics hanya jika Anda mengizinkan; bisa dimatikan di Profil saya
 • Foto tidak disimpan. Sebagian besar dibaca di perangkat Anda; bila pembacaan meragukan, foto dikirim ke Google Cloud Vision hanya untuk membaca teksnya.
 
@@ -878,7 +893,8 @@ NGUỒN, KHÔNG PHẢI PHÁN QUYẾT
 • Umi không phải là lời khuyên y tế.
 
 KHÔNG QUẢNG CÁO, KHÔNG TÀI KHOẢN
-• Không quảng cáo, không tài khoản, không mua hàng trong ứng dụng
+• Không quảng cáo, không tài khoản
+• Umi Premium là giao dịch mua tùy chọn trong ứng dụng (hằng tháng, hằng năm hoặc trọn đời): hồ sơ gia đình, so sánh và lịch sử không giới hạn. Quét nhãn, mọi cảnh báo và nguồn của chúng luôn mở cho tất cả mọi người.
 • Google Analytics chỉ khi bạn cho phép; có thể tắt trong Hồ sơ của tôi
 • Ảnh không được lưu. Phần lớn được đọc trên thiết bị của bạn; khi kết quả đọc chưa chắc chắn, ảnh được gửi tới Google Cloud Vision chỉ để đọc chữ.
 
@@ -931,7 +947,8 @@ Umi: ตรวจส่วนผสม
 • Umi ไม่ใช่คำแนะนำทางการแพทย์
 
 ไม่มีโฆษณา ไม่ต้องมีบัญชี
-• ไม่มีโฆษณา ไม่ต้องมีบัญชี ไม่มีการซื้อภายในแอป
+• ไม่มีโฆษณา ไม่ต้องมีบัญชี
+• Umi Premium คือการซื้อภายในแอปที่เลือกได้ (รายเดือน รายปี หรือตลอดชีพ): โปรไฟล์ครอบครัว เปรียบเทียบและดูประวัติได้ไม่จำกัด การสแกน คำเตือนทั้งหมด และแหล่งที่มายังคงเปิดให้ทุกคนใช้
 • ใช้ Google Analytics เฉพาะเมื่อคุณอนุญาต และปิดได้ในโปรไฟล์ของฉัน
 • ระบบไม่เก็บรูปภาพ ส่วนใหญ่อ่านบนอุปกรณ์ของคุณ เมื่อผลการอ่านไม่แน่ชัด รูปจะถูกส่งไปยัง Google Cloud Vision เพื่ออ่านข้อความเท่านั้น
 
@@ -984,7 +1001,8 @@ Umi: فاحص المكونات
 • Umi ليس نصيحة طبية.
 
 بلا إعلانات، بلا حساب
-• بلا إعلانات، بلا حساب، بلا مشتريات داخل التطبيق
+• بلا إعلانات، بلا حساب
+• Umi Premium شراء اختياري داخل التطبيق (شهري أو سنوي أو مدى الحياة): ملفات العائلة، ومقارنة بلا حدود، وسجل بلا حدود. يبقى المسح وكل التحذيرات ومصادرها متاحة للجميع.
 • Google Analytics فقط إذا سمحت بذلك؛ ويمكن إيقافه من ملفي الشخصي
 • لا تُحفظ الصور. يُقرأ معظمها على جهازك؛ وإذا كانت القراءة غير مؤكدة تُرسل الصورة إلى Google Cloud Vision لقراءة النص فقط.
 
@@ -1037,7 +1055,8 @@ Umi: सामग्री जाँच
 • Umi चिकित्सा सलाह नहीं है।
 
 न विज्ञापन, न खाता
-• न विज्ञापन, न खाता, न इन-ऐप ख़रीदारी
+• न विज्ञापन, न खाता
+• Umi Premium एक वैकल्पिक इन-ऐप ख़रीदारी है (मासिक, वार्षिक या आजीवन): परिवार प्रोफ़ाइल, असीमित तुलना और असीमित इतिहास। स्कैन, हर चेतावनी और उसका स्रोत सबके लिए खुले रहते हैं।
 • Google Analytics केवल आपकी अनुमति से; इसे मेरी प्रोफ़ाइल में बंद किया जा सकता है
 • फ़ोटो सहेजी नहीं जातीं। ज़्यादातर आपके डिवाइस पर ही पढ़ी जाती हैं; पढ़ाई अनिश्चित हो तो फ़ोटो केवल पाठ पढ़ने के लिए Google Cloud Vision को भेजी जाती है।
 

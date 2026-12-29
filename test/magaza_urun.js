@@ -19,7 +19,7 @@ ok(JSON.stringify(kim)===JSON.stringify(beklenen),'urunler.json kimlikleri premi
 ok(u.urunler.slice(0,2).every(x=>x.tur==='abonelik')&&u.urunler[0].sure==='P1M'&&u.urunler[1].sure==='P1Y','aylık P1M, yıllık P1Y abonelik');
 ok(u.urunler.slice(2).every(x=>x.tur==='tek_sefer'),'ömür boyu ürünleri tek seferlik');
 ok(u.urunler.every(x=>!('yer_tutucu_fiyat_usd' in x)&&/^\d+\.\d\d$/.test(x.fiyat_usd||'')),'urunler.json: her üründe fiyat_usd, yer tutucu alan yok');
-ok(/19\.12\.2026/.test(u._not)&&/App Store Connect'e henüz yazılmadı/.test(u._not),'urunler.json notu onayın tarihini ve mağazaya yazılmadığını söylüyor');
+ok(/19\.12\.2026/.test(u._not)&&/App Store Connect'e yazıldı 29\.12\.2026/.test(u._not),'urunler.json notu onayın ve mağazaya yazımın tarihini söylüyor');
 
 const sw=oku('uygulama/ios-kaynak/MagazaCekirdek.swift');
 const deger=ad=>(sw.match(new RegExp('static let '+ad+' = "([^"]+)"'))||[])[1];
