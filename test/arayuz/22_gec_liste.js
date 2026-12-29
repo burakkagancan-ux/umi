@@ -2,7 +2,7 @@
 // inmeden barkod okutulup kart çizilir; liste sonra inince sonuç yeniden çizilip kartın yerine "Önce metin girin" yazılıyordu (CI koşusu
 // 52402384997). Listelerin yanıtı burada bilerek tutulur ve kart çizildikten sonra bırakılır: sıra makinenin hızına bağlı değildir.
 // Kural: js/arayuz_ortak.js listeIndi. Tek başına çalışmaz: node test/arayuz.js 22
-const {newPage,watch}=require('./ortak.js');
+const {newPage,watch,yerlesince}=require('./ortak.js');
 const YOK='5000112637922',MAGAZA='2012345678903';   // gömülü veride yok; mağaza içi (kısıtlı) barkod
 const METIN={gida:'İçindekiler: Şeker, kakao, E322.',koz:'Ingredients: Aqua, Glycerin, Parfum, Linalool, Phenoxyethanol.',
   tem:'İçindekiler: %5-15 anyonik yüzey aktif maddeler, parfüm. DİKKAT. Cilt tahrişine yol açar.'};
@@ -86,5 +86,49 @@ module.exports=async({br,B,opt,ok})=>{
     await p.evaluate(()=>{document.getElementById('metin').value='İçin'});
     const once=await HTML(p);birak();await p.waitForFunction(()=>!!ULKE_VERI);
     ok(await HTML(p)===once,m('kart yerinde: '+(await p.textContent('#sonuc')).slice(0,120)));
+  });
+
+  // 7) Kullanıcı bir kartı ve bölümü açtıktan sonra eşleşme listesi iner: uyarı eklenir, açtıkları açık, odağı ve baktığı yer yerinde kalır
+  // (29.12.2026; önceden okuduğu kart kapanıyordu). E211 + E300: "Benzoat + C vitamini" kuralı.
+  // Yer, canlandırmalar bitince ölçülür: giriş canlandırması oynarken ölçülünce 7 px'lik kayma görünmüyordu
+  const odakY=p=>yerlesince(()=>p.evaluate(()=>document.activeElement.getBoundingClientRect().top),6000);
+  const ACILAN={gida:['İçindekiler: Su, şeker, tuz, süt, E211, E300, E322.','eslesmeler'],koz:[METIN.koz,'eslesmeler'],tem:[METIN.tem,'eslesmeler']};
+  for(const tur of ['gida','koz','tem'])await durum(tur+' / açık kart',[tur,ACILAN[tur][1],null],async({p,birak},m)=>{
+    await p.waitForFunction(d=>!!window[d],DIZIN[tur],{timeout:20000});await yaz(p,ACILAN[tur][0]);await p.waitForSelector('#sonuc .resbar',{timeout:15000});
+    const once=await p.evaluate(()=>{
+      const s=document.getElementById('sonuc'),gor=x=>x.getClientRects().length>0;
+      const d=[...s.querySelectorAll('[aria-expanded="false"]')].filter(gor),son=d[d.length-1],sm=[...s.querySelectorAll('summary')].filter(gor).pop();
+      if(son)son.click();if(sm)sm.click();
+      const o=son||sm;o.focus({preventScroll:true});o.scrollIntoView({block:'center',behavior:'instant'});s.querySelector('.resbar').dataset.eski='1';
+      return {n:s.querySelectorAll('[aria-expanded="true"]').length,d:s.querySelectorAll('details[open]').length,ad:o.getAttribute('aria-label')||o.textContent,ac:!!son,bol:!!sm}});
+    once.y=await odakY(p);
+    ok(once.n+once.d>0&&(once.ac?once.n===1:true)&&(once.bol?once.d>=1:true),m('ön koşul: açılan var: '+JSON.stringify(once)));
+    birak();await p.waitForSelector('#sonuc .resbar:not([data-eski])',{state:'attached',timeout:15000});
+    const sonra=await p.evaluate(()=>{const s=document.getElementById('sonuc'),a=document.activeElement;
+      return {n:s.querySelectorAll('[aria-expanded="true"]').length,d:s.querySelectorAll('details[open]').length,ad:s.contains(a)?a.getAttribute('aria-label')||a.textContent:null,uyari:/Benzoat \+ C vitamini/.test(s.textContent)}});
+    sonra.y=await odakY(p);
+    ok(sonra.n===once.n&&sonra.d===once.d,m('açılanlar açık kalır: '+JSON.stringify([once,sonra])));
+    ok(sonra.ad===once.ad,m('odak aynı öğede: '+once.ad+' / '+sonra.ad));
+    ok(Math.abs(sonra.y-once.y)<=2,m('bakılan yer kaymaz: '+once.y+' / '+sonra.y));
+    if(tur==='gida')ok(sonra.uyari,m('geç inen uyarı eklendi'));
+  });
+
+  // 8) Alt sayfa açıkken, hiçbir şey açılmamışken ve sonuçların üstündeyken inen liste ekrandaki yeri oynatmaz. Hiçbir şey açılmamışsa
+  // ekrandaki ilk öğe sabittir: uyarı görünen alana eklenirse altındakiler iner (uyarı görünsün), ekranın üstüne eklenirse hiçbir şey oynamaz
+  const METIN8='İçindekiler: buğday unu, şeker, palm yağı, tuz, su, E102, E211, E300, E330, E621, E951.';
+  for(const hal of ['alt sayfa','açılmamış','üstte'])await durum('gıda / yer, '+hal,['gida','eslesmeler',null],async({p,birak},m)=>{
+    await p.waitForFunction(()=>!!window.IDX,null,{timeout:20000});await yaz(p,METIN8);await p.waitForSelector('#sonuc .resbar',{timeout:15000});
+    const ust=hal==='açılmamış'?8:320,d=p.getByRole('button',{name:/^Tartrazin hakkında bilgi$/i,includeHidden:true}).first(),yer=async()=>JSON.parse(await yerlesince(()=>d.evaluate(x=>JSON.stringify([x.getBoundingClientRect().top,scrollY])),6000));
+    await yer();await d.evaluate((x,u)=>window.scrollTo({top:scrollY+x.getBoundingClientRect().top-u,behavior:'instant'}),ust);
+    if(hal==='alt sayfa'){await d.click();await p.waitForSelector('#sheet:not([hidden])')}
+    if(hal==='üstte')await p.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,behavior:'instant'})});
+    const ilk=await yer();
+    ok(hal==='üstte'?ilk[1]===0&&ilk[0]>844:ilk[1]>0&&Math.abs(ilk[0]-ust)<=2,m('ön koşul: yer '+ilk));
+    await p.evaluate(()=>{document.querySelector('#sonuc .resbar').dataset.eski='1'});birak();
+    await p.waitForSelector('#sonuc .resbar:not([data-eski])',{state:'attached',timeout:15000});
+    const son=await yer();ok(await p.evaluate(()=>/Birlikte Dikkat/.test(document.getElementById('sonuc').textContent)),m('uyarı eklendi'));
+    if(hal==='üstte')ok(son[1]===0&&son[0]-ilk[0]>50,m('sayfa oynamaz, uyarı altta eklenir: '+ilk+' / '+son));
+    else ok(Math.abs(son[0]-ilk[0])<=2&&son[1]-ilk[1]>50,m('bakılan yer kaymaz: '+ilk+' / '+son));
+    if(hal==='alt sayfa'){await p.keyboard.press('Escape');ok(await d.evaluate(x=>x===document.activeElement),m('sayfa kapanınca odak yeni çizilen karta döner'))}
   });
 };

@@ -119,6 +119,7 @@
  "barkod.katki_hata": "Your contribution couldn't be sent. Check your connection and try again.",
  "barkod.katki_tekrar": "Resend contribution",
  "barkod.besin_hata": "The nutrition table couldn't be sent. Check your connection and try again.",
+ "barkod.gitmedi_eski": "Your contribution for the previous product couldn't be sent ({ad}). To send it, scan that barcode again.",
  "barkod.tekrar_dustu": "Not sent again: the information on screen has changed.",
  "barkod.tesekkur_baslik": "Thank you!",
  "barkod.tesekkur_metin": "The ingredients were saved with the barcode. The next person who scans this product will see the result without taking a photo.",
@@ -253,7 +254,10 @@
  },
  "gida.ozet.upf_yok": "No markers found",
  "gida.ozet.uretim": "Production method",
- "gida.ozet.uretim_l": "{l} additive(s)",
+ "gida.ozet.uretim_l": {
+  "one": "{l} additive",
+  "other": "{l} additives"
+ },
  "gida.prof.alerjen_icerebilir": "May contain an allergen you selected",
  "gida.prof.alerjen_var": "Contains an allergen you selected",
  "gida.prof.alerjen_yok": "The allergens you selected were not found in the text",

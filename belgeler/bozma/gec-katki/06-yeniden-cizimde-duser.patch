@@ -1,0 +1,14 @@
+# kural: yeniden çizimde not durur
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index d855da1..39aaff1 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -538,7 +538,7 @@ function barkodGitmeyenYerles(){
+   var tx=$("metin").value.trim();
+   BARKOD_GITMEYEN=BARKOD_GITMEYEN.filter(function(x){
+     if(BARKOD&&BARKOD.kod===x.kod||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}
+-    x.tx=tx;if(!x.kart.isConnected)sonucAlt(x.kart);return true;
++    x.tx=tx;if(!x.kart.isConnected)sonucAlt(x.kart);return false;
+   });
+ }
+ function barkodGonder(B,tx){

@@ -1,0 +1,14 @@
+# kural: aynı barkod yeniden okununca not çıkmaz
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index d855da1..feafbe4 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -537,7 +537,7 @@ function barkodGitmeyenYerles(){
+   if(!BARKOD_GITMEYEN.length||!$("sonuc").querySelector(".resbar"))return;
+   var tx=$("metin").value.trim();
+   BARKOD_GITMEYEN=BARKOD_GITMEYEN.filter(function(x){
+-    if(BARKOD&&BARKOD.kod===x.kod||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}
++    if(BARKOD&&BARKOD.kod===x.tx||x.tx!==null&&x.tx!==tx){x.kart.remove();return false}
+     x.tx=tx;if(!x.kart.isConnected)sonucAlt(x.kart);return true;
+   });
+ }

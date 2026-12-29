@@ -614,16 +614,21 @@ async function isle(request, env) {
     return R(415, { error: "Desteklenmeyen dosya biçimi.", kod: "bicim" });
   }
 
+  // Ölçüm okuması (W-09; test/olcum_ipucu.mjs): yalnız yönetim anahtarıyla. Ağın günlük sınırına sayılmaz, aylık tavana sayılır; ipucu:false dil ipucunu kaldırır.
+  const deneme = g.deneme === true;
+  if (deneme && await yonetimYetki(env, request) !== "tamam") return R(401, { error: "Yetki yok.", kod: "yetki" });
+  const ipucu = !(deneme && g.ipucu === false);
+
   if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış.", kod: "gecici" }); }
 
   // 3) Aylık tavan ve ağın günlük sınırı önce yazmadan yoklanır, sonra ortak dakikalık sınır, en son yer ayrılır (W-04, W-14): Google'a
   // gitmeyecek istek hiçbir ortak ya da kişisel hakkı harcamaz. Ayırma (tek UPSERT) kesin sınırdır; biri yer ayıramazsa Google'a gidilmez.
   const ret = (s) => R(s.durum, s.yanit, s.durum === 429 ? { "Retry-After": "3600" } : undefined);
   let yer = await ocrTavan(env, false);   // yoklamada önce tavan: dolu ayda "yarın yeniden deneyin" denmesin
-  if (yer.ok) yer = await ocrAg(env, request, false);
+  if (yer.ok && !deneme) yer = await ocrAg(env, request, false);
   if (!yer.ok) return ret(yer);
   if (!(await sinirda(env.GLOBAL_LIMIT, "global"))) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin.", kod: "yogun" }, { "Retry-After": "60" }); }
-  yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
+  if (!deneme) yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
   if (yer.ok) yer = await ocrTavan(env, true);
   if (!yer.ok) return ret(yer);
 
@@ -638,7 +643,7 @@ async function isle(request, env) {
         requests: [{
           image: { content: image },
           features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
-          imageContext: { languageHints: ["tr", "en"] },
+          ...(ipucu ? { imageContext: { languageHints: ["tr", "en"] } } : {}),
         }],
       }),
       signal: ctrl.signal,

@@ -21,7 +21,8 @@ function d1() {
 }
 let google = 0, simdi = Date.parse("2026-12-15T12:00:00Z");
 Date.now = () => simdi;
-globalThis.fetch = async () => { google++; return new Response(JSON.stringify({ responses: [{ fullTextAnnotation: { text: "Su, şeker" } }] }), { status: 200 }); };
+let giden = null;
+globalThis.fetch = async (u, o) => { google++; giden = o && o.body ? JSON.parse(o.body).requests[0] : null; return new Response(JSON.stringify({ responses: [{ fullTextAnnotation: { text: "Su, şeker" } }] }), { status: 200 }); };
 const DB = d1();
 const ANAHTAR = "k".repeat(40);
 const sinirsiz = { limit: async () => ({ success: true }) };
@@ -193,6 +194,18 @@ ok(sayac("2027-12") === 0, "geçersiz ağ sınırında aylık sayaç yazılmaz")
 for (const o of [{ OCR_GUN_TAVAN: "0" }, { OCR_AG_GUN: "3", OCR_BLOK_GUN: "x", KATKI_TUZ: TUZ }]) {
   google = 0; const r = await oku(env({ OCR_AY_TAVAN: "100", ...o }));
   ok(r.s === 503 && r.j.kod === "gecici" && google === 0, "geçersiz günlük tavan ya da blok sınırı: 503 gecici, Google'a gidilmez", r); }
+
+// 14) W-09 ölçüm okuması: yalnız yönetim anahtarıyla; dil ipucu yalnız ölçümde kaldırılabilir; ağın günlük hakkı harcanmaz, aylık ve günlük tavana sayılır
+{ simdi = Date.parse("2028-03-10T12:00:00Z"); google = 0; const e = env({ OCR_AY_TAVAN: "4", OCR_AG_GUN: "1", KATKI_TUZ: TUZ });
+  const olc = (govde, anahtar) => w.fetch(new Request("https://x.workers.dev/", { method: "POST", headers: { "Content-Type": "application/json", "Origin": ORIGIN, "CF-Connecting-IP": "6.6.6.6",
+    ...(anahtar ? { Authorization: "Bearer " + anahtar } : {}) }, body: JSON.stringify({ image: img, ...govde }) }), e).then(async (r) => ({ s: r.status, j: await r.json() }));
+  const ip = () => JSON.stringify((giden.imageContext || {}).languageHints || null);
+  for (const a of [null, "y".repeat(40)]) { const r = await olc({ deneme: true, ipucu: false }, a); ok(r.s === 401 && google === 0 && sayac("2028-03") === 0, "ölçüm: anahtarsız ya da yanlış anahtarla 401, Google'a gidilmez", r); }
+  ok((await olc({ deneme: true, ipucu: false }, ANAHTAR)).s === 200 && google === 1 && ip() === "null", "ölçüm: ipucu kaldırıldı", giden);
+  ok((await olc({ deneme: true, ipucu: true }, ANAHTAR)).s === 200 && ip() === '["tr","en"]', "ölçüm: ipuçlu okuma kullanıcınınkiyle aynı", giden);
+  ok((await olc({ ipucu: false })).s === 200 && ip() === '["tr","en"]', "kullanıcı isteği ipucunu kaldıramaz; ölçümler ağın hakkını (1) harcamamıştı", giden);
+  ok((await olc({})).s === 429 && sayac("2028-03") === 3, "ağın hakkı kullanıcı okumasıyla doldu; ölçümler aylık sayaçta", sayac("2028-03"));
+  ok((await olc({ deneme: true }, ANAHTAR)).s === 200 && (await olc({ deneme: true }, ANAHTAR)).j.kod === "tavan" && google === 4, "ölçüm aylık tavanı aşamaz", google); }
 
 // 11) Kayıtta içerik, IP yok
 ok(!KAYIT.some((k) => /1\.2\.3\.4|2001:|9\.9\.9\.9|Su, şeker/.test(k)), "kayıtlarda IP ve okunan metin yok");

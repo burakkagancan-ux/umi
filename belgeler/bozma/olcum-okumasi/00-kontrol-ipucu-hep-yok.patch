@@ -1,0 +1,14 @@
+# kural: kullanıcının isteği sabit dil ipucuyla gider
+diff --git a/worker/src/index.js b/worker/src/index.js
+index 07184ff..f07b556 100644
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -643,7 +643,7 @@ async function isle(request, env) {
+         requests: [{
+           image: { content: image },
+           features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
+-          ...(ipucu ? { imageContext: { languageHints: ["tr", "en"] } } : {}),
++          ...(!ipucu ? { imageContext: { languageHints: ["tr", "en"] } } : {}),
+         }],
+       }),
+       signal: ctrl.signal,

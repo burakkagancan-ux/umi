@@ -1,0 +1,14 @@
+# kural: ölçüm ağın günlük hakkını harcamaz
+diff --git a/worker/src/index.js b/worker/src/index.js
+index 07184ff..60d3a91 100644
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -628,7 +628,7 @@ async function isle(request, env) {
+   if (yer.ok && !deneme) yer = await ocrAg(env, request, false);
+   if (!yer.ok) return ret(yer);
+   if (!(await sinirda(env.GLOBAL_LIMIT, "global"))) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin.", kod: "yogun" }, { "Retry-After": "60" }); }
+-  if (!deneme) yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
++  yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın
+   if (yer.ok) yer = await ocrTavan(env, true);
+   if (!yer.ok) return ret(yer);
+ 

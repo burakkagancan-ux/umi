@@ -1,0 +1,14 @@
+# kural: gövdesiz 204 kaydedildi sayılmaz
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index d855da1..0276931 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -38,7 +38,7 @@ function barkodWorker(yol,opt,iz,kokNo){
+   var o=opt||{};if(c)o.signal=c.signal;
+   return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){
+     if(iz&&r.status===429)return r.json().then(function(j){iz[j&&j.kod==="yeterli"?"yeter":"hata"]=true;return null});   // yeterli: ürünün yeterli kaydı var (sık istek sınırı da 429, o hatadır)
+-    if(iz)iz[r.ok&&r.status!==204?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
++    if(iz)iz[r.ok?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
+ }
+ /* Gömülü OFF verisi (~0,5 MB): barkod alt sayfası açılınca yüklenmeye başlar (barkodAc; kullanıcı nişan alırken iner, C-21). Yükleme sözü
+    paylaşılır: aynı anda iki çağrı iki kez indirmez. İnemezse söz bırakılır, sonraki barkod yeniden dener.

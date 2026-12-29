@@ -1,0 +1,14 @@
+# kural: ürün değişince de gidemediği söylenir
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index d855da1..72cf07b 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -520,7 +520,7 @@ function barkodParcaYolla(B,ad){
+     if(d==="gitti"&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
+     if(B.gonderim!==G||G[ad]!==p)return;   // arada yeni içerik fotoğrafı okundu ya da tablo düzeltildi: eski yanıt ekranı değiştirmez
+     p.durum=d;
+-    if(d==="hata"&&B!==BARKOD){barkodGitmedi(B);return}   // ekranda başka ürün var: kart ve "Yeniden dene" çizilemez, sessiz de kalınmaz
++    if(d==="hata"&&B!==BARKOD){return}   // ekranda başka ürün var: kart ve "Yeniden dene" çizilemez, sessiz de kalınmaz
+     barkodGonderimCiz(B);
+   });
+ }

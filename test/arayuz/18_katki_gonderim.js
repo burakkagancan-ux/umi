@@ -1,6 +1,6 @@
 // Arayüz testi, 18. grup: katkı gönderimi (denetim INC-4, 22.12.2026). Kabul testi (test/kabul/katki_gonderim.js) yalnız /urun'u sınar; burada
 // besin tablosu (/besin), iki isteğin birlikte gidişi ve köşeler: teşekkür yalnız 2xx'ten sonra, hatada tek "Yeniden dene", yalnız gitmeyen
-// parça yeniden gider, sonuç yeniden çizilince kendiliğinden gitmez, gövdesiz 204 başarıdır. Doğrulanmamış okuma: 18_kural1_koken.js.
+// parça yeniden gider, sonuç yeniden çizilince kendiliğinden gitmez, gövdesiz 204 (Worker'da veritabanı bağlı değil) başarı değildir, ürün değişince de hata söylenir. Doğrulanmamış okuma: 18_kural1_koken.js.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla paralel çalıştırır.
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const uyu=ms=>new Promise(r=>setTimeout(r,ms));
@@ -25,13 +25,13 @@ module.exports=async({br,B,opt,ok})=>{
       if(!m||rq.method()!=='POST')return r.abort().catch(()=>{});
       const s=y[m[1]]||[201];let c=s[Math.min(log[m[1]].length,s.length-1)];log[m[1]].push(rq.postDataJSON());
       if(c==='asla')return;
-      if(c&&c.kapi){await c.kapi;c=201}
+      if(c&&c.kapi){await c.kapi;c=c.sonra||201}
       if(c==='kesik')return r.abort().catch(()=>{});
       if(c==='yeter')return r.fulfill({status:429,contentType:'application/json',headers:CORS,body:'{"error":"x","kod":"yeterli"}'}).catch(()=>{});
       return r.fulfill(c===204?{status:204,headers:CORS}:{status:c,contentType:'application/json',headers:CORS,body:'{"tamam":true}'}).catch(()=>{});
     });
     await p.goto(B+'ocr.html');await p.waitForLoadState('networkidle');
-    const oku=tx=>p.evaluate(([k,m])=>{barkodYok(k,null);document.getElementById('metin').value=m;HSCAN=HOCR=true;barkodFoto();run()},[KOD,tx]);
+    const oku=(tx,kod)=>p.evaluate(([k,m])=>{barkodYok(k,null);document.getElementById('metin').value=m;HSCAN=HOCR=true;barkodFoto();run()},[kod||KOD,tx]);
     const metin=()=>p.evaluate(()=>document.getElementById('sonuc').innerText);
     const tekrar=()=>p.getByRole('button',{name:'Yeniden dene',exact:true});
     const kaydet=async()=>{const b=p.locator('#sonuc .bkaynak').getByRole('button',{name:'Kaydet',exact:true});await b.waitFor({timeout:10000});await b.click()};
@@ -106,11 +106,11 @@ module.exports=async({br,B,opt,ok})=>{
     ok(await r.p.evaluate(()=>BARKOD.gonderim.besin.durum==='hata'),'K4: gidemeyen tablo "gitti" sayılmaz');
     await bitir(r,'K4');}
 
-  // K5: gövdesiz 204 başarıdır; yanıtsız istek süre dolunca hatadır
+  // K5: gövdesiz 204 başarı değildir (Worker onu yalnız D1 bağlı değilken döner: hiçbir şey kaydedilmedi); yanıtsız istek süre dolunca hatadır
   {const r=await kur({urun:[204]});
     await r.oku(ICERIK);await r.kaydet();
-    ok(await olunca(async()=>tesekkur(await r.metin())),'K5: 204 sonrası teşekkür');
-    ok(!(await r.metin()).includes(HATA),'K5: 204 hata sayılmaz');
+    ok(await r.var_(HATA)&&!tesekkur(await r.metin()),'K5: 204 kaydedildi sayılmaz: hata iletisi, teşekkür yok');
+    ok(await r.tekrar().count()===1,'K5: 204 sonrası "Yeniden dene" var');
     await bitir(r,'K5');}
   {const r=await kur({urun:['asla']});
     await r.p.evaluate(()=>{BARKOD_AYAR.gonderAsimi=600});
@@ -197,4 +197,37 @@ module.exports=async({br,B,opt,ok})=>{
     await r.oku(kisa);
     ok(await r.var_('içeriğini başka kullanıcılar için kaydedelim'),'K10: sınırın altında soru çıkar');
     await bitir(r,'K10');}
+
+  // K11: gönderim sürerken başka ürüne geçildi, sonra istek düştü: yeni ürünün sonucunda tek not (içerik ve tablo birlikte düşse de), düğme yok.
+  // Not yeniden çizimde durur, metin değişince kalkar. Ekranda sonuç yoksa (barkod kartı) ilk sonuçta çıkar.
+  const NOT='Önceki ürüne katkınız gönderilemedi',KOD2='5000112637922',ICERIK2='İçindekiler: su, şeker, karbondioksit, sitrik asit, aroma verici, kafein.';
+  for(const kartta of [false,true]){
+    let ac;const kapi=new Promise(c=>{ac=c}),ad='K11'+(kartta?' kartta':'');
+    const r=await kur({urun:[{kapi,sonra:'kesik'}],besin:[{kapi,sonra:500}]});
+    await r.oku(ICERIK+'\n'+TAB);await r.kaydet();
+    ok(await r.var_('Gönderiliyor…')&&await olunca(()=>r.log.urun.length===1&&r.log.besin.length===1),ad+' ön koşul: iki istek yolda');
+    const oku2=()=>r.oku(ICERIK2,KOD2);
+    await r.p.evaluate(k=>barkodYok(k,null),KOD2);
+    if(!kartta){await oku2();ok(await r.p.evaluate(()=>!!document.querySelector('#sonuc .resbar')),ad+' ön koşul: yeni ürünün sonucu ekranda')}
+    ok(!(await r.metin()).includes(NOT),ad+': yanıttan önce not yok');
+    ac();
+    if(kartta){await olunca(()=>r.p.evaluate(()=>BARKOD_GITMEYEN.length>0));ok(!(await r.metin()).includes(NOT),ad+': barkod kartının üstüne yazılmaz');await oku2()}
+    ok(await r.var_(NOT),ad+': gidemediği yeni ürünün sonucunda yazılır');
+    await uyu(300);   // bekleme-bilerek: ikinci parçanın hatası da işlensin
+    const say=()=>r.p.locator('#sonuc .gitmedi').count();
+    ok(await say()===1&&(await r.metin()).includes(KOD)&&await r.tekrar().count()===0,ad+': tek not, önceki barkodla, düğmesiz: '+await say());
+    await r.p.evaluate(()=>run());ok(await say()===1,ad+': yeniden çizimde not durur');
+    await r.p.evaluate(m=>{document.getElementById('metin').value=m;run()},ICERIK2+' malik asit');
+    ok(await say()===0,ad+': metin değişince not kalkar');
+    ok(r.log.urun.length===1&&r.log.besin.length===1,ad+': eski katkı kendiliğinden yeniden gitmez');
+    await bitir(r,ad);}
+
+  // K12: istek düşmeden önce aynı ürün yeniden okutulup okundu: katkı zaten yeniden sorulur, "önceki ürün" notu çıkmaz
+  {let ac;const kapi=new Promise(c=>{ac=c});
+    const r=await kur({urun:[{kapi,sonra:'kesik'}]});
+    await r.oku(ICERIK);await r.kaydet();ok(await olunca(()=>r.log.urun.length===1),'K12 ön koşul: istek yolda');
+    await r.oku(ICERIK);ac();
+    ok(await olunca(()=>r.p.evaluate(()=>!BARKOD_GITMEYEN.length)),'K12: not bırakılmaz');await uyu(300);   // bekleme-bilerek: hatanın işlendiği an sayfada iz bırakmıyor
+    const m=await r.metin();ok(!m.includes(NOT)&&/içeriğini başka kullanıcılar için kaydedelim/.test(m),'K12: not yok, soru var: '+m.slice(0,200));
+    await bitir(r,'K12');}
 };

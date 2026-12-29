@@ -1,0 +1,14 @@
+# kural: Yeniden dene listeyi yeniden ister
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index 2bde014..d5be47c 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -212,7 +212,7 @@ function comboSection(box,list){
+   box.appendChild(el("h2",null,t("eslesme.baslik")));
+   if(COMBO_YOK){   // kurallar indirilemedi: sessizce eksik kalmaz
+     var d=el("div","res u"),b=el("button",null,t("ocr.tekrar"));d.appendChild(el("div","ln",t("eslesme.yuklenemedi")));b.type="button";
+-    b.onclick=function(){COMBO_ODAK=true;b.disabled=true;b.textContent=t("gida.yukleniyor");comboYukle()};d.appendChild(b);box.appendChild(d);
++    b.onclick=function(){COMBO_ODAK=true;b.disabled=true;b.textContent=t("gida.yukleniyor")};d.appendChild(b);box.appendChild(d);
+     if(COMBO_ODAK){COMBO_ODAK=false;setTimeout(function(){if(b.isConnected&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}
+     return;
+   }

@@ -1,0 +1,14 @@
+# kural: ayar kapalıyken istek gitmez
+diff --git a/js/arayuz_olcum.js b/js/arayuz_olcum.js
+index 3f8e265..5dfcdc7 100644
+--- a/js/arayuz_olcum.js
++++ b/js/arayuz_olcum.js
+@@ -7,7 +7,7 @@
+ function faGonder(ad,p){if(typeof faOlay==="function")faOlay(ad,p)}
+ var FA_KAYNAK={f:"foto",b:"barkod",y:"barkod_yok"},FA_YOL={b:"barkod",c:"cihaz",g:"google"};
+ function olcumTarayiciKapali(){try{return navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"}catch(e){return false}}
+-function olcumAcik(){return !!OCR_URL&&!olcumTarayiciKapali()&&!depoJson("olcum",{}).kapali}
++function olcumAcik(){return !!OCR_URL&&!olcumTarayiciKapali()&&!depoJson("olcum",{}).kapal}
+ function olcumGonder(ol){
+   if(!olcumAcik())return;
+   var u=OCR_URL.replace(/\/$/,"")+OLCUM_AYAR.yol+"?"+olcumSorgu(ol);

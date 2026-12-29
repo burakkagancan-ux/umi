@@ -1,0 +1,14 @@
+# kural: tek katkıda tekil yazılır
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index 2bde014..51f6482 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -84,7 +84,7 @@ function summaryCard(S,res){
+   var ay=[],am=[];Object.keys(S.allergen).forEach(function(f){var a=S.allergen[f];if(a.yes.length)ay.push(alName(f));else if(a.may.length)am.push(alName(f))});
+   row(t("profil.alerjenler"),ay.length||am.length?((ay.length?t("ortak.icerir_l",{l:ay.join(", ")}):"")+(ay.length&&am.length?" · ":"")+(am.length?t("ortak.icerebilir_l",{l:am.join(", ")}):"")):t("ortak.bulunamadi"));
+   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
+-  if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um,n:UO.sentetik.length+UO.islenmis.length+UO.fermente.length}));
++  if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um,n:2}));
+   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
+   // Durum ayrı yazılır: yasak, izni geri çekildi, izin listesinde yok (kullanıcı kararı 28.12.2026); seçili ülkedeki durum "başka ülke" değildir
+   var BD={};S.ban.forEach(function(b){b.d.forEach(function(x){var k=(BAN_ULKE[x.b].indexOf(ulke())>-1?"burada_":"")+x.d;(BD[k]=BD[k]||[]).push(b.name+" ("+t("gida.bolge."+x.b)+")")})});

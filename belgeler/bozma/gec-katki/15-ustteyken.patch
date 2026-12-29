@@ -1,0 +1,14 @@
+# kural: sonuçların hepsi ekranın altındaysa sayfa oynamaz
+diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
+index 49774ec..619a4bc 100644
+--- a/js/arayuz_ortak.js
++++ b/js/arayuz_ortak.js
+@@ -61,7 +61,7 @@ function yenidenCiz(){
+     ust=function(o){return o.x.getBoundingClientRect()},ayni=function(x){return hepsi.filter(function(o){return o.x===x})[0]||null},
+     odak=ayni(document.activeElement),acan=$("sheet").hidden?null:ayni(SHEET_RET),
+     aday=[odak,acan].concat(acik.map(function(o){return ayni(o.x)}),yerli).filter(function(o){return yerli.indexOf(o)>-1}),
+-    dur=aday.filter(function(o){var r=ust(o);return r.bottom>0&&r.top<innerHeight})[0]||yerli.filter(function(o){return ust(o).bottom<=0}).pop(),
++    dur=aday.filter(function(o){var r=ust(o);return r.bottom>0&&r.top<innerHeight})[0]||yerli.filter(function(o){return true}).pop(),
+     y=dur?ust(dur).top:0;
+   run();
+   var bul=function(a,sec){var e=acilirAnahtar(s,sec).filter(function(o){return o.a===a})[0];return e?e.x:null};

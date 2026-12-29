@@ -1,0 +1,14 @@
+# kural: odak aynı öğede kalır
+diff --git a/js/arayuz_ortak.js b/js/arayuz_ortak.js
+index 49774ec..6484017 100644
+--- a/js/arayuz_ortak.js
++++ b/js/arayuz_ortak.js
+@@ -71,7 +71,7 @@ function yenidenCiz(){
+   if(hepsi.length&&s.getAnimations)s.getAnimations({subtree:true}).forEach(function(k){try{k.finish()}catch(e){}});   // sonsuz canlandırma bitirilemez, sürer
+   if(acan)SHEET_RET=bul(acan.a,TUTULUR)||SHEET_RET;   // alt sayfa kapanınca odak yeni çizilen eşe döner
+   var f=odak&&bul(odak.a,TUTULUR),d=dur&&bul(dur.a,TUTULUR);
+-  if(f)f.focus({preventScroll:true});
++  if(f)f.blur();
+   if(d)window.scrollBy({top:d.getBoundingClientRect().top-y,behavior:"instant"});
+ }
+ /* Geç inen liste (tür listeleri, ülke verisi) yalnız metin sonucunu tazeler. Sonuç alanında başka bir kart duruyorsa (barkod kartı, analiz hatası)

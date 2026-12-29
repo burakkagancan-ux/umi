@@ -2,6 +2,10 @@
 
 TEKNIK_BORC.md'den taşındı (15.10.2026, U-07 9. adım; metin aynı, başlıklar ana dosyadakiyle aynı). Açık maddeler TEKNIK_BORC.md'de.
 
+## Hat raporlarının dört bilinen açığı — KAPANDI (29.12.2026)
+- Bilinen açıklar, düzeltilmedi (hat raporları; "koddan" yazanlar denenmedi): gönderim sürerken başka ürüne geçilirse başarısızlık sessiz; D1 bağlı değilken Worker'ın 204'ü başarı sayılıyor; İngilizce "{l} additive(s)" metni; geç gelen eşleşme listesinin yeniden çizimi açılmış bir kartı kapatabilir (koddan çıkarım).
+- Çözüm: ürün değişince önceki ürünün gitmeyen katkısı adı ya da barkoduyla tek notta söylenir (düğmesiz: katkı kendi okumasına bağlıdır); gövdesiz 204 başarı sayılmaz, "Yeniden dene" çıkar (js/arayuz_barkod.js `barkodGitmedi`, `barkodGitmeyenYerles`); İngilizce tekil ve çoğul ayrı yazılır; geç gelen eşleşme listesi açık kartı, odağı ve kaydırmayı korur (js/arayuz_ortak.js `yenidenCiz`). Testler: arayuz 4, 18, 22 ve kabul/katki_gecis_ve_gec_liste; bozma listesi belgeler/bozma/gec-katki.
+
 ## 2. Worker'ın kayıt (log) tutmaması — KAPANDI (kodda log yok, observability kapalı, panelde Exports/Logpush tanımlı değil)
 - `ocr.html` gizlilik notu "fotoğraf ve metin kaydedilmez" diyor. Worker kodunda `console.log` ile görüntü ya da metin yazılmadığı ve Workers Logs/Logpush'ın kapalı olduğu kontrol edilmeli.
 

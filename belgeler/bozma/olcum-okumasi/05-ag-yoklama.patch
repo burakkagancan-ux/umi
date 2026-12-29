@@ -1,0 +1,14 @@
+# kural: ölçüm dolu ağ hakkında da sürer
+diff --git a/worker/src/index.js b/worker/src/index.js
+index 07184ff..3d66f0e 100644
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -625,7 +625,7 @@ async function isle(request, env) {
+   // gitmeyecek istek hiçbir ortak ya da kişisel hakkı harcamaz. Ayırma (tek UPSERT) kesin sınırdır; biri yer ayıramazsa Google'a gidilmez.
+   const ret = (s) => R(s.durum, s.yanit, s.durum === 429 ? { "Retry-After": "3600" } : undefined);
+   let yer = await ocrTavan(env, false);   // yoklamada önce tavan: dolu ayda "yarın yeniden deneyin" denmesin
+-  if (yer.ok && !deneme) yer = await ocrAg(env, request, false);
++  if (yer.ok) yer = await ocrAg(env, request, false);
+   if (!yer.ok) return ret(yer);
+   if (!(await sinirda(env.GLOBAL_LIMIT, "global"))) { kayit("sinir_genel"); return R(429, { error: "Hizmet şu an yoğun. Lütfen biraz sonra tekrar deneyin.", kod: "yogun" }, { "Retry-After": "60" }); }
+   if (!deneme) yer = await ocrAg(env, request, true);   // ayırmada önce ağ: ağ sınırı dolunca aylık sayaç artmasın

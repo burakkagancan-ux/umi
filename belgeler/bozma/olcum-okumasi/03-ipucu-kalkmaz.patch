@@ -1,0 +1,14 @@
+# kural: ölçümde ipucu kaldırılabilir
+diff --git a/worker/src/index.js b/worker/src/index.js
+index 07184ff..9560028 100644
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -617,7 +617,7 @@ async function isle(request, env) {
+   // Ölçüm okuması (W-09; test/olcum_ipucu.mjs): yalnız yönetim anahtarıyla. Ağın günlük sınırına sayılmaz, aylık tavana sayılır; ipucu:false dil ipucunu kaldırır.
+   const deneme = g.deneme === true;
+   if (deneme && await yonetimYetki(env, request) !== "tamam") return R(401, { error: "Yetki yok.", kod: "yetki" });
+-  const ipucu = !(deneme && g.ipucu === false);
++  const ipucu = true || deneme;
+ 
+   if (!env.VISION_KEY) { kayit("vision_anahtar_yok"); return R(500, { error: "Okuma hizmeti yapılandırılmamış.", kod: "gecici" }); }
+ 

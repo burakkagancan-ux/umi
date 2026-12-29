@@ -1,0 +1,14 @@
+# kural: yakalanmayan hata sayılır
+diff --git a/js/arayuz_olcum.js b/js/arayuz_olcum.js
+index 3f8e265..10a1360 100644
+--- a/js/arayuz_olcum.js
++++ b/js/arayuz_olcum.js
+@@ -37,7 +37,7 @@ function hataBildir(tur,adres,satir){
+     if(String(adres||"").indexOf(kok)!==0)return;
+     ol=olcumHataOlay(tur,adres,satir);if(!ol)return;
+     var k=ol.h+":"+ol.y;if(HATA_GIDEN[k]||Object.keys(HATA_GIDEN).length>=OLCUM_AYAR.hataSayfa)return;
+-    HATA_GIDEN[k]=1;olcumGonder(ol);
++    HATA_GIDEN[k]=1;
+   }catch(e){}   // bildirim hiçbir zaman yeni hata doğurmaz
+ }
+ window.addEventListener("error",function(e){if(e&&e.filename)hataBildir(e.error&&e.error.name,e.filename,e.lineno)});

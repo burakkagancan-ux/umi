@@ -1,0 +1,14 @@
+# kural: yapıştırınca süren okuma bırakılır
+diff --git a/js/arayuz_sonuc.js b/js/arayuz_sonuc.js
+index 2bde014..743ca9e 100644
+--- a/js/arayuz_sonuc.js
++++ b/js/arayuz_sonuc.js
+@@ -292,7 +292,7 @@ $("metin").addEventListener("input",function(e){
+   if(!yap){RUN_T=setTimeout(function(){RUN_T=null;run()},600);return}
+   // Fotoğraf okunurken yapıştırıldı: yapıştırılan kalır, okuma iptal olur. Başka bir ürün yapıştırıldı: geçmişte yeni kayıt açılır, eski ürünün
+   // fotoğrafı kalkar (çerçevesi değişince yeni ürünün metnini ezmesin); küçük düzeltme aynı kaydı günceller (kullanıcı kararı 28.12.2026)
+-  if(typeof okuSuruyor==="function"&&okuSuruyor())fotoTemizle();
++  if(typeof okuSuruyor==="function"&&okuSuruyor())void 0;
+   var e0=HCUR?histLoad().filter(function(x){return x.id===HCUR})[0]:null;
+   if(e0&&histFarkliUrun(e0.text,this.value,KARS_AYAR.farkliUrun)){HSCAN=true;if(typeof fotoTemizle==="function")fotoTemizle()}
+   RUN_T=null;this.blur();ST.textContent="";run();
