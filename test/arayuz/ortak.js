@@ -13,10 +13,13 @@ function sunucu(){
   });
 }
 // Dış adresler (Tesseract CDN, OCR Worker, sayaç) testte engellenir; onların yüklenememesi hata sayılmaz
-const external=u=>!/^http:\/\/localhost:/.test(u);
+// WebKit sayfanın kendi blob: adresini de buradan geçirir; kesilirse seçilen fotoğraf hiç açılmaz (29.12.2026)
+const external=u=>!/^(blob:)?http:\/\/localhost:/.test(u);
+// WebKit, sayfadan ayrılınca yarıda kalan indirmeyi "/localhost:… due to access control checks" diye sayfa hatası yazar; aynı kökenli istekte başka anlamı yok
+const kesilen=m=>/^\/localhost:\S+ due to access control checks/.test(m);
 function watch(page,errs){
-  page.on('pageerror',e=>errs.push(e.message));
-  page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_|net::/.test(m.text()))errs.push(m.text())});
+  page.on('pageerror',e=>{if(!kesilen(e.message))errs.push(e.message)});
+  page.on('console',m=>{if(m.type()==='error'&&!kesilen(m.text())&&!/Failed to load resource|ERR_|net::|Blocked by Web Inspector/.test(m.text()))errs.push(m.text())});
 }
 async function newPage(ctx){
   const p=await ctx.newPage();

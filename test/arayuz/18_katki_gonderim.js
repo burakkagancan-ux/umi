@@ -19,7 +19,7 @@ module.exports=async({br,B,opt,ok})=>{
     p.on('pageerror',e=>log.errs.push(e.message));
     await p.route('**/*',async r=>{
       const rq=r.request(),u=rq.url();
-      if(/^http:\/\/localhost:/.test(u))return r.continue();
+      if(/^(blob:)?http:\/\/localhost:/.test(u))return r.continue();
       const m=/workers\.dev\/(urun|besin)$/.exec(u);
       if(rq.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS}).catch(()=>{});
       if(!m||rq.method()!=='POST')return r.abort().catch(()=>{});

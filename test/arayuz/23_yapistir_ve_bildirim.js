@@ -12,7 +12,7 @@ module.exports=async({br,B,opt,ok})=>{
   const durum=async(ad,o,fn)=>{
     const ctx=await br.newContext({...opt,reducedMotion:'reduce'}),errs=[],w={eksik:0,oku:0,olc:[]},p=await newPage(ctx);watch(p,errs);
     await p.addInitScript(k=>{localStorage.setItem('dil','tr');localStorage.setItem('ulke','TR');if(k)localStorage.setItem('olcum',JSON.stringify({kapali:true}));
-      navigator.sendBeacon=undefined},!!o.kapali);   // sayım fetch yoluyla gider: istek burada görülür
+      navigator.sendBeacon=undefined;window.HATA_SAYI=0;addEventListener('error',()=>{window.HATA_SAYI++})},!!o.kapali);   // sayım fetch yoluyla gider: istek burada görülür
     if(o.eksik)await p.route('**/data/'+o.eksik[0]+'*',r=>++w.eksik<=o.eksik[1]?r.fulfill({status:503,body:'x'}):r.continue());
     await p.route('**/js/deneme_hata.js*',r=>r.fulfill({status:200,contentType:'text/javascript',body:'\n\nsetTimeout(function(){null.x},0);'}));
     await p.route('**/*workers.dev/**',async r=>{const q=r.request(),u=new URL(q.url());
@@ -68,8 +68,9 @@ module.exports=async({br,B,opt,ok})=>{
 
   // 4) Uygulamanın dosyasında yakalanmayan hata: bir kez sayılır, yalnız türü ve yeri gider. Ayar kapalıyken hiçbir sayım isteği gitmez
   for(const kapali of [false,true])await durum('4 hata bildirimi'+(kapali?', ayar kapalı':''),{kapali},async(p,m,w,errs)=>{
-    const patlat=()=>Promise.all([p.waitForEvent('pageerror',{timeout:8000}),p.addScriptTag({url:B+'js/deneme_hata.js'})]);
-    await patlat();await patlat();
+    // Sayfanın kendi sayacı beklenir: WebKit yinelenen aynı hatayı sürücüye ikinci kez bildirmiyor
+    const patlat=async n=>{await p.addScriptTag({url:B+'js/deneme_hata.js'});await p.waitForFunction(n=>window.HATA_SAYI>=n,n,{timeout:8000})};
+    await patlat(1);await patlat(2);
     if(kapali){await yapistir(p,SALCA);await sonuc(p);await p.waitForTimeout(800);ok(!w.olc.length,m('istek gitti: '+w.olc))}
     else{
       const h=()=>w.olc.filter(x=>new URLSearchParams(x).get('o')==='h');
@@ -77,6 +78,6 @@ module.exports=async({br,B,opt,ok})=>{
       ok(h().length===1,m('aynı hata bir kez gitmeli: '+h()));
       const q=[...new URLSearchParams(h()[0]||'')].map(x=>x.join('=')).sort().join('&');ok(q==='h=TypeError&o=h&y=deneme_hata.js:3',m('beklenmeyen içerik: '+q));
     }
-    errs.splice(0,errs.length,...errs.filter(e=>!/reading 'x'/.test(e)));   // bilerek doğurulan hata
+    errs.splice(0,errs.length,...errs.filter(e=>!/reading 'x'|null\.x/.test(e)));   // bilerek doğurulan hata
   });
 };

@@ -53,7 +53,7 @@ async function kur(br,B,opt,{cevaplar,worker={},init=null,listeBekle=null}){
       if(rq.method()==='POST'&&/\/besin/.test(u)){log.besin.push(pd);return r.fulfill({status:200,contentType:'application/json',headers:CORS,body:'{"ok":true}'})}
       return r.abort().catch(()=>{});
     }
-    if(!/^http:\/\/localhost:/.test(u))return r.abort().catch(()=>{});
+    if(!/^(blob:)?http:\/\/localhost:/.test(u))return r.abort().catch(()=>{});
     if(listeBekle&&/\/data\/e_kodlari\.json/.test(u))await listeBekle;   // Y8: gıda listesi yavaş telefondaki gibi okumadan sonra gelir
     return r.continue();
   });
@@ -219,7 +219,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(u.includes(TR['gizlilik.7']),'Y9: uygulamada ağ sınırı izi maddesi var');
     await r.ctx.close();
     const ctx=await br.newContext({...opt,viewport:{width:390,height:844},locale:'tr-TR'});const p=await ctx.newPage();
-    await p.route('**/*',x=>/^http:\/\/localhost:/.test(x.request().url())?x.continue():x.abort().catch(()=>{}));
+    await p.route('**/*',x=>/^(blob:)?http:\/\/localhost:/.test(x.request().url())?x.continue():x.abort().catch(()=>{}));
     await p.goto(B+'ocr.html');
     ok(await olunca(async()=>(await maddeler(p)).length>0,8000),'Y9 ön koşul: web\'de gizlilik maddeleri çizildi');
     const w=await maddeler(p);
