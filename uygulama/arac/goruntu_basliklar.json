@@ -4,7 +4,7 @@
   "See what's inside, with the source",
   "Photograph the label or scan the barcode",
   "Cosmetics too, by INCI name",
-  "Look up any E number",
+  "Look up additives by E number",
   "Your allergens, highlighted for you"
  ],
  "tr": [
@@ -25,7 +25,7 @@
   "Mira qué lleva, con la fuente",
   "Fotografía la etiqueta o escanea el código",
   "También cosméticos, por su nombre INCI",
-  "Consulta cualquier número E",
+  "Consulta aditivos por número E",
   "Tus alérgenos, resaltados para ti"
  ],
  "fr": [
@@ -39,35 +39,35 @@
   "Guarda cosa contiene, con la fonte",
   "Fotografa l'etichetta o scansiona il codice",
   "Anche i cosmetici, per nome INCI",
-  "Cerca qualsiasi sigla E",
+  "Cerca gli additivi per sigla E",
   "I tuoi allergeni, in evidenza"
  ],
  "pt": [
   "Veja o que contém, com a fonte",
   "Fotografe o rótulo ou leia o código de barras",
   "Cosméticos também, pelo nome INCI",
-  "Consulte qualquer número E",
+  "Consulte os aditivos pelo número E",
   "Os seus alergénios, em destaque"
  ],
  "pt_BR": [
   "Veja o que tem dentro, com a fonte",
   "Fotografe o rótulo ou escaneie o código",
   "Cosméticos também, pelo nome INCI",
-  "Consulte qualquer número E",
+  "Consulte aditivos pelo número E",
   "Seus alergênicos em destaque"
  ],
  "ru": [
   "Узнайте, что внутри, с указанием источника",
   "Сфотографируйте состав или отсканируйте код",
   "Косметика тоже, по названиям INCI",
-  "Найдите любую добавку по номеру E",
+  "Ищите добавки по номеру E",
   "Ваши аллергены сразу выделены"
  ],
  "pl": [
   "Zobacz, co jest w środku, ze źródłem",
   "Sfotografuj etykietę albo zeskanuj kod",
   "Kosmetyki też, według nazw INCI",
-  "Sprawdź każdy numer E",
+  "Sprawdzaj dodatki po numerze E",
   "Twoje alergeny od razu wyróżnione"
  ],
  "ja": [
@@ -102,7 +102,7 @@
   "Lihat apa isinya, lengkap dengan sumber",
   "Foto label atau pindai barcode",
   "Kosmetik juga, dengan nama INCI",
-  "Cari nomor E apa saja",
+  "Cari aditif lewat nomor E",
   "Alergen Anda ditandai dengan jelas"
  ],
  "vi": [
@@ -123,14 +123,14 @@
   "اعرف ما بداخله مع ذكر المصدر",
   "صوّر الملصق أو امسح الباركود",
   "مستحضرات التجميل أيضًا بأسماء INCI",
-  "ابحث عن أي رقم E",
+  "ابحث عن المضافات برقم E",
   "مسببات الحساسية التي تختارها تظهر بوضوح"
  ],
  "hi": [
   "देखें अंदर क्या है, स्रोत के साथ",
   "लेबल की फ़ोटो लें या बारकोड स्कैन करें",
   "कॉस्मेटिक भी, INCI नाम से",
-  "कोई भी E नंबर खोजें",
+  "E नंबर से एडिटिव खोजें",
   "आपके चुने एलर्जन साफ़ दिखते हैं"
  ]
 }

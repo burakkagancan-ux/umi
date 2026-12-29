@@ -29,7 +29,7 @@ Camera: only for the ingredient list and the barcode. Add to Photos: only when S
 
 EXTERNAL SERVICES
 - Text recognition runs on the device (Apple Vision). Only if the text cannot be read reliably, the photo goes through our server to Google Cloud Vision; it is not stored.
-- Barcode number: our server looks it up in our own list and in Open Food Facts.
+- Barcode number: our server looks it up in our own list, then in Open Food Facts, Open Beauty Facts and Open Products Facts.
 - Google Analytics for Firebase only after the user agrees (off by default; My Profile > Settings). Our server also counts anonymous daily totals, which can be turned off there.
 - StoreKit. No ads, no tracking.
 
@@ -37,7 +37,7 @@ CONTENT ADDED BY USERS
 If a barcode is not found, the user may save the ingredient text read from the label for other users. This is optional. Only ingredient text and nutrition values can be added: no photos, names, comments or messages, and there is no feed or profile page. An entry is shown only to people who look up the same barcode. It is marked as verified only after a second independent contribution, the number of contributions is limited, and we can remove any entry. Problems can be reported to hello@littlehazelnut.com (Support page).
 
 HEALTH INFORMATION
-Umi is for information only and is not a medical device. It does not diagnose or recommend treatment; the app says so and tells people to check the label and ask their doctor. Every statement links to its source (EU regulations, EFSA, CosIng, WHO).
+Umi is for information only and is not a medical device. It does not diagnose or recommend treatment; the app says so and tells people to check the label and ask their doctor. Statements link to their source (EU regulations, EFSA, CosIng, WHO); information not yet checked against a source is marked as such. My Profile can show body mass index from height and weight typed by the user; it stays on the device.
 
 REGIONS
 Information about local rules and the poison control line follows the country chosen in the app. Everything else is the same everywhere.

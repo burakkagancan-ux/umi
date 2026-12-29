@@ -4,7 +4,7 @@
 // (App Store saydam simge kabul etmez). Yerel açılış ekranının logosu da (açık ve koyu: yuvarlatılmış simge + "Umi") burada çizilir ve
 // iki yerine yazılır: uygulama/ios-kaynak/acilis (kaynak) ve ios/App (xcode_ekle.py'nin kopyası). Denetim: test/uygulama_simgesi.js.
 // Tarayıcıyla çizer (Playwright 1.47.2, arayüz testiyle aynı kurulum); CI'da çalışmaz, PNG'ler depoya eklenir.
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const {chromium}=require('playwright');
 const K=path.join(__dirname,'kaynak','simge');
 const CIKTI=[  // [svg, png, boyut, saydamlıksız]
@@ -19,6 +19,14 @@ const CIKTI=[  // [svg, png, boyut, saydamlıksız]
 
 const ACILIS=['uygulama/ios-kaynak/acilis/AcilisLogo.imageset','uygulama/ios/App/App/Assets.xcassets/AcilisLogo.imageset'];
 const LOGOLAR=[['acilis_logo.png','#1B2A6B'],['acilis_logo_koyu.png','#E8EEF9']];   // [dosya, yazı rengi]; renkler seçildi
+
+// Hangi SVG'den hangi PNG çıktı: test/uygulama_simgesi.js özetleri karşılaştırır, SVG değişip PNG eski kalırsa düşer (29.12.2026).
+const ozet=d=>crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,d))).digest('hex');
+function ozetYaz(){
+  const kaynak=[...new Set(CIKTI.map(c=>c[0]))].map(s=>'kaynak/simge/'+s),uretilen=[...CIKTI.map(c=>c[1]),...ACILIS.flatMap(y=>LOGOLAR.map(l=>y+'/'+l[0]))];
+  const al=l=>Object.fromEntries(l.map(d=>[d,ozet(d)]));
+  fs.writeFileSync(path.join(K,'ozet.json'),JSON.stringify({kaynak:al(kaynak),uretilen:al(uretilen)},null,1)+'\n');
+}
 
 (async()=>{
   const br=await chromium.launch();
@@ -46,4 +54,5 @@ const LOGOLAR=[['acilis_logo.png','#1B2A6B'],['acilis_logo_koyu.png','#E8EEF9']]
     console.log(ad,'1024x1024');
   }
   await br.close();
+  ozetYaz();
 })();

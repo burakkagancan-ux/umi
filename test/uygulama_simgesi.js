@@ -1,7 +1,7 @@
 // Umi simgesi her yerde kaynak/simge/umi.svg'den mi (29.12.2026)? 1.0 (6)-(8) derlemeleri Capacitor'ın hazır simgesiyle çıktı, çünkü
 // gen_simge.js iOS paketini yazmıyordu ve hiçbir test bakmıyordu. PNG'ler açılır, simgenin ayırt edici noktalarındaki renk SVG'deki
 // renkle karşılaştırılır: beyaz ışın, mercek, merceğin içi (zemin), üç renkli ışın, dört köşe. Üretim: node gen_simge.js
-const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
 const K=path.join(__dirname,'..');
 const IOS='uygulama/ios/App/App/Assets.xcassets/AppIcon.appiconset';
 let denetim=0,hata=0;
@@ -62,5 +62,14 @@ for(const g of gorseller)simge(IOS+'/'+g,1024,true);
 // Açılış ekranı logosu: kaynak ve paketteki kopyası, açık ve koyu (kopyaların aynılığı ve boy ölçümü test/acilis_imza.py'de)
 for(const k of ['uygulama/ios-kaynak/acilis','uygulama/ios/App/App/Assets.xcassets'])
   for(const f of ['acilis_logo.png','acilis_logo_koyu.png'])simge(k+'/AcilisLogo.imageset/'+f,1024,false,[262,193,500]);
+// Noktalar biçim değişikliğini (ör. çizgi kalınlığı) görmez: SVG'lerin ve PNG'lerin özeti gen_simge.js'in yazdığıyla aynı olmalı
+const o=JSON.parse(fs.readFileSync(path.join(K,'kaynak/simge/ozet.json'),'utf8')),oz=d=>crypto.createHash('sha256').update(fs.readFileSync(path.join(K,d))).digest('hex');
+const svgler=fs.readdirSync(path.join(K,'kaynak/simge')).filter(f=>f.endsWith('.svg')).map(f=>'kaynak/simge/'+f).sort();
+ok(JSON.stringify(Object.keys(o.kaynak).sort())===JSON.stringify(svgler),'ozet.json kaynakları '+Object.keys(o.kaynak)+', klasörde '+svgler);
+ok(Object.keys(o.uretilen).length===11,'ozet.json üretilen sayısı '+Object.keys(o.uretilen).length+', beklenen 11');
+for(const [d,h] of Object.entries({...o.kaynak,...o.uretilen}))ok(oz(d)===h,d+': son üretimden beri değişmiş. node gen_simge.js');
+// Maskelenebilir simge ayrı SVG: biçimi umi.svg ile aynı kalmalı (yalnız %80 küçültme farkı)
+const sekil=s=>s.replace(/<!--.*?-->/gs,'').match(/<(rect|path|circle) [^>]*>/g).join('\n');
+ok(sekil(fs.readFileSync(path.join(K,'kaynak/simge/umi-maskable.svg'),'utf8'))===sekil(svg),'umi-maskable.svg biçimi ya da rengi umi.svg ile aynı değil');
 console.log(`uygulama_simgesi: ${denetim} denetim, ${hata} hata`);
 process.exit(hata?1:0);

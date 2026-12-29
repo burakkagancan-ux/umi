@@ -1,0 +1,21 @@
+{
+ "kaynak": {
+  "kaynak/simge/umi.svg": "f34ac657939b90b9b4a4010cf9b578dbe7f88b9f86462c1905ece33bc0a23f80",
+  "kaynak/simge/umi-maskable.svg": "83ed5b528afe803d455c90e514e801df79513776a272e37344b1f80d20b8df29",
+  "kaynak/simge/umi-32.svg": "1fbf30713614fbf3b2a66b9faf440dee1a1a6a374bd82e05a80595e822517a5b",
+  "kaynak/simge/umi-16.svg": "c78b30cf7f194406f954fae9b038a94df2b390fb9cb91bb6bfbd760ff341aba4"
+ },
+ "uretilen": {
+  "icon-512.png": "0589f225ca38af3e29ab0092cf4a06c8fed3cb13d6e265cd7db95638dd48e35d",
+  "icon-192.png": "89e9788e5aa7a9ce9b95ccd2bd409088f4b6b5201e86fdbc48895d80145ff110",
+  "apple-touch-icon.png": "53c910b76d13c63a37168582919334045ae639d86668903e6452aec4293a540f",
+  "icon-maskable-512.png": "fc088d7c18dac240254164251d354f87d526bfb2f3f5f6902f08891ec38612b4",
+  "favicon-32.png": "b2d5d64a00e9c995e935e605f767e6af6f3a313d2f88a8260e0f4e676128bdae",
+  "favicon-16.png": "14f57c9d5cc9f3dbb849819bfae10699f8f925f4e631c4d9ffc3c3af2999a10b",
+  "uygulama/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": "ccbb7701cea9f3b716ac018da4f041e5147b72bd0736c579bfa0ceaab61275f1",
+  "uygulama/ios-kaynak/acilis/AcilisLogo.imageset/acilis_logo.png": "b2630242c8f04a095be318d06cc0a98933612bb6c1e10e6a0944855310dd55ca",
+  "uygulama/ios-kaynak/acilis/AcilisLogo.imageset/acilis_logo_koyu.png": "90aee5c1aee8cbf04c69e5900ab8b76e44f740d13b03a644bf87ce2e7bc87bcd",
+  "uygulama/ios/App/App/Assets.xcassets/AcilisLogo.imageset/acilis_logo.png": "b2630242c8f04a095be318d06cc0a98933612bb6c1e10e6a0944855310dd55ca",
+  "uygulama/ios/App/App/Assets.xcassets/AcilisLogo.imageset/acilis_logo_koyu.png": "90aee5c1aee8cbf04c69e5900ab8b76e44f740d13b03a644bf87ce2e7bc87bcd"
+ }
+}

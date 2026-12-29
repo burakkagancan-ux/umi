@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""App Store ürünlerine ülke kademesi fiyatı: planlar, yazar, geri okuyup denetler (25.12.2026, bütün uygulamalar için ortak).
+"""App Store ürünlerine ülke kademesi fiyatı: planlar, yazar, geri okuyup denetler (25.12.2026).
 
 Neden: Apple'ın eşitlemesi yalnız kuru ve vergiyi çevirir, alım gücünü değil (14,99 USD → Türkiye 999,99 TL).
 Kademe: tabandaki ABD fiyatı MAĞAZADAN okunur; ülke A %100, B %75, C %50, D %30 (listede olmayan her ülke D).
-Oranlar ve ülke listesi okundu: tuner/docs/MAGAZA_KONTROL.md §3a (Intona, kullanıcı onaylı). Yerel fiyat = kademenin USD
+Oranlar ve ülke listesi: kullanıcı kararı, bütün uygulamalarda aynı. Yerel fiyat = kademenin USD
 tutarının Apple eşdeğeri. ABD ve A ülkelerinin fiyatına dokunulmaz.
 
     python3 -I bolge_fiyat.py --kuru    PAKET…              # yazmaz: ürün × örnek ülke, bugünkü → yeni
@@ -15,7 +15,6 @@ bugünden --gun gün sonrasına (varsayılan 2, seçildi) tarihlenir. O gün gel
 --pay N: kurdan doğan %N'e kadar sapma fark sayılmaz (ileri tarihli denetim için; yazımın hemen ardından kullanılmaz).
 Bir uygulamaya yazmadan önce kullanıcı onayı alınır, sonra paket tarih ve onayla YAZILABILIR'e eklenir. Yayında abonesi olan
 abonelikte fiyat değişikliği var olan aboneleri etkileyebilir: betik yayında olan aboneliğe --yayinda-abonelik olmadan yazmaz.
-Sınaması: bolge_fiyat_test.py (ağsız).
 """
 import argparse
 import base64
@@ -34,23 +33,15 @@ from decimal import Decimal as D
 
 ASC = (os.path.expanduser('~/.appstore/AuthKey_9932Q55QM3.p8'), '9932Q55QM3', 'f3630354-3c05-4637-86d3-6d8e8e6b8ff9')
 ORAN = {'A': D('1'), 'B': D('0.75'), 'C': D('0.50'), 'D': D('0.30')}
-# Intona listesindeki LI (Liechtenstein) App Store'da ayrı ülke değil (okundu: /v1/territories, 25.12.2026).
+# LI (Liechtenstein) App Store'da ayrı ülke değil (okundu: /v1/territories, 25.12.2026).
 ULKE = {
     'A': 'USA CAN GBR IRL DEU AUT CHE LUX FRA BEL NLD DNK SWE NOR FIN ISL AUS NZL JPN SGP HKG ARE QAT KWT BHR SAU',
     'B': 'KOR TWN ESP ITA PRT GRC CYP MLT SVN EST LVA LTU CZE SVK POL HRV ISR OMN MAC',
     'C': 'TUR BRA MEX ARG CHL COL PER URY CRI PAN DOM CHN RUS KAZ MYS THA ZAF HUN ROU BGR SRB BIH MNE MKD ALB',
 }
 KADEME = {u: k for k, us in ULKE.items() for u in us.split()}
-# Kendi kademesi olan uygulamalar: fiyatlarının sahibi kendi betikleri, buradan yazılmaz. --denetim onları yalnız okur:
-# düşük kademe örnek ülkeleri (KENDI_ORNEK) Apple eşdeğerinin %80'inden ucuz mu (28.12.2026; eşik seçildi, kademeleri %30-35).
-KENDI = {'com.burakkagancan.intona': 'tuner/tool/appstore_products.py', 'com.burakkagancan.shadowcast': 'arac/magaza_urunleri.py',
-         'com.burakkagancan.soclose': 'arac/magaza_urunleri.py', 'com.burakkagancan.onecade': 'arac/magaza_urunleri.py'}
-YAZILABILIR = {f'com.burakkagancan.{x}': 'kullanıcı onayı 25.12.2026' for x in (
-    'nesimquran', 'brisabible', 'atlap', 'systolo', 'pagemill', 'noisewise', 'oakhollow', 'breathsail', 'nuttyslide', 'skeinkeep')}
-# "Bütün uygulamalarda fiyatlar bölgesel olacak": ürünleri açılınca yazılır.
-YAZILABILIR.update({f'com.burakkagancan.{x}': 'kullanıcı kararı 28.12.2026' for x in ('umi', 'hexmarbletrack', 'pickytray')})
+YAZILABILIR = {'com.burakkagancan.umi': 'kullanıcı kararı 28.12.2026'}   # bölgesel fiyat; başka paket yazılmaz
 YAYINDA = ('APPROVED', 'DEVELOPER_REMOVED_FROM_SALE', 'REMOVED_FROM_SALE')
-KENDI_ORNEK = 'IND IDN PAK EGY'.split()
 ORNEK = 'USA DEU POL TUR BRA IND IDN EGY PAK'.split()
 
 
@@ -222,25 +213,6 @@ def durum(a, u):
     return u
 
 
-def kademesiz(taban, simdi, esit):
-    """Kendi kademesi olan uygulamada fiyatı Apple eşdeğerinde kalmış örnek ülkeler. 0,99 altı taban düşürülemez: sorulmaz."""
-    if taban < D('0.99'):
-        return []
-    return [(x, simdi.get(x, (None,))[0], esit.get(x)) for x in KENDI_ORNEK
-            if x not in simdi or x not in esit or simdi[x][0] > esit[x] * D('0.8')]
-
-
-def kendi_denetim(a, u):
-    simdi, ileri = fiyatlar(a, u)
-    simdi = planli(simdi, ileri)
-    if not simdi.get('USA', (None, None))[1]:
-        raise SystemExit(f"{u['pid']}: ABD fiyat noktası okunamadı")
-    kok = '/v1/subscriptionPricePoints' if u['ab'] else '/v1/inAppPurchasePricePoints'
-    esit = {p['relationships']['territory']['data']['id']: D(p['attributes']['customerPrice'])
-            for p in a.hepsi(f"{kok}/{simdi['USA'][1]}/equalizations", include='territory')}
-    return u, simdi['USA'][0], kademesiz(simdi['USA'][0], simdi, esit)
-
-
 def planli(simdi, ileri):
     """İleri tarihliler yürürlüğe girince geçerli olacak fiyatlar (aynı ülkede en geç tarihli)."""
     return {**simdi, **{x: (f, None) for x, f, _ in sorted(ileri, key=lambda i: i[2])}}
@@ -309,21 +281,9 @@ def main():
     if o.kuru + o.denetim + o.yaz != 1:
         sys.exit('--kuru, --denetim, --yaz: biri')
     for p in o.paket:
-        if p in KENDI and not (o.denetim and len(o.paket) == 1):
-            sys.exit(f'{p}: kendi kademesi var ({KENDI[p]}), buradan yazılmaz; yalnız tek başına --denetim')
         if o.yaz and p not in YAZILABILIR:
             sys.exit(f'{p}: YAZILABILIR listesinde değil (kullanıcı onayı yok)')
     a = Apple()
-    if o.paket[0] in KENDI:
-        with ThreadPoolExecutor(4) as h:
-            son = list(h.map(lambda u: kendi_denetim(a, u), urunler(a, o.paket[0])))
-        for u, taban, f in son:
-            print(f"{u['pid']} [{u['durum']}] taban {taban} USD; kendi kademesi ({KENDI[o.paket[0]]}); kademesiz örnek ülke {len(f)}/{len(KENDI_ORNEK)}")
-            for x, s, e in f:
-                print(f'   FARK {x}: okunan {s}, Apple eşdeğeri {e}')
-        kotu = sum(bool(f) for _, _, f in son)
-        print(f'denetim: {len(son)} ürün, {kotu} ürün kademesinde değil')
-        sys.exit(1 if kotu or not son else 0)
     para = {x['id']: x['attributes']['currency'] for x in a.hepsi('/v1/territories')}
     bilinmeyen = set(KADEME) - set(para)
     if bilinmeyen:

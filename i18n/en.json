@@ -833,7 +833,7 @@
   "one": "{n} free comparison left today",
   "other": "{n} free comparisons left today"
  },
- "prem.kisa": "Family profiles, unlimited comparison and history",
+ "prem.kisa": "Family profiles, no daily limit on comparing and history",
  "prem.kisa_dugme": "See Premium",
  "prem.kosul": "Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period; manage them in your App Store account settings. Lifetime is a one-time payment.",
  "prem.kurucu": {
@@ -841,7 +841,7 @@
   "other": "Founder price: {n} seats left"
  },
  "prem.oz.aile": "Family profiles: up to {n} people",
- "prem.oz.gecmis": "Unlimited scan history",
+ "prem.oz.gecmis": "Open your scan history without a daily limit",
  "prem.oz.kars": "Unlimited product comparison",
  "prem.plan.aylik": "Monthly",
  "prem.plan.aylik_ek": "Cancel anytime",

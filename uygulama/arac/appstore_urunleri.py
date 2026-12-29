@@ -11,7 +11,7 @@ fiyat noktasını alır; ardından ülke kademesi ortak araçla yazılır (BOLGE
     python3 -I uygulama/arac/appstore_urunleri.py --denetim   # yalnız okur: ad, metin, fiyat, ülke, süre, aile; farkta çıkış 1
     python3 -I uygulama/arac/appstore_urunleri.py --inceleme G.png   # her ürüne inceleme görüntüsü (satış ekranı)
 
-Var olan ürün yeniden açılmaz, fiyatı olan ürünün fiyatına dokunulmaz. Ürün kimliği bir kez açılınca silinse de
+Var olan ürün yeniden açılmaz, fiyatı olan ürünün fiyatına dokunulmaz; değişen ad ve açıklama mağazada güncellenir. Ürün kimliği bir kez açılınca silinse de
 yeniden kullanılamaz. İlk ürünler uygulamanın ilk sürümüyle birlikte incelemeye gönderilir (app-store-release §2).
 """
 
@@ -143,6 +143,16 @@ class Apple:
             sys.exit(f'{method} {path}: {s} {json.dumps(out, ensure_ascii=False)[:600]}')
         return out
 
+    def varsa(self, path):
+        """Kaynak varsa verisi, yoksa None. "Yok" yalnız 404 ya da 200 ile boş veridir: 429, 5xx ya da 401 "yok" sayılırsa
+        var olan fiyat takvimi ABD tabanlı yenisiyle değişir, ülke kademesi fiyatları gider (29.12.2026)."""
+        s, out = self.call('GET', path)
+        if s == 404:
+            return None
+        if s != 200:
+            sys.exit(f'GET {path}: {s} {json.dumps(out, ensure_ascii=False)[:600]}')
+        return out.get('data') or None
+
     def hepsi(self, path, **q):
         out, sayfa = [], self.ok('GET', path, limit=200, **q)
         while True:
@@ -170,14 +180,18 @@ def metinler(u):
 
 
 def yerel(a, tur, ust, yol, u):
-    var = {l['attributes']['locale'] for l in a.hepsi(yol)}
+    var = {l['attributes']['locale']: l for l in a.hepsi(yol)}
     n = 0
     for loc, m in metinler(u).items():
-        if loc in var:
+        oz, eski = {'name': m['ad'], 'description': m['aciklama']}, var.get(loc)
+        if eski and all(eski['attributes'].get(k) == v for k, v in oz.items()):
             continue
-        s, out = a.call('POST', f'/v1/{tur}', {'data': {
-            'type': tur, 'attributes': {'locale': loc, 'name': m['ad'], 'description': m['aciklama']},
-            'relationships': {k: {'data': v} for k, v in ust.items()}}})
+        if eski:   # metin depoda değişti: mağazadaki de değişir (eskiden atlanıyordu, yalnız --denetim gösteriyordu)
+            s, out = a.call('PATCH', f"/v1/{tur}/{eski['id']}", {'data': {'type': tur, 'id': eski['id'], 'attributes': oz}})
+        else:
+            s, out = a.call('POST', f'/v1/{tur}', {'data': {
+                'type': tur, 'attributes': {'locale': loc, **oz},
+                'relationships': {k: {'data': v} for k, v in ust.items()}}})
         if s >= 300:
             REDDEDILEN.append(f"{u['id']} {loc}: {s} {json.dumps(out, ensure_ascii=False)[:300]}")
         else:
@@ -194,8 +208,8 @@ def abonelik(a, gid, ulkeler, u):
     n = yerel(a, 'subscriptionLocalizations', {'subscription': ref('subscriptions', sid)},
               f'/v1/subscriptions/{sid}/subscriptionLocalizations', u)
     # Fiyattan önce satış ülkeleri (yoksa her ülke UNSUPPORTED_TERRITORY; Intona 29.10.2026).
-    s, out = a.call('GET', f'/v1/subscriptions/{sid}/subscriptionAvailability')
-    if s == 404 or not a.hepsi(f'/v1/subscriptionAvailabilities/{out["data"]["id"]}/availableTerritories'):
+    # Boş ülke listesi "yok" değildir: satıştan bilerek kaldırılmış olabilir; --denetim farkı gösterir.
+    if not a.varsa(f'/v1/subscriptions/{sid}/subscriptionAvailability'):
         a.yarat('subscriptionAvailabilities', {'availableInNewTerritories': True},
                 subscription=ref('subscriptions', sid),
                 availableTerritories=[ref('territories', t) for t in sorted(ulkeler)])
@@ -225,7 +239,7 @@ def abonelik(a, gid, ulkeler, u):
                 REDDEDILEN.append(f'{pid} fiyat {u3}: {s} {json.dumps(out)[:300]}')
             else:
                 fiyatli.add(u3)
-    print(f'{pid}: {"vardı" if bul else "açıldı"}, {n} yeni yerelleştirme, {len(fiyatli)} ülke fiyatlı'
+    print(f'{pid}: {"vardı" if bul else "açıldı"}, {n} yazılan yerelleştirme, {len(fiyatli)} ülke fiyatlı'
           + (f', satılmayan {len(atlanan)}' if atlanan else ''))
 
 
@@ -238,8 +252,7 @@ def iap(a, app, ulkeler, u):
         'relationships': {'app': {'data': ref('apps', app)}}}})['data']['id']
     n = yerel(a, 'inAppPurchaseLocalizations', {'inAppPurchaseV2': ref('inAppPurchases', iid)},
               f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations', u)
-    s, out = a.call('GET', f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
-    if s == 404 or not out.get('data'):
+    if not a.varsa(f'/v2/inAppPurchases/{iid}/iapPriceSchedule'):
         usa = a.hepsi(f'/v2/inAppPurchases/{iid}/pricePoints', **{'filter[territory]': 'USA'})
         taban = next((p['id'] for p in usa if Decimal(p['attributes']['customerPrice']) == Decimal(u['usd'])), None)
         if not taban:
@@ -252,12 +265,11 @@ def iap(a, app, ulkeler, u):
             'included': [{'type': 'inAppPurchasePrices', 'id': '${p0}', 'attributes': {'startDate': None},
                           'relationships': {'inAppPurchaseV2': {'data': ref('inAppPurchases', iid)},
                                             'inAppPurchasePricePoint': {'data': ref('inAppPurchasePricePoints', taban)}}}]})
-    s, out = a.call('GET', f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
-    if s == 404 or not out.get('data'):
+    if not a.varsa(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability'):
         a.yarat('inAppPurchaseAvailabilities', {'availableInNewTerritories': True},
                 inAppPurchase=ref('inAppPurchases', iid),
                 availableTerritories=[ref('territories', t) for t in sorted(ulkeler)])
-    print(f'{pid}: {"vardı" if bul else "açıldı"}, {n} yeni yerelleştirme, fiyat taban USA {u["usd"]}')
+    print(f'{pid}: {"vardı" if bul else "açıldı"}, {n} yazılan yerelleştirme, fiyat taban USA {u["usd"]}')
 
 
 def apple(t):
@@ -310,6 +322,8 @@ def inceleme(t, yol):
             if eski == hashlib.md5(veri).hexdigest():
                 print(f'{pid}: görüntü aynı')
                 continue
+            # Apple ürün başına tek görüntü tutar, eskisi önce silinir. Yarıda kalırsa komut yeniden koşulur: olmayan ya da
+            # özeti yazılmamış görüntü yeniden yüklenir; --denetim eksik görüntüyü gösterir.
             a.ok('DELETE', f"/v1/{tur}/{out['data']['id']}")
         d = a.ok('POST', f'/v1/{tur}', {'data': {'type': tur,
                  'attributes': {'fileName': os.path.basename(yol), 'fileSize': len(veri)},
