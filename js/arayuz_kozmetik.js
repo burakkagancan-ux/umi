@@ -21,8 +21,9 @@ function setMode(m,save,tasi){
   ["gida","koz","tem"].forEach(function(x){$("m-"+x).setAttribute("aria-checked",String(m===x))});
   $("ptype").hidden=m!=="koz";
   $("karsla").hidden=!KARS_AYAR.acik;
-  $("camtxt").textContent=t("foto.kamera_"+(m==="koz"?"koz":m==="tem"?"tem":"gida"));
   if(save)depoYazMetin("tur",m);
+  if(!DIL_KURULDU)return;   // dil dosyası inmedi: ham anahtar yazılmaz; açılış (js/arayuz_sayfa.js DIL_HAZIR) seçili türle yeniden çağırır
+  $("camtxt").textContent=t("foto.kamera_"+(m==="koz"?"koz":m==="tem"?"tem":"gida"));
   if(typeof barkodBekleTur==="function")barkodBekleTur();   // bekleyen barkod kartı yenilemede seçilen türle gelir
   ST.textContent=STMSG[m]||t((m==="koz"?"koz":m==="tem"?"tem":"gida")+".yukleniyor");
   if($("metin").value.trim())run();   // liste yoksa kendisi ister; önceki türün sonucu yükleme boyunca kalmaz

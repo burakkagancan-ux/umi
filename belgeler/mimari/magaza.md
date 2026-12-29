@@ -16,7 +16,7 @@ Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store ki
 - Kardeş uygulamalarla aynı düzen: Skeinkeep, Pagemill, Systolo ve Nesim StoreKit 2 doğrudan, sunucusuz (okundu: `~/Projects/skeinkeep/Uygulama/Skeinkeep/ProModeli.swift`, `~/Documents/Claude_Yedek/yayin_kapisi/kapi.py` A-SUNUCU-BILDIRIM yorumu). Test düzeni ve ölçülmüş mağaza tuhaflıkları Skeinkeep'ten alındı.
 - Umi yalnız App Store'da (`uygulama/yayin_kapisi.json` magazalar: apple). RevenueCat'in asıl getirisi olan Android ile ortak hak burada gerekmiyor.
 - Hak cihazda Apple imzalı işlemden okunur, ağsız da çalışır; sunucu gerekmez.
-- **Bedeli: kurucu sayacı.** Ömür boyu satışlarını sayan Worker ucu (`POST /kurucu/rc`) RevenueCat webhook'uyla besleniyordu; o yol artık yok. Sayacın yeni kaynağı App Store Server Notifications V2 → Worker'da yeni bir uç (`/kurucu/apple`, Apple imzalı JWS'nin doğrulanmasıyla). Bu iş yapılmadı: Worker değişikliği ve dağıtımı bu işin kapsamında değil. Yapılmazsa sayaç 0'da kalır ve her alıcı 1. kurucu kademesinden alır. Unutulmasın diye engel var: `uygulama/yayin_kapisi.json`'da `satin_alma` açıldığı anda `L-KURUCU-SAYAC` kod şartı da bulunmak zorunda (`test/magaza_urun.js`; şart `worker/src/kurucu.js`'te `/kurucu/apple` yokken yayın kapısında EKSIK verir). Bugün `satin_alma` ve `abonelik` kapalı: mağazada ürün yok ve mağaza metni 19 dilde "satın alma yok" diyor (`test/magaza_metinleri.py` bu bayrakları metne bağlar). Bayrak, ürünler açıldığı gün metinle birlikte açılır (§7).
+- **Bedeli: kurucu sayacı.** Ömür boyu satışlarını sayan Worker ucu (`POST /kurucu/rc`) RevenueCat webhook'uyla besleniyordu; o yol artık yok. Sayacın yeni kaynağı App Store Server Notifications V2 → Worker'da yeni bir uç (`/kurucu/apple`, Apple imzalı JWS'nin doğrulanmasıyla). Uç 28.12.2026'da yazıldı (barkod_worker.md); App Store Connect'e adres yazılmadıkça (§7 adım 5) sayaç 0'da kalır ve her alıcı 1. kurucu kademesinden alır. Engel: `uygulama/yayin_kapisi.json`'da `satin_alma` açıldığı anda `L-KURUCU-SAYAC` kod şartı da bulunmak zorunda (`test/magaza_urun.js`; şart `worker/src/kurucu.js`'te `/kurucu/apple` yokken yayın kapısında EKSIK verir). Bugün `satin_alma` ve `abonelik` kapalı: mağazada ürün yok ve mağaza metni 19 dilde "satın alma yok" diyor (`test/magaza_metinleri.py` bu bayrakları metne bağlar). Bayrak, ürünler açıldığı gün metinle birlikte açılır (§7).
 
 ## 3. Köprü sözleşmesi (`UmiMagaza`)
 Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti kurar. Biçim değişirse önce bu bölüm ve kabul testi değişir.
@@ -82,7 +82,7 @@ Kabul testi (`test/kabul/magaza_storekit.js`) aynı biçimde sahte bir eklenti k
 | Aile profilleri yalnız Premium açıkken (19.12.2026) | **değişmiyor**: hak kapanınca aynı yol (bitiş olayı) |
 | Bölgesel fiyat bütün uygulamalarda App Store'da yazılı (25.12.2026) | **değişmiyor**: Umi'de ürün yok; ürünler açılınca uygulanır (§7). Bu iş yazmadı |
 | Gizlilik metnine RevenueCat satırı (18.12.2026 açık madde) | **değişmesi öneriliyor**: madde kalkar, RevenueCat yok |
-| Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. `premium_ekran` olayı duruyor. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
+| Analitik (07.12.2026): her uygulamada Firebase Analytics | **değişmiyor**. Hiç gönderilmeyen `premium_ekran` çağrısı 28.12.2026'da silindi. Satın alma sonucu olayı eklenmedi: istenirse ayrı iş (**soruluyor**) |
 
 ## 7. Fiyat onaylanınca yapılacaklar (sırayla)
 Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-release` becerisiyle, önce ucuz denemeyle.
@@ -95,11 +95,10 @@ Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-rel
    - Aile paylaşımı kapalı (kurucu koltuğu kişiye).
 4. **Bölgesel fiyat:** `bolge_fiyat.py --yaz` (kullanıcı onayıyla), ardından `--denetim`.
 5. **Kurucu sayacı:**
-   - Worker'a App Store Server Notifications V2 ucu `/kurucu/apple`: imzalı yükün Apple kök sertifikasına kadar doğrulanması, yalnız `ONE_TIME_CHARGE`/ilk alım olayı ve `umi_omur_t*`, yalnız `Production` ortamı, aynı `notificationUUID` bir kez.
-   - Testleri yazılır ve dağıtılır.
-   - App Store Connect › App Information › App Store Server Notifications'a adres yazılır.
+   - ~~Worker'a App Store Server Notifications V2 ucu `/kurucu/apple`~~ Yazıldı 28.12.2026 (imza zinciri Apple köküne dek, yalnız `ONE_TIME_CHARGE`, `umi_omur_t*`, `Production`, aynı `notificationUUID` bir kez); `POST /kurucu/rc` kaldırıldı. Testi worker/test_kurucu.mjs.
+   - App Store Connect › App Information › App Store Server Notifications'a Production adresi yazılır (Version 2): `https://inapp-ocr-3a8f.burakkagancan.workers.dev/kurucu/apple`.
+   - Cloudflare'de `RC_WEBHOOK` tanımlıysa silinir (artık okunmuyor).
    - Kapı `L-KURUCU-SAYAC` OK olur.
-   - `POST /kurucu/rc` ve `RC_WEBHOOK` kaldırılır.
 6. **App Privacy:** satın alma geçmişi uygulamadan toplanmıyor (StoreKit cihazda). Sunucu bildirimi kişiye bağlanmayan işlem kimliği taşır; beyan bu haliyle gözden geçirilir.
 7. **Yayın kapısı ve mağaza metni:** `uygulama/yayin_kapisi.json`'da `satin_alma` ve `abonelik` açılır, `kod_sartlari`'na `L-KURUCU-SAYAC` (desen `/kurucu/apple`, dosya `../worker/src/kurucu.js`) eklenir. Mağaza metninin 19 dildeki "satın alma yok" iddiası `belgeler/MAGAZA_METINLERI.md`'de Premium'u anlatacak biçimde yeniden yazılır, `test/magaza_metinleri.py`'deki bayrak denetimi buna göre değişir.
 8. **Sürüm:**

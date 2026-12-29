@@ -29,13 +29,15 @@ var BARKOD_GOVDESIZ=["/aranan","/katki"];   // eksik ürün bildirimi (kod, tür
 function barkodSupheli(){return typeof okuDogrulanmadi!=="function"||okuDogrulanmadi()}
 function barkodKokNo(){return typeof OKU!=="undefined"&&OKU&&OKU.kok?OKU.kok.no:null}
 /* iz verilirse yanıt alınamadığında (ağ hatası, zaman aşımı, 2xx dışı) iz.hata=true olur: "bulunamadı" ile "sorulamadı" ayrılır (bozma turu B4);
-   2xx gelince iz.tamam=true (gövdesiz 204 dahil; katkı gönderiminin başarısı yalnız bundan okunur) */
+   429 {kod:"yeterli"} gelince iz.yeter=true; 2xx gelince iz.tamam=true (gövdesiz 204 dahil; katkı gönderiminin başarısı yalnız bundan okunur) */
 function barkodWorker(yol,opt,iz,kokNo){
   if(!OCR_URL)return Promise.resolve(null);
   if(opt&&opt.method==="POST"&&BARKOD_GOVDESIZ.indexOf(yol)<0&&!(typeof okuKatkiAcik==="function"&&okuKatkiAcik(kokNo)))return Promise.resolve(null);
   var c=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},opt&&opt.method==="POST"?BARKOD_AYAR.gonderAsimi:BARKOD_AYAR.zamanAsimi);
   var o=opt||{};if(c)o.signal=c.signal;
-  return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){if(iz)iz[r.ok?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
+  return fetch(OCR_URL.replace(/\/$/,"")+yol,o).then(function(r){
+    if(iz&&r.status===429)return r.json().then(function(j){iz[j&&j.kod==="yeterli"?"yeter":"hata"]=true;return null});   // yeterli: ürünün yeterli kaydı var (sık istek sınırı da 429, o hatadır)
+    if(iz)iz[r.ok?"tamam":"hata"]=true;return r.ok&&r.status!==204?r.json():null}).catch(function(){if(iz)iz.hata=true;return null}).then(function(j){clearTimeout(tm);return j});
 }
 /* Gömülü OFF verisi (~0,5 MB): barkod alt sayfası açılınca yüklenmeye başlar (barkodAc; kullanıcı nişan alırken iner, C-21). Yükleme sözü
    paylaşılır: aynı anda iki çağrı iki kez indirmez. İnemezse söz bırakılır, sonraki barkod yeniden dener.
@@ -249,12 +251,12 @@ function barkodGeriAl(){   // açılışta, dil ve mod hazır olunca (js/arayuz_
 function barkodGonderimSakla(G){   // yalnız gitmiş parçalar (aynı tablo dönüşte yeniden gönderilmesin) ve düz bayraklar
   if(!G||typeof G!=="object")return null;
   var o={tesekkur:!!G.tesekkur,tercih:!!G.tercih};
-  ["urun","besin"].forEach(function(a){var p=G[a];if(p&&p.durum==="gitti")o[a]={yol:p.yol,govde:p.govde,iz:p.iz,durum:"gitti",soylendi:!!p.soylendi}});
+  ["urun","besin"].forEach(function(a){var p=G[a];if(p&&(p.durum==="gitti"||p.durum==="yeter"))o[a]={yol:p.yol,govde:p.govde,iz:p.iz,durum:p.durum,soylendi:!!p.soylendi}});
   return o;
 }
 /* İçerik isteği hazırlandı ama gitmedi (sürüyor ya da hata aldı): dönüşte içerik yeniden sunulur (yanıt da unutulur). Yalnız tablo gitmediyse
    içerik yeniden sorulmaz; "Kaydet" yanıtı durduğu için tablo dönüşte kendiliğinden yeniden gider (barkodBesinKatki). */
-function barkodIcerikGitmedi(G){return !!(G&&G.urun&&G.urun.durum!=="gitti")}
+function barkodIcerikGitmedi(G){return !!(G&&G.urun&&G.urun.durum!=="gitti"&&G.urun.durum!=="yeter")}
 function barkodSakla(tx){
   var B=BARKOD,b=null;
   if(barkodEkranda(tx)){
@@ -502,20 +504,20 @@ function katkiciKimlik(){
 function barkodDil(tx){return /[ğışĞİŞ]|içindekiler/i.test(tx)?"tr":/\b(ingredients|contains)\b/i.test(tx)?"en":""}
 /* ---------- Katkı gönderimi (INC-4; belgeler/mimari/barkod_worker.md "Katkı gönderiminin durumu") ----------
    Teşekkür yalnız Worker 2xx dönünce. İçerik ve tablo ayrı istek, tek kart: aynı anda tek "Yeniden dene", yalnız gitmeyeni yollar.
-   B.gonderim: {urun, besin: {yol, govde, durum: "bekle"|"gitti"|"hata", iz, no: hazırlandığı okuma kökeni; besin'de tx: tablonun Gıda'daki son
+   B.gonderim: {urun, besin: {yol, govde, durum: "bekle"|"gitti"|"yeter"|"hata", iz, no: hazırlandığı okuma kökeni; besin'de tx: tablonun Gıda'daki son
    değerlendirmesinde kutudaki metin ya da null}, kart: bekleyen/hata kartı, bekler: ekranda sonuç yokken hazırlanan kartlar, not: "yeniden
    gönderilmedi" notu, tesekkur, tercih: sormadan gönderildi} */
-/* Söz: Worker 2xx döndüyse true. Gövde ilk gönderimde sabitlenir (yeniden denemede mod değişmiş olabilir) */
+/* Söz: "gitti" (2xx) | "yeter" (429 yeterli: ürünün yeterli kaydı var, yeniden denenmez) | "hata". Gövde ilk gönderimde sabitlenir (yeniden denemede mod değişmiş olabilir) */
 function barkodYolla(yol,govde,kokNo){
   var iz={};
-  return barkodWorker(yol,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(govde)},iz,kokNo).then(function(){return !!iz.tamam});
+  return barkodWorker(yol,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(govde)},iz,kokNo).then(function(){return iz.tamam?"gitti":iz.yeter?"yeter":"hata"});
 }
 function barkodParcaYolla(B,ad){
   var G=B.gonderim,p=G[ad];p.durum="bekle";
-  barkodYolla(p.yol,p.govde,p.no).then(function(ok){
-    if(ok&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
+  barkodYolla(p.yol,p.govde,p.no).then(function(d){
+    if(d==="gitti"&&ad==="urun"&&typeof aylikKatkiYaz==="function")aylikKatkiYaz(B.kod);   // Aylık Özetim: bu cihazdan eklenen (U-09)
     if(B.gonderim!==G||G[ad]!==p)return;   // arada yeni içerik fotoğrafı okundu ya da tablo düzeltildi: eski yanıt ekranı değiştirmez
-    p.durum=ok?"gitti":"hata";
+    p.durum=d;
     barkodGonderimCiz(B);
   });
 }
@@ -577,6 +579,10 @@ function barkodGonderimCiz(B,yer){
       if(G.tercih)g.appendChild(el("div","how",t("barkod.tesekkur_tercih")));
       yeni.push(c);
     }
+    [u,b].forEach(function(p){   // yeterli kayıt var: teşekkür ve açıklama, düğme yok (kullanıcı kararı 28.12.2026)
+      if(!p||p.durum!=="yeter"||p.soylendi)return;p.soylendi=true;
+      var n=el("div","res u bkaynak how",t(p===u?"barkod.yeterli":"barkod.besin_yeterli"));n.setAttribute("role","status");yeni.push(n);
+    });
     if(b&&b.durum==="gitti"&&!var_("hata"))b.soylendi=true;
   }
   // Yeni kart çizilirken önceki "yeniden gönderilmedi" notu kalkar: formdan kaydetme sonucu yeniden çizmeden yeni gönderim başlatır, not
@@ -779,7 +785,7 @@ function barkodDur(){
 function barkodZxYukle(){
   if(window.ZXing)return Promise.resolve(window.ZXing);
   if(BARKOD_ZX)return BARKOD_ZX;
-  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";s.onload=function(){ok(window.ZXing)};s.onerror=function(e){BARKOD_ZX=null;s.remove();no(e)};document.head.appendChild(s)});   // inemezse söz unutulur: sonraki deneme yeniden ister (INC-14)
+  BARKOD_ZX=new Promise(function(ok,no){var s=document.createElement("script");s.src="js/vendor/zxing-0.21.3.min.js";function dustu(){BARKOD_ZX=null;s.remove();var e=new Error("zxing");e.ag=true;no(e)}s.onload=function(){if(window.ZXing)ok(window.ZXing);else dustu()};s.onerror=dustu;document.head.appendChild(s)});   // inemezse söz unutulur: sonraki deneme yeniden ister (INC-14)
   return BARKOD_ZX;
 }
 /* Çözücü: (kaynak: video, resim ya da tuval; tum: bütün yönler bir seferde, fotoğraf için) → barkod metni ya da null */
@@ -860,7 +866,7 @@ function barkodAc(ret,isle){
   fi.onchange=function(){
     var fl0=fi.files[0];if(!fl0)return;var im=new Image();st.textContent=t("barkod.foto_okunuyor");
     im.onload=function(){(coz||barkodCozucu()).then(function(c){coz=coz||Promise.resolve(c);return c(im,true)}).then(function(k){
-      URL.revokeObjectURL(im.src);if(k&&barkodGecerli(k))bitti(k);else st.textContent=t("barkod.fotoda_yok")}).catch(function(){st.textContent=t("barkod.fotoda_yok")})};
+      URL.revokeObjectURL(im.src);if(k&&barkodGecerli(k))bitti(k);else st.textContent=t("barkod.fotoda_yok")}).catch(function(e){st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.fotoda_yok")})};   // ag: çözücü inmedi (barkodZxYukle)
     im.src=URL.createObjectURL(fl0);fi.value="";
   };
   openSheet(t("barkod.baslik"),null,body,ret,null,barkodDur);
@@ -874,13 +880,13 @@ function barkodAc(ret,isle){
         (function tara(){
           if(!BARKOD_AKIS)return;
           c(vid).then(function(k){
-            if(k&&barkodGecerli(k)){try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}bulundu(k);return}
+            if(k&&barkodGecerli(k)){yerelTitret();bulundu(k);return}
             BARKOD_DONGU=setTimeout(tara,100);   // çözme kendisi kare başına ~30-200 ms; bekleme işlemciyi biraz dinlendirir
           });
         })();
       });
     });
-  }).catch(function(){barkodDur();vid.hidden=true;st.textContent=t("barkod.kamera_yok")});
+  }).catch(function(e){barkodDur();vid.hidden=true;st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.kamera_yok")});
 }
 if($("barkodb")){
   $("barkodb").hidden=!BARKOD_AYAR.acik;

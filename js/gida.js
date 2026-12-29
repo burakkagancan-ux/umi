@@ -1,4 +1,4 @@
-/* Gıda: E kodu ve bileşen dizini, içerik listesi analizi, özet, marka eşleşmesi. Saf mantık; testler de yükler. */
+/* Gıda: E kodu ve bileşen dizini, içerik listesi analizi, özet. Saf mantık; testler de yükler. */
 import {t, veriS} from "./ceviri.js";
 import {RANK, ROMAN, SENT, SEP, UNITS, hasSep, lev, norm, normText} from "./ortak.js";
 /* db: e_kodlari.json; bdb: bilesenler.json (isteğe bağlı). Bileşen kimlikleri "B:" ile başlar. */
@@ -199,6 +199,15 @@ export function mayZones(tok,idx){
 // Olumsuzluk: madde ile "içermez" arasında geçebilecek sözcükler ve maddeleri bağlayan sözcükler
 export var NEGFILL={kaynakli:1,kokenli:1,menseli:1,madde:1,maddesi:1,maddeler:1,maddeleri:1,urun:1,urunu:1,urunleri:1,eti:1,yagi:1,yaglari:1,turevi:1,turevleri:1,katki:1,katkisi:1,katkilar:1,katkilari:1,bilesen:1,bileseni:1,bilesenler:1,bilesenleri:1,hicbir:1,kesinlikle:1,iz:1,miktarda:1};
 export var NEGJOIN={ve:1,veya:1,ile:1,ya:1,da:1,de:1,hem:1,ne:1,"|":1,and:1,or:1,nor:1};
+/* "No artificial colours (E171)": olumsuzluk ayraçtan önceki genel adın önünde. Yalnız bu genel sözcükler geçilir; başka sözcük varsa
+   ("non-dairy creamer (milk protein)") olumsuzluk ayraç içine taşınmaz. */
+export var NEGGENEL={artificial:1,added:1,synthetic:1,colour:1,colours:1,color:1,colors:1,colouring:1,colourings:1,coloring:1,colorings:1,dyes:1,preservative:1,preservatives:1,sweetener:1,sweeteners:1,flavour:1,flavours:1,flavor:1,flavors:1,flavouring:1,flavourings:1,flavoring:1,flavorings:1,additive:1,additives:1,antioxidant:1,antioxidants:1,emulsifier:1,emulsifiers:1,stabiliser:1,stabilisers:1,stabilizer:1,stabilizers:1,thickener:1,thickeners:1,enhancer:1,enhancers:1};
+function ayracOnuOlumsuz(tok,a,npre){
+  for(var q=a-1;q>=0&&tok[q]!=="(";q--)if(tok[q]===")"||tok[q]===SENT||tok[q]===":")return false;
+  if(q<0)return false;
+  for(var i=q-1,n=0;i>=0&&NEGGENEL[tok[i]];i--)n++;
+  return n>0&&i>=0&&!!(npre[tok[i]]||npre[(tok[i-1]||"")+" "+tok[i]]);
+}
 export function analyze(text,idx){
   var tok=normText(text).split(" ").filter(Boolean),en=enMetin(tok);
   var all=findCodes(tok,idx).concat(findNames(tok,idx,en),findContext(tok,idx));
@@ -236,7 +245,10 @@ export function analyze(text,idx){
     var n1=tok[m.b]||"",n2=tok[m.b+1]||"";
     m.neg=!!(negs[n1]||negs[n1+" "+n2]||(negs[n2]&&!SEP[n1]&&n1!=="ve"));   // iki sözcüklü olumsuzluk: "ilave edilmemiştir"
     if(!m.neg){var q=m.b;while(q<m.b+5&&(NEGFILL[tok[q]]||(NEGJOIN[tok[q]]&&tok[q]!=="|")))q++;m.neg=q>m.b&&!!(negs[tok[q]]||negs[tok[q]+" "+(tok[q+1]||"")])}   // "domuz kaynaklı madde içermez"
-    if(!m.neg&&en){var p1=tok[m.a-1]||"",p2=tok[m.a-2]||"";m.neg=m.pre=!!(npre[p1]||npre[p2+" "+p1]||(p1===":"&&npre[p2+" "+(tok[m.a-3]||"")]))}   // İngilizce önden olumsuzluk: "no added sugar", "free from milk"
+    if(!m.neg&&m.how==="kod"&&(n1==="siz"||n1==="suz"))m.neg=true;   // kesmeyle ayrılan ek: "E171'siz"
+    var p1=tok[m.a-1]||"",p2=tok[m.a-2]||"";
+    if(!m.neg&&(en||(p2==="free"&&(p1==="of"||p1==="from")))){m.neg=m.pre=!!(npre[p1]||npre[p2+" "+p1]||(p1===":"&&npre[p2+" "+(tok[m.a-3]||"")]))}   // İngilizce önden olumsuzluk: "no added sugar", "free from milk", "free of E171"
+    if(!m.neg&&ayracOnuOlumsuz(tok,m.a,npre))m.neg=true;
     m.aroma=!!(arn[n1]&&m.ids.every(function(id){var it=idx.byId[id];return it.isB&&!it.upf_class}));
   });
   // Sıralı olumsuzluk: "alkol ve domuz içermez", "koruyucu, renklendirici içermez" -> öndeki maddeler de olumsuz.
@@ -285,6 +297,15 @@ export function analyze(text,idx){
 /* Analiz sonucunu özet bilgiye çevirir: şeker, palm, UPF, alerjen, laktoz, vegan, vejetaryen */
 /* Ekranda maddenin adı: E kodunda seçili dildeki resmi ad (İngilizcede name_en), bileşende veri çevirisi; yoksa Türkçe */
 export function itAd(it){return it.isB?veriS(it.name,"b."+it.id+".ad"):veriS(it.primary_name,"e."+it.id+".ad",{en:it.name_en})}
+/* Yasak bayrağının gerçek durumu: d "yasak" | "geri" (izni geri çekildi) | "liste" (izin listesinde yok), b bölge ("ab" | "abd").
+   AB: eu_status (banned, withdrawn, ötekiler listede yok); ABD: kurum kaydı FDA_revoked_* ise izni geri çekildi, değilse yasak. */
+export var BAN_ULKE={ab:["AT","BE","BG","CY","CZ","DE","DK","EE","ES","FI","FR","GR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SE","SI","SK"],abd:["US"]};
+export function yasakDurum(it){
+  var fl=it.flags||[],o=[];
+  if(fl.indexOf("banned_eu")>-1)o.push({f:"banned_eu",b:"ab",d:it.eu_status==="banned"?"yasak":it.eu_status==="withdrawn"?"geri":"liste"});
+  if(fl.indexOf("fda_banned")>-1)o.push({f:"fda_banned",b:"abd",d:(it.agencies||[]).some(function(a){return /^FDA_revoked/.test(a)})?"geri":"yasak"});
+  return o;
+}
 export function summarize(res,idx){
   var bm=idx.bmeta,upfE=bm.upf_e_categories||{};
   var o={sugar:[],palm:[],upf:{},allergen:{},lactose:{yes:[],low:[],may:[]},vegan:{no:[],unsure:[]},veg:{no:[],insect:[],unsure:[]},claims:[],cancer:[],ban:[],
@@ -301,7 +322,7 @@ export function summarize(res,idx){
       if(!it.isB&&it.reason&&/kanserojen/.test(it.reason)&&!/Grup 3/.test(it.reason))push(o.cancer,{name:name,may:r.may});   // maddenin kendisi IARC 1/2A/2B; benzoatların benzen notu (koşula bağlı) sayılmaz
       if(!it.isB){   // Özet'in "Başka ülkede yasak" satırı (RF-05): AB ya da ABD bayrağı; aynı katkı iki adla yazılsa da bir kez; ad belirsizse ("paraben" altı koda gider) yalnız olasıların hepsi yasaksa
         var bf=fl.filter(function(f){return f==="banned_eu"||f==="fda_banned"});
-        if(bf.length&&r.ids.every(function(x){return (idx.byId[x].flags||[]).some(function(f){return f==="banned_eu"||f==="fda_banned"})})&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf});
+        if(bf.length&&r.ids.every(function(x){return (idx.byId[x].flags||[]).some(function(f){return f==="banned_eu"||f==="fda_banned"})})&&!o.ban.some(function(x){return x.id===it.id}))o.ban.push({id:it.id,name:name,f:bf,d:yasakDurum(it)});
       }
       if(it.isB){
         if(r.aroma){
@@ -356,30 +377,6 @@ export function summarize(res,idx){
   if(LF.sweet.length>1)LF.sweet=LF.sweet.filter(function(x){return x!==ga});   // genel "tatlandırıcı" sözcüğü, adı geçen tatlandırıcı varken tekrar edilmez
   return o;
 }
-/* Bakanlık listesindeki marka adlarını metinde arar (yalnızca bilgi amaçlı bağlantı) */
-export var GENERIC=("sut urunleri urun gida ciftlik ciftligi mandira mandirasi koy koyu koop doga dogal yore yoresel kasap kasabi lokma petek royal elmas zirve sirin damar fidan sacak pelit yildiz makbul gurme baharat baharatlari peynir peyniri sucuk sucugu et eti bal bali zeytinyagi sizma naturel taze tam yagli kasar isil islem gormus ve ltd sti san tic sanayi ticaret limited sirketi organik ev evi evim lezzet lezzeti anadolu ege karadeniz akdeniz altin ozel premium gold super hakiki asil nefis kral sultan saray tatli aile usta has saf tabii kuzu kinali yaylasi yayla yag yagi tereyagi kaymak yogurt ayran helva lokum pekmez tahin firin firini unlu mamulleri kahve cay bitki market gurme lezzetleri kofte doner tavuk dana sigir tadinda tadi kekik oregano zeytin bahcesi keyif zamani dunyasi natural siyah mevsimsel park gross pek ala al guven sera lop i ehl urla binbir since life balance kids hayat ornek harika mutlu cenneti piknik").split(" ");
-export function buildBrands(tg){
-  var stop={},map={};GENERIC.forEach(function(w){stop[w]=1});
-  var recs=[];Object.keys(tg.listeler||{}).forEach(function(k){recs=recs.concat(tg.listeler[k]||[])});
-  recs.forEach(function(r){[r.FirmaIl,r.FirmaIlce].forEach(function(x){if(x)norm(x).split(" ").forEach(function(w){stop[w]=1})})});
-  recs.forEach(function(r){
-    var raw=(r.Marka||"").trim();if(!raw||raw==="-")return;
-    var w=norm(raw).split(" ").filter(Boolean);if(!w.length)return;
-    if(w.length>4)w=w.slice(0,2);
-    if(w.every(function(x){return stop[x]||/^\d+$/.test(x)}))return;
-    var p=w.join(" ");
-    if(w.length===1&&p.length<5)return;
-    if(p.length<6&&w.length>1)return;
-    var e=map[p]=map[p]||{label:raw,q:w.length>2||raw.length<=40?raw:w.join(" "),n:0};e.n++;
-  });
-  return map;
-}
-export function findBrands(text,brands){
-  var tok=normText(text).split(" ").filter(Boolean).map(function(tk){return SEP[tk]?"|":tk}),s=" "+tok.join(" ")+" ",out=[];
-  Object.keys(brands).forEach(function(p){if(s.indexOf(" "+p+" ")>-1)out.push(brands[p])});
-  return out;
-}
-
 /* Üretim yolu (05.10.2026): risk rengini değiştirmez, gri bilgi etiketi. dogal ve belirsiz için etiket yok. */
 export var URETIM_AD={sentetik:"gida.uretim.sentetik",islenmis:"gida.uretim.islenmis",fermente:"gida.uretim.fermente"};   // çeviri anahtarları
 export function uretimSinif(ids,idx){   // birden çok olası kod varsa hepsi aynı sınıftaysa

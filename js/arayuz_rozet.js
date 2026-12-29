@@ -55,9 +55,11 @@ function rozetPaylasHazirla(r,btn,st){
     if(!blob)return;
     var text=t("rozet.paylas_metin",{ad:t(r.ad),aciklama:rozetAciklama(r)}),file=null;
     try{file=new File([blob],t("rozet.dosya_adi"),{type:"image/png"})}catch(e){}
+    function indir(){rozetIndir(blob,st)}
+    function yedek(){if(!yerelMetinPaylas(text,t(r.ad),function(){st.textContent=t("pay.paylasildi")},indir))indir()}   // uygulamada yerel menü, tarayıcıda indirme
     if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],text:text,title:t(r.ad)}).then(function(){st.textContent=t("pay.paylasildi");if(typeof hareketTamam==="function")hareketTamam(btn)},function(e){if(!e||e.name!=="AbortError")rozetIndir(blob,st)});
-    }else rozetIndir(blob,st);
+      navigator.share({files:[file],text:text,title:t(r.ad)}).then(function(){st.textContent=t("pay.paylasildi");if(typeof hareketTamam==="function")hareketTamam(btn)},function(e){if(!e||e.name!=="AbortError")yedek()});
+    }else yedek();
   };
 }
 function rozetIndir(blob,st){

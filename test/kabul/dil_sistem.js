@@ -19,10 +19,10 @@
 const {ac,gorunur,yerlesince}=require('./_ortak.js');
 
 const DIL={
-  tr:{cihaz:'tr-TR',kutu:'Dil · Language',sistem:'Sistem (Türkçe)',ad:'Türkçe',profil:'Profilim',
-    sayfa:{'ansiklopedi.html':'Ansiklopedi','yontem.html':'Yöntem','index.html':'Taklit/Tağşiş Listesi'}},
-  en:{cihaz:'en-US',kutu:'Language',sistem:'System (English)',ad:'English',profil:'My Profile',
-    sayfa:{'ansiklopedi.html':'Encyclopedia','yontem.html':'Method','index.html':'Türkiye: Food Imitation/Adulteration List'}},
+  tr:{cihaz:'tr-TR',kutu:'Dil · Language',ulkeSor:'Hangi Ülkedesin?',sistem:'Sistem (Türkçe)',ad:'Türkçe',profil:'Profilim',
+    sayfa:{'ansiklopedi.html':'Ansiklopedi','yontem.html':'Yöntem'}},
+  en:{cihaz:'en-US',kutu:'Language',ulkeSor:'Which Country Are You In?',sistem:'System (English)',ad:'English',profil:'My Profile',
+    sayfa:{'ansiklopedi.html':'Encyclopedia','yontem.html':'Method'}},
 };
 // Sistem seçeneğinin adı: başlık sözcüğü arayüz dilinde, parantez içi cihaz dilinde
 const sistemAdi=(arayuz,cihaz)=>(arayuz==='tr'?'Sistem':'System')+' ('+DIL[cihaz].ad+')';
@@ -55,6 +55,7 @@ module.exports=async({br,B,opt,ok})=>{
   }
 
   // Kutudan seçim. yenilenir: sayfanın kendiliğinden yeniden yüklenmesi beklenir ve denetlenir.
+  // Ülkesini seçmemiş kullanıcıya dil değişince bir kez ülke sorulur (karar 28.12.2026); soru açıksa Escape ile kapatılır.
   async function sec(p,ad,arayuz,etiket,yenilenir){
     const k=kutu(p,arayuz);
     if(!await gorunur(k,5000)){ok(false,ad+': "'+DIL[arayuz].kutu+'" kutusu yok, seçim yapılamadı');return false}
@@ -66,6 +67,8 @@ module.exports=async({br,B,opt,ok})=>{
       const oldu=await yukleme;
       ok(oldu,ad+': "'+etiket+'" seçilince sayfa kendisi yenilenmedi');
       await p.waitForLoadState('networkidle');
+      const soru=p.getByRole('dialog',{name:new RegExp(DIL.tr.ulkeSor.replace('?','\\?')+'|'+DIL.en.ulkeSor.replace('?','\\?'))});
+      if(await gorunur(soru,1500))await p.keyboard.press('Escape');
     }
     return true;
   }

@@ -14,7 +14,7 @@
 // istisna kartında olup olumsuz durumun kartında olmayan uzun bir satır olarak aranır.
 // Değerler bugünkü denetimin ("okunan değerler tutarlı görünmüyor") devreye girmeyeceği biçimde seçildi
 // (enerji ≈ 9×yağ + 4×karbonhidrat + 4×protein), yoksa düzey etiketi istisna yüzünden değil şüphe yüzünden kaybolurdu.
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,ulkeSorusuKapat}=require('./_ortak.js');
 
 const tablo=(kcal,yag,doy,karb,sek,pro,tuz,birim)=>'\nBesin değerleri '+(birim||'100 g')+' için\nEnerji '+kcal+' kcal\nYağ '+yag+
   ' g\nDoymuş yağ '+doy+' g\nKarbonhidrat '+karb+' g\nŞekerler '+sek+' g\nProtein '+pro+' g\nTuz '+tuz+' g';
@@ -130,7 +130,7 @@ module.exports=async({br,B,opt,ok})=>{
       const dil=p.getByLabel(/Dil · Language/);
       ok(await gorunur(dil,5000),'İngilizce: "Dil · Language" seçimi görünmüyor');
       await dil.first().selectOption({label:'English'});
-      await p.waitForTimeout(1500);
+      ok(await ulkeSorusuKapat(p),'İngilizce: dil değişince ülke sorusu gelmedi');
       await p.close();
       const ENT=(kcal,yag,doy,karb,sek,pro,tuz)=>'\nNutrition per 100 g\nEnergy '+kcal+' kcal\nFat '+yag+' g\nof which saturates '+doy+
         ' g\nCarbohydrate '+karb+' g\nof which sugars '+sek+' g\nProtein '+pro+' g\nSalt '+tuz+' g';

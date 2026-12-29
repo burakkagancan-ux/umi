@@ -31,7 +31,6 @@
   "ulkeler": {
     "TR": {
       "oz": {
-        "marka_listesi": true,
         "zehir_hatti": true,
         "kozmetik_durum": true,
         "kozmetik_uyum": "ulke.tr.koz_uyum",

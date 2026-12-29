@@ -4,7 +4,7 @@ CORE: sayfaların (index.html, ocr.html, ansiklopedi.html, yontem.html) yükledi
 js/*.js'in adıyla okuduğu data/*.json dosyaları ve kaynak dil (Türkçe). Dile ve sayfaya bağlı dosyalar (seçili dil, ansiklopedi
 madde sayfaları) CORE'a girmez, sayfa açılınca iner (sw.js DINAMIK). İstek geldikçe önbelleğe alınanlar ISTEKLE'de.
 CACHE: "tagsis-" + CORE dosyalarının içerik özeti. Kod, çeviri ya da veri değişince ad kendiliğinden değişir, service worker
-yeni sürümü kurar; elle sürüm artırmak gerekmez. OZET: dosya başına özet, kurulumda inen dosya denetlenir (sw.js kur). Bakanlık verisi (her gün update.yml ile değişir) özete girmez: önce ağdan okunur.
+yeni sürümü kurar; elle sürüm artırmak gerekmez. OZET: dosya başına özet, kurulumda inen dosya denetlenir (sw.js kur).
 
 Çıktı sw.js'te "// <uretilen gen_sw.py>" ile "// </uretilen>" arasına yazılır; dosyanın geri kalanı elle yazılır.
 python3 uret.py çalıştırır; CI (uret.py --denetle) sw.js'in güncel olduğunu denetler. test/onbellek.js bağımsız denetimdir.
@@ -15,7 +15,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SAYFALAR = ["index.html", "ocr.html", "ansiklopedi.html", "yontem.html"]
 KAYNAK_DIL = ["i18n/diller.json", "i18n/tr.json", "data/ansiklopedi_tr.json"]   # Türkçe her dilin son yedeği; öteki diller DINAMIK
 ISTEKLE = {"data/barkod_off.json"}                                              # kurulumu büyütmesin: istek geldikçe önbelleğe girer
-GUNLUK = {"data/tagsis.json", "data/arsiv.json", "data/durum.json"}             # update.yml her gün yazar; CACHE özetine girmez
 SW = os.path.join(HERE, "sw.js")
 BAS, SON = "// <uretilen gen_sw.py>", "// </uretilen>"
 
@@ -65,21 +64,18 @@ def main():
     core = core_listesi()
     oz, tek = hashlib.sha256(), {}
     for f in core:
-        if f not in GUNLUK:
-            icerik = oku(f, "rb")
-            oz.update(f.encode() + b"\0" + icerik + b"\0")
-            tek[f] = hashlib.sha256(icerik).hexdigest()[:8]
+        icerik = oku(f, "rb")
+        oz.update(f.encode() + b"\0" + icerik + b"\0")
+        tek[f] = hashlib.sha256(icerik).hexdigest()[:8]
     satirlar = [BAS,
                 "// Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.",
                 'const CACHE = "tagsis-%s";' % oz.hexdigest()[:12],
                 "const CORE = [", '  "./",']
     satirlar += ['  "%s",' % f for f in core]
     satirlar += ["];",
-                 "// Her gün değişen Bakanlık verisi: özete girmez, her durumda önce ağdan sorulur",
-                 "const GUNLUK = %s;" % json.dumps(sorted(GUNLUK)),
                  "// Dosya başına içerik özeti (SHA-256'nın ilk 8 basamağı): kurulumda inen dosya bu sürümün dosyası mı",
                  "const OZET = {"]
-    satirlar += ['  "%s": "%s",' % (f, tek[f]) for f in core if f in tek]
+    satirlar += ['  "%s": "%s",' % (f, tek[f]) for f in core]
     satirlar += ["};", SON]
     sw = oku("sw.js")
     a, b = sw.index(BAS), sw.index(SON) + len(SON)

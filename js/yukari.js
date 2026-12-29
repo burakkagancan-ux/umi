@@ -1,5 +1,5 @@
 /* Yukarı çık düğmesi (14.10.2026, kullanıcı isteği: "çok aşağı inince yukarı çıkmak zor"): sayfa bir buçuk ekrandan fazla kaydırılınca
-   sağ altta, alt menünün üstünde görünür; dokununca sayfanın başına kayar. Üç sayfada (ocr.html, ansiklopedi.html, index.html) dil.js'ten sonra. */
+   sağ altta, alt menünün üstünde görünür; dokununca sayfanın başına kayar. Üç sayfada (ocr.html, ansiklopedi.html, yontem.html) dil.js'ten sonra. */
 (function(){
   /* Stil burada (tema.css'te değil): sayfa yeni, tema.css tarayıcı önbelleğinden eski gelirse düğme Etiket Oku'nun genel düğme stiline
      (geniş yeşil kutu) düşüyor ya da Ansiklopedi'de hiç görünmüyordu (14.10.2026). "button.yukari" sayfaların button kurallarını geçer.

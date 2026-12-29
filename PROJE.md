@@ -5,11 +5,11 @@ Ayrıntılar: [CLAUDE.md](CLAUDE.md) (kurallar ve konu dizini) ve [belgeler/mima
 
 ## 1. Proje özeti
 
-Gıda, kozmetik ve temizlik ürünlerinin etiketindeki içerik listesini fotoğraftan okuyup analiz eden, ayrıca Tarım ve Orman Bakanlığı taklit/tağşiş listesini gösteren PWA.
+Gıda, kozmetik ve temizlik ürünlerinin etiketindeki içerik listesini fotoğraftan okuyup analiz eden PWA.
 
 - Site: https://burakkagancan-ux.github.io/umi/ (GitHub Pages, `main` dalından)
 - Depo: https://github.com/burakkagancan-ux/umi
-- Sayfalar: Liste (`index.html`), Etiket Oku (`ocr.html`; Gıda / Kozmetik / Temizlik modu), Ansiklopedi (`ansiklopedi.html`), Profilim.
+- Sayfalar: Etiket Oku (`ocr.html`; Gıda / Kozmetik / Temizlik modu), Ansiklopedi (`ansiklopedi.html`), Profilim.
 - OCR: `ocr.html` → Cloudflare Worker (`worker/`) → Google Cloud Vision; Tesseract.js yalnızca `OCR_URL` boşsa, ilk okumada yüklenir (Worker hatasında yedeğe düşülmez).
 - Gelir modeli henüz seçilmedi (YOL_HARITASI.md D-01).
 
@@ -19,7 +19,6 @@ Gıda, kozmetik ve temizlik ürünlerinin etiketindeki içerik listesini fotoğr
 - **Kırmızı yalnızca kişisel uyarıda** (profil kartı). Genel "uyarı" koyu turuncu + ünlem.
 - Uygulama asla "güvenli/uygun" demez; "bulunamadı, bu bir onay değildir" der. "Zararlı" her zaman kaynağa (yönetmelik, tarih) bağlanır.
 - **Sponsorlu içerik etiketlidir, sonucu asla etkilemez.**
-- Bakanlık verisi değiştirilmez; marka eşleşmesi suçlama değil, nötr bağlantı.
 - Okunan metin yalnızca cihazda saklanır.
 - Her yeni uyarı/kural resmi kaynağa dayanır; dil olasılık bildirir ("oluşabilir", "bildirilmiştir").
 
@@ -29,14 +28,13 @@ Düz HTML/JS, derleme adımı yok.
 
 | Yol | İçerik |
 | --- | --- |
-| `index.html`, `ocr.html`, `ansiklopedi.html` | Sayfalar |
+| `ocr.html`, `ansiklopedi.html`, `yontem.html` | Sayfalar (`index.html` yalnız Etiket Oku'ya yönlendirir) |
 | `js/` | Saf mantık: `ortak.js`, `gida.js`, `kozmetik.js`, `temizlik.js`, `eslesme.js`, `karsilastir.js`, `paylas.js`, `ansiklopedi.js`. Arayüz: `arayuz*.js` (sıra önemli, `arayuz_sayfa.js` en son) |
 | `kaynak/` | Elle yazılan kaynak veri (JSON/TSV). Düzenleme burada yapılır |
 | `gen_*.py` | `kaynak/` → `data/` üreteçleri (yalnızca mantık) |
 | `data/` | Üretilmiş JSON (uygulama bunu okur; elle düzenlenmez) |
 | `worker/` | Cloudflare Worker (OCR + paylaşım sayacı KV). `main`'den otomatik dağıtılır |
 | `test/` | Testler (CI: `.github/workflows/test.yml`) |
-| `fetch_data*.py`, `dogrula_veri.py` | Bakanlık verisi; `.github/workflows/update.yml` (24.12.2026'da kapatıldı (kullanıcı kararı); önceden her gün 05:00 UTC) |
 | `sw.js`, `manifest.webmanifest`, `tema.css`, `fonts/` | PWA, ortak görünüm, yerel yazı tipleri |
 
 Yeni `js/` dosyası eklenirse: `ocr.html` script sırası, `sw.js` `CORE` listesi + `CACHE` sürümü, gerekirse `test/yukle.js`.
@@ -56,7 +54,7 @@ python3 gen_e_kodlari.py && python3 gen_bilesenler.py && python3 gen_e_aciklama.
 for t in sozdizimi cases e_dogrulama sodyum kanser eslesme uretim ocr_tolerans \
          kozmetik_veri kozmetik_cases kozmetik_k3 temizlik karsilastir ansiklopedi paylas; do
   node test/$t.js || break; done
-python3 test/dogrula_veri.py && node worker/test.mjs
+node worker/test.mjs
 ```
 
 CI ayrıca üreteçleri çalıştırıp `data/` değişmiş mi bakar. Tarayıcı testi: Playwright + yerel sunucu (bkz. belgeler/mimari/testler.md "Testler").

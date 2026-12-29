@@ -13,7 +13,7 @@
 //     sonuçtaki bağlantı "How was this assessed?", Profilim'deki "Method".
 // Bölüm içeriği, sayfanın görünen metninde o bölümün başlığından bir sonraki bölüm başlığına kadar olan kısımdan okunur.
 // Başlık satırı büyük/küçük harf duyarsız eşlenir (CSS büyük harfe çevirse de bulunsun).
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,ulkeSorusuKapat}=require('./_ortak.js');
 
 const BOLUMLER={
   tr:['Ne Yapıyoruz, Ne Yapmıyoruz','Gıdada Renkler','Kozmetikte Renkler','Temizlikte Renkler','Besin Değerleri',
@@ -226,6 +226,7 @@ module.exports=async({br,B,opt,ok})=>{
       ok(await gorunur(dil),'en: dil seçimi görünmüyor');
       await Promise.all([p.waitForEvent('load',{timeout:8000}).catch(()=>null),dil.selectOption({label:'English'})]);
       await p.waitForLoadState('networkidle');
+      ok(await ulkeSorusuKapat(p),'en: dil değişince ülke sorusu gelmedi');
       ok(await gorunur(p.getByRole('link',{name:'My Profile',exact:true})),'en: dil İngilizceye geçmedi');
       ok(errs.length===0,'en dil seçimi: sayfa hatası: '+errs.join(' | '));
       await p.close();

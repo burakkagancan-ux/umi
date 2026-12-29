@@ -20,5 +20,5 @@ export function ulkeNot(not,dil){
   if(typeof not==="string")return not;
   return not[dil]||not.en||"";
 }
-/* Ülke özelliği: K.oz[ad] (yoksa null). Arayüz ülke koşulu yerine bunu sorar ("bu ülkede marka listesi kartı var mı"). */
+/* Ülke özelliği: K.oz[ad] (yoksa null). Arayüz ülke koşulu yerine bunu sorar ("bu ülkede zehir hattı var mı"). */
 export function ulkeOzellik(K,ad){return K&&K.oz&&K.oz[ad]!=null?K.oz[ad]:null}

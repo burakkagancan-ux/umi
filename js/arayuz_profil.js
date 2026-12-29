@@ -60,13 +60,14 @@ function profDepola(){
 function profDepoYaz(k,v){
   if(depoYaz(k,v))return true;
   var ilk=histLoad(),a=ilk.slice();   // en yeni başta (histAdd)
-  while(a.length){a.pop();if(!histStore(a))break;if(depoYaz(k,v))return true}
+  while(a.length){a.pop();if(!histStore(a))break;if(depoYaz(k,v)){PROF_SILINEN+=ilk.length-a.length;if(typeof sonCiz==="function")sonCiz();return true}}
   if(a.length<ilk.length)histStore(ilk);
   return false;
 }
-function profUyariYaz(d){var m=PROF_BEKLER||AILE_BEKLER?t("profil.kaydedilemedi"):"";if(d.textContent!==m)d.textContent=m}
+var PROF_SILINEN=0;   // yer açmak için silinen eski tarama sayısı: kullanıcıya söylenir (kullanıcı kararı 28.12.2026), sayfadan çıkınca sıfırlanır
+function profUyariYaz(d){var h=PROF_BEKLER||AILE_BEKLER,m=h?t("profil.kaydedilemedi"):PROF_SILINEN?t("profil.tarama_silindi",{n:PROF_SILINEN}):"";d.classList.toggle("bilgi",!h);if(d.textContent!==m)d.textContent=m}
 function profUyari(){var d=el("div","profuyari");d.setAttribute("role","alert");profUyariYaz(d);return d}
-window.addEventListener("hashchange",function(){if(PROF_BEKLER||AILE_BEKLER)profDepola()});
+window.addEventListener("hashchange",function(){if(location.hash!=="#profil")PROF_SILINEN=0;if(PROF_BEKLER||AILE_BEKLER)profDepola();else document.querySelectorAll(".profuyari").forEach(profUyariYaz)});
 /* Profil değişince (aile üyesi seçimi, Premium açılıp kapanması) Profilim yeniden çizilir, ekrandaki sonuç yeni profile göre yenilenir */
 function aileDegisti(){profYukle();if(BDB&&$("profil"))buildProfile();else updProfSum();if((typeof LAST!=="undefined"&&LAST.length)||$("metin").value.trim())run()}
 /* Profilim › Aile: profil seçici (Ben + üyeler), üye ekleme (Premium) ve silme */
@@ -122,10 +123,43 @@ function aileEkleForm(ret){
   };
   openSheet(t("aile.ekle"),t("aile.ekle_not"),f,ret,"yuzen");setTimeout(function(){i.focus()},0);
 }
+/* Ülke seçenekleri: Ayarlar'daki kutu ve dil değişince çıkan soru ortak kullanır; "" = seçilmedi */
+function ulkeSecenek(kutu,secili){
+  [""].concat(ULKELER.slice().sort(function(a,b){return t("ulke.ad."+a.toLowerCase()).localeCompare(t("ulke.ad."+b.toLowerCase()),DIL.kod)})).forEach(function(k){var op=document.createElement("option");op.value=k;op.textContent=t(k?"ulke.ad."+k.toLowerCase():"ulke.secilmedi");if(k===secili)op.selected=true;kutu.appendChild(op)});
+}
+/* Ülkesini hiç seçmemiş kullanıcı dil değiştirince bir kez sorulur (kullanıcı kararı 28.12.2026): ülke o zamana dek dilden tahmin ediliyordu, dil değişince
+   sessizce değişirdi. Kutuda önceki ülke seçili gelir. Kaydet seçimi yazar; kapatılırsa hiçbir şey yazılmaz ve yeniden sorulmaz. Başka bir pencere açıksa
+   sonraki açılışta sorulur. Elle seçilmiş ülkede soru hiç kurulmaz (dilsec onchange). */
+function ulkeSor(){
+  var s=depoMetin("ulke_soru")||"";if(s.indexOf("sor:")!==0)return;
+  if(ulkeKayitli()!==null){depoYazMetin("ulke_soru","1");return}
+  if([].some.call(document.querySelectorAll('[aria-modal="true"]'),function(x){return x.getClientRects().length>0}))return;
+  depoYazMetin("ulke_soru","1");
+  var g=el("div","ulkesor pset"),l=el("label","pn"),k=document.createElement("select"),u=el("div","ayaruyari"),b=el("button","premal",t("kayit.kaydet"));
+  k.setAttribute("aria-label",t("profil.ulke"));u.setAttribute("role","alert");b.type="button";
+  ulkeSecenek(k,s.slice(4));
+  l.appendChild(el("span",null,t("profil.ulke")));l.appendChild(k);g.appendChild(l);g.appendChild(u);g.appendChild(b);
+  b.onclick=function(){
+    if(!depoYazMetin("ulke",k.value)){u.textContent=t("profil.ayar_kaydedilemedi");return}
+    var a=$("ulkesec");if(a)a.value=ulke();
+    closeSheet();if(LAST.length||$("metin").value.trim())run();
+  };
+  openSheet(t("ulke.soru"),t("ulke.soru_not"),g,null);
+}
+var PROFIL_ODAK=false;   // "Yeniden dene"ye basıldı
 function buildProfile(){
   var box=$("profil");box.textContent="";
   box.appendChild(profUyari());
-  if(!BDB){box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));return}
+  if(!BDB){
+    box.appendChild(el("div","mut",t("profil.bilesen_gerekli")));
+    if(BILESEN_YOK){   // indirilemedi: yeniden denenir (loadDb bitince Profilim yeniden çizilir; yine inmezse odak yeni düğmede kalır)
+      var yr=el("div","row"),yb=el("button",null,t("ocr.tekrar"));yb.type="button";
+      yb.onclick=function(){PROFIL_ODAK=true;yb.disabled=true;yb.textContent=t("gida.yukleniyor");loadDb()};
+      yr.appendChild(yb);box.appendChild(yr);if(PROFIL_ODAK)yb.focus({preventScroll:true});
+    }
+    PROFIL_ODAK=false;return;
+  }
+  PROFIL_ODAK=false;
   box.appendChild(premiumKutusu());box.appendChild(aileBolum());   // Umi Premium ve aile profilleri (18.12.2026)
   function degisti(){saveProf();updProfSum();[b1,b4,b2,b3].forEach(function(b){if(b)b._upd()});if(LAST.length||$("metin").value.trim())run()}
   function cb(label,checked,on){var l=el("label","pc");var i=document.createElement("input");i.type="checkbox";i.checked=checked;i.onchange=function(){on(i.checked);degisti()};l.appendChild(i);l.appendChild(document.createTextNode(" "+label));return l}
@@ -190,21 +224,30 @@ function buildProfile(){
   // Kayıt yoksa ya da desteklenmiyorsa hiçbir seçenek işaretlenmez, kutu ilk seçeneği (Sistem) gösterir: dilSec de cihaz dilini seçmiştir
   var dk=dilKayitli();
   [""].concat(Object.keys(DIL.bilgi)).forEach(function(k){var op=document.createElement("option");op.value=k;op.textContent=k?DIL.bilgi[k].ad:t("profil.dil_sistem",{ad:DIL.bilgi[dilCihaz()].ad});if(k)op.lang=k;if(k===dk)op.selected=true;ds.appendChild(op)});
-  ds.onchange=function(){if(ds.value)depoYazMetin("dil",ds.value);else depoSil("dil");location.reload()};
+  // Yazılamayan seçim uygulanmış gibi görünmez: kutu eski değerine döner, altta ileti çıkar (B3)
+  var au=el("div","ayaruyari");au.setAttribute("role","alert");
+  function yazildi(kutu,eski,oldu){au.textContent=oldu?"":t("profil.ayar_kaydedilemedi");if(!oldu)kutu.value=eski;return oldu}
+  ds.onchange=function(){
+    var once=ulke(),yeni=dilSec(ds.value||null,navigator.languages||[navigator.language],Object.keys(DIL.bilgi));
+    if(!yazildi(ds,dk&&DIL.bilgi[dk]?dk:"",ds.value?depoYazMetin("dil",ds.value):depoSil("dil")))return;
+    if(yeni!==DIL_SECILEN&&ulkeKayitli()===null&&!depoMetin("ulke_soru"))depoYazMetin("ulke_soru","sor:"+once);   // yeniden yüklenince ulkeSor
+    location.reload();
+  };
   dl.appendChild(el("span",null,t("profil.dil")));dl.appendChild(ds);ay.appendChild(dl);
   // Ülke: seçim localStorage "ulke"de ("" = seçilmedi); ülkeye özgü kartlar ve notlar buna göre gösterilir
   var ul=el("label","pn"),us=document.createElement("select");us.id="ulkesec";us.setAttribute("aria-label",t("profil.ulke"));
-  [""].concat(ULKELER.slice().sort(function(a,b){return t("ulke.ad."+a.toLowerCase()).localeCompare(t("ulke.ad."+b.toLowerCase()),DIL.kod)})).forEach(function(k){var op=document.createElement("option");op.value=k;op.textContent=t(k?"ulke.ad."+k.toLowerCase():"ulke.secilmedi");if(k===ulke())op.selected=true;us.appendChild(op)});
-  us.onchange=function(){depoYazMetin("ulke",us.value);ulkeIsaretle(ulke());if(LAST.length||$("metin").value.trim())run()};
+  ulkeSecenek(us,ulke());
+  us.onchange=function(){if(!yazildi(us,ulke(),depoYazMetin("ulke",us.value)))return;if(LAST.length||$("metin").value.trim())run()};
   ul.appendChild(el("span",null,t("profil.ulke")));ul.appendChild(us);ay.appendChild(ul);
   // Görünüm: telefona göre, açık ya da koyu (js/tema.js; seçim cihaz deposunda "tema", hemen uygulanır)
   var tl=el("label","pn"),ts=document.createElement("select");ts.id="temasec";ts.setAttribute("aria-label",t("profil.tema"));
   [["","profil.tema.telefon"],["acik","profil.tema.acik"],["koyu","profil.tema.koyu"]].forEach(function(x){var op=document.createElement("option");op.value=x[0];op.textContent=t(x[1]);if(x[0]===temaSecim())op.selected=true;ts.appendChild(op)});
-  ts.onchange=function(){temaSec(ts.value)};
+  ts.onchange=function(){var e=temaSecim();yazildi(ts,e,temaSec(ts.value))};
   tl.appendChild(el("span",null,t("profil.tema")));tl.appendChild(ts);ay.appendChild(tl);
   if(typeof barkodAyarKutusu==="function")ay.appendChild(barkodAyarKutusu());   // barkodlu ürün katkısı tercihi
   if(typeof olcumAyarKutusu==="function")ay.appendChild(olcumAyarKutusu());       // anonim kullanım sayımı (A-03)
   if(typeof faEklenti==="function"&&faEklenti()&&typeof faAyarKutusu==="function")ay.appendChild(faAyarKutusu());   // iOS: Google Analytics izni
+  ay.parentNode.appendChild(au);
   ay.parentNode.appendChild(el("div","how",t("profil.dil_not")+" "+t("profil.ulke_not")));
   // Hakkında: sorumluluk reddi ve gizlilik (15.10.2026'dan beri yalnızca burada; Etiket Oku altbilgisinden kaldırıldı)
   var sr=document.createElement("details");sr.className="pdrop sorumlu";sr.appendChild(el("summary","pt",t("profil.sorumluluk_baslik")));

@@ -70,7 +70,6 @@ WHAT YOU SEE
 • Caution in Combination: ingredients that matter when they appear together
 • Nutrition: the nutrition table read from the label
 • Encyclopedia: pages on E numbers and on common cosmetic and cleaning ingredients
-• Türkiye: Food Imitation/Adulteration List, as published by the Ministry of Agriculture and Forestry
 
 MADE FOR YOU
 • My Profile: choose allergens, vegan or vegetarian, pregnancy, baby and more; matching ingredients are highlighted
@@ -124,7 +123,6 @@ NELER GÖRÜRSÜNÜZ
 • Birlikte Dikkat: bir arada bulunduğunda önem kazanan bileşenler
 • Besin Değerleri: etiketten okunan besin tablosu
 • Ansiklopedi: E kodları ile yaygın kozmetik ve temizlik bileşenlerinin sayfaları
-• Taklit/Tağşiş Listesi: Tarım ve Orman Bakanlığı'nın yayımladığı liste
 
 SİZE GÖRE
 • Profilim: alerjen, vegan ya da vejetaryen, hamilelik, bebek ve daha fazlasını seçin; eşleşen bileşenler öne çıkar
@@ -178,7 +176,6 @@ WAS SIE SEHEN
 • Gemeinsam beachten: Inhaltsstoffe, die zusammen eine Rolle spielen
 • Nährwerte: die vom Etikett gelesene Nährwerttabelle
 • Enzyklopädie (Encyclopedia): Seiten zu E-Nummern und zu häufigen Inhaltsstoffen in Kosmetik und Reinigern
-• Türkei: Liste gefälschter und verfälschter Lebensmittel des Ministeriums für Land- und Forstwirtschaft
 
 FÜR SIE GEMACHT
 • Mein Profil (My Profile): Allergene, vegan oder vegetarisch, Schwangerschaft, Baby und mehr wählen; passende Inhaltsstoffe werden hervorgehoben
@@ -232,7 +229,6 @@ LO QUE VES
 • Atención en combinación: ingredientes que importan cuando aparecen juntos
 • Información nutricional: la tabla leída de la etiqueta
 • Enciclopedia (Encyclopedia): páginas sobre números E e ingredientes comunes de cosméticos y limpieza
-• Turquía: lista de alimentos imitados y adulterados publicada por el Ministerio de Agricultura y Bosques
 
 HECHO PARA TI
 • Mi perfil (My Profile): elige alérgenos, vegano o vegetariano, embarazo, bebé y más; los ingredientes que coinciden se destacan
@@ -286,7 +282,6 @@ CE QUE VOUS VOYEZ
 • À surveiller ensemble : des ingrédients qui comptent lorsqu'ils sont réunis
 • Valeurs nutritionnelles : le tableau lu sur l'étiquette
 • Encyclopédie (Encyclopedia) : des pages sur les numéros E et les ingrédients courants des cosmétiques et produits d'entretien
-• Turquie : liste des aliments imités et falsifiés publiée par le ministère de l'Agriculture et des Forêts
 
 FAIT POUR VOUS
 • Mon profil (My Profile) : choisissez allergènes, végan ou végétarien, grossesse, bébé et plus ; les ingrédients concernés sont mis en avant
@@ -340,7 +335,6 @@ CHE COSA VEDI
 • Attenzione in combinazione: ingredienti che contano quando compaiono insieme
 • Valori nutrizionali: la tabella letta dall'etichetta
 • Enciclopedia (Encyclopedia): pagine sui numeri E e sugli ingredienti comuni di cosmetici e detergenti
-• Turchia: elenco degli alimenti contraffatti e adulterati pubblicato dal Ministero dell'Agricoltura e delle Foreste
 
 FATTO PER TE
 • Il mio profilo (My Profile): scegli allergeni, vegano o vegetariano, gravidanza, neonato e altro; gli ingredienti corrispondenti vengono evidenziati
@@ -394,7 +388,6 @@ O QUE VÊ
 • Atenção em combinação: ingredientes que contam quando aparecem juntos
 • Valores nutricionais: a tabela lida no rótulo
 • Enciclopédia (Encyclopedia): páginas sobre números E e ingredientes comuns de cosméticos e produtos de limpeza
-• Turquia: lista de alimentos imitados e adulterados publicada pelo Ministério da Agricultura e Florestas
 
 FEITO PARA SI
 • O meu perfil (My Profile): escolha alergénios, vegano ou vegetariano, gravidez, bebé e mais; os ingredientes correspondentes ficam em destaque
@@ -448,7 +441,6 @@ O QUE VOCÊ VÊ
 • Atenção em combinação: ingredientes que importam quando aparecem juntos
 • Tabela nutricional: os valores lidos no rótulo
 • Enciclopédia (Encyclopedia): páginas sobre números E e ingredientes comuns de cosméticos e produtos de limpeza
-• Turquia: lista de alimentos imitados e adulterados publicada pelo Ministério da Agricultura e Florestas
 
 FEITO PARA VOCÊ
 • Meu perfil (My Profile): escolha alérgenos, vegano ou vegetariano, gravidez, bebê e mais; os ingredientes correspondentes ficam em destaque
@@ -502,7 +494,6 @@ Umi: Анализ состава
 • Внимание к сочетаниям: ингредиенты, которые важны, когда встречаются вместе
 • Пищевая ценность: таблица, прочитанная с этикетки
 • Энциклопедия (Encyclopedia): страницы о Е-кодах и распространённых ингредиентах косметики и бытовой химии
-• Турция: список поддельных и фальсифицированных продуктов, публикуемый Министерством сельского и лесного хозяйства
 
 СДЕЛАНО ДЛЯ ВАС
 • Мой профиль (My Profile): выберите аллергены, веганство или вегетарианство, беременность, младенца и другое; совпавшие ингредиенты выделяются
@@ -556,7 +547,6 @@ CO ZOBACZYSZ
 • Uwaga na połączenia: składniki, które mają znaczenie, gdy występują razem
 • Wartości odżywcze: tabela odczytana z etykiety
 • Encyklopedia (Encyclopedia): strony o numerach E oraz częstych składnikach kosmetyków i środków czystości
-• Turcja: lista żywności podrabianej i zafałszowanej publikowana przez Ministerstwo Rolnictwa i Leśnictwa
 
 DLA CIEBIE
 • Mój profil (My Profile): wybierz alergeny, weganizm lub wegetarianizm, ciążę, niemowlę i inne; pasujące składniki są wyróżniane
@@ -610,7 +600,6 @@ Umi: 成分チェッカー
 • 組み合わせに注意：一緒に含まれると意味を持つ成分
 • 栄養成分：ラベルから読み取った栄養成分表
 • 事典（Encyclopedia）：E番号と、化粧品・洗剤によく使われる成分のページ
-• トルコ：農業森林省が公表する食品の模倣・偽装リスト
 
 あなたに合わせて
 • マイプロフィール（My Profile）：アレルゲン、ヴィーガン・ベジタリアン、妊娠中、乳児などを選ぶと、該当する成分が強調されます
@@ -664,7 +653,6 @@ Umi: 성분 분석
 • 함께 있을 때 주의: 같이 들어 있으면 의미가 있는 성분
 • 영양 정보: 라벨에서 읽은 영양성분표
 • 백과사전(Encyclopedia): E 번호와 화장품·세제에 흔히 쓰이는 성분 페이지
-• 튀르키예: 농림부가 공개하는 식품 모조·변조 목록
 
 나에게 맞게
 • 내 프로필(My Profile): 알레르기 유발 성분, 비건·채식, 임신, 영아 등을 선택하면 해당 성분이 강조됩니다
@@ -718,7 +706,6 @@ Umi: 成分查询
 • 组合注意：同时出现时值得留意的成分
 • 营养成分：从标签读取的营养成分表
 • 百科（Encyclopedia）：E 编号以及化妆品和清洁用品常见成分的页面
-• 土耳其：农业和林业部公布的仿冒和掺假食品名单
 
 为你而设
 • 我的资料（My Profile）：选择过敏原、纯素或素食、孕期、婴儿等，相关成分会被突出显示
@@ -772,7 +759,6 @@ Umi: 成分查詢
 • 組合注意：同時出現時值得留意的成分
 • 營養成分：從標籤讀取的營養標示
 • 百科（Encyclopedia）：E 編號以及化妝品和清潔用品常見成分的頁面
-• 土耳其：農業和林業部公布的仿冒和摻假食品名單
 
 為你而設
 • 我的檔案（My Profile）：選擇過敏原、純素或素食、孕期、嬰兒等，相關成分會被標示出來
@@ -826,7 +812,6 @@ YANG ANDA LIHAT
 • Perhatian bila digabung: bahan yang penting ketika muncul bersamaan
 • Informasi gizi: tabel yang dibaca dari label
 • Ensiklopedia (Encyclopedia): halaman tentang kode E serta bahan umum kosmetik dan pembersih
-• Turki: daftar pangan tiruan dan oplosan yang diterbitkan Kementerian Pertanian dan Kehutanan
 
 DIBUAT UNTUK ANDA
 • Profil saya (My Profile): pilih alergen, vegan atau vegetarian, kehamilan, bayi, dan lainnya; bahan yang cocok akan ditonjolkan
@@ -880,7 +865,6 @@ BẠN SẼ THẤY
 • Lưu ý khi kết hợp: những thành phần đáng chú ý khi xuất hiện cùng nhau
 • Giá trị dinh dưỡng: bảng được đọc từ nhãn
 • Bách khoa (Encyclopedia): các trang về số E và thành phần phổ biến trong mỹ phẩm, chất tẩy rửa
-• Thổ Nhĩ Kỳ: danh sách thực phẩm giả và pha trộn do Bộ Nông Lâm nghiệp công bố
 
 DÀNH CHO BẠN
 • Hồ sơ của tôi (My Profile): chọn chất gây dị ứng, thuần chay hoặc ăn chay, mang thai, em bé và hơn thế; thành phần trùng khớp sẽ được làm nổi bật
@@ -934,7 +918,6 @@ Umi: ตรวจส่วนผสม
 • ข้อควรระวังเมื่อใช้ร่วมกัน: ส่วนผสมที่มีความสำคัญเมื่อพบอยู่ด้วยกัน
 • ข้อมูลโภชนาการ: ตารางที่อ่านจากฉลาก
 • สารานุกรม (Encyclopedia): หน้าข้อมูลเลข E และส่วนผสมที่พบบ่อยในเครื่องสำอางและผลิตภัณฑ์ทำความสะอาด
-• ตุรกี: รายชื่ออาหารปลอมและอาหารเจือปนที่กระทรวงเกษตรและป่าไม้เผยแพร่
 
 ออกแบบมาเพื่อคุณ
 • โปรไฟล์ของฉัน (My Profile): เลือกสารก่อภูมิแพ้ วีแกนหรือมังสวิรัติ การตั้งครรภ์ ทารก และอื่น ๆ ส่วนผสมที่ตรงกันจะถูกเน้นให้เห็น
@@ -988,7 +971,6 @@ Umi: فاحص المكونات
 • انتباه عند الاجتماع: مكونات تصبح مهمة حين توجد معًا
 • القيم الغذائية: الجدول المقروء من الملصق
 • الموسوعة (Encyclopedia): صفحات عن أرقام E والمكونات الشائعة في مستحضرات التجميل ومواد التنظيف
-• تركيا: قائمة الأغذية المقلّدة والمغشوشة التي تنشرها وزارة الزراعة والغابات
 
 مصمَّم لك
 • ملفي الشخصي (My Profile): اختر مسببات الحساسية، النباتي الصرف أو النباتي، الحمل، الرضّع وغير ذلك؛ وتُبرَز المكونات المطابقة
@@ -1042,7 +1024,6 @@ Umi: सामग्री जाँच
 • साथ होने पर ध्यान दें: वे सामग्री जो एक साथ होने पर मायने रखती हैं
 • पोषण मान: लेबल से पढ़ी गई तालिका
 • विश्वकोश (Encyclopedia): E नंबरों और कॉस्मेटिक व सफ़ाई उत्पादों की आम सामग्री के पन्ने
-• तुर्किये: कृषि और वानिकी मंत्रालय द्वारा प्रकाशित नकली और मिलावटी खाद्य पदार्थों की सूची
 
 आपके लिए
 • मेरी प्रोफ़ाइल (My Profile): एलर्जेन, वीगन या शाकाहारी, गर्भावस्था, शिशु आदि चुनें; मेल खाने वाली सामग्री उभारकर दिखाई जाती है

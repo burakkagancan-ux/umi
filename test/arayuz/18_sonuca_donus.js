@@ -109,18 +109,18 @@ module.exports=async({br,B,opt,ok})=>{
     else ok(await p.evaluate(()=>sonucGorunur()),m('geç gelen veride yapıştırılan metnin sonucu görünür alanda değil'));
   });
 
-  // 7. Bozma turu: dönüşte analiz açılışta koşar; marka (Bakanlık) ve eşleşme listesi gıda listesinden sonra inerse uyarıları eksik kalmaz
-  for(const f of ['tagsis','eslesmeler'])await durum('7 geç '+f,{},async(p,m)=>{
-    await p.waitForFunction(()=>BRANDS&&COMBO,null,{timeout:8000});
-    await scan(p,'gida','İçindekiler: Şeker, E211, E300, su. '+await p.evaluate(()=>Object.keys(BRANDS).filter(k=>k.length>5)[0]));
-    const oku=()=>p.evaluate(()=>JSON.stringify([LASTBR.length>0,document.getElementById('sonuc').textContent.includes(t('eslesme.baslik'))]));
-    ok(await oku()==='[true,true]',m('ön koşul: marka ya da eşleşme uyarısı yok '+await oku()));
+  // 7. Bozma turu: dönüşte analiz açılışta koşar; eşleşme listesi gıda listesinden sonra inerse uyarısı eksik kalmaz
+  await durum('7 geç eslesmeler',{},async(p,m)=>{
+    await p.waitForFunction(()=>COMBO,null,{timeout:8000});
+    await scan(p,'gida','İçindekiler: Şeker, E211, E300, su.');
+    const oku=()=>p.evaluate(()=>document.getElementById('sonuc').textContent.includes(t('eslesme.baslik')));
+    ok(await oku(),m('ön koşul: eşleşme uyarısı yok'));
     await p.goto(B+'yontem.html');
     let birak;const bekle=new Promise(r=>{birak=r});
-    await p.route('**/data/'+f+'.json',async r=>{await bekle;await r.continue().catch(()=>{})});
-    await don(p);ok(await oku()!=='[true,true]',m('ön koşul: liste geciktirilemedi'));birak();
-    await p.waitForFunction(()=>LASTBR.length&&document.getElementById('sonuc').textContent.includes(t('eslesme.baslik')),null,{timeout:8000}).catch(()=>{});
-    ok(await oku()==='[true,true]',m('dönüşte geç inen listenin uyarısı eksik kaldı '+await oku()));
+    await p.route('**/data/eslesmeler.json',async r=>{await bekle;await r.continue().catch(()=>{})});
+    await don(p);ok(!await oku(),m('ön koşul: liste geciktirilemedi'));birak();
+    await p.waitForFunction(()=>document.getElementById('sonuc').textContent.includes(t('eslesme.baslik')),null,{timeout:8000}).catch(()=>{});
+    ok(await oku(),m('dönüşte geç inen listenin uyarısı eksik kaldı'));
   });
 
   // 8. Bozma turu: geçmişe işlenmeden çıkılan metin (liste inmedi, 600 ms dolmadı, türe taşınıyor) dönünce geçmişe yazılır

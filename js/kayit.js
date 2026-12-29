@@ -1,5 +1,7 @@
 /* Kaydedilen ürünler: saf mantık (DOM yok); testler de yükler. Kayıtlar yalnızca bu cihazda (localStorage "kayitli").
-   Kayıt: {id, t (kayıt zamanı), u (son güncelleme), mode: gida|koz|tem, name, note, text, oz: özet, besin?: gıdada besin değeri tablosu}
+   Kayıt: {id, t (kayıt zamanı), u (son güncelleme), mode: gida|koz|tem, name, note, text, oz: özet, besin?: gıdada besin değeri tablosu, kok?: metnin kökeni}
+   kok (kayitKokNorm): {kaynak?: "urun" (kullanıcı kaydı) | "off", dogru?: true (kullanıcı kaydı doğrulanmış), belirsiz?: true ("Okuma net değil")};
+   söylenecek bir şey yoksa alan hiç yazılmaz. Tarama geçmişinde de aynı alan.
    besin (js/besin.js besinKayitNorm): kaydederken ekranda gösterilen tablonun kaynağıyla kopyası (barkoddan, okunan etiketten ya da elle);
    kayıt açılınca, karşılaştırmada ve yedekten geri yüklenince tablo bununla geri gelir.
    Özet (oz): kaydederken ve her açılışta hesaplanır; listede veri yüklemeden göstermek ve değerlendirme değişince haber vermek için.
@@ -11,6 +13,11 @@ export var KAYIT_TUR={gida:"kayit.tur.gida",koz:"kayit.tur.koz",tem:"kayit.tur.t
 export function kayitOzet(P){
   return {u:P.counts[3]||0,d:P.counts[2]||0,top:P.items.filter(function(it){return it.rank>=2}).slice(0,3).map(function(it){return it.name})};
 }
+export function kayitKokNorm(k){
+  if(!k||typeof k!=="object")return null;
+  var o={};if(k.kaynak==="urun"||k.kaynak==="off")o.kaynak=k.kaynak;if(o.kaynak==="urun"&&k.dogru===true)o.dogru=true;if(k.belirsiz===true)o.belirsiz=true;
+  return o.kaynak||o.belirsiz?o:null;
+}
 /* Aynı tür + aynı metin tek kayıttır: yeniden kaydedince ad, not ve özet güncellenir, kayıt başa geçer */
 export function kayitAdd(list,e,max){
   var tx=(e.text||"").trim();if(!tx||!KAYIT_TUR[e.mode])return (list||[]).slice();
@@ -18,6 +25,7 @@ export function kayitAdd(list,e,max){
   var n={id:old?old.id:e.id,t:old?old.t:e.t,u:e.t,mode:e.mode,name:(e.name||"").trim()||(old&&old.name)||t("kayit.adsiz"),note:(e.note||"").trim(),text:tx,oz:e.oz||(old&&old.oz)||null};
   var bs=e.besin!==undefined?e.besin:old&&old.besin;if(bs&&e.mode==="gida")n.besin=bs;
   var pt=e.pt!==undefined?e.pt:old&&old.pt;if(e.mode==="koz"&&typeof pt==="string")n.pt=pt;   // kozmetik: özetin hesaplandığı ürün tipi (kayıtlı ürün izleme)   // undefined: eskisi korunur, null: silinir
+  var kk=kayitKokNorm(e.kok!==undefined?e.kok:old&&old.kok);if(kk)n.kok=kk;
   var out=(list||[]).filter(function(x){return x!==old});out.unshift(n);
   return out.slice(0,max||KAYIT_AYAR.enFazla);
 }
@@ -57,6 +65,7 @@ export function kayitGeriYukle(list,json,max){
     out.push({id:String(x.id||"k"+Math.random().toString(36).slice(2)),t:+x.t||Date.now(),u:+x.u||+x.t||Date.now(),mode:x.mode,
       name:String(x.name||t("kayit.adsiz")).slice(0,60),note:String(x.note||"").slice(0,300),text:x.text.trim(),oz:x.oz&&typeof x.oz.u==="number"?x.oz:null});
     var bs=x.mode==="gida"&&typeof besinKayitNorm==="function"?besinKayitNorm(x.besin):null;if(bs)out[out.length-1].besin=bs;
+    var kk=kayitKokNorm(x.kok);if(kk)out[out.length-1].kok=kk;
     eklenen++;
   });
   out.sort(function(a,b){return (b.u||b.t)-(a.u||a.t)});

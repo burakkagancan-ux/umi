@@ -207,8 +207,12 @@ export async function yonetimApi(request, env, db, yol, R) {
     const sg = Number(env.OCR_AG_GUN), gun = ocrGun(simdi);
     const sinir = env.OCR_AG_GUN === undefined ? null : Number.isInteger(sg) && sg >= 1 ? sg : "gecersiz";
     const g = Number.isInteger(sinir)
-      ? await db.prepare("SELECT COUNT(*) AS ag, SUM(CASE WHEN n >= ? THEN 1 ELSE 0 END) AS dolan FROM ocr_ag WHERE gun = ?").bind(sinir, gun).first() : null;
+      ? await db.prepare("SELECT COUNT(*) AS ag, SUM(CASE WHEN n >= ? THEN 1 ELSE 0 END) AS dolan FROM ocr_ag WHERE gun = ? AND iz NOT LIKE '48:%'").bind(sinir, gun).first() : null;
     oz.ocr.ag = { gun, sinir, acik: sinir !== null && !!env.KATKI_TUZ && String(env.KATKI_TUZ).length >= 32, ag: g ? g.ag || 0 : 0, dolan: g ? g.dolan || 0 : 0 };
+    // W-05: bütün kullanıcılar için günlük tavan ve IPv6 /48 sınırı (blok izleri ağ sayısına katılmaz)
+    const oku = (x) => (x === undefined ? null : Number.isInteger(Number(x)) && Number(x) >= 1 ? Number(x) : "gecersiz");
+    const gs = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(gun).first();
+    oz.ocr.gunluk = { gun, n: gs ? gs.n : 0, tavan: oku(env.OCR_GUN_TAVAN), blok: oku(env.OCR_BLOK_GUN) };
     return R(200, oz);
   }
   if (request.method === "GET" && p[0] === "liste" && p.length === 1) {
@@ -479,7 +483,8 @@ function olcum(){
     d.appendChild(el("p","kucuk","Günler UTC. Kimlik, ürün, metin ve barkod sayılmaz; yalnızca günlük toplamlar. Ayarlardan kapatan ve tarayıcısında izlenme karşıtı ayar açık olan kullanıcılar sayılmaz."));
     if(j.ocr){var oc=j.ocr;d.appendChild(el("h2",null,"Google Okuma Tavanı"));
       d.appendChild(el("p",null,oc.ay+" (Pasifik saati): Google'a giden okuma "+oc.n+(oc.tavan==="gecersiz"?" — OCR_AY_TAVAN değeri geçersiz, fotoğraf okuma KAPALI":oc.tavan?" / tavan "+oc.tavan+" ("+yuzde(oc.n,oc.tavan)+")":" (tavan tanımlı değil: sınırsız)")));
-      var ag=oc.ag;if(ag)d.appendChild(el("p",null,"Ağ başına günlük sınır: "+(ag.sinir==="gecersiz"?"OCR_AG_GUN değeri geçersiz, fotoğraf okuma KAPALI":ag.sinir===null?"tanımlı değil":!ag.acik?ag.sinir+" — KAPALI (KATKI_TUZ secret'ı yok ya da 32 karakterden kısa)":ag.sinir+"; "+ag.gun+" günü okuma yapan ağ "+ag.ag+", sınırı dolduran "+ag.dolan)))}
+      var ag=oc.ag;if(ag)d.appendChild(el("p",null,"Ağ başına günlük sınır: "+(ag.sinir==="gecersiz"?"OCR_AG_GUN değeri geçersiz, fotoğraf okuma KAPALI":ag.sinir===null?"tanımlı değil":!ag.acik?ag.sinir+" — KAPALI (KATKI_TUZ secret'ı yok ya da 32 karakterden kısa)":ag.sinir+"; "+ag.gun+" günü okuma yapan ağ "+ag.ag+", sınırı dolduran "+ag.dolan)));
+      var gl=oc.gunluk;if(gl)d.appendChild(el("p",null,gl.gun+" günü (bütün kullanıcılar): Google'a giden okuma "+gl.n+(gl.tavan==="gecersiz"?" — OCR_GUN_TAVAN değeri geçersiz, fotoğraf okuma KAPALI":gl.tavan?" / günlük tavan "+gl.tavan:" (günlük tavan tanımlı değil)")+"; IPv6 /48 başına günlük sınır: "+(gl.blok==="gecersiz"?"OCR_BLOK_GUN değeri geçersiz, fotoğraf okuma KAPALI":gl.blok||"tanımlı değil")))}
     d.appendChild(el("h2",null,"Son 7 Gün"));
     var ul=el("ul");
     [["Açan cihaz (günlük toplam)",o.aktif],["Yeni cihaz",o.yeni],["Tarama",o.tarama+" (fotoğraf "+o.kaynak.f+", barkod "+o.kaynak.b+", barkod bulunamadı "+o.kaynak.y+")"],
@@ -503,6 +508,12 @@ function olcum(){
       r.appendChild(el("td",null,a[1]));r.appendChild(el("td",null,s.n));r.appendChild(el("td",null,(s.hedef/1000)+" sn"));r.appendChild(el("td",null,s.n?yuzde(s.hedefAlti,s.n):"—"));
       s.kova.forEach(function(v){r.appendChild(el("td","gizle",v))});st.appendChild(r)});
     var sw=el("div","tablo");sw.appendChild(st);d.appendChild(sw);
+    // ONYUZ-10: uygulamadaki beklenmedik hatalar; yalnız tür ve dosya:satır
+    d.appendChild(el("h2",null,"Beklenmedik Hatalar (Son 7 Gün)"));
+    if(!o.hata.length)d.appendChild(el("p",null,"Bildirilen hata yok."));
+    else{var ht=el("table"),hh=el("tr");["Tür","Yer","Sayı"].forEach(function(x){hh.appendChild(el("th",null,x))});ht.appendChild(hh);
+      o.hata.forEach(function(x){var r=el("tr");r.appendChild(el("td",null,x.tur));r.appendChild(el("td","kod",x.yer));r.appendChild(el("td",null,x.n));ht.appendChild(r)});
+      var hw=el("div","tablo");hw.appendChild(ht);d.appendChild(hw)}
     d.appendChild(el("h2",null,"Gün Gün"));
     var tb=el("table"),h=el("tr");["Gün","Açan","Yeni","Tarama","Gıda / Koz. / Tem.","Foto / Barkod / Yok","Paylaşım","7. Gün","30. Gün"].forEach(function(x,i){h.appendChild(el("th",i===4||i===5?"gizle":null,x))});tb.appendChild(h);
     j.gunler.forEach(function(g){

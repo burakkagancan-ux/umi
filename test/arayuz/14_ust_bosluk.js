@@ -1,12 +1,12 @@
 // Arayüz testi, 14. grup: üst güvenli alan (18.12.2026, kullanıcının iPhone ekran görüntüleri).
 // iOS uygulamasında sayfa durum çubuğunun altına kadar uzanır (viewport-fit=cover, contentInset never). Üstteki boşluk
 // env(safe-area-inset-top) kadar bırakılmazsa başlık saatin altına girer, iOS'un kenar bulanıklığıyla okunmaz olur
-// (Etiket Oku ve Taklit/Tağşiş Listesi'nde böyleydi). Chromium env(safe-area-inset-top) değerini benzetemez (hep 0); bu yüzden
+// (Etiket Oku'da böyleydi). Chromium env(safe-area-inset-top) değerini benzetemez (hep 0); bu yüzden
 // stiller güvenli alanı tek bir değişkenden okur (tema.css --ust) ve test o değişkeni bir iPhone'un değerine (59 px) çeker.
 // Denetlenen, her sayfada ve TR/EN: kaydırma en üstteyken kendi yazısı olan hiçbir görünür öğe 59 px'in üstüne taşmaz (alt menü hariç);
 // Etiket Oku sonucunda aşağı kaydırınca üstte kalan Kaydet/Paylaş çubuğunun düğmeleri de 59 px'in altında kalır.
 // Ayrıca uygulama paketi Etiket Oku ile açılır (uygulama/capacitor.config.json server.appStartPath): kullanıcı uygulamayı
-// "Taklit/Tağşiş Listesi" ile açılıyor gördü; liste web sitesinin ana sayfası, uygulamanın değil.
+// 29.12.2026'da kaldırılan listeyle açılıyor görmüştü.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const fs=require('fs'),path=require('path');
 const {R,newPage,watch,sample,scan,pairs,ACILIS,yerlesince}=require('./ortak.js');
@@ -43,7 +43,7 @@ module.exports=async({br,B,opt,ok})=>{
   for(const [loc,dil] of [['tr-TR','TR'],['en-US','EN']]){
     const ctx=await br.newContext({...opt,locale:loc,reducedMotion:'reduce'}),errs=[],p=await newPage(ctx);watch(p,errs);
     try{
-      for(const s of ['ocr.html','index.html','ansiklopedi.html','yontem.html']){
+      for(const s of ['ocr.html','ansiklopedi.html','yontem.html']){
         await p.goto(B+s);await p.waitForLoadState('networkidle');
         if(s==='ocr.html')await p.waitForFunction(ACILIS,null,{timeout:15000});
         // Ölçerin kendisi: değişken yokken (0) de sayfa en üstten başlar, 59'da başlık ve düğmeler aşağı iner

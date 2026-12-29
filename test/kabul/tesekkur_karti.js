@@ -36,7 +36,7 @@
 // döndürür > soru > "Kaydet" (POST …/urun taklidi {ok:true}). Okunan metinde besin tablosu varsa (Besin Değerleri
 // (100 g başına) kartı dolar) tablo da gönderilir. "Sormadan kaydet" Profilim'deki "Barkodlu Ürün Katkısı" seçimidir.
 const zlib=require('zlib');
-const {ac,gorunur}=require('./_ortak.js');
+const {ac,gorunur,ulkeSorusuKapat}=require('./_ortak.js');
 
 const DIL={
   tr:{
@@ -217,7 +217,10 @@ async function dilSec(ctx,B,dil,ok){
   const s=p.getByLabel(/Dil · Language/);
   ok(await gorunur(s,5000),'"Dil · Language" seçimi görünmüyor');
   await s.first().selectOption({label:dil});
-  await p.waitForTimeout(1500);
+  // Dil değişince bir kez ülke sorulur; kapatılmadan geçilirse sonraki sayfada açılır
+  await ulkeSorusuKapat(p,15000);
+  // Sabit bekleme yok: sayfa, kullanıcının gördüğü alt menüde seçilen dile dönene dek beklenir (yalnız "English" ile çağrılır)
+  ok(await gorunur(p.getByRole('link',{name:'My Profile',exact:true}),15000),'dil "'+dil+'" seçildi ama sayfa 15 sn içinde o dile dönmedi (alt menüde "My Profile" yok)');
   await p.close();
 }
 

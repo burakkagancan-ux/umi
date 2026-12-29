@@ -114,6 +114,11 @@ ok(h.length===20&&h[0].text==='metin 24','geçmiş 20 kayıt, en yeni başta');
 h=K.histAdd(h,{mode:'gida',text:' metin 10 ',t:99},20);
 ok(h.length===20&&h[0].t===99&&h.filter(x=>x.text.trim()==='metin 10').length===1,'aynı metin tekrar eklenmez');
 ok(K.histAdd(h,{mode:'gida',text:'  '},20).length===20,'boş metin eklenmez');
+{ const E=KARS_AYAR.farkliUrun,f=(a,b)=>histFarkliUrun(a,b,E),x='İçindekiler: buğday unu, şeker, bitkisel yağ (palm), kakao, tuz, emülgatör (soya lesitini)';
+  ok(!f(x,x.replace('şeker','seker,'))&&!f(x,x.replace('bitkisel yağ (palm)','bitkisel yag (ayçiçek)')),'küçük düzeltme aynı ürün');
+  ok(!f(x,x+'\nBesin değerleri 100 g Enerji 505 kcal Yağ 25 g Doymuş yağ 16 g Karbonhidrat 68 g Şekerler 30 g Protein 3 g Tuz 0,1 g Lif 2 g')&&!f(x,'buğday unu, şeker'),'eklenen tablo ya da silinen bölüm aynı ürün');
+  ok(f(x,'Ingredients: skimmed milk, cocoa butter, hazelnuts')&&f(x,'İçindekiler: domates, su, sirke, tuz, baharat, nişasta'),'başka ürün');
+  ok(!f(x,'')&&!f('',x),'boş metin ayırt edilemez'); }
 ok(K.histName([])==='Tarama 1','ilk ad');
 ok(K.histName([{name:'Tarama 2'},{name:'Süt'},{name:'Tarama 7'}])==='Tarama 8','sıra numarası');
 // Profilim'de elle eklenen alerjen (ozelAra, cmpMisfitOzel): sözcük başında, ek ve ünsüz yumuşamasıyla; "içerebilir" cümlesi may

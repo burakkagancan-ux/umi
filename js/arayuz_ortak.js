@@ -3,7 +3,7 @@
 /* getJsonDene ayarları (ms; seçildi, doğrulanmadı). Dosya yüklenirken çağrılır, onun için en başta: sonra tanımlanırsa ilk çağrı düşer */
 var VERI_BEKLE=[300,1000,2200],VERI_SURE=[8000,10000,12000];
 var OCR_URL="https://inapp-ocr-3a8f.burakkagancan.workers.dev";   // Cloudflare Worker adresi; boşsa telefonda Tesseract kullanılır
-var DB=null,BDB=null,ABOUT={},IDX=null,FLAGS={},BRANDS=null,ST=document.getElementById("st"),LAST=[],LASTSUM=null,LASTBR=[];
+var DB=null,BDB=null,ABOUT={},IDX=null,FLAGS={},ST=document.getElementById("st"),LAST=[],LASTSUM=null;
 var CLS=["g","u","y","r"],LBL_K=["risk.yok","risk.dogrulanmadi","risk.dikkat","risk.uyari"];
 function LBL(i){return t(LBL_K[i])}
 /* Ortak değerlendirme modelinin (js/degerlendirme.js) dizinleri: yüklenmemiş olan null */
@@ -45,16 +45,26 @@ window.onerror=function(m,src,l){ST.textContent=t("ortak.sayfa_hatasi",{m:m,l:l}
 
 /* ---------- Veri yükleme ---------- */
 var PATHS=["data/e_kodlari.json","e_kodlari.json"];
-/* Sonuçtan sonra inen eşleşme/marka listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
+/* Sonuçtan sonra inen eşleşme listesi: sonuç yeniden çizilir ki uyarısı eksik kalmasın (sonuca dönüşte analiz açılışta koşar) */
 function gecListe(){if($("sonuc").querySelector(".resbar"))run()}
+/* Geç inen liste (tür listeleri, ülke verisi) yalnız metin sonucunu tazeler. Sonuç alanında başka bir kart duruyorsa (barkod kartı, analiz hatası)
+   dokunmaz: kart çizilirken kutu boşaldığından yerine "Önce metin girin" yazılıyordu (29.12.2026; test/arayuz/22_gec_liste.js). Metin sonucu:
+   çizilmiş sonuç, "liste yüklenemedi" kartı, "tanınmadı" iletisi, henüz boş alan ya da "yükleniyor" ara yazısı (kutu boşaldıysa da: takılı kalmasın).
+   Liste inince yeniden çizen her çağrı run yerine bunu kullanır; karşılaştırma ayrı bölümdedir (#kars), altındaki sonuç çizilir, ona dokunulmaz. */
+function metinSonucu(){
+  var s=$("sonuc"),dolu=!!$("metin").value.trim();
+  if(s.firstElementChild)return dolu&&!!s.querySelector(".resbar,.verieksik,.bosmsg");
+  return sonucAraMesaj(s.textContent)||dolu&&!s.textContent;
+}
+function listeIndi(){if(metinSonucu())run()}
 // Geçici ağ hatasında yeniden denenir (getJsonDene): tek hatada "Birlikte Dikkat" uyarıları oturum boyunca sessizce düşüyordu (bozma turu 22.12.2026)
 // Hiçbiri inmezse bağlantı gelince yeniden istenir ("online" aşağıda)
 var COMBO=null,COMBO_YOK=false;
-function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO)COMBO_YOK=true})}
+function comboYukle(){COMBO_YOK=false;return getJsonDene("data/eslesmeler.json").then(function(j){COMBO=j.rules;gecListe()}).catch(function(){if(!COMBO){COMBO_YOK=true;gecListe()}})}   // inmezse sonuçta not ve "Yeniden dene" (js/arayuz_sonuc.js comboSection)
 comboYukle();
 /* Ülke mevzuat katmanı (B-05, js/ulke.js): seçili ülkenin özellikleri ve katkı durumları. Ülke koşulu kodda yazılmaz, ulkeOz ile sorulur. */
 var ULKE_VERI=null,ULKE_HAZIR=getJsonDene("data/ulke.json").then(function(j){
-  ULKE_VERI=j;if(ULKE_GEC&&typeof run==="function"&&$("metin").value.trim())run();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
+  ULKE_VERI=j;if(ULKE_GEC)listeIndi();   // gıda listesi beklemeden açıldıysa sonuç ülke satırlarıyla yeniden çizilir
 },function(){ULKE_VERI=null}),ULKE_GEC=false;
 /* Gıda listesi ülke verisini en çok 3 sn bekler (askıda kalan tek dosya ana listeyi kilitlemesin; bozma turu 21.10.2026) */
 function ulkeBekle(){return Promise.race([ULKE_HAZIR,new Promise(function(r){setTimeout(function(){ULKE_GEC=!ULKE_VERI;r()},3000)})])}
@@ -84,11 +94,11 @@ function loadDb(){
     setSt("gida",t("gida.yuklendi",{n:DB.ingredients.length,b:BDB.items.length}),true);
     buildProfile();
     // Liste gelmeden analiz istendiyse (metin kutusu doluyken açılış, Son Okutulanlar'dan erken dokunuş) "henüz yüklenmedi" yazısı takılı kalmasın
-    if(MODE==="gida"&&$("metin").value.trim())run();
+    if(MODE==="gida")listeIndi();
     if(typeof sonCiz==="function"&&!document.body.classList.contains("sonuclu"))sonCiz();   // eski kayıtların özeti artık hesaplanabilir
   },function(){
     GLOAD=null;BILESEN_YOK=true;BILESEN_AN=Date.now();setSt("gida",t("gida.yuklenemedi_st"),false,true);buildProfile();
-    if(MODE==="gida"&&$("metin").value.trim())run();
+    if(MODE==="gida")listeIndi();
   });
 }
 /* Kullanıcının kendi eklediklerinden metinde BULUNANLAR (yalnız kırmızı/sarı kart; "bulunamadı" demez) */
@@ -106,7 +116,6 @@ function veriEksik(mod){
   if(typeof durumEylemKaldir==="function"&&ST_EYLEM&&ST_EYLEM.k.textContent===t("ocr.tekrar"))durumEylemKaldir();
   var yeni=!box.querySelector(".verieksik");
   box.textContent="";box.appendChild(k);kisiselBulunan(box,mod);
-  if(mod==="gida")markaCiz(box);
   b.onclick=function(){VERI_ODAK=true;veriTekrar()};
   if(VERI_ODAK&&document.activeElement===document.body)b.focus();   // düğme kayboldu: odak yenisine; yazanınki alınmaz
   VERI_ODAK=false;
@@ -118,33 +127,9 @@ function veriEksik(mod){
 }
 function veriTekrar(){
   if(MODE==="gida"){$("sonuc").textContent=t("gida.yukleniyor");loadDb()}else run();   // koz ve tem: run() listeyi kendisi yeniden ister
-  if(BRANDS_YOK)markaYukle();
-}
-/* Bakanlık marka listesi (ONYUZ-07): geç gelirse yalnız .markayer dolar (açık besin formu, rozet kartı bozulmasın); gelmezse "yapılamadı" */
-var BRANDS_YOK=false,MARKA_YUK=false;
-function markaYukle(){
-  if(BRANDS||MARKA_YUK)return;
-  MARKA_YUK=true;
-  getJsonDene("data/tagsis.json").then(buildBrands).then(function(b){BRANDS=b;BRANDS_YOK=false},function(){BRANDS_YOK=true}).then(function(){
-    MARKA_YUK=false;var y=$("sonuc").querySelector(".markayer");
-    if(y&&markaDoldur(y)&&y._m===$("metin").value&&!$("sonuc").querySelector(".ozet,.verieksik"))run();   // "eşleşme yok" yazısı kalkar
-  });
-}
-function markaCiz(box){
-  if(!ulkeOz("marka_listesi"))return;
-  var y=el("div","markayer");y._m=$("metin").value;box.appendChild(y);markaDoldur(y);
-}
-/* Liste yükleniyorsa boş. y._m: sonucun metni */
-function markaDoldur(y){
-  var br=BRANDS?findBrands(y._m,BRANDS):[];y.textContent="";
-  if(y._m===$("metin").value)LASTBR=br;   // geç gelen liste: ekrandaki sonucun marka eşleşmesi de güncellenir
-  if(br.length)y.appendChild(brandCard(br));
-  else if(BRANDS_YOK)y.appendChild(el("div","res u how markayok",t("ulke.tr.marka.yuklenemedi")));
-  return br.length;
 }
 /* Bağlantı geri geldi: alınamayan listeler kendiliğinden yeniden istenir */
 window.addEventListener("online",function(){
-  if(BRANDS_YOK)markaYukle();
   if(BILESEN_YOK)loadDb();
   if(COMBO_YOK)comboYukle();
   if(MODE!=="gida"&&$("sonuc").querySelector(".verieksik"))run();

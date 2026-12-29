@@ -146,7 +146,7 @@ const K1 = "8690504025207", K2 = "4006381333931", K3 = "5449000000996", KK = "36
   SIMDI += KATKI_ARALIK_MS; ok((await post(K1, rasgele(2))).s === 201, "iz: aynı ağdan yeni kimlikle ikinci katkı kabul edilir");
   let r = await cagir(w, env, "/urun/" + K1);
   ok(r.j.bulundu && !r.j.dogrulandi && r.j.sayi === 2, "iz: aynı ağdan iki katkı doğrulamaz", r.j);
-  SIMDI += KATKI_ARALIK_MS; ok((await post(K1, rasgele(3))).s === 429, "iz: aynı ağdan üçüncü katkı 429 (barkod doldurulamaz)");
+  SIMDI += KATKI_ARALIK_MS; const yet = await post(K1, rasgele(3)); ok(yet.s === 429 && yet.j.kod === "yeterli", "iz: aynı ağdan üçüncü katkı 429 (barkod doldurulamaz)");
   ok((await post(K1, null)).s === 429, "iz: kimliksiz de sayılır");
   ok((await post(K1, rasgele(1), metinA + " ")).s === 201, "iz: kendi katkısını yenilemek sınıra takılmaz");
   ip = "198.51.100.9"; SIMDI += KATKI_ARALIK_MS; ok((await post(K1, rasgele(4))).s === 201, "iz: başka ağdan katkı");

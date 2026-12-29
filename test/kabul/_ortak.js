@@ -39,4 +39,37 @@ async function bolumAc(baslik,icerik,ms){
   await baslik.first().click();
   return gorunur(icerik,8000);
 }
-module.exports={ac,gorunur,yerlesince,bolumAc};
+// Ülkesini seçmemiş kullanıcıya dil değişince bir kez ülke sorulur (kullanıcı kararı 28.12.2026). Dil seçildikten sonra çağrılır: soru açılınca
+// Escape ile kapatılır; kapatılmadan geçilirse sonraki sayfada açılır ve arkasındaki düğmeler erişilemez olur. Soru hiç gelmezse false.
+async function ulkeSorusuKapat(p,ms){
+  const soru=p.getByRole('dialog',{name:/Hangi Ülkedesin\?|Which Country Are You In\?/});
+  if(!await gorunur(soru,ms||8000))return false;
+  await p.keyboard.press('Escape');
+  await soru.first().waitFor({state:'hidden',timeout:3000}).catch(()=>{});
+  return true;
+}
+
+// Gerçek yapıştırma: metin ayrı bir boş sayfada Ctrl/Cmd+C ile panoya alınır, p sayfasında odaktaki öğeye Ctrl/Cmd+V
+// (tarayıcı "paste" olayını ve insertFromPaste girdisini üretir; keyboard.insertText bunları üretmez). Pano tarayıcıda
+// ortak olduğundan kopyala+yapıştır sıraya sokulur. Sıra bu modüldedir: koşucu bütün dosyaları tek süreçte ve tek
+// tarayıcıda koştuğu için panoyu kullanan her kabul testi bunu çağırırsa dosyalar arasında da geçerlidir.
+let panoSirasi=Promise.resolve();
+function panodanYapistir(ctx,p,metin,once){
+  const is=panoSirasi.then(async()=>{
+    const k=await ctx.newPage();
+    try{
+      await k.setContent('<textarea aria-label="kaynak"></textarea>');
+      const t=k.getByLabel('kaynak');
+      await t.fill(metin);
+      await t.press('ControlOrMeta+A');
+      await k.keyboard.press('ControlOrMeta+C');
+    }finally{await k.close()}
+    await p.bringToFront();
+    if(once)await once();
+    await p.keyboard.press('ControlOrMeta+V');
+  });
+  panoSirasi=is.catch(()=>{});
+  return is;
+}
+
+module.exports={ac,gorunur,yerlesince,bolumAc,ulkeSorusuKapat,panodanYapistir};

@@ -2,7 +2,6 @@
 /* Açılış: veri yüklemesi ve mod, tüm betikler yüklendikten ve dil dosyası (js/dil.js, DIL_HAZIR) geldikten sonra başlar.
    Arayüz metinleri t() ile okunduğu için ekrana yazan hiçbir iş dil yüklenmeden çalışmaz. */
 getJson("data/e_aciklama.json").then(function(a){ABOUT=a.about||{}}).catch(function(){ABOUT={}});
-markaYukle();   // Bakanlık marka listesi (js/arayuz_ortak.js)
 DIL_HAZIR.then(function(){
   // Sonuç gelene kadar "Sonuç" başlığı yerine fotoğraf ipuçları görünür (ocr.html .ipucu)
   new MutationObserver(function(){document.body.classList.add("sonuclu");if(SONUC_KAYDIR&&(Date.now()-SONUC_KAYDIR>20000))SONUC_KAYDIR=false;if(SONUC_KAYDIR){var sn=$("sonuc"),sh=$("sonuch");if(sn.firstElementChild||!sonucAraMesaj(sn.textContent))SONUC_KAYDIR=false;if(sh&&sh.scrollIntoView&&!sonucGorunur())sh.scrollIntoView({block:"start"})}}).observe($("sonuc"),{childList:true,characterData:true,subtree:true});
@@ -25,6 +24,7 @@ DIL_HAZIR.then(function(){
   toplulukProfil();window.addEventListener("hashchange",toplulukHash);toplulukHash();   // ortak hedef ve eksik ürünler (G-04)
   aylikProfil();window.addEventListener("hashchange",aylikHash);aylikHash();   // Aylık Özetim (U-09, js/arayuz_aylik.js)
   olcumAc();   // A-03: günlük açan cihaz, yeni cihaz, geri dönüş (js/arayuz_olcum.js)
+  ulkeSor();   // dil değiştikten sonra bir kez (js/arayuz_profil.js)
   yerelBasla();   // uygulamada: yerel tarayıcı/seçici var mı, okuma modeli ısınsın (aşağıda)
 });
 /* Sonucun özet kartı ve "Sonuç" başlığı ilk ekranda, alt menünün üstünde görünüyor mu (18.12.2026): sonuç varken giriş bölümü tek satıra
@@ -65,7 +65,7 @@ function rozetSonra(){if(ROZET_BEKLE&&$("sonuc").querySelector(".resbar")){sonuc
 /* ---------- Alt menü: "Profil" sekmesi bu sayfadaki profil bölümünü açar ---------- */
 function tabSync(){
   var prof=/^#(profil|rozetler|eklediklerim|topluluk|aylik)$/.test(location.hash);
-  document.querySelectorAll(".tabbar a").forEach(function(a){if(a.getAttribute("data-tab")===(prof?"profil":"oku"))a.setAttribute("aria-current","page");else if(a.getAttribute("data-tab")!=="liste")a.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar a").forEach(function(a){if(a.getAttribute("data-tab")===(prof?"profil":"oku"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.body.classList.toggle("mode-profil",prof);
   document.querySelector("h1").textContent=t(prof?"profil.baslik":"sayfa.baslik");
   document.title=t(prof?"profil.baslik":"sayfa.baslik");
@@ -236,7 +236,7 @@ function fotoAcilamadi(){
 function fotoTemizle(){
   var im=$("pre");fotoBirak();im.onload=im.onerror=null;im.removeAttribute("src");YEREL.kaynak=null;
   $("cropwrap").style.display="none";$("cropbar").style.display="none";resetCrop();document.body.classList.remove("fotolu");
-  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
+  OKU.n++;OKU.bekle=false;OKU.okundu=false;OKU.not=false;clearTimeout(OKU.zam);OKU.zam=null;BESIN_EKLE=null;kirpKaldir();   // okuma kökeni (OKU.kok) fotoğrafa değil ekrandaki ürüne aittir: burada değişmez
   if(OKU.iptal)OKU.iptal();mesgulBitti();
 }
 /* Okuma sürerken durum: #st (ekran okuyucuya duyurulur) ve fotoğrafın üstünde görünen şerit (#okudur, aria-hidden). Durum satırı fotoğrafın
@@ -325,7 +325,9 @@ function okuGeriYukle(o){
   okuKokYeni(!k||k.s!==false,!k||k.c!==false);
   if(o&&o.not===true&&$("metin").value.trim())OKU.not=true;   // "Okuma net değil" notu dönüşte de durur (okuma.md §4)
 }
-function okuIste(ms){if(typeof barkodBirak==="function")barkodBirak();kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(fotoOku,ms)}
+function okuIste(ms){if(typeof barkodBirak==="function")barkodBirak();kirpKaldir();clearTimeout(OKU.zam);OKU.zam=setTimeout(function(){OKU.zam=null;fotoOku()},ms)}
+/* Fotoğraf seçildi, sonucu daha gelmedi (yükleniyor, sırada ya da okunuyor); okuma hata verdiyse sürmüyordur (hata() t0'ı siler) */
+function okuSuruyor(){return OKU.mesgul||OKU.zam!=null||(document.body.classList.contains("fotolu")&&!OKU.okundu&&OKU.t0!=null)}
 /* Orta güvenli cihaz okumasının notu (okuma.md §4): her çizimden sonra (run) sonucun başına; metin elle değişince kalkar (js/arayuz_sonuc.js) */
 function okuNot(){
   if(!OKU.not||!$("metin").value.trim()||sonucAraMesaj($("sonuc").textContent))return;   // "listeler yükleniyor" ara yazısına not konmaz: kaydırma bayrağı erken iniyordu
@@ -334,6 +336,7 @@ function okuNot(){
 }
 function fotoOku(){
   var im=$("pre"),yk=YEREL.kaynak;if(!im.getAttribute("src")||(!yk&&!im.naturalWidth))return;   // yerel kaynak önizlemesi yüklenmeden okunur
+  if(!DIL_KURULDU){DIL_HAZIR.then(fotoOku);return}   // okuma durumu ham anahtarla yazılmasın; art arda gelen çağrıları OKU.mesgul birleştirir
   if(OKU.mesgul){OKU.bekle=true;if(OKU.iptal)OKU.iptal();return}
   var n=OKU.n,t0=Date.now(),tb=(yk&&!OKU.okundu&&OKU.t0)||t0,isler=[],b64=null;   // tb: yerel kaynağın ilk okumasında süre deklanşörden yazılır
   OKU.mesgul=true;OKU.iptal=function(){isler.splice(0).forEach(function(f){f()})};

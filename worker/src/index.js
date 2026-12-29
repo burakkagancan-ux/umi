@@ -4,7 +4,7 @@
 // İstek:  POST { "image": "<base64 JPEG/PNG, data: öneki olmadan>" }
 // Yanıt:  200 { "text": "..." }  |  4xx/5xx { "error": "Türkçe açıklama", "kod": "…" }
 //         kod: sik (429, ağın dakikalık sınırı) | yogun (429, ortak sınır ya da Google kotası) | buyuk (413) | bicim (400/415) | sure (504)
-//              gecici (500/502/503) | tavan (503, aylık Google tavanı, C-19) | kisi (429, ağın günlük sınırı) | koken (403)
+//              gecici (500/502/503) | tavan (503, aylık Google tavanı, C-19) | gun (503, günlük Google tavanı) | kisi (429, ağın günlük sınırı) | koken (403)
 //
 // Gizlilik: fotoğraf ve okunan metin hiçbir yere yazılmaz, kayda (log) geçirilmez.
 // Hata kaydı (Workers Logs, 15.10.2026): yalnızca kayit() satırları; olay adı ve kısa ayrıntı. IP, fotoğraf, metin, barkod ve
@@ -25,6 +25,8 @@
 //   KATKI_TUZ       gizli (secret, isteğe bağlı, en az 32 karakter) katkı izinin anahtarı (katkiIz); yoksa iz yazılmaz
 //   OCR_AY_TAVAN    değişken (wrangler.toml [vars]) ayda Google'a gidecek en çok okuma (C-19); doluysa 503 {error, kod: "tavan"},
 //                   denetlenemezse (geçersiz değer, D1 yok/hata) 503 {error, kod: "gecici"}
+//   OCR_GUN_TAVAN   değişken: bütün kullanıcılar için günde Google'a gidecek en çok okuma (W-05); doluysa 503 {error, kod: "gun"}
+//   OCR_AG_GUN, OCR_BLOK_GUN  değişken: ağ başına ve IPv6 /48 başına günde en çok okuma; doluysa 429 {error, kod: "kisi"}
 //
 // Barkod (08.10.2026):
 //   GET  /off/:barkod   Open Food Facts / Open Beauty Facts / Open Products Facts'te arar (kullanıcının IP'si üçüncü tarafa gitmez;
@@ -61,13 +63,14 @@
 // Ölçüm (A-03, 16.10.2026): POST /olcum?o=a|n|t|d7|d30[&k=f|b|y&m=gida|koz|tem][&ilk=YYYY-AA-GG] (gövdesiz) D1 `olcum` tablosunda
 //   (gun, ad) satırını bir artırır: a günlük açan cihaz, n yeni cihaz, t:<kaynak>:<tür> tarama, d7/d30 geri dönüş (gun = ilk kullanım günü).
 //   Kimlik, ürün, metin, barkod ve IP yazılmaz; bilinmeyen değer 400 (js/olcum.js olcumAnahtar). Okuma yalnızca yönetim sayfasından.
+//   o=h&h=<hata türü>&y=<dosya:satır>: uygulamadaki beklenmedik hata (ONYUZ-10); ileti ve yığın gelmez, tür sabit listeden.
 //   KV yerine D1: ücretsiz katmanda KV günde 1.000, D1 100.000 yazma; UPSERT eşzamanlı istekte de sayıyı kaybetmez.
 
 import { duz, jsonOku } from "./govde.js";
 import { kurucu } from "./kurucu.js";
 import { barkodGecerli, besinKatki, besinOff, besinSec, katkiOzet, kisitliKosul, sozcukler, toplamFark, toplulukSay, urunSec } from "./barkod.js";
 import { YONETIM_CSP, YONETIM_CSS, YONETIM_HTML, YONETIM_JS, ocrAy, ocrGun, sayacGunler, toplamUygula, yonetimApi, yonetimYetki } from "./yonetim.js";
-import { olcumAnahtar } from "../../js/olcum.js";
+import { OLCUM_AYAR, olcumAnahtar } from "../../js/olcum.js";
 import { barkodKisitli } from "../../js/barkod.js";
 // C-10: ürünü tanımlamayan barkod (GS1 önek tablosu, kaynak/gs1_onek.tsv) OFF'a sorulmaz, D1'de aranmaz, hiçbir tabloya yazılmaz. Uygulama da
 // aramaz; bu denetim eski uygulama sürümleri ve doğrudan istekler için. Yanıt: GET → bulundu:false + kisitli, POST → 400 + kisitli.
@@ -79,24 +82,33 @@ const KISITLI = { error: "Bu barkod bir ürünü tanımlamaz (mağaza içi, yay�
 // kalır). Tavan tanımlı ama geçersizse ya da D1 yoksa/çalışmıyorsa Google'a gidilmez (fatura sınırı kullanılabilirlikten önce gelir).
 // Tanımlı değilse tavan yok (yerel testler); üretimde tanımlı olduğunu test/ocr_tavan_ayar.js denetler.
 const TAVAN = { error: "Bu ayın fotoğraf okuma kapasitesi doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz.", kod: "tavan" };
+// Günlük tavan (W-05, kullanıcı kararı 28.12.2026: bütün kullanıcılar için günde 100; seçildi, ölçülmedi): çok ağdan gelen kötüye kullanım ayın
+// hakkını bir günde bitirmesin. Aynı tabloda, anahtarı Pasifik günü ("YYYY-AA-GG"; ay anahtarıyla karışmaz). OCR_GUN_TAVAN tanımsızsa uygulanmaz.
+const GUN = { error: "Bugünün fotoğraf okuma kapasitesi doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz; yarın yeniden deneyebilirsiniz.", kod: "gun" };
 // Tavan denetlenemedi (D1 yok/hata, değer geçersiz): yine Google'a gidilmez ama kullanıcıya "ay doldu" denmez (bozma turu 17.12.2026, D-1)
 const GECICI = { error: "Fotoğraf okuma şu an kullanılamıyor. Biraz sonra yeniden deneyin ya da barkodu okutun.", kod: "gecici" };
 // ayir false: yalnız yoklar, yazmaz (W-04, W-14: dolu tavanda ne ağın günlük hakkı ne ortak dakikalık hak harcanır). Kesin sınır yine
 // ayir true'daki tek UPSERT'tür; yoklama ile ayırma arasına başka istek girerse tavan aşılmaz.
+// Önce gün, sonra ay ayrılır: gün doluysa aylık sayaç artmaz. Yoklamada önce ay: dolu ayda "yarın yeniden deneyin" denmesin.
 async function ocrTavan(env, ayir) {
-  if (env.OCR_AY_TAVAN === undefined) return { ok: true };
-  const tavan = Number(env.OCR_AY_TAVAN);
-  if (!Number.isInteger(tavan) || tavan < 1) { kayit("tavan_gecersiz", String(env.OCR_AY_TAVAN).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
+  const simdi = Date.now(), ay = [env.OCR_AY_TAVAN, () => ocrAy(simdi), TAVAN, "tavan"], gun = [env.OCR_GUN_TAVAN, () => ocrGun(simdi), GUN, "gun_tavan"];
+  const l = (ayir ? [gun, ay] : [ay, gun]).filter((x) => x[0] !== undefined);
+  if (!l.length) return { ok: true };
+  for (const [deger, , , ad] of l) if (!sinirGecerli(deger)) { kayit(ad + "_gecersiz", String(deger).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
   if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
   try {
-    const db = await d1(env), ay = ocrAy(Date.now());
-    let yer;
-    if (ayir) yer = await db.prepare("INSERT INTO ocr_ay (ay, n) VALUES (?, 1) ON CONFLICT(ay) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(ay, tavan).first();
-    else { const r = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(ay).first(); yer = !r || r.n < tavan; }
-    if (!yer) { kayit("tavan_doldu"); return { ok: false, durum: 503, yanit: TAVAN }; }
+    const db = await d1(env);
+    for (const [deger, anahtar, yanit, ad] of l) {
+      const k = anahtar(), tavan = Number(deger);
+      let yer;
+      if (ayir) yer = await db.prepare("INSERT INTO ocr_ay (ay, n) VALUES (?, 1) ON CONFLICT(ay) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(k, tavan).first();
+      else { const r = await db.prepare("SELECT n FROM ocr_ay WHERE ay = ?").bind(k).first(); yer = !r || r.n < tavan; }
+      if (!yer) { kayit(ad + "_doldu"); return { ok: false, durum: 503, yanit }; }
+    }
     return { ok: true };
   } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, durum: 503, yanit: GECICI }; }
 }
+function sinirGecerli(x) { const n = Number(x); return Number.isInteger(n) && n >= 1; }
 
 // C-19 ek, ağ başına günlük sınır (kullanıcı kararı 17.12.2026: tek kişi aylık tavanı tek başına dolduramasın). OCR_AG_GUN (wrangler.toml
 // [vars]) tanımlıysa aynı ağdan (IPv4 adresi, IPv6 /64: agOnek) bir günde (Pasifik saati) Google'a en çok bu kadar istek gider; doluysa
@@ -106,29 +118,34 @@ async function ocrTavan(env, ayir) {
 // değer geçersizse ya da D1 çalışmıyorsa Google'a gidilmez (GECICI, aylık tavanla aynı). OCR_AG_GUN × 31 < OCR_AY_TAVAN (test/ocr_tavan_ayar.js).
 const KISI = { error: "Bugün bu bağlantıdan yapılabilecek fotoğraf okuma sayısı doldu. Barkodu okutabilir ya da içerik listesini elle yazabilirsiniz; yarın yeniden deneyebilirsiniz.", kod: "kisi" };
 export function agSinirAcik(env) { return env.OCR_AG_GUN !== undefined && !!env.KATKI_TUZ && String(env.KATKI_TUZ).length >= 32; }
+// W-05 (kullanıcı kararı 28.12.2026): bir bağlantı çoğu kez /48 alır ve içinde 65.536 ayrı /64 seçebilir; bu yüzden IPv6'da /48 başına da
+// günlük sınır var (OCR_BLOK_GUN; seçildi, ölçülmedi). İzi aynı tabloda "48:" önekiyle durur, yanıtı aynı (kisi).
 async function ocrAg(env, request, ayir) {   // ayir: ocrTavan ile aynı
   if (env.OCR_AG_GUN === undefined) return { ok: true };
-  const sinir = Number(env.OCR_AG_GUN);
-  if (!Number.isInteger(sinir) || sinir < 1) { kayit("ag_sinir_gecersiz", String(env.OCR_AG_GUN).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
+  for (const x of [env.OCR_AG_GUN, env.OCR_BLOK_GUN]) if (x !== undefined && !sinirGecerli(x)) { kayit("ag_sinir_gecersiz", String(x).slice(0, 20)); return { ok: false, durum: 503, yanit: GECICI }; }
   if (!agSinirAcik(env)) { if (ayir) kayit("ag_sinir_tuz_yok"); return { ok: true }; }
   if (!env.URUNLER) { kayit("tavan_d1_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) { kayit("ag_ip_yok"); return { ok: false, durum: 503, yanit: GECICI }; }
-  const simdi = Date.now(), gun = ocrGun(simdi);
+  const simdi = Date.now(), gun = ocrGun(simdi), blok = env.OCR_BLOK_GUN === undefined ? "" : agBlok(ip);
+  const l = [["", agOnek(ip), Number(env.OCR_AG_GUN)]];
+  if (blok) l.push(["48:", blok, Number(env.OCR_BLOK_GUN)]);
   try {
     const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(env.KATKI_TUZ)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("ocr:" + agOnek(ip) + ":" + gun)));
-    const iz = [...h.slice(0, 8)].map((x) => x.toString(16).padStart(2, "0")).join("");
     const db = await d1(env);
-    if (!ayir) {
-      const v = await db.prepare("SELECT n FROM ocr_ag WHERE gun = ? AND iz = ?").bind(gun, iz).first();
-      if (v && v.n >= sinir) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
-      return { ok: true };
+    for (const [on, ag, sinir] of l) {
+      const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("ocr:" + ag + ":" + gun)));
+      const iz = on + [...h.slice(0, 8)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (!ayir) {
+        const v = await db.prepare("SELECT n FROM ocr_ag WHERE gun = ? AND iz = ?").bind(gun, iz).first();
+        if (v && v.n >= sinir) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
+        continue;
+      }
+      const r = await db.prepare("INSERT INTO ocr_ag (gun, iz, n) VALUES (?, ?, 1) ON CONFLICT(gun, iz) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
+        .bind(gun, iz, sinir).first();
+      if (!r) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
+      if (r.n === 1) await db.prepare("DELETE FROM ocr_ag WHERE gun < ?").bind(ocrGun(simdi - 86_400_000)).run();
     }
-    const r = await db.prepare("INSERT INTO ocr_ag (gun, iz, n) VALUES (?, ?, 1) ON CONFLICT(gun, iz) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n")
-      .bind(gun, iz, sinir).first();
-    if (!r) { kayit("ag_sinir_doldu"); return { ok: false, durum: 429, yanit: KISI }; }
-    if (r.n === 1) await db.prepare("DELETE FROM ocr_ag WHERE gun < ?").bind(ocrGun(simdi - 86_400_000)).run();
     return { ok: true };
   } catch (e) { kayit("tavan_d1_hata", e && e.message); return { ok: false, durum: 503, yanit: GECICI }; }
 }
@@ -220,7 +237,9 @@ async function olcum(request, env, allowed, R) {
   if (!a) return R(400, { error: "Geçersiz ölçüm." });
   if (!env.URUNLER) return new Response(null, { status: 204 });
   const db = await d1(env);
-  await db.prepare("INSERT INTO olcum (gun, ad, n) VALUES (?, ?, 1) ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad).run();
+  // Hata satırı (ONYUZ-10) istemcinin yazdığı yerden oluşur: günde en çok hataGunEnCok farklı satır, var olan satır her zaman artar
+  if (a.ad.startsWith("h:")) await db.prepare("INSERT INTO olcum (gun, ad, n) SELECT ?1, ?2, 1 WHERE EXISTS (SELECT 1 FROM olcum WHERE gun = ?1 AND ad = ?2) OR (SELECT COUNT(*) FROM olcum WHERE gun = ?1 AND ad >= 'h:' AND ad < 'h;') < ?3 ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad, OLCUM_AYAR.hataGunEnCok).run();
+  else await db.prepare("INSERT INTO olcum (gun, ad, n) VALUES (?, ?, 1) ON CONFLICT (gun, ad) DO UPDATE SET n = n + 1").bind(a.gun, a.ad).run();
   return new Response(null, { status: 204 });
 }
 
@@ -247,6 +266,11 @@ export function agOnek(ip) {
   const [bas, son = ""] = ip.split("::"), b = bas ? bas.split(":") : [], s2 = ip.includes("::") && son ? son.split(":") : [];
   const tam = ip.includes("::") ? [...b, ...Array(Math.max(0, 8 - b.length - s2.length)).fill("0"), ...s2] : b;
   return tam.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+// IPv6 adresinin /48 bloğu; IPv4 ve IPv4 eşlemeli adreste "" (orada tek adres sayılır)
+export function agBlok(ip) {
+  const o = agOnek(ip);
+  return o.endsWith("::/64") ? o.slice(0, -5).split(":").slice(0, 3).join(":") + "::/48" : "";
 }
 // Hız sınırı anahtarı (W-04): IPv6'da /64, yoksa aynı bağlantı adres değiştirerek her sınırı aşar. Saklanmaz, yalnız sınırın anahtarı.
 function agAnahtar(request) { return agOnek(request.headers.get("CF-Connecting-IP")) || "bilinmiyor"; }
@@ -348,7 +372,7 @@ async function d1(env) {
       // Yönetimde silinen satırlar geri alınabilsin diye (yonetim.js): islem = her silme ve geri alma; silinen = silinen satırın
       // tamamı (JSON), SILINEN_OMUR_GUN gün sonra kalıcı silinir
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS islem (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, ne TEXT NOT NULL, ayrinti TEXT NOT NULL, geri INTEGER)"),
-      // Umi Premium kurucu sayacı (src/kurucu.js): ömür boyu satın alma olayları; kimlik yok, yalnız RevenueCat olay kimliği ve ürün
+      // Umi Premium kurucu sayacı (src/kurucu.js): ömür boyu satın alma olayları; kişi bilgisi yok, yalnız Apple bildirim kimliği ve ürün
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS kurucu (olay TEXT PRIMARY KEY, urun TEXT NOT NULL, t INTEGER NOT NULL)"),
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS kurucu_say (k INTEGER PRIMARY KEY, n INTEGER NOT NULL)"),   // sayaç tek satır (GET bir satır okur)
       env.URUNLER.prepare("CREATE TABLE IF NOT EXISTS silinen (id INTEGER PRIMARY KEY AUTOINCREMENT, islem INTEGER NOT NULL, tablo TEXT NOT NULL, satir TEXT NOT NULL, t INTEGER NOT NULL)"),
@@ -388,9 +412,9 @@ async function urun(request, env, kod, R) {
   const once = results || [];
   // Aynı katkıcı kimliği bir barkodda tek satırdır (yeniden gönderince yenilenir): tek kimlik barkodu dolduramaz
   const kalan = kim ? once.filter((s) => s.kim !== kim) : once;
-  if (kalan.length >= KATKI_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (kalan.length >= KATKI_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   const iz = await katkiIz(env, request, k);
-  if (iz && kalan.filter((s) => s.iz === iz).length >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (iz && kalan.filter((s) => s.iz === iz).length >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   const yeni = { tur, dil, metin, t: Date.now(), kim, iz };
   if (kalan.length < once.length) await db.prepare("DELETE FROM katki WHERE kod = ? AND kim = ?").bind(k, kim).run();
   await db.prepare("INSERT INTO katki (kod, tur, dil, metin, t, kim, iz) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(k, tur, dil, metin, yeni.t, kim, iz).run();
@@ -420,11 +444,11 @@ async function besinEkle(request, env, R) {
   const iz = await katkiIz(env, request, kod);
   if (iz) {   // aynı izden en çok KATKI_IZ_EN_COK tablo (aynı kimliğin kendi satırı sayılmaz, aşağıda yenilenir)
     const m = await db.prepare("SELECT COUNT(*) AS n FROM besin WHERE kod = ? AND iz = ? AND (kim IS NULL OR kim != ?)").bind(kod, iz, kim || "").first();
-    if (m && m.n >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+    if (m && m.n >= KATKI_IZ_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   }
   if (kim) await db.prepare("DELETE FROM besin WHERE kod = ? AND kim = ?").bind(kod, kim).run();
   const n = await db.prepare("SELECT COUNT(*) AS n FROM besin WHERE kod = ?").bind(kod).first();
-  if (n && n.n >= BESIN_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var." });
+  if (n && n.n >= BESIN_BARKOD_EN_COK) return R(429, { error: "Bu ürün için yeterli katkı var.", kod: "yeterli" });
   await db.prepare("INSERT INTO besin (kod, besin, t, kim, iz) VALUES (?, ?, ?, ?, ?)").bind(kod, JSON.stringify(b), Date.now(), kim, iz).run();
   return R(201, { tamam: true });
 }
@@ -567,7 +591,7 @@ async function isle(request, env) {
   if (yol === "/olcum") return olcum(request, env, allowed, R);
   if (/^\/(off|urun|besin|katki|aranan|topluluk)(\/|$)/.test(yol)) return barkod(request, env, allowed, R, yol);
   if (yol === "/yonetim" || yol.startsWith("/yonetim/")) return yonetim(request, env, yol);
-  if (yol === "/kurucu" || yol === "/kurucu/rc") return kurucu(request, env, R, yol, d1);   // Umi Premium kurucu sayacı (src/kurucu.js)
+  if (yol === "/kurucu" || yol === "/kurucu/apple") return kurucu(request, env, R, yol, d1);   // Umi Premium kurucu sayacı (src/kurucu.js)
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: allowed ? 204 : 403, headers: cors(env, origin) });

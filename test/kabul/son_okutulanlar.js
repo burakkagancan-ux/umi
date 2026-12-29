@@ -18,7 +18,7 @@
 // Kullanıcı yolu: Etiket Oku > tür seçilir > "Okunan Metin" açılır, kutuya içerik listesi yazılır (sonuç kendiliğinden gelir).
 // Her tarama sayfa yeniden açılarak yapılır (aynı açılışta metni düzeltmek aynı ürünün düzeltmesidir, yeni tarama değildir).
 // Ürünler, sonuçta görünen tek bir maddeyle tanınır ("E100 · Kurkumin" gibi); "Tarama N" numarasına dayanılmaz.
-const {ac,gorunur,bolumAc}=require('./_ortak.js');
+const {ac,gorunur,bolumAc,ulkeSorusuKapat}=require('./_ortak.js');
 
 const BASLIK='Son Okutulanlar',BASLIK_EN='Recently Scanned';
 const SATIR=/Tarama \d+/;
@@ -202,7 +202,7 @@ module.exports=async({br,B,opt,ok})=>{
       const dil=pp.getByLabel(/Dil · Language/);
       ok(await gorunur(dil,5000),'İngilizce: "Dil · Language" seçimi görünmüyor');
       await dil.first().selectOption({label:'English'});
-      await pp.waitForTimeout(1500);
+      ok(await ulkeSorusuKapat(pp),'İngilizce: dil değişince ülke sorusu gelmedi');
       await pp.close();
       {
         const {p}=await sayfa(ctx,B+'ocr.html');

@@ -72,7 +72,7 @@ def main():
         json.dump(veri, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     # Arayüz özellikleri (oz) kodla birlikte gelen küçük üretilmiş modülde de durur: data/ulke.json gelmese ya da geç gelse de
-    # ülkeye özgü kartlar (zehir hattı, marka listesi) kaybolmaz (B-05 bozma turu). Elle düzenlenmez.
+    # ülkeye özgü kartlar (zehir hattı) kaybolmaz (B-05 bozma turu). Elle düzenlenmez.
     with open(os.path.join(HERE, "js", "ulke_oz.js"), "w", encoding="utf-8") as f:
         f.write("/* gen_ulke.py ile kaynak/ulke/ulkeler.json'dan üretilir; elle düzenlenmez. Ülkelerin arayüz özellikleri (B-05). */\n")
         f.write("export var ULKE_OZ=" + json.dumps({c: v["oz"] for c, v in u.items()}, ensure_ascii=False, sort_keys=True) + ";\n")

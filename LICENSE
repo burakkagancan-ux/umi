@@ -31,8 +31,8 @@ and this notice does not restrict any right those terms grant. Currently:
   are licensed under ODbL, not under the notice above.
 - ZXing barcode library (js/vendor/zxing-0.21.3.min.js): Apache License 2.0,
   see js/vendor/zxing-LICENSE.txt.
-- Official legal texts (EU, Turkish and US regulations) and the Ministry of
-  Agriculture and Forestry public list are quoted from their public sources.
+- Official legal texts (EU, Turkish and US regulations) are quoted
+  from their public sources.
 
 Permission requests: burakkagancan@gmail.com
 

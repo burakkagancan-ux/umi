@@ -1,6 +1,7 @@
 /* İki ürünü (gıda, kozmetik ya da temizlik) karşılaştırma: saf mantık (DOM yok); testler de yükler. Skor yok: karar madde seviyelerine, profile ve alerjenlere dayanır.
    Seviye (rank): 0 özel uyarı yok, 1 doğrulanmadı, 2 dikkat, 3 uyarı (gida.js RANK). Bileşenler (seviyesiz) 0 sayılır. */
 import {DIL, t} from "./ceviri.js";
+import {norm} from "./ortak.js";
 /* Ürün modeli (cmpProduct, cmpProductK, cmpProductT, profil uyumsuzluğu) js/degerlendirme.js'te; burada karar, farklar ve tarama geçmişi */
 /* Karar cümlelerinde seviye adı ve madde sözcüğü: çeviri anahtarları kars.sev.0-3, kars.noun.madde/tem */
 
@@ -60,6 +61,15 @@ export function histOtoNo(name){
   for(var k in DIL.sozluk){var p=DIL.sozluk[k]&&DIL.sozluk[k]["kars.tarama_n"];if(!p||p.indexOf("{n}")<0)continue;
     var re=new RegExp("^"+p.split("{n}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("(\\d+)")+"$"),m=re.exec(name);if(m)return +m[1]}
   return 0;
+}
+/* Yapıştırılan metin ekrandaki taramadan başka bir ürün mü (geçmişte yeni kayıt) yoksa aynı metnin düzeltmesi mi (aynı kayıt; kullanıcı kararı
+   28.12.2026). Ölçü: sözcük kümelerinin Dice oranı esik'in altındaysa farklı. Biri ötekini bütünüyle içeriyorsa (sonuna besin tablosu eklendi, bir
+   bölüm silindi) aynı ürün; birinde hiç sözcük yoksa ayırt edilemez, aynı sayılır. */
+export function histFarkliUrun(eski,yeni,esik){
+  var a=norm(eski||""),b=norm(yeni||""),A,B2,n=0;
+  if(!a||!b||(" "+a+" ").indexOf(" "+b+" ")>-1||(" "+b+" ").indexOf(" "+a+" ")>-1)return false;
+  A=new Set(a.split(" "));B2=new Set(b.split(" "));A.forEach(function(x){if(B2.has(x))n++});
+  return 2*n/(A.size+B2.size)<esik;
 }
 export function histAdd(list,e,max){
   var tx=(e.text||"").trim();if(!tx)return list.slice(0,max);

@@ -77,6 +77,16 @@ const tablo = (e) => e.URUNLER.db.prepare("SELECT gun, ad, n FROM olcum ORDER BY
   for (let i = 12; i < 60; i++) await olc(e, "o=a");
   ok((await olc(e, "o=a")).status === 429, "OLCUM_LIMIT sınırı (61. istek)");
 }
+{ // ONYUZ-10: beklenmedik hata yalnız tür ve dosya:satır; bir günde en çok hataGunEnCok farklı satır, var olan satır sayılmayı sürdürür
+  const e = env(), say = () => e.URUNLER.db.prepare("SELECT COUNT(*) AS n FROM olcum WHERE ad LIKE 'h:%'").get().n;
+  ok((await olc(e, "o=h&h=TypeError&y=arayuz_sonuc.js:12&m=gizli")).status === 204 && /h:TypeError:arayuz_sonuc\.js:12 1/.test(tablo(e)) && !/gizli/.test(tablo(e)), "hata satırı, ileti yok", tablo(e));
+  ok((await olc(e, "o=h&h=Uydurma&y=a.js:1")).status === 400, "bilinmeyen hata türü 400");
+  for (let i = 0; i < 220; i++) await olc(e, "o=h&h=Error&y=a.js:" + i);
+  ok(say() === 200, "farklı hata satırı sınırı", say());
+  await olc(e, "o=h&h=TypeError&y=arayuz_sonuc.js:12"); ok(say() === 200 && /arayuz_sonuc\.js:12 2/.test(tablo(e)), "sınır doluyken var olan satır artar");
+  const j = await (await w.fetch(new Request("https://x.workers.dev/yonetim/api/olcum", { headers: { "Authorization": "Bearer " + ANAHTAR } }), e)).json();
+  ok(j.ozet.hata.length === 30 && j.ozet.hata[0].yer === "arayuz_sonuc.js:12" && j.ozet.hata[0].n === 2, "yönetim: hata listesi", j.ozet.hata[0]);
+}
 { // wrangler.toml: OLCUM_LIMIT bağlaması tanımlı, dakikada en az 30 (barkod başına 3 olay × 10 barkod); ad alanı başka sınırla çakışmaz
   const fs = await import("node:fs"), t = fs.readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
   const bl = t.split("[[ratelimits]]").slice(1).map((b) => ({ ad: (b.match(/name = "(\w+)"/) || [])[1], ns: (b.match(/namespace_id = "(\d+)"/) || [])[1], lim: +(b.match(/limit = (\d+)/) || [])[1], per: +(b.match(/period = (\d+)/) || [])[1] }));

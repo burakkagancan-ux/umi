@@ -1,4 +1,4 @@
-const {idx,L,tg}=require('./run.js');
+const {idx,L}=require('./run.js');
 function ids(t){return L.analyze(t,idx).map(x=>x.ids.join('+')+(x.may?'~may':'')+(x.neg?'~neg':'')+(x.aroma?'~aroma':''))}
 const cases=[
  ["Un, su, tuz, maya", ["B:un","B:n_hamur_mayasi"], []],
@@ -48,6 +48,14 @@ const cases=[
  ["Rom aroması, şeker alkolü (maltitol)", ["E965"], ["B:alkol"]],
  ["Alkol içermez. Üzüm pekmezi, soğanlı, sarımsak tozu", ["B:alkol~neg","B:pekmez","B:sogan"], ["B:uzum","B:alkol"]],
  ["Çiğ süt, kuru üzüm, makadamya", ["B:cig_sut","B:uzum","B:makadamya"], ["B:sut","B:pikan"]],
+ // Olumsuzluk boşlukları (29.12.2026): iki sözcüklü fiil, kesmeli ek, "free of", ayraçtan önceki genel ad
+ ["Ürünümüz E171 ihtiva etmez.", ["E171~neg"], ["E171"]],
+ ["Ürünümüz E171 ihtiva etmemektedir.", ["E171~neg"], ["E171"]],
+ ["E171'siz formül", ["E171~neg"], ["E171"]],
+ ["Free of titanium dioxide", ["E171~neg"], ["E171"]],
+ ["No artificial colours (E171)", ["E171~neg"], ["E171"]],
+ ["Ingredients: sugar, colours (E171)", ["E171"], ["E171~neg"]],
+ ["Ingredients: non-dairy creamer (milk protein), sugar", ["B:sut"], []],
 ];
 let fail=0;
 for(const [t,must,mustNot] of cases){
@@ -59,9 +67,6 @@ console.log(cases.length+' durum, '+fail+' hata');
 console.log('karamel:',ids("Renklendirici (karamel), karamel aroması").join(', '));
 console.log('peynir aromalı:',ids("Şeker, peynir aromalı çeşni").join(', '));
 // Marka
-const br=L.buildBrands(tg);console.log('marka sayısı',Object.keys(br).length);
-console.log(L.findBrands("Üretici: DOY HOREKA Gıda. İçindekiler: süt, tuz",br));
-console.log(L.findBrands("İçindekiler: doğal köy yoğurdu, petek bal, royal jelly, yıldız",br));
 
 // Faz 2 özet kontrolleri
 const life=t=>L.summarize(L.analyze(t,idx),idx).life;

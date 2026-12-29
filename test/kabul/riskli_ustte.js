@@ -17,7 +17,7 @@
 //  K9  Barkodla eklemede kaydetme sorusu ("Kaydet", "Hayır", "hatırla" satırı) kaydırmadan alt çubuğun üstünde (390x844, 375x667,
 //      320x568; risksiz ve riskli içerik; riskli içerikte aynı anda ilk çip de); teşekkür kartının başlığı ve Kapat'ı görünür.
 //  K10 Çip bölümünde güvenli/uygun/safe/zararlı ve puan yok; sayfa hatası yok; yatay kaydırma yok (tam sayfa görüntüsünün eni).
-const {ac,gorunur,yerlesince}=require('./_ortak.js');
+const {ac,gorunur,yerlesince,panodanYapistir}=require('./_ortak.js');
 const O=require('./_okuma_ortak.js');
 
 const TARTI='İçindekiler: buğday unu, şeker, su, ';
@@ -37,7 +37,7 @@ const DIL={
         bilgi:['BUTYLPHENYL METHYLPROPIONAL','PTFE','METHYLCHLOROISOTHIAZOLINONE'],dorduncu:'METHYLISOTHIAZOLINONE',n:6,
         satir:['Bileşen',"AB'de yasak",'Uyarı / dikkat','Koku alerjeni','Parfüm / aroma','Koruyucu','Formaldehit salıcı','PFAS','Başka ülkede yasak','Endokrin bozucu şüphesi','Gözenek tıkayıcı olabilir'],ilkSatir:'Bileşen'},
       tem:{metin:TEM,ad:['H314 · Ciddi cilt yanıklarına ve göz hasarına yol açar','H318 · Ciddi göz hasarına yol açar','H400 · Sucul ortamda çok toksiktir'],
-        duzey:['Ciddi tehlike','Ciddi tehlike','Uyarı'],dorduncu:'H411 · Sucul ortamda uzun süre kalıcı, toksik etki',n:5,
+        duzey:['Ciddi tehlike','Ciddi tehlike','Dikkat'],dorduncu:'H411 · Sucul ortamda uzun süre kalıcı, toksik etki',n:5,
         satir:['Uyarı kelimesi','İçerik grubu','Koku alerjeni','Koruyucu','Parfüm','Tanınan madde','Karıştırma','Önlem ifadesi'],ilkSatir:'Uyarı kelimesi'}}},
   en:{loc:'en-US',ozet:'Summary',grup:'Key items',yapistir:'Paste text',galeri:'From gallery',ek:n=>'About '+n,daha:n=>'+'+n+' more',
     temiz:'No ingredient with a specific warning',
@@ -50,7 +50,7 @@ const DIL={
         bilgi:['BUTYLPHENYL METHYLPROPIONAL','PTFE','METHYLCHLOROISOTHIAZOLINONE'],dorduncu:'METHYLISOTHIAZOLINONE',n:6,
         satir:['Ingredient','Banned in the EU','Warning / caution','Fragrance allergen','Perfume / aroma','Preservative','Formaldehyde releaser','PFAS','Banned in another country','Suspected endocrine disruptor','May clog pores'],ilkSatir:'Ingredient'},
       tem:{metin:TEM,ad:['H314 · Causes severe skin burns and eye damage','H318 · Causes serious eye damage','H400 · Very toxic to aquatic life'],
-        duzey:['Serious hazard','Serious hazard','Warning'],dorduncu:'H411 · Toxic to aquatic life with long lasting effects',n:5,
+        duzey:['Serious hazard','Serious hazard','Caution'],dorduncu:'H411 · Toxic to aquatic life with long lasting effects',n:5,
         satir:['Signal word','Ingredient group','Fragrance allergen','Preservative','Perfume','Recognised substances','Mixing','Precautionary statement'],ilkSatir:'Signal word'}}},
 };
 // Temizlikte bilgi düğmesi adı kart başlığının tamamını taşır
@@ -89,7 +89,7 @@ async function yapistir(p,d,metin){
   const dg=p.getByRole('button',{name:d.yapistir,exact:true});
   if(!await gorunur(dg,8000))throw new Error('"'+d.yapistir+'" düğmesi yok');
   await dg.click();
-  await p.keyboard.insertText(metin);
+  await panodanYapistir(p.context(),p,metin);
   const reg=p.getByRole('region',{name:d.ozet,exact:true});
   if(!await gorunur(reg,10000))throw new Error('sonucun "'+d.ozet+'" bölümü gelmedi');
   await yerles([reg]);

@@ -1,4 +1,4 @@
-/* Küçük hareket detayları (17.10.2026, kullanıcı isteği: "ufak gözüken ama güzel detaylar"). Üç sayfada (ocr.html, ansiklopedi.html, index.html)
+/* Küçük hareket detayları (17.10.2026, kullanıcı isteği: "ufak gözüken ama güzel detaylar"). Üç sayfada (ocr.html, ansiklopedi.html, yontem.html)
    alt_menu.js'ten sonra. Görünüm tema.css'te ("Küçük hareket detayları"); seçili sekme işareti js/alt_menu.js'te.
    - Seçim pop'u: aria-pressed düğme, onay kutusu ya da seçenek dokunuşla seçili olunca .pop (Kaydet ayrıca .halka). Süzgeçler tıklanınca baştan
      çizildiği için tıklanan öğe artık sayfada yoksa, aynı sınıflı öğeler içindeki sırasıyla yerine çizilen bulunur.

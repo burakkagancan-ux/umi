@@ -31,8 +31,8 @@ Her PR açıklamasında bu beş soru yanıtlanır:
 
 ## 1. Bugünkü durum (08.10.2026)
 
-- **Ürün:** Tarayıcıdan çalışan uygulama (PWA). Bakanlık taklit/tağşiş listesi; fotoğraftan etiket okuma (gıda, kozmetik, temizlik); 333 sayfalık kaynaklı E kodu ansiklopedisi; karşılaştırma; kaydedilen ürünler; paylaşım kartı (hikâye ve gönderi boyutu).
-- **Diller:** Türkçe ve İngilizce arayüz (#95, #96). Veri metinleri ve ansiklopedinin 4.058 metni İngilizce (#105; 12.10.2026: +15 "Vücutta nasıl işlenir?" metni). Üç sayfanın da (Etiket Oku, Ansiklopedi, Liste) arayüzü iki dilde (12.10.2026); Liste'de Bakanlık'ın ürün, firma ve yer adları Türkçe kalır, ürün grubu ve uygunsuzluk türü çevrili; ansiklopedinin kaynak adları çevrili (12.10.2026).
+- **Ürün:** Tarayıcıdan çalışan uygulama (PWA). Fotoğraftan etiket okuma (gıda, kozmetik, temizlik); 333 sayfalık kaynaklı E kodu ansiklopedisi; karşılaştırma; kaydedilen ürünler; paylaşım kartı (hikâye ve gönderi boyutu).
+- **Diller:** Türkçe ve İngilizce arayüz (#95, #96). Veri metinleri ve ansiklopedinin 4.058 metni İngilizce (#105; 12.10.2026: +15 "Vücutta nasıl işlenir?" metni). Bütün sayfaların arayüzü iki dilde (12.10.2026); ansiklopedinin kaynak adları çevrili (12.10.2026).
 - **Mevzuat:** AB, Türkiye (TGK 2013 listesi, kozmetik ekleri), ABD (FDA renkleri), Kaliforniya, ASEAN, AB endokrin listeleri, REACH.
 - **Dağıtım:** GitHub Pages. Mağazada yok.
 - **Gelir:** Yok, model seçilmedi.
@@ -124,14 +124,14 @@ Sütunlar: kimlik · iş · sahibi · bağımlılık · kabul ölçütü · duru
 | E-02 | Herkese açık değişiklik kaydı: her değerlendirme değişikliği tarihi ve kaynağıyla (ör. E553b sarı oldu, IARC 2025) | Claude | O-05 ✅ | Veri değişikliklerinden otomatik üretilir | 🔄 veri ve zorunlu kayıt hazır (O-05, 13.10.2026); kullanıcıya gösterilen sayfa ve çevirisi yok |
 | E-03 | Düzeltme süreci: "Hata bildir" → yanıt süresi hedefi → değişiklik kaydı | Claude + 👤 | E-02 | Süreç yöntem sayfasında yazılı | ⬜ |
 | E-04 | Bilim danışma kurulu (gıda bilimi, toksikoloji, dermatoloji) | 👤 | — | En az bir danışman; adları yöntem sayfasında | ⬜ 👤 |
-| E-05 | Hukuki görüş (KVKK/GDPR, Google Vision, "zararlı" dili, ürün adı geçen paylaşım, Bakanlık listesi gösterimi, varsayılan açık ve kapatılabilir anonim kullanım sayımı A-03). **Tetik:** mağazaya çıkış, ilk ücretli özellik ya da ilk yurtdışı pazar; hangisi önce gelirse | 👤 | Tetik | Görüş alındı, gereken değişiklikler PR'la yapıldı | ⏸ 👤 |
+| E-05 | Hukuki görüş (KVKK/GDPR, Google Vision, "zararlı" dili, ürün adı geçen paylaşım, varsayılan açık ve kapatılabilir anonim kullanım sayımı A-03). **Tetik:** mağazaya çıkış, ilk ücretli özellik ya da ilk yurtdışı pazar; hangisi önce gelirse | 👤 | Tetik | Görüş alındı, gereken değişiklikler PR'la yapıldı | ⏸ 👤 |
 | E-06 | Gizlilik politikası ve kullanım koşulları, çok dilli | Claude + 👤 | E-05 | Mağaza zorunluluğu | ⬜ |
 
 ### Faz F: Pazarlar
 
 | Kimlik | Pazar | Neden | Ön koşul | Durum |
 |---|---|---|---|---|
-| F-01 | **Türkiye** (mağaza lansmanı) | Bakanlık listesi en güçlü koz; Yuka yok; yerli rakipler küçük | C-02, E-05 | ⬜ |
+| F-01 | **Türkiye** (mağaza lansmanı) | Yuka yok; yerli rakipler küçük | C-02, E-05 | ⬜ |
 | F-02 | **Arama motoru sayfaları:** her madde için kaynaklı web sayfası, pazarlama bütçesi olmadan trafik | Bütün pazarlar | B-03, E-01 | ⬜ |
 | F-03 | **Almanya, Avusturya, Hollanda, Belçika** (Türkçe + Almanca + Felemenkçe) | 3–4 milyon Türkçe konuşan; AB mevzuatı hazır; CodeCheck zayıf | B-02, C-02 | ⬜ |
 | F-04 | **İngilizce pazarlar** (Birleşik Krallık, İrlanda, Kanada, Avustralya) | "Kanıta dayalı alternatif" konumu | B-05 (Birleşik Krallık katmanı) | ⬜ |
@@ -209,7 +209,6 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 
 ## 6. Kullanıcıdan beklenen kararlar ve işler
 
-- 👤 **Günlük Bakanlık verisi nereden çekilsin** (22.12.2026, VERI-GUNCELLEME; 10.12.2026'dan beri GitHub koşucusu alamıyor): Mac'te zamanlanmış koşu, Cloudflare Worker cron ya da vekil sunucu. Kanıt, bedeller: TEKNIK_BORC.md. Karara kadar veri elle yenilenir, nöbetçi 3 günde uyarır.
 - 👤 Telefon testleri (A-01, sürekli)
 - 👤 Geliştirici hesapları (C-01)
 - ~~👤 Gelir modeli kararı (D-01)~~ ✅ 02.11.2026 (Premium: karşılaştırma, geçmiş, ürün kaydetme, aile paketi, beslenme stili uyarıları; aylık + yıllık; liste açık)
@@ -220,7 +219,7 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 - 👤 Çeviri kontrolcüleri (B-06)
 - 👤 Barkod (22.10.2026 analizi): C-11 kayıt ülkesi satırı gösterilsin mi; O-32 katkı koşulu metninin onayı; C-12 ticari API C-15 verisi gelince
 - 👤 Not: ÜTS (TİTCK) kozmetik ürün kaydı için resmi veri paylaşımı başvurusu E-05'ten sonra, F-01 öncesi değerlendirilir (barkod_analiz.md §5.4)
-- ✅ 22.12.2026 genel denetim (kullanıcı isteği 21.12.2026: "uygulamanın genelini değerlendir eksikleri bul ve düzenle tamamla"): 114 bulgu; 47'si üç PR'da kapandı (okuma ve arayüz PR'ı, #253 Worker, #254 veri hattı), 6'sı kısmen (türetildi: depo dışındaki DURUM.md, TEKNIK_BORC.md "Genel denetim ve okuma hızı işinden kalanlar"). 👤 Açık kararlar: IOS-01 / D-02-kapi (Premium ekranı iOS uygulamasında satın alınamıyor), UX-03 (web'de Premium duvarı), W-05 (IPv6 bloğu ve aylık tavan), W-09 (Google'a dil ipucu), W-13 (Worker dağıtımının izlediği klasör), IOS-05 (mağaza kapısındaki eksikler), ONYUZ-10 (hata bildirimi), RF-08, RF-09, RF-11, günlük Bakanlık verisinin kaynağı (koşucu siteye erişemiyor, #254); TEKNIK_BORC.md'deki sekiz ürün kararı
+- ✅ 22.12.2026 genel denetim (kullanıcı isteği 21.12.2026: "uygulamanın genelini değerlendir eksikleri bul ve düzenle tamamla"): 114 bulgu; 47'si üç PR'da kapandı (okuma ve arayüz PR'ı, #253 Worker, #254 veri hattı), 6'sı kısmen (türetildi: depo dışındaki DURUM.md, TEKNIK_BORC.md "Genel denetim ve okuma hızı işinden kalanlar"). 👤 Açık kararlar: IOS-01 / D-02-kapi (Premium ekranı iOS uygulamasında satın alınamıyor), UX-03 (web'de Premium duvarı), ~~W-05 (IPv6 bloğu ve aylık tavan)~~ ✅ 29.12.2026 (/48 blok günde 30, günlük tavan 100), W-09 (Google'a dil ipucu), ~~W-13 (Worker dağıtımının izlediği klasör)~~ ✅ (worker/README.md 3. adım; panelde uygulanır), IOS-05 (mağaza kapısındaki eksikler), ~~ONYUZ-10 (hata bildirimi)~~ ✅ 29.12.2026 (anonim hata sayımı), RF-08, RF-09, RF-11, ~~günlük Bakanlık verisinin kaynağı~~ ✅ 29.12.2026 (liste kaldırıldı); TEKNIK_BORC.md'deki sekiz ürün kararının altısı ✅ 29.12.2026, ikisi açık (Geri tuşu, kısa yatay ekranda ücretsizlik cümlesi)
 - ✅ 21.12.2026 okuma kararı: fotoğraf telefonda okunur, Google'a yalnız telefon okuyamazsa gidilir, hedef 1 sn altı (Kural v2, okuma.md §4). Bilinen bedeli: Türkçe sette cihaz yolu Google'dan fazla kaçırıyor (genel sayımda 45'e 33; Umi analizinde 23–26'ya 23; okuma.md §5). 👤 Açık: iPhone ölçümünden sonra 0,50 alt sınırı ve 800 ms bütçe yeniden bakılır
 - ✅ 17.12.2026 okuma mimarisi kararları: iOS uygulaması öne alındı (C-03); web'de Google tavanı dolunca "uygulamayı indirin ya da barkod okutun" (Tesseract'a düşülmez); gıdada barkod-önce eşiği %50 (C-20). 👤 Açık: aylık Google tavanının sayısı (C-19 varsayılanı ücretsiz kota olan 1.000; yükseltmek Worker değişkeni)
 - 👤 Ver-al ödülünün türü ve oranı (G-03; öneri: tarama hakkı değil Premium günü; 02.11.2026: D-01 kararından sonra ertelendi, kullanıcı "sonra karar")
@@ -239,7 +238,7 @@ Sıra kullanıcı kararıyla değişebilir; değişince bu bölüm güncellenir.
 | Barkodlu rakiplere göre yavaşlık | A-04, C-05, C-21 (hedef ve süre ölçümü) |
 | Kişiye bağımlılık (bir mimar + Claude) | Belgeler güncel; büyüyünce insan geliştirici ve danışman (E-04) |
 | Gelir baskısı ilkeyi aşındırır | §0 kuralları, Bağımsızlık sayfası (D-03), sözleşme maddesi (D-04) |
-| Yerli rakiplerin hızlanması (Ürün Dedektörü 12 dilde; Lupa mağazada ve satışta, 20.10.2026) | Kaynak derinliği, kozmetik ve temizlik, barkodsuz etiket okuma, Bakanlık listesi ve çok ülkeli altyapı ile ayrışma; Türkiye gıda barkod kataloğunda kafa kafaya yarışılmaz (belgeler/rakipler/lupa.md §5) |
+| Yerli rakiplerin hızlanması (Ürün Dedektörü 12 dilde; Lupa mağazada ve satışta, 20.10.2026) | Kaynak derinliği, kozmetik ve temizlik, barkodsuz etiket okuma ve çok ülkeli altyapı ile ayrışma; Türkiye gıda barkod kataloğunda kafa kafaya yarışılmaz (belgeler/rakipler/lupa.md §5) |
 | Ölçekle büyüyen teknik ve hukuki engeller | §9 (öngörülen engeller ve önleyici işler) |
 
 ---
@@ -290,7 +289,7 @@ Amaç: bugün bir saatte yapılabilecek bir önlemin, iş büyüdükten sonra g�
 
 | Kimlik | Önem | Engel | Tetik | Önleyici iş |
 |---|---|---|---|---|
-| O-11 | 🟠 (09.10.2026: ülke ayarı #105) | **Türkiye'ye gömülü kod.** TGK, Bakanlık listesi, `tr` durum alanları, UZEM, "In Türkiye" metinleri kodda Türkiye'yi varsayıyor. | 2. ülke | B-05 ülke katmanı, 2. ülkeden önce. Yeni Türkiye'ye özgü bilgi bugünden ülke anahtarıyla eklenir. |
+| O-11 | 🟠 (09.10.2026: ülke ayarı #105) | **Türkiye'ye gömülü kod.** TGK, `tr` durum alanları, UZEM, "In Türkiye" metinleri kodda Türkiye'yi varsayıyor. | 2. ülke | B-05 ülke katmanı, 2. ülkeden önce. Yeni Türkiye'ye özgü bilgi bugünden ülke anahtarıyla eklenir. |
 | O-12 | ◐ 15.10.2026 (kaynak dil İngilizce: kullanıcı kararı, veri çevirisi buna göre; kalan: platform seçimi, lisans kararına bağlı) | **Çeviri yönetimi.** 60 dil × ~700 arayüz anahtarı + veri metinleri elle JSON düzenlenerek yönetilemez. | 3.–4. dil | Çeviri platformu (açık kaynaklara ücretsiz Weblate ya da Crowdin); bugünkü düz anahtarlı JSON biçimi buna uygun, değiştirilmez. Terim sözlüğü (i18n/sozluk.md) platformun sözlüğüne aktarılır. Çevirmenin kaynak dili İngilizce (15.10.2026): Türkçe → İngilizce → diğer diller; veri çevirisinin bayatlığı İngilizceye göre denetlenir. Not: Weblate/Crowdin ücretsiz planı açık kaynak lisansı ister, depo "All rights reserved"; seçenekler: ücretli plan, kendi sunucumuzda Weblate ya da lisans değişikliği (kullanıcı kararı). |
 | O-13 | 🟠 | **Mobil uygulamada veri güncellemesi.** Veri uygulamanın içine gömülürse her bilgi düzeltmesi mağaza onayı bekler. | C-02 | Uygulama verinin bir kopyasıyla gelir, açılışta sitemizden güncelini çeker (bugünkü önbellek mantığı). Veri sürüm numarası + uyumluluk denetimi. |
 | O-14 | 🟠 | **Mağaza gereksinimleri.** Gizlilik politikası, Google "veri güvenliği" formu, Apple gizlilik etiketleri, yaş sınıflandırması; Apple sağlık bilgisi veren uygulamalarda kaynak ve sorumluluk reddi ister. | C-02, C-03 | E-06 metinleri mağazadan önce; bugünkü gizlilik notları ve sorumluluk reddi temel alınır. Veri toplama listesi (sayaç, barkod katkısı) güncel tutulur. |

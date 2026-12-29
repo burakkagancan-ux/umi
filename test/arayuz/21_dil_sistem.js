@@ -59,4 +59,30 @@ module.exports=async({br,B,opt,ok})=>{
     ok(sw[0]<=sw[1],ad+': Profilim yana kayıyor '+sw);
     await ctx.close();
   }
+
+// Dil değişince ülke bir kez sorulur (karar 28.12.2026): yalnız ülkesini hiç seçmemiş kullanıcıya; kutuda önceki ülke seçili gelir
+{const soru=p=>p.evaluate(()=>{const k=document.querySelector('#sheet:not([hidden]) .ulkesor select');return k?k.value:null}),depo=p=>p.evaluate(()=>[localStorage.getItem('ulke'),localStorage.getItem('ulke_soru')]);
+ const sec=async(p,d)=>{await Promise.all([p.waitForNavigation(),p.selectOption('#dilsec',d)]);await p.waitForFunction(ACILIS);await p.waitForSelector('#dilsec')};
+ {const {ctx,p,errs}=await ac('tr-TR');ok(await soru(p)===null,'ülke sorusu dil değişmeden çıktı');
+  await sec(p,'en');ok(await soru(p)==='TR','ülke sorusu: önceki ülke seçili gelmedi '+await soru(p));
+  await p.selectOption('.ulkesor select','GB');await p.click('.ulkesor button');
+  ok(JSON.stringify(await depo(p))==='["GB","1"]','ülke yazılmadı '+await depo(p));ok(await p.evaluate(()=>document.getElementById('ulkesec').value)==='GB','Ayarlar kutusu eski ülkede');
+  await sec(p,'tr');ok(await soru(p)===null&&(await depo(p))[0]==='GB','elle seçilmiş ülke korunmadı ya da yeniden soruldu');ok(!errs.length,'ülke sorusu hata: '+errs.join(' | '));await ctx.close()}
+ {const {ctx,p}=await ac('tr-TR');await sec(p,'en');await p.keyboard.press('Escape');ok((await depo(p))[0]===null,'kapatılınca ülke yazıldı');
+  await sec(p,'tr');ok(await soru(p)===null,'ülke ikinci kez soruldu');await ctx.close()}
+ // Sistem dili zaten seçilen dilse ekran dili değişmez, soru yok
+ {const {ctx,p}=await ac('tr-TR');await sec(p,'tr');ok(await soru(p)===null,'dil değişmeden ülke soruldu');await ctx.close()}
+}
+
+// Ayar cihaza yazılamazsa değişiklik uygulanmış gibi görünmez (B3): kutu eski değerine döner, ileti çıkar, sayfa yenilenmez
+{const {ctx,p}=await ac('tr-TR');await p.evaluate(()=>{window.AYNI=1;Storage.prototype.setItem=function(){throw new DOMException('dolu','QuotaExceededError')}});
+ for(const [id,v] of [['temasec','koyu'],['ulkesec','GB'],['dilsec','en']]){const e=await p.evaluate(i=>document.getElementById(i).value,id);await p.selectOption('#'+id,v);
+  const s=await p.evaluate(i=>[document.getElementById(i).value,document.querySelector('.ayaruyari').textContent.length>10,window.AYNI],id);ok(s[0]===e&&s[1]&&s[2]===1,id+' yazılamayan seçim: '+JSON.stringify(s))}
+ await ctx.close()}
+
+// Seçilen dilin sözlüğü alınamıyorsa (B4) <html lang> ekrandaki metnin dilidir, kayıtlı seçim değişmez
+{const ctx=await br.newContext({...opt,locale:'tr-TR'});await ctx.addInitScript(()=>localStorage.setItem('dil','en'));const p=await newPage(ctx);
+ await p.route(/\/i18n\/en\.json$/,r=>r.abort());await p.goto(B+'ocr.html#profil');await p.waitForSelector('#dilsec',{timeout:30000});
+ const s=await p.evaluate(()=>[document.documentElement.lang,document.querySelector('[data-i18n="nav.profil"]')?.textContent,localStorage.getItem('dil'),ulke()]);ok(s[0]==='tr'&&s[2]==='en'&&s[3]==='','sözlüksüz dil: '+JSON.stringify(s));await ctx.close()}
+
 };

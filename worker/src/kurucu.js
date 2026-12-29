@@ -1,26 +1,23 @@
 /* Umi Premium kurucu sayacı (18.12.2026): ömür boyu satın almaların dünya genelindeki sayısı. Uygulama satın alma ekranında kademeyi
    (ilk 100, sonraki 1000, sonraki 5000 alıcı; js/premium.js) ve "N kişi kaldı" satırını bundan hesaplar (Intona FounderCounter düzeni).
    - GET /kurucu → {"satilan": N}. Herkes okuyabilir; kimlik ya da kişisel veri yok.
-   - POST /kurucu/rc → RevenueCat webhook. Authorization başlığı RC_WEBHOOK gizli değeriyle aynı olmalı (RevenueCat panelinde
-     Integrations > Webhooks > Authorization header). Yalnız ömür boyu ürünlerin (umi_omur_t1..t4) satın alma olayı sayılır; aynı olay
-     kimliği iki kez gelirse bir kez sayılır (RevenueCat yeniden dener). İade sayıyı düşürmez (kurucu koltuğu kullanılmıştır).
-   - Yalnız PRODUCTION olayı sayılır: App Review, TestFlight ve geliştirici denemeleri (SANDBOX) kurucu koltuğu düşürmez (bozma turu Y3).
+   - POST /kurucu/apple → App Store Server Notifications V2 {signedPayload}. Bildirimin ve içindeki işlemin imzası Apple kök sertifikasına dek
+     doğrulanır (apple_jws.js); tutmazsa 401. Yalnız ONE_TIME_CHARGE, bizim uygulama kimliğimiz, ömür boyu ürünler (umi_omur_t1..t4) ve
+     Production sayılır: App Review, TestFlight ve geliştirici denemeleri (Sandbox) kurucu koltuğu düşürmez (bozma turu Y3). Aile
+     Paylaşımı'yla gelen erişim satın alma değildir, sayılmaz. Aynı notificationUUID bir kez sayılır (Apple yanıt alamazsa yeniden gönderir).
+     Sayılmayan geçerli bildirime 200 döner. İade sayıyı düşürmez (kurucu koltuğu kullanılmıştır). İşlem kimliği ve kişisel veri yazılmaz.
    Tablo: kurucu (olay TEXT PRIMARY KEY, urun TEXT, t INTEGER) + kurucu_say (k=1, n): GET tek satır okur (her istekte COUNT(*) yerine;
    D1 okunan satırı faturalar, bozma turu O4) ve yanıt 60 sn önbelleğe alınır. D1 bağlı değilse GET {satilan:null}, POST 503. */
+import { appleDogrula } from "./apple_jws.js";
 import { jsonOku } from "./govde.js";
 
 const ONBELLEK_SN = 60;
-const RC_GOVDE_EN_COK = 60_000;   // webhook gövdesinin karakter sınırı (seçildi, doğrulanmadı)
-const SAYILAN = new Set(["NON_RENEWING_PURCHASE", "INITIAL_PURCHASE"]);
+const GOVDE_EN_COK = 60_000;   // bildirim gövdesinin karakter sınırı (seçildi, doğrulanmadı)
+const PAKET = "com.burakkagancan.umi";
 const OMUR = /^umi_omur_t[1-4]$/;
 
-function esit(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let f = 0; for (let i = 0; i < a.length; i++) f |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return f === 0;
-}
-
-export async function kurucu(request, env, R, yol, d1) {
+// kok: yalnız test kendi kök sertifikasını verir (index.js vermez; Apple kökü kullanılır)
+export async function kurucu(request, env, R, yol, d1, kok) {
   if (yol === "/kurucu") {
     if (request.method !== "GET") return R(405, { error: "Yalnızca GET." });
     if (!env.URUNLER) return R(200, { satilan: null });
@@ -35,22 +32,25 @@ export async function kurucu(request, env, R, yol, d1) {
     }
     return R(200, { satilan: n });
   }
-  if (yol === "/kurucu/rc") {
+  if (yol === "/kurucu/apple") {
     if (request.method !== "POST") return R(405, { error: "Yalnızca POST." });
-    if (!env.RC_WEBHOOK) return R(503, { error: "Yapılandırılmamış." });
-    const yetki = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!esit(yetki, env.RC_WEBHOOK)) return R(401, { error: "Yetkisiz." });
     if (!env.URUNLER) return R(503, { error: "Veritabanı yok." });
-    const { j: g, durum } = await jsonOku(request, RC_GOVDE_EN_COK);
+    const { j: g, durum } = await jsonOku(request, GOVDE_EN_COK);
     if (durum) return R(durum, { error: "Geçersiz istek." });
-    const o = (g && g.event) || {};
-    if (o.environment !== "PRODUCTION" || !SAYILAN.has(o.type) || typeof o.product_id !== "string" || !OMUR.test(o.product_id) || typeof o.id !== "string" || !o.id || o.id.length > 100)
+    const o = await appleDogrula(g && g.signedPayload, kok);
+    if (!o) return R(401, { error: "İmza doğrulanamadı." });
+    const v = o.data || {}, id = o.notificationUUID;
+    if (o.notificationType !== "ONE_TIME_CHARGE" || v.bundleId !== PAKET || v.environment !== "Production") return R(200, { sayildi: false });
+    const a = await appleDogrula(v.signedTransactionInfo, kok);
+    if (!a) return R(401, { error: "İmza doğrulanamadı." });
+    if (a.bundleId !== PAKET || a.environment !== "Production" || typeof a.productId !== "string" || !OMUR.test(a.productId) || a.inAppOwnershipType === "FAMILY_SHARED" || typeof id !== "string" || !id || id.length > 100)
       return R(200, { sayildi: false });
-    const db = await d1(env);
-    const r = await db.prepare("INSERT OR IGNORE INTO kurucu (olay, urun, t) VALUES (?, ?, ?)").bind(o.id, o.product_id, Date.now()).run();
-    const yeni = !!(r && r.meta && r.meta.changes);
-    if (yeni) await db.prepare("INSERT INTO kurucu_say (k, n) VALUES (1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1").run();
-    return R(200, { sayildi: yeni });
+    // İki yazım tek işlemde: olay yazılıp sayaç yazılamazsa Apple'ın yeniden denemesi satışı kaçırırdı
+    const db = await d1(env), r = await db.batch([
+      db.prepare("INSERT OR IGNORE INTO kurucu (olay, urun, t) VALUES (?, ?, ?)").bind(id, a.productId, Date.now()),
+      db.prepare("INSERT INTO kurucu_say (k, n) SELECT 1, COUNT(*) FROM kurucu WHERE true ON CONFLICT(k) DO UPDATE SET n = excluded.n"),
+    ]);
+    return R(200, { sayildi: !!(r[0] && r[0].meta && r[0].meta.changes) });
   }
   return R(404, { error: "Yok." });
 }

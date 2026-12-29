@@ -10,7 +10,7 @@
    (first_open, session_start, user_engagement); otomatik ekran raporu kapalı (Info.plist FirebaseAutomaticScreenReportingEnabled false).
    Metin, ürün, barkod numarası gitmez, kullanıcı kimliği atanmaz. Hiçbir çağrı hata fırlatmaz (eklentinin reddettiği söz de yutulur). */
 var FA_OLAYLAR=["tarama","okuma_suresi","barkod_sonuc"];   // + ekran adı (setCurrentScreen → screen_view)
-var FA_EKRAN={"ocr.html":"etiket_oku","index.html":"liste","":"liste","ansiklopedi.html":"ansiklopedi","yontem.html":"yontem"};
+var FA_EKRAN={"ocr.html":"etiket_oku","ansiklopedi.html":"ansiklopedi","yontem.html":"yontem"};
 var FA_SORU_SURE=1900;   // açılış ekranı (js/uygulama_acilis.js, 1500 ms + 300 ms solma) kalktıktan sonra sorulur
 function faEklenti(){try{var C=window.Capacitor;return C&&typeof C.isNativePlatform==="function"&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAnalytics||null}catch(e){return null}}
 function faCagir(ad,arg){

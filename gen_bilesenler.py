@@ -55,9 +55,9 @@ MAY_FORWARD = ["may contain", "may also contain", "may contain traces", "traces 
                "produced in a factory", "produced in a facility", "manufactured in a facility", "manufactured in a factory",
                "manufactured on shared equipment", "processed in a facility", "packed in a facility", "facility that also",
                "factory that also", "factory which also", "shared equipment", "same equipment", "same production line"]
-NEGATIONS = ["icermez", "icermiyor", "yoktur", "yok", "icermemektedir", "bulunmaz", "bulunmamaktadir", "ilave edilmemistir", "eklenmemistir", "katilmamistir", "kullanilmamistir", "kullanilmamaktadir", "free"]
+NEGATIONS = ["icermez", "icermiyor", "yoktur", "yok", "icermemektedir", "bulunmaz", "bulunmamaktadir", "ilave edilmemistir", "eklenmemistir", "katilmamistir", "kullanilmamistir", "kullanilmamaktadir", "ihtiva etmez", "ihtiva etmemektedir", "ihtiva etmiyor", "free"]
 # İngilizce önden olumsuzluk ("no added sugar", "free from milk"): yalnızca İngilizce görünen metinde, maddenin hemen önünde
-NEG_PREFIX = ["no", "non", "without", "no added", "free from", "contains no", "no artificial", "not contain", "contain no"]
+NEG_PREFIX = ["no", "non", "without", "no added", "free from", "free of", "contains no", "no artificial", "not contain", "contain no"]
 AROMA_NEXT = ["aromasi", "aromali", "aroma", "esansi", "flavour", "flavouring", "flavor", "flavoring", "flavoured", "flavored"]
 
 # İngilizce eş anlamlılar: kaynak/ingilizce_esanlamlilar.tsv (hedef<TAB>ad<TAB>koşul<TAB>kaynak); E kodu satırlarını gen_e_kodlari.py okur.

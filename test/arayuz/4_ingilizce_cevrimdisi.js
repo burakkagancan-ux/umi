@@ -48,40 +48,21 @@ module.exports=async({br,B,opt,ok,server})=>{
   // Sağdan sola dil: kart aynalanarak çizilir, hata vermez (Arapça çevirisi yok; yalnızca altyapı)
   ok(await p.evaluate(()=>{const s={kod:DIL.kod,sozluk:DIL.sozluk,bilgi:DIL.bilgi,veri:DIL.veri};try{dilKur('ar',{tr:DIL.sozluk.tr,en:DIL.sozluk.en,ar:{}},{ar:{ad:'العربية',yon:'rtl'}});const c=document.createElement('canvas'),L=PAYLAS_AYAR.yerlesim.hikaye;c.width=L.w;c.height=L.h;
     const out=payDraw(c.getContext('2d'),payModel(paySource(),{name:'X'},PAYLAS_AYAR,L),L,PAYLAS_AYAR,null);return out.length>5}finally{dilKur(s.kod,s.sozluk,s.bilgi,s.veri)}}),'sağdan sola kart çizimi');
-  // Ansiklopedi ve Liste arayüzü İngilizce (12.10.2026); Bakanlık verisi Türkçe kalır
+  // Ansiklopedi arayüzü İngilizce (12.10.2026)
   await p.goto(B+'ansiklopedi.html?id=E322');await p.waitForSelector('#ana .risk');
   ok(await p.getAttribute('html','lang')==='en'&&(await p.textContent('h1'))==='Encyclopedia','ansiklopedi İngilizce başlık');
   ok(/What does it do\?/.test(await p.textContent('#ana .panel'))&&(await p.textContent('#tab-otorite'))==='Authorities','ansiklopedi sekmeleri İngilizce');
   {const k=await anahtarVar();ok(!k,'ansiklopedi: çıplak anahtar: '+k)}
   await p.goto(B+'ansiklopedi.html');await p.waitForSelector('#ara');
   ok((await p.getAttribute('#ara','placeholder')).startsWith('Search name, E number or CAS')&&/^All 333$/.test(await p.textContent('#ana .rfil.tum')),'ansiklopedi arama ve süzgeç İngilizce');
-  await p.goto(B+'index.html');await p.waitForFunction(()=>/listed/.test((document.getElementById('count')||{}).textContent||''),null,{timeout:10000});
-  ok(await p.getAttribute('html','lang')==='en'&&/Adulteration List/.test(await p.textContent('h1'))&&(await p.textContent('#il option'))==='All provinces','Liste İngilizce');
   ok((await p.textContent('.tabbar a[data-tab="oku"]'))==='Read Label','alt menü İngilizce');
-  // Ürün grubu ve uygunsuzluk türü İngilizce görünür, süzgeç Bakanlık verisindeki Türkçe değerle çalışır (12.10.2026)
-  await p.waitForFunction(()=>[...document.querySelectorAll('#grup option')].some(o=>o.textContent==='Meat and meat products'),null,{timeout:10000});
-  {const g=await p.$eval('#grup option[value="Et ve Et Ürünleri"]',o=>o.textContent);ok(g==='Meat and meat products','Liste ürün grubu İngilizce: '+g);
-   await p.selectOption('#grup','Et ve Et Ürünleri');
-   const tg=await p.$$eval('#list .rec .tag',e=>e.map(x=>x.textContent));
-   // Liste canlı Bakanlık verisidir ve günlük güncellenir: Bakanlık yeni bir tür adı eklediğinde çevirisi yazılana kadar Türkçe
-   // görünmesi kural gereğidir (belgeler/mimari/cok_dil.md; test/ceviri.js BİLGİ satırıyla listeler). Burada denetlenen, çevirisi
-   // OLAN bir adın Türkçe kalmamasıdır; çevirisiz yeni ad testi düşürmez (02.11.2026, "Domuz Eti Tespiti" #231–#233'ü düşürdü).
-   const sozluk=JSON.parse(fs.readFileSync(path.join(R,'i18n/veri/en.json'),'utf8'));
-   const cevrilmemis=tg.filter(x=>('liste:'+x) in sozluk);
-   const ingilizce=new Set(Object.keys(sozluk).filter(k=>k.startsWith('liste:')).map(k=>sozluk[k]));
-   ok(tg.length&&!cevrilmemis.length&&tg.some(x=>ingilizce.has(x)),'Liste uygunsuzluk türleri İngilizce; çevirisi olduğu hâlde Türkçe kalan: '+cevrilmemis.slice(0,4).join(', '));
-   const dd=await p.$eval('#list .rec dd:nth-of-type(3)',e=>e.textContent);ok(dd==='Meat and meat products','Liste ayrıntıda ürün grubu İngilizce: '+dd);
-   await p.selectOption('#grup','')}
-  // Alt menü (12.10.2026): Ansiklopedi solda, Etiket Oku ortada, Profilim sağda; Liste şimdilik gizli (sayfa çalışır)
-  ok((await p.$$eval('.tabbar a',a=>a.map(x=>x.dataset.tab).join(',')))==='ansiklopedi,oku,liste,profil','alt menü sırası');
-  ok(!(await p.isVisible('.tabbar a[data-tab="liste"]'))&&await p.isVisible('.tabbar a[data-tab="profil"]'),'ülke seçilmemişken Liste menüde görünmüyor');
-  {const k=await anahtarVar();ok(!k,'Liste: çıplak anahtar: '+k)}
+  // Alt menü (12.10.2026): Ansiklopedi solda, Etiket Oku ortada, Profilim sağda
+  ok((await p.$$eval('.tabbar a',a=>a.map(x=>x.dataset.tab).join(',')))==='ansiklopedi,oku,profil','alt menü sırası');
   // Dil seçimi: Profilim'den Türkçe → sayfa Türkçe yeniden yüklenir
   await p.goto(B+'ocr.html#profil');await p.waitForSelector('#dilsec');
   await Promise.all([p.waitForNavigation(),p.selectOption('#dilsec','tr')]);await p.waitForFunction(()=>typeof IDX!=='undefined'&&IDX);
   ok(await p.getAttribute('html','lang')==='tr'&&await p.evaluate(()=>localStorage.getItem('dil'))==='tr','dil seçici: Türkçe kaydedildi ve uygulandı');
   ok(await p.getAttribute('link[rel="manifest"]','href')==='manifest.webmanifest','Türkçede manifest değişmez');
-  ok(!(await p.isVisible('.tabbar a[data-tab="liste"]'))&&await p.isVisible('.tabbar a[data-tab="oku"]'),'Liste şimdilik menüde yok (Türkiye seçiliyken de)');
   ok((await p.$$eval('#ulkesec option',o=>o.length))>20,'İngilizce konuşulan ülkeler listede');
   ok(!errs.length,'İngilizce tur konsol hatası: '+errs.join(' | '));errs.length=0;
   await ctx.close();

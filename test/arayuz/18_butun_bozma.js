@@ -248,9 +248,10 @@ module.exports=async({br,B,opt,ok})=>{
   await durum('17',{eksik:['eslesmeler.json',4]},async(p,m,w)=>{
     await gir(p,'İçindekiler: Su, koruyucu (E211), antioksidan (E300).');await sonuc(p);await p.waitForFunction(()=>COMBO_YOK===true,null,{timeout:20000});   // 'online' dinleyicisi ancak bundan sonra iş yapar
     
-    ok(w.eksik===4&&!await p.evaluate(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent)),m('ön koşul: liste inmiş ('+w.eksik+')'));
+    const not=()=>document.getElementById('sonuc').textContent.includes(t('eslesme.yuklenemedi'));   // inmeyince not ve "Yeniden dene" görünür (28.12.2026)
+    ok(w.eksik===4&&await p.waitForFunction(not,null,{timeout:6000}).then(()=>true,()=>false),m('ön koşul: "indirilemedi" notu yok ('+w.eksik+')'));
     await p.evaluate(()=>window.dispatchEvent(new Event('online')));
-    ok(await p.waitForFunction(()=>/Birlikte Dikkat/i.test(document.getElementById('sonuc').textContent),null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
+    ok(await p.waitForFunction(()=>{const s=document.getElementById('sonuc').textContent;return /Birlikte Dikkat/i.test(s)&&!s.includes(t('eslesme.yuklenemedi'))},null,{timeout:6000}).then(()=>true,()=>false),m('bağlantı gelince uyarı gelmedi (istek '+w.eksik+')'));
   });
 
   // 18. Doğrulanmamış okuma, ardından elle yazılan kısa metin ("Su"), barkodla bulunan başka ürünün tablo katkısını kapatmaz

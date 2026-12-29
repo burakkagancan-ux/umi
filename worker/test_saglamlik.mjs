@@ -66,9 +66,9 @@ const kv = () => { const m = new Map(), c = { get: 0, list: 0, put: 0 }; return 
   list: async ({ prefix = "" } = {}) => { c.list++; return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } }; };
 const lim = (n) => { const m = new Map(), cagri = []; return { cagri, limit: async ({ key } = {}) => { cagri.push(key); m.set(key, (m.get(key) || 0) + 1); return { success: m.get(key) <= n }; } }; };
 const ORIGIN = "https://burakkagancan-ux.github.io";
-const ANAHTAR = "k".repeat(40), TUZ = "t".repeat(40), RC = "rc-" + "s".repeat(30);
+const ANAHTAR = "k".repeat(40), TUZ = "t".repeat(40);
 const SINIRLAR = ["IP_LIMIT", "GLOBAL_LIMIT", "SAYAC_LIMIT", "OLCUM_LIMIT", "BARKOD_LIMIT", "ARANAN_LIMIT"];
-const env = (o = {}) => ({ VISION_KEY: "k", ALLOWED_ORIGIN: ORIGIN, URUNLER: DB, SAYAC: kv(), YONETIM_ANAHTARI: ANAHTAR, RC_WEBHOOK: RC,
+const env = (o = {}) => ({ VISION_KEY: "k", ALLOWED_ORIGIN: ORIGIN, URUNLER: DB, SAYAC: kv(), YONETIM_ANAHTARI: ANAHTAR,
   ...Object.fromEntries(SINIRLAR.map((s) => [s, lim(1e9)])), ...o });
 
 // ---- istek ----
@@ -342,7 +342,7 @@ async function w15() {
     ["/besin", "/besin", '{"x":"', {}, PAY_KUCUK, false],
     ["/aranan", "/aranan", '{"x":"', {}, PAY_KUCUK, false],
     ["/katki", "/katki", '{"x":"', {}, PAY_KUCUK, false],
-    ["/kurucu/rc", "/kurucu/rc", '{"x":"', { Authorization: "Bearer " + RC }, PAY_KUCUK, false],
+    ["/kurucu/apple", "/kurucu/apple", '{"x":"', {}, PAY_KUCUK, false],
     ["/yonetim/api/sil", "/yonetim/api/sil", '{"x":"', yetki, PAY_KUCUK, false],
     ["/yonetim/api/geri", "/yonetim/api/geri", '{"x":"', yetki, PAY_KUCUK, false],
     ["/sayac", "/sayac?t=s", "x", {}, PAY_KUCUK, true],

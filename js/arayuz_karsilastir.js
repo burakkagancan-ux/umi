@@ -1,11 +1,11 @@
-/* Arayüz: aynı türden (gıda, kozmetik ya da temizlik) iki ürünü karşılaştırma ve tarama geçmişi (localStorage "taramalar" {id,t,mode,name,text,oz}; Etiket Oku'daki Son Okutulanlar da bunu gösterir, js/arayuz_son.js). Saf mantık js/karsilastir.js, ayarlar js/karsilastir_ayar.js. */
+/* Arayüz: aynı türden (gıda, kozmetik ya da temizlik) iki ürünü karşılaştırma ve tarama geçmişi (localStorage "taramalar" {id,t,mode,name,text,oz,kok?}; Etiket Oku'daki Son Okutulanlar da bunu gösterir, js/arayuz_son.js). Saf mantık js/karsilastir.js, ayarlar js/karsilastir_ayar.js. */
 var HCUR=null,HSCAN=true,HOCR=false,CMP_IDS=null;   // HCUR: ekrandaki taramanın kaydı (kutuya başka ürün koyan her yol bunu da ayarlar: hcurBul, js/arayuz_son.js); HSCAN: sonraki analiz yeni kayıt açar; HOCR: metin fotoğraftan/örnekten geldi
 // Mod değişince kutudaki metin yeni modda yeniden analiz edilir. HMOD: "gor" sekmeyle geçiş (geçmişe yazılmaz, tarama kendi türünde kalır),
 // "tasi" öneri kartıyla geçiş ("Kozmetik olarak analiz et": ekrandaki tarama yeni türe taşınır). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır.
 var HMOD=null;
 /* HGOR: ekranda yeniden gösterilen kayıt {mode, text} (Son Okutulanlar, kayıtlı ürün, sekmeyle tür değişimi). Aynı tür + metin analizleri geçmişe ve aylık özete
    yazılmaz; yalnızca ilk histSave'i değil, veri yüklenince gelen ikinci run'ı da kapsar (bozma turu 21.10.2026: HMOD tek kullanımlıktı, bekleyen
-   loadK().then(run) "elle düzeltme" sayılıp kaydı başa taşıyor, aylık özete yazıyordu). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır. */
+   geç inen listenin yeniden çizimi "elle düzeltme" sayılıp kaydı başa taşıyor, aylık özete yazıyordu). Kullanıcı metni değiştirince ya da yeni tarama gelince sıfırlanır. */
 var HGOR=null,HYAZ=null;   // HYAZ: geçmişe en son işlenen "tür\nmetin" (sonucSakla)
 /* Geçersiz kayıtlar (bozuk veri, eski sürüm) okurken atılır: tek bozuk kayıt açılışı ve geçmişi kullanan her işi durdurmasın (bozma turu 21.10.2026) */
 function histLoad(){return depoDizi("taramalar").filter(histGecerli)}
@@ -37,6 +37,7 @@ function histSave(text,mode){
   else e={id:"h"+Date.now(),t:Date.now(),mode:mode,name:histName(a),text:tx};
   var P=histUrun(mode,tx);
   e.oz=P?kayitOzet(P):e.oz||null;
+  var kk=typeof kokSimdi==="function"?kokSimdi(mode,tx):null;if(kk)e.kok=kk;else delete e.kok;   // metnin kökeni (js/kayit.js kayitKokNorm)
   a=histAdd(a.filter(function(x){return x.id!==e.id}),e,KARS_AYAR.gecmisBoyut);
   histStore(a);HCUR=e.id;
   histAylik(e.id,tx,P);
@@ -51,8 +52,15 @@ function histOrnek(tx){for(var k in DIL.sozluk){var s=DIL.sozluk[k]||{};if(["gid
 var KARS_TUR={gida:"gida",koz:"koz",tem:"tem"};   // çeviri anahtarı ekleri (kars.az_*, kars.yukleniyor_*, kars.baslik_*)
 function karsReady(mode){return degHazir(mode,degBaglam())}
 function karsProduct(e){var c=degBaglam();if(e.pt!=null)c.ptype=e.pt;return degerlendir(e.mode,e.text,c,PROF,e.name)}   // e.pt: kaydın kendi ürün tipi (kozmetik; kayıtlı ürün izleme)
-/* Fotoğraf düğmelerinin altındaki düğme: ekrandaki türün son taramalarından iki ürün seçtirir */
+/* Ekranda başka bir pencere (alt sayfa, izin sorusu) ya da tam ekran bölüm (Profilim, kayıtlılar, karşılaştırma…) açık mı */
+function pencereAcik(){
+  return /(^|\s)mode-/.test(document.body.className)||[].some.call(document.querySelectorAll('[aria-modal="true"]'),function(x){return x.getClientRects().length>0});
+}
+/* Fotoğraf düğmelerinin altındaki düğme: ekrandaki türün son taramalarından iki ürün seçtirir. Listeler inmeden basılırsa basış kaybolmaz:
+   yükleme bitince tür aynıysa ve başka pencere açılmadıysa seçim penceresi kendiliğinden açılır (KARS_BEKLE: son basış geçerlidir) */
+var KARS_BEKLE=null;
 function karsOpen(pre,ret){
+  KARS_BEKLE=null;
   if(!KARS_AYAR.acik)return;
   var mode=MODE||"gida",list=histLoad().filter(function(x){return (x.mode||"gida")===mode});
   if(typeof kayitLoad==="function")kayitLoad().forEach(function(k){   // kayıtlı ürünler de listede; aynı metinli tarama yerine kayıtlı ad görünür
@@ -61,7 +69,11 @@ function karsOpen(pre,ret){
   });
   if(list.length<2){ST.textContent=t("kars.az_"+KARS_TUR[mode]);return}
   if(!karsReady(mode)){
-    if(mode==="gida")loadDb();else(mode==="koz"?loadK():loadT()).catch(function(){});   // önceki yükleme düştüyse yeniden istenir
+    if(mode==="gida")loadDb();   // önceki yükleme düştüyse yeniden istenir; sözü GLOAD'da
+    var bek=KARS_BEKLE={};
+    (mode==="gida"?Promise.resolve(GLOAD):mode==="koz"?loadK():loadT()).then(function(){
+      if(KARS_BEKLE===bek&&MODE===mode&&karsReady(mode)&&!pencereAcik())karsOpen(pre,ret);
+    },function(){}).then(function(){if(KARS_BEKLE===bek)KARS_BEKLE=null});   // yüklenemedi: iletiyi yükleyicinin kendisi yazar
     ST.textContent=t("kars.yukleniyor_"+KARS_TUR[mode]);return
   }
   var sel=pre&&list.some(function(x){return x.id===pre})?[pre]:[],body=el("div","kpick"),btns={};
@@ -123,7 +135,9 @@ function showCompare(ida,idb){
       if(x[0]===1&&!P.counts[1])return;
       var s=el("span","kc");s.appendChild(cmpIcon(x[0]));s.appendChild(document.createTextNode(t(x[1],{n:P.counts[x[0]]})));cn.appendChild(s);
     });
-    c.appendChild(cn);hd.appendChild(c);
+    c.appendChild(cn);
+    if(pe[1].kok&&pe[1].kok.belirsiz)c.appendChild(el("div","how",t("ocr.not_net")));   // orta güvenli okuma: not karşılaştırmada da görünür
+    hd.appendChild(c);
   });
   box.appendChild(hd);
   // 2) Karar kartı
@@ -244,4 +258,4 @@ function closeCompare(){KARS_KALAN=null;
   document.body.classList.remove("mode-kars");$("kars").hidden=true;CMP_IDS=null;
   var s=$("sonuc");if(s)s.scrollIntoView({block:"start"});
 }
-$("karsla").onclick=function(){karsOpen(HCUR,$("karsla"))};
+$("karsla").onclick=function(){DIL_HAZIR.then(function(){karsOpen(HCUR,$("karsla"))})};   // dil dosyası inmeden ham anahtar yazılmasın

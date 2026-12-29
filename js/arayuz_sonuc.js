@@ -15,16 +15,16 @@ function ulkeKatkiSatir(UK,x,cok){
 function ulkeAdDil(UK){return ulkeOzellik(UK,"ad_dil")||""}
 function profileCards(S,metin){return profilKartGida(S,metin==null?$("metin").value:metin,PROF,alName).map(kartEl)}
 /* Sonucun en üstündeki özet: kaç maddede uyarı/dikkat var, renk şeridi. Puan değil, yalnızca sayılar.
-   ranks: her madde için 3 uyarı, 2 dikkat, 1 doğrulanmadı, 0 özel uyarı yok (koz/tem kendi seviyelerini bu ölçeğe çevirir) */
+   ranks: her madde için 3 uyarı, 2 dikkat, 1 doğrulanmadı, 0 özel uyarı yok: yeşil değil gri, onay sanılmasın (kullanıcı kararı 28.12.2026) (koz/tem kendi seviyelerini bu ölçeğe çevirir) */
 function ozetKart(tur,ranks){
   var c=[0,0,0,0];ranks.forEach(function(k){c[k]++});
   var d=el("section","ozet");d.setAttribute("aria-label",t("ortak.ozet"));
   d.appendChild(el("div","oz-ust",t("ozet.ust."+tur,{n:ranks.length})));
-  var tm=tur==="tem",b=c[3]?["r",t(tm?"ozet.uyari_tem":"ozet.uyari",{n:c[3]})]:c[2]?["y",t(tm?"ozet.dikkat_tem":"ozet.dikkat",{n:c[2]})]:ranks.length?["g",t("ozet.temiz")]:["",t("ozet.madde_yok")];
+  var tm=tur==="tem",b=c[3]?["r",t(tm?"ozet.uyari_tem":"ozet.uyari",{n:c[3]})]:c[2]?["y",t(tm?"ozet.dikkat_tem":"ozet.dikkat",{n:c[2]})]:ranks.length?["n",t("ozet.temiz")]:["",t("ozet.madde_yok")];
   if(b[0])d.classList.add(b[0]);d.appendChild(el("div","oz-b "+b[0],b[1]));
   var alt=[];if(c[3]&&c[2])alt.push(t("ozet.say.dikkat",{n:c[2]}));if(c[1])alt.push(t("ozet.say.dogrulanmadi",{n:c[1]}));if(c[0]&&(c[3]||c[2]))alt.push(t("ozet.say.yok",{n:c[0]}));
   if(alt.length)d.appendChild(el("div","oz-alt",alt.join(" · ")));
-  if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",CLS[k]))});d.appendChild(sr)}
+  if(ranks.length){var sr=el("div","oz-serit");sr.setAttribute("aria-hidden","true");ranks.slice().sort(function(x,y){return y-x}).forEach(function(k){sr.appendChild(el("span",k?CLS[k]:"n"))});d.appendChild(sr)}
   if(typeof hareketSay==="function")hareketSay(d);   // sayılar sıfırdan sayar (js/hareket.js)
   return d;
 }
@@ -86,18 +86,11 @@ function summaryCard(S,res){
   var UO=uretimOzet(res,IDX),um=uretimMetin(UO);
   if(um)row(t("gida.ozet.uretim"),t("gida.ozet.uretim_l",{l:um}));
   if(S.claims.length)row(t("gida.ozet.beyan"),S.claims.join(", "));
-  if(S.ban.length)row(t("koz.ozet.baska_ulke"),S.ban.map(function(b){return b.name+" ("+b.f.map(function(f){return veriS(FLAGS[f]||f,"e.bayrak."+f)}).join(" · ")+")"}).join(", "),"r");
+  // Durum ayrı yazılır: yasak, izni geri çekildi, izin listesinde yok (kullanıcı kararı 28.12.2026); seçili ülkedeki durum "başka ülke" değildir
+  var BD={};S.ban.forEach(function(b){b.d.forEach(function(x){var k=(BAN_ULKE[x.b].indexOf(ulke())>-1?"burada_":"")+x.d;(BD[k]=BD[k]||[]).push(b.name+" ("+t("gida.bolge."+x.b)+")")})});
+  ["burada_yasak","burada_geri","burada_liste","yasak","geri","liste"].forEach(function(k){if(BD[k])row(t(k==="yasak"?"koz.ozet.baska_ulke":"gida.ozet.ban."+k),BD[k].join(", "),"r")});
   if(S.cancer.length)row(t("gida.ozet.kanser"),S.cancer.map(function(c){return typeof c==="string"?c:c.name}).join(", "),"r");
   if(u.length)d.appendChild(el("div","how upfnote",t("gida.ozet.upf_not")));
-  return d;
-}
-function brandCard(br){
-  var d=el("div","res u");d.appendChild(el("div","t",t("ulke.tr.marka.baslik")));
-  br.forEach(function(b){
-    var r=el("div","ln");r.appendChild(document.createTextNode(t("ulke.tr.marka.satir",{ad:b.label,n:b.n})));
-    var a=el("a",null,t("ulke.tr.marka.gor"));a.href="index.html?q="+encodeURIComponent(b.q);r.appendChild(a);d.appendChild(r);
-  });
-  d.appendChild(el("div","how",t("ulke.tr.marka.not")));
   return d;
 }
 // Günlük kabul edilebilir alım (ADI) satırı; değer mg/kg vücut ağırlığı (per=hafta: haftalık)
@@ -145,7 +138,7 @@ function additiveCard(r){
   // Kartın yüzünde yalnızca ad, durum ve bayraklar (tek satır); etiketler ve günlük sınır dokununca açılan ayrıntı sayfasında
   var pn=el("div","ipanel");pn.hidden=true;
   var bay=[];
-  it.flags.forEach(function(f){if((f==="sodium"&&!PROF.salt)||f==="aluminium"||f==="gmo_suspect")return;/* sodyum etiketi yalnızca tuz kısıtlaması seçiliyse */var a=veriS(FLAGS[f]||f,"e.bayrak."+f);bay.push(a);pn.appendChild(el("span","chip",a))});
+  it.flags.forEach(function(f){if((f==="sodium"&&!PROF.salt)||f==="aluminium"||f==="gmo_suspect")return;/* sodyum etiketi yalnızca tuz kısıtlaması seçiliyse */var yd=yasakDurum(it).filter(function(x){return x.f===f})[0],a=yd?t("gida.yasak."+yd.b+"_"+yd.d):veriS(FLAGS[f]||f,"e.bayrak."+f);bay.push(a);pn.appendChild(el("span","chip",a))});
   if(bay.length)d.appendChild(el("div","ln neden",bay.join(" · ")));
   var us=uretimSinif(r.ids,IDX);   // üretim yolu: gri bilgi etiketi, risk rengini değiştirmez
   if(us){var uc=el("span","chip uret");var ui=el("span","uic");ui.setAttribute("aria-hidden","true");uc.appendChild(ui);uc.appendChild(document.createTextNode(t(URETIM_AD[us])));pn.appendChild(uc)}
@@ -212,19 +205,27 @@ function comboCard(c){
   b.onclick=function(){pn.hidden=!pn.hidden;b.setAttribute("aria-expanded",pn.hidden?"false":"true");b.classList.toggle("on",!pn.hidden)};
   return d;
 }
+var COMBO_ODAK=false;   // "Yeniden dene"ye basıldı: yine inmezse odak yeni düğmede kalır
 function comboSection(box,list){
-  if(!list.length)return;
+  if(COMBO&&COMBO_ODAK)COMBO_ODAK=false;
+  if(!list.length&&!COMBO_YOK)return;
   box.appendChild(el("h2",null,t("eslesme.baslik")));
+  if(COMBO_YOK){   // kurallar indirilemedi: sessizce eksik kalmaz
+    var d=el("div","res u"),b=el("button",null,t("ocr.tekrar"));d.appendChild(el("div","ln",t("eslesme.yuklenemedi")));b.type="button";
+    b.onclick=function(){COMBO_ODAK=true;b.disabled=true;b.textContent=t("gida.yukleniyor");comboYukle()};d.appendChild(b);box.appendChild(d);
+    if(COMBO_ODAK){COMBO_ODAK=false;setTimeout(function(){if(b.isConnected&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}
+    return;
+  }
   list.forEach(function(c){box.appendChild(comboCard(c))});
 }
-function render(res,br){
-  var box=$("sonuc");box.textContent="";LAST=res;LASTBR=br||[];
+function render(res){
+  var box=$("sonuc");box.textContent="";LAST=res;
   var S=summarize(res,IDX);LASTSUM=S;
-  if(!res.length&&!LASTBR.length){
+  if(!res.length){
     ortakBosSonuc(box,t("gida.eslesme_yok"),"gida");
     // Yalnızca besin değeri tablosu okunmuşsa (içerik listesi yok) tablo yine gösterilir
     var tx=$("metin").value;if(BESIN_SOZ&&besinKaynak(tx)){box.textContent="";box.appendChild(el("div","how",t("gida.eslesme_yok")));box.appendChild(ortakOkunanDugme());box.appendChild(besinKart(tx))}
-    markaCiz(box);return;
+    return;
   }
   if(S.cancer.length){
     var canc={yes:[],may:[]};S.cancer.forEach(function(c){(c.may?canc.may:canc.yes).push(typeof c==="string"?c:c.name)});
@@ -242,7 +243,6 @@ function render(res,br){
   profileCards(S).forEach(function(c){box.appendChild(c)});
   if(PROF.kilo==null&&E.some(function(r){return r.ids.some(function(id){var a=IDX.byId[id].adi;return a&&a.st==="set"})}))box.appendChild(kiloNotu());
   box.appendChild(besinKart($("metin").value));   // besin değeri tablosu (js/arayuz_besin.js)
-  markaCiz(box);   // marka uyarısı ya da "liste yüklenemedi" satırı (js/arayuz_ortak.js)
   comboSection(box,findCombos(COMBO,"gida",comboItemsFood(res,IDX)));
   if(E.length){box.appendChild(el("h2",null,t("gida.katkilar")));var cip=[];gruplu(box,E,function(r){return r.rank},function(r){var k=additiveCard(r);if(r.rank>1)cip.push({kart:k,dz:LBL(r.rank),c:CLS[r.rank],bz:r.how!=="kod"&&r.how!=="isim",ib:r.may});return k});ozetCipler(box,cip)}
   box.appendChild(summaryCard(S,res));   // satır satır özet riskli maddelerin arkasında (UX-04)
@@ -255,27 +255,27 @@ function render(res,br){
   box.appendChild(yontemBag());
   payBar(box,{mode:"gida",text:$("metin").value});
 }
-/* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js) */
-function run(){if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
+/* Analiz; ardından barkod kaynağı/katkı kartı (js/arayuz_barkod.js). Dil dosyası inmeden çizilmez: açılıştaki setMode kutudaki metni analiz eder */
+function run(){if(!DIL_KURULDU)return;if(typeof aileGecerli==="function")aileGecerli();runIc();if(typeof barkodSonra==="function")barkodSonra();if(typeof kokOzet==="function")kokOzet();if(typeof rozetSonra==="function")rozetSonra();if(typeof okuNot==="function")okuNot()}   // okuNot: "okuma net değil" notu (js/arayuz_sayfa.js)
 function runIc(){
   var tx=$("metin").value;
   if(MODE==="koz"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(run,function(){veriEksik("koz")});return}
+    if(!KIDX){$("sonuc").textContent=t("koz.yukleniyor");loadK().then(listeIndi,function(){if(metinSonucu())veriEksik("koz")});return}
     try{renderK(analyzeK(tx,KIDX,{ptype:PTYPE}));histSave(tx,"koz")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     if(looksCleaning(tx))sonucUst(suggestCardT());
     return;
   }
   if(MODE==="tem"){
     if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
-    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(run,function(){veriEksik("tem")});return}
+    if(!TIDX){$("sonuc").textContent=t("tem.yukleniyor");loadT().then(listeIndi,function(){if(metinSonucu())veriEksik("tem")});return}
     try{renderT(analyzeT(tx,TIDX,KIDX,temUrunAdi(tx)));histSave(tx,"tem")}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
     return;
   }
   if(!tx.trim()){$("sonuc").textContent=t("ortak.once_metin");return}
   if(!IDX&&BILESEN_YOK){veriEksik("gida");return}   // yanlış "bulunamadı" ve geçmiş kaydı yok (ONYUZ-01)
   if(!IDX){$("sonuc").textContent=t("gida.yuklenmedi");return}
-  try{render(analyze(tx,IDX),BRANDS?findBrands(tx,BRANDS):[]);histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
+  try{render(analyze(tx,IDX));histSave(tx)}catch(e){$("sonuc").textContent=t("ortak.analiz_hatasi",{m:e.message})}
   if(looksCleaning(tx))sonucUst(suggestCardT());
   else if(looksCosmetic(tx))sonucUst(suggestCard());
 }
@@ -290,6 +290,11 @@ $("metin").addEventListener("input",function(e){
   HMOD=null;HGOR=null;if(typeof OKU==="object"&&OKU)OKU.not=false;if(typeof besinEkNotSil==="function")besinEkNotSil();clearTimeout(RUN_T);if(typeof barkodBirak==="function")barkodBirak();
   SONUC_KAYDIR=yap?Date.now():0;
   if(!yap){RUN_T=setTimeout(function(){RUN_T=null;run()},600);return}
+  // Fotoğraf okunurken yapıştırıldı: yapıştırılan kalır, okuma iptal olur. Başka bir ürün yapıştırıldı: geçmişte yeni kayıt açılır, eski ürünün
+  // fotoğrafı kalkar (çerçevesi değişince yeni ürünün metnini ezmesin); küçük düzeltme aynı kaydı günceller (kullanıcı kararı 28.12.2026)
+  if(typeof okuSuruyor==="function"&&okuSuruyor())fotoTemizle();
+  var e0=HCUR?histLoad().filter(function(x){return x.id===HCUR})[0]:null;
+  if(e0&&histFarkliUrun(e0.text,this.value,KARS_AYAR.farkliUrun)){HSCAN=true;if(typeof fotoTemizle==="function")fotoTemizle()}
   RUN_T=null;this.blur();ST.textContent="";run();
 });
 /* Yazma beklemesindeki analiz hemen yapılır: ardından gelen iş (okunan tablo fotoğrafının metne eklenmesi, js/arayuz_sayfa.js fotoOku)

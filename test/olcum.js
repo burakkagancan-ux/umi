@@ -48,6 +48,21 @@ ok(A('o=d7&ilk=2026-10-02')!=='null','bir gün saat payı (14. gün) kabul');
 for(const s of ['','o=x','o=t','o=t&k=f','o=t&k=f&m=x','o=t&k=constructor&m=gida','o=t&k=f&m=__proto__','o=d7','o=d7&ilk=2026-10-10','o=d7&ilk=2026-09-01','o=d30&ilk=2026-10-01','o=d7&ilk=2026-02-30','o=d7&ilk=../x'])
   ok(A(s)==='null','geçersiz ölçüm reddedilir: '+s);
 
+// 4a) Beklenmedik hata (ONYUZ-10): yalnız tür ve dosya:satır; ileti ve başka metin sorguya giremez
+{const {olcumHataOlay,olcumYigin}=require('./yukle.js'),H=(...a)=>{const o=olcumHataOlay(...a);return o&&olcumSorgu(o)};
+ ok(H('TypeError','https://x.io/umi/js/arayuz_sonuc.js?v=3',12)==='o=h&h=TypeError&y=arayuz_sonuc.js%3A12','hata sorgusu',H('TypeError','https://x.io/umi/js/arayuz_sonuc.js?v=3',12));
+ ok(H('Süt alerjim var','https://x.io/js/a.js',1)==='o=h&h=Error&y=a.js%3A1','listede olmayan tür Error olur');
+ ok(H('Error','https://x.io/umi/',4)==='o=h&h=Error&y=index.html%3A4','klasör adresi index.html');
+ for(const a of [['Error','',1],['Error','https://x.io/js/a.js',undefined],['Error','https://x.io/js/Ayşe adı.js',1],['Error','https://x.io/a.json',1]])ok(olcumHataOlay(...a)===null,'yeri belirsiz hata gönderilmez: '+a);
+ ok(A('o=h&h=TypeError&y=arayuz_sonuc.js:12')==='{"gun":"2026-10-16","ad":"h:TypeError:arayuz_sonuc.js:12"}','hata satırı');
+ for(const s of ['o=h','o=h&h=X&y=a.js:1','o=h&h=Error&y=a.js','o=h&h=Error&y=../a.js:1','o=h&h=Error&y=a.js:123456'])ok(A(s)==='null','geçersiz hata reddedilir: '+s);
+ const K='https://x.io/';
+ ok(JSON.stringify(olcumYigin('TypeError: x\n    at f (https://baska.io/b.js:3:4)\n    at g (https://x.io/js/a.js?v=1:7:9)',K))==='["https://x.io/js/a.js?v=1",7]','Chromium yığını, başka köken atlanır');
+ ok(JSON.stringify(olcumYigin('g@capacitor://localhost/js/a.js:7:9\nh@capacitor://localhost/js/b.js:1:1','capacitor://localhost/'))==='["capacitor://localhost/js/a.js",7]','WebKit yığını, uygulama kökeni');
+ ok(olcumYigin('',K)===null&&olcumYigin(null,K)===null,'yığın yoksa yer yok');
+ const z=olcumOzet([{gun:'2026-10-16',ad:'h:Error:a.js:1',n:2},{gun:'2026-10-12',ad:'h:Error:a.js:1',n:1},{gun:'2026-10-16',ad:'h:TypeError:b.js:9',n:5},{gun:'2026-10-01',ad:'h:Error:c.js:1',n:9}],{},S).ozet.hata;
+ ok(JSON.stringify(z)==='[{"tur":"TypeError","yer":"b.js:9","n":5},{"tur":"Error","yer":"a.js:1","n":3}]','yönetim: son 7 günün hataları',z);}
+
 // 4b) C-20 ülke ayrımlı barkod, C-21 süre kovası (okuma.md §3, §4)
 ok(OLCUM_AYAR.sureKova.join()==='500,1000,2000,3000,5000,10000','kova sınırları (ms)',OLCUM_AYAR.sureKova);
 {const K=[[0,0],[499,0],[500,1],[999,1],[1000,2],[1999,2],[2000,3],[2999,3],[3000,4],[4999,4],[5000,5],[9999,5],[10000,6],[3600e3,6]];

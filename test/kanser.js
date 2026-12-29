@@ -48,4 +48,8 @@ ok(bk('İçindekiler: şeker, titanyum dioksit (E171), su. Süt içermez.')==='E
 ok(bk('İçindekiler: şeker, titanyum dioksit (E171). İçermez: süt')==='E171:banned_eu','cümle sonundan sonraki sözcük olumsuzlamaz');
 { const bay=idx.byId;for(const id in bay){const f=(bay[id].flags||[]).filter(x=>x==='banned_eu'||x==='fda_banned');if(!f.length)continue;
   const b=ban('İçindekiler: Şeker, '+id+', su').filter(x=>x.id===id)[0];ok(b&&b.f.join()===f.join(),id+' veride yasak, Özet satırında yok') } }
+{ const yd=k=>yasakDurum(idx.byId[k]).map(x=>x.b+':'+x.d).join();   // gerçek durum (28.12.2026)
+  for(const [k,d] of [['E171','ab:yasak'],['E128','ab:geri'],['E154','ab:liste'],['E123','abd:yasak'],['E127','abd:geri'],['E330','']])ok(yd(k)===d,k+' durumu '+d+', gelen '+yd(k));
+  ok(ban('İçindekiler: Şeker, E128, su')[0].d[0].d==='geri','Özet verisi durumu taşır'); }
+
 console.log(n+' durum, '+fail+' hata');process.exit(fail?1:0);

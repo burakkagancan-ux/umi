@@ -22,11 +22,14 @@ if(!hepsi.length){console.log('HATA: seçimle eşleşen grup yok: '+secili.join(
 let gruplar;try{gruplar=parcaSec(hepsi,process.env.ARAYUZ_PARCA)}catch(e){console.log('HATA: '+e.message);process.exit(1)}
 if(process.env.ARAYUZ_LISTE){console.log(gruplar.map(g=>path.relative(__dirname,g)).join('\n'));process.exit(0)}
 if(!gruplar.length){console.log('parça '+process.env.ARAYUZ_PARCA+' boş ('+hepsi.length+' dosya)\n0 arayüz denetimi, 0 hata');process.exit(0)}
-const {chromium}=require('playwright');
+// MOTOR=webkit: mağaza uygulaması WKWebView'da çalışır; yerleşim ve dokunma hedefi ölçen gruplar yayından önce bununla da koşar (gözlem 0462)
+const MOTOR=process.env.MOTOR||'chromium';
+if(!['chromium','webkit'].includes(MOTOR)){console.log('HATA: MOTOR chromium ya da webkit olur: '+MOTOR);process.exit(1)}
+const motor=require('playwright')[MOTOR];
 
 (async()=>{
   await kilitAl();   // aynı makinede ikinci takım koşusu birinciyi yavaşlatıp ikisini de düşürmesin (gözlem 0323)
-  const br=await chromium.launch();
+  const br=await motor.launch();
   const opt={viewport:{width:390,height:844},serviceWorkers:'block',locale:'tr-TR'};
   // Arayüz grupları (test/arayuz/; kabul testleri değil): "Örnek metin dene" kullanıcıdan gizli, testte ?ornek=1 bayrağıyla görünür
   // (js/magaza.js testBayrak; 18.12.2026). Gruplar Premium açık koşar: günde 5 ücretsiz karşılaştırma/geçmiş sınırı eski grupların
@@ -58,5 +61,5 @@ const {chromium}=require('playwright');
   await br.close();
   console.log(sonuc.join(' · '));
   if(process.env.ARAYUZ_PARCA)console.log('parça '+process.env.ARAYUZ_PARCA+': '+gruplar.length+' / '+hepsi.length+' dosya');
-  console.log(n+' arayüz denetimi, '+fail+' hata');process.exit(fail?1:0);
+  console.log(n+' arayüz denetimi, '+fail+' hata'+(MOTOR==='chromium'?'':' ('+MOTOR+')'));process.exit(fail?1:0);
 })().catch(e=>{console.log('HATA',e.message);process.exit(1)});

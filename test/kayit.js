@@ -1,5 +1,5 @@
 // Kaydedilen ürünler: ekleme, tekrar kaydetme, süzgeç, arama, sıralama, değerlendirme değişikliği, yedek. Çalıştır: node test/kayit.js
-Object.assign(globalThis,require('./yukle.js'));global.K={kayitAdd,kayitFind,kayitList,kayitSay,kayitFark,kayitOzet,kayitYedek,kayitGeriYukle,cmpProduct,KAYIT_AYAR};
+Object.assign(globalThis,require('./yukle.js'));global.K={kayitKokNorm,kayitAdd,kayitFind,kayitList,kayitSay,kayitFark,kayitOzet,kayitYedek,kayitGeriYukle,cmpProduct,KAYIT_AYAR};
 const {idx}=require('./run.js');
 let fail=0,n=0;const ok=(c,m)=>{n++;if(!c){fail++;console.log('HATA',m)}};
 let L=[];
@@ -32,6 +32,14 @@ f=K.kayitFark({u:1,d:0},{u:0,d:3});ok(f&&!f.kotu,'uyarı azaldı iyileşme sayı
 ok(K.kayitFark(null,{u:1,d:0})===null,'eski özet yoksa haber yok');
 // Yedek
 const y=K.kayitYedek(L,5);
+{ // Metnin kökeni (kok): doğrulanmamış kaynak ve "Okuma net değil" notu kayıtla ve yedekle saklanır (29.12.2026)
+  let k=K.kayitAdd([],{id:'a',t:1,mode:'gida',name:'x',text:'Su',kok:{kaynak:'urun',dogru:false,belirsiz:true,fazla:1}});
+  ok(JSON.stringify(k[0].kok)==='{"kaynak":"urun","belirsiz":true}','köken saklanır, tanınmayan alan atılır');
+  k=K.kayitAdd(k,{id:'b',t:2,mode:'gida',name:'y',text:'Su'});ok(k[0].kok&&k[0].kok.kaynak==='urun','köken verilmezse eskisi korunur');
+  const gk=K.kayitGeriYukle([],K.kayitYedek(k,3));ok(gk.list[0].kok&&gk.list[0].kok.belirsiz===true,'köken yedekle geri gelir');
+  k=K.kayitAdd(k,{id:'b',t:3,mode:'gida',name:'y',text:'Su',kok:null});ok(!('kok' in k[0]),'null: silinir');
+  ok(K.kayitKokNorm({kaynak:'<b>',dogru:true})===null&&K.kayitKokNorm('x')===null&&!('dogru' in K.kayitKokNorm({kaynak:'off',dogru:true})),'bozuk köken atılır');
+}
 let g=K.kayitGeriYukle([],y);ok(g.ok&&g.eklenen===3&&g.list.length===3,'yedekten geri yükleme');
 g=K.kayitGeriYukle(L,y);ok(g.ok&&g.eklenen===0&&g.list.length===3,'var olanlar yeniden eklenmez');
 ok(!K.kayitGeriYukle(L,'bozuk').ok&&!K.kayitGeriYukle(L,'{"tur":"baska"}').ok,'geçersiz dosya reddedilir');

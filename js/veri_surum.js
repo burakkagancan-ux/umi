@@ -15,7 +15,8 @@ var VERI_ANAHTAR={
   aranan:"dizi",       // bu cihazdan "aranıyor" diye bildirilen barkodlar, bir kez sayılsın diye (js/arayuz_topluluk.js, G-04)
   besin_elle:"dizi",   // elle düzeltilen besin değeri tabloları, metne bağlı (js/arayuz_besin.js)
   rozetler:"nesne",    // rozet sayımı (G-01, js/rozet.js; kendi şema sürümü "v": ROZET_SURUM, rozetNorm okurken doğrular)
-  dil:"yazi",ulke:"yazi",tur:"yazi",ktip:"yazi",pay_boyut:"yazi",
+  dil:"yazi",ulke:"yazi",ulke_soru:"yazi",   // ulke_soru: dil değişince bir kez sorulan ülke; "sor:<önceki ülke>" bekliyor, "1" soruldu (js/arayuz_profil.js ulkeSor)
+  tur:"yazi",ktip:"yazi",pay_boyut:"yazi",
   barkod_katki:"yazi",katkici:"yazi",   // barkod katkı izni ve katkıcı kimliği (O-22)
   ans_tur:"yazi",   // ansiklopedide seçili tür (gida/tem)
   tema:"yazi",      // görünüm seçimi: acik | koyu; yoksa telefona göre (js/tema.js)

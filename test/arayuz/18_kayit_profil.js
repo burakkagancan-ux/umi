@@ -71,7 +71,7 @@ module.exports=async({br,B,opt,ok})=>{
     ok(!errs.length,'G2: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
-  // ---- G3: yer kalmayınca yalnız gerektiği kadar en eski tarama silinir, profil yazılır, uyarı yok
+  // ---- G3: yer kalmayınca yalnız gerektiği kadar en eski tarama silinir, profil yazılır, silinen sayısı söylenir
   {
     const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=watch(p);
     await p.addInitScript(TUZAK);
@@ -83,7 +83,9 @@ module.exports=async({br,B,opt,ok})=>{
     const kalan=(await depo(p,'taramalar')).map(x=>x.id),pr=await depo(p,'profil');
     ok(pr&&pr.al.length===1,'G3: yer açılıp profil yazılmadı: '+JSON.stringify(pr));
     ok(kalan.length>=7&&kalan.length<10&&kalan.every((x,i)=>x==='h'+i),'G3: yalnız en eski kayıtlar silinmeliydi, kalan: '+kalan);
-    ok(await uyari(p)==='','G3: yazıldığı hâlde uyarı var');
+    // Silinen tarama sayısı bilgi olarak söylenir, hata değil (kullanıcı kararı 28.12.2026)
+    const g3=await p.evaluate(n=>{const u=document.querySelector('#profil .profuyari');return {yazi:u.textContent,bekle:t('profil.tarama_silindi',{n}),bilgi:u.classList.contains('bilgi')}},10-kalan.length);
+    ok(g3.yazi===g3.bekle&&g3.bilgi,'G3: silinen tarama bilgisi yanlış: '+JSON.stringify(g3));
     ok(!errs.length,'G3: sayfa hatası: '+errs.join(' | '));
     await ctx.close();
   }
