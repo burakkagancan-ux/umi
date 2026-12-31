@@ -8,6 +8,8 @@ const manifest = oku('AndroidManifest.xml'), ana = oku(J + 'MainActivity.java'),
 const govde = (kaynak, imza) => { const i = kaynak.indexOf(imza); if (i < 0) return ''; let d = 0, j = kaynak.indexOf('{', i); const b = j; do { d += kaynak[j] === '{' ? 1 : kaynak[j] === '}' ? -1 : 0; j++; } while (d && j < kaynak.length); return kaynak.slice(b, j); };
 // yazı boyu ayarı değişince bölüm yeniden başlamaz; sınır hem açılışta hem ayar değişince uygulanır
 ol('manifest: fontScale configChanges içinde', /<activity[^>]*android:configChanges="[^"]*\bfontScale\b[^"]*"/.test(manifest));
+// ödeme sırasında banka uygulamasına geçilir: singleTask'ta dönüşte alım iptal olabilir
+ol('manifest: açılış kipi singleTop', (manifest.match(/android:launchMode="\w+"/g) || []).join() === 'android:launchMode="singleTop"');
 ol('yazı sınırı sayfa görünümüne uygulanır', /setTextZoom\(\s*YaziOlcegi\.yuzde\(\s*\w+\.fontScale\s*\)\s*\)/.test(govde(ana, 'void yaziBoyu(')));
 ol('yazı sınırı açılışta uygulanır', /yaziBoyu\(/.test(govde(ana, 'void onCreate(')));
 ol('yazı sınırı ayar değişince uygulanır', /yaziBoyu\(/.test(govde(ana, 'void onConfigurationChanged(')));

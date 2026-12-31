@@ -14,6 +14,11 @@ Bölümler yerinde duruyor; bu tablo her birinin hangi sırada ele alınacağın
 | Veri ve ölçüm işi (yeni iş, borç değil) | OFF toplu dökümü (C-16); C-04 kırıntıları; besin tablosu okuma oranı (A-02); ansiklopedi genişletme; ikinci ülke verisi (B-05); RCN-8 öneki |
 | Bilinen sınır (kabul edildi) | Eksik tabloya renk (karar 04.11.2026); Kural 1 köken modelinin bedelleri; İngilizce etiket tanımanın kalanları; Barkod: geç inen gömülü veri, topluluk sayaçları; Kozmetik 4 ve 5'in kalanları |
 
+## Android (31.12.2026)
+- **Ödeme sırasında uygulamadan çıkış** (31.12.2026): Android açılış kipi `singleTop` oldu; `singleTask`'ta banka uygulamasına geçip dönmek
+  alımı iptal edebiliyordu (okundu: RevenueCat Capacitor kurulumu, "Set the correct launchMode"). Kapalı testteki paket eski ayarı taşır;
+  sonraki Android paketi düzeltmeyle çıkar. Gerçek alımla denenmedi.
+
 ## Test turu (29.12.2026; PR #272'nin eksik testleri)
 Kullanıcı 28.12.2026'da testleri tek tura bıraktı. Var olan takımları yalnız PR #272'nin CI'ı koştu (okundu 29.12.2026: run 52401183492, fe3ac6b; 73 test dosyası 0 hatalı, 6 arayüz parçası 0 hata). 29.12.2026'da yerelde koşuldu: birim takımı (73 dosya, 0 hata), arayuz 4, 18, 22, 23, altın çıktı, önbellek, ölçüm ve Worker testleri (0 hata). Simülatör ve cihaz koşulmadı. WebKit'te 18, 21, 22, 23 koştu (3583 denetim): kalan 7 satır tek nedenli, 18_gonderim_karti'nda "Yeniden dene" düğmesi kalkınca odak nota geçmiyor (WebKit tıklanan düğmeye odak vermez, js/arayuz_barkod.js `barkodTekrarDustu` odağı yalnız düğmedeyse taşır). Dokunmayla kullanımda görünen fark yok; VoiceOver ile cihazda bakılacak. Kalan: konu konu eksik denetimler. "Yok": o davranışın tarayıcı testi yazılmadı.
 - **Ülke sorusu, ayarlar (B1, B3, B4):** test/kabul/ ülke ve dil testleri, arayuz 8 ve 21. WebKit'te 21 geçti (29.12.2026); kalan: iPhone SE simülatöründe kutu boyu.
