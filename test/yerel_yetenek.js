@@ -20,5 +20,13 @@ const yerel=P=>({isNativePlatform:()=>true,Plugins:P});
     ok(r===true&&g.text==='metin'&&g.title==='baslik'&&o.join()===bek,'paylaşım: '+ad+' → '+o.join());
   }
   c=kur(yerel({Share:{share(){throw new Error('x')}}}));ok(c.yerelMetinPaylas('m','b')===false,'share fırlatırsa web yedeği');
+  // Android'in geri tuşu: en üstteki katman tek basışta kapanır, kapanacak bir şey yoksa kabuğa bırakılır
+  const geri=(sinif,sayfa)=>{const o=[],g=kur(yerel({}));
+    g.document={getElementById:k=>k==='sheet'&&sayfa!==undefined?{hidden:!sayfa}:null,body:{classList:{contains:x=>sinif.split(' ').includes(x)}}};
+    g.closeSheet=()=>o.push('sayfa');g.closeCompare=()=>o.push('kars');g.kayitKapat=()=>o.push('kayit');return g.uygulamaGeri()+':'+o.join()};
+  ok(geri('mode-kars mode-kayit',true)==='true:sayfa','geri: önce alt sayfa');
+  ok(geri('mode-kars mode-kayit',false)==='true:kars','geri: sonra karşılaştırma');
+  ok(geri('mode-kayit',false)==='true:kayit','geri: Kaydedilen Ürünlerim');
+  ok(geri('mode-profil',false)==='false:'&&geri('')==='false:','geri: kapanacak bir şey yoksa kabuğa bırakılır (ansiklopedide alt sayfa yok)');
   console.log(n+' yerel yetenek denetimi, '+hata+' hata');process.exit(hata?1:0);
 })();

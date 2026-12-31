@@ -255,7 +255,7 @@ function buildProfile(){
   var gk=document.createElement("details");gk.className="pdrop gzp";gk.appendChild(el("summary","pt",t("gizlilik.baslik")));
   var gl=document.createElement("ul");["gizlilik.1","gizlilik.2","gizlilik.3","gizlilik.4","gizlilik.5","gizlilik.6","gizlilik.7"].forEach(function(k){
     // gizlilik.7: ağ başına günlük Google okuma sınırının izi (C-19). Uygulamada cihaz içi okuma (köprü varsa) ve Google Analytics izni anlatılır
-    if(k==="gizlilik.1"&&typeof yerelKopru==="function"&&yerelKopru())k="gizlilik.1_uygulama";
+    if(k==="gizlilik.1"&&typeof yerelKopru==="function"&&yerelKopru())k=androidUygulama()?"gizlilik.1_android":"gizlilik.1_uygulama";
     if(typeof faEklenti==="function"&&faEklenti())k={"gizlilik.4":"gizlilik.4_uygulama","gizlilik.6":"gizlilik.6_uygulama"}[k]||k;
     gl.appendChild(el("li",null,t(k)))});gk.appendChild(gl);
   var gb=el("p","gzbag");gb.appendChild(disBag(null,"gizlilik.politika",UMI_SAYFA.gizlilik));gb.appendChild(disBag(null,"gizlilik.destek",UMI_SAYFA.destek));gk.appendChild(gb);   // denetim IOS-02

@@ -12,6 +12,8 @@ function $(i){return document.getElementById(i)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 /* Sonuç ekranından ve Profilim'den yöntem sayfasına bağlantı (E-01) */
 function yontemBag(cls,anahtar){var a=el("a",cls||"yontem-bag",t(anahtar||"yontem.bag"));a.href="yontem.html";return a}
+/* Android uygulaması mı (Capacitor köprüsü): satın alma, koşullar ve cihaz içi okuma metinleri orada Google'ı anlatır. Tarayıcıda ve iPhone'da yanlış. */
+function androidUygulama(){try{var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform&&C.getPlatform()==="android")}catch(e){return false}}
 /* Mağaza belgesindekiyle aynı adresler (test/magaza_metinleri.py denetler) */
 var UMI_SAYFA={gizlilik:"https://littlehazelnut.com/umi/gizlilik/",destek:"https://littlehazelnut.com/umi/destek/"};
 function disBag(cls,anahtar,adres){var a=el("a",cls,t(anahtar));a.href=adres;a.target="_blank";a.rel="noopener";return a}
