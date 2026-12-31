@@ -1,17 +1,23 @@
 {
   "name": "umi-uygulama",
   "private": true,
+  "version": "1.0.0",
+  "androidBuild": 1,
   "type": "module",
-  "description": "Umi iOS uygulaması (Capacitor kabuğu). Web dosyaları depo kökünden www/'ye kopyalanır (hazirla.mjs); cihaz içi okuma ios-kaynak/ (C-03, C-04, belgeler/mimari/okuma.md).",
+  "description": "Umi iOS ve Android uygulaması (Capacitor kabuğu). Web dosyaları depo kökünden www/'ye kopyalanır (hazirla.mjs); cihaz içi okuma ios-kaynak/ ve android/ (C-03, C-04, belgeler/mimari/okuma.md).",
   "scripts": {
     "www": "node hazirla.mjs",
     "sync": "node hazirla.mjs && cap sync ios && python3 arac/xcode_ekle.py",
+    "sync:android": "node hazirla.mjs && cap sync android",
+    "test:android": "node test/hazirla_test.mjs && node test/android_kabuk_test.mjs && bash test/android_karar_test.sh && python3 -I -B test/android_paket_test.py && python3 -I -B test/play_test.py",
+    "android-paket": "bash arac/magaza_derle_android.sh",
     "test": "node test/hazirla_test.mjs && python3 test/xcode_ekle_test.py && bash test/yerel_okuma_test.sh && bash test/magaza_cekirdek_test.sh",
     "simulator": "bash test/simulator_test.sh",
     "magaza": "bash test/magaza_test.sh"
   },
   "dependencies": {
     "@capacitor-firebase/analytics": "8.7.0",
+    "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/haptics": "8.0.3",
     "@capacitor/ios": "8.6.2",

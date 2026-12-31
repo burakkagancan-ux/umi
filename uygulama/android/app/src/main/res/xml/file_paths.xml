@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sistem kamerasının fotoğrafı yazdığı yer (Capacitor BridgeWebChromeClient); YerelOkuEklentisi eskileri siler. -->
+<paths>
+    <external-files-path name="fotograf" path="Pictures" />
+</paths>

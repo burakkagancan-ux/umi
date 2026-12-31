@@ -1,0 +1,83 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// Sürüm tek kaynaktan: uygulama/package.json "version" + "androidBuild" (Play'e her yüklemede +1).
+def paket = new JsonSlurper().parse(file('../../package.json'))
+
+// Yükleme anahtarı depoda durmaz: android/key.properties (git dışı; ~/.android-signing'den kopyalanır).
+def imzaDosyasi = rootProject.file('key.properties')
+def imza = new Properties()
+if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+
+android {
+    namespace = "com.burakkagancan.umi"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.burakkagancan.umi"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode paket.androidBuild
+        versionName paket.version
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (imzaDosyasi.exists()) {
+            yukleme {
+                storeFile file(imza.getProperty('storeFile'))
+                storePassword imza.getProperty('storePassword')
+                keyAlias imza.getProperty('keyAlias')
+                keyPassword imza.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (imzaDosyasi.exists()) signingConfig signingConfigs.yukleme
+        }
+    }
+    bundle {
+        // Dil uygulamanın içinde de seçilir; mağaza kaynakları dile göre bölmez.
+        language { enableSplit = false }
+    }
+}
+
+// Mağaza paketi kalkanı: imzasız ya da ölçümsüz .aab çıkmaz.
+gradle.taskGraph.whenReady { g ->
+    if (!g.allTasks.any { it.project == project && it.name == 'bundleRelease' }) return
+    if (!imzaDosyasi.exists()) throw new GradleException('android/key.properties yok: mağaza paketi imzasız çıkmaz')
+    if (!file('google-services.json').exists()) throw new GradleException('google-services.json yok: paket ölçümsüz çıkar')
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "com.android.billingclient:billing:8.3.0"
+    // Cihaz içi okuma: modeller pakete gömülü sürümler (play-services-mlkit-* sürümleri modeli sonradan indirir).
+    implementation "com.google.mlkit:text-recognition:16.0.1"
+    implementation "com.google.mlkit:barcode-scanning:17.3.0"
+    // FirebaseIzinEklentisi; sürüm @capacitor-firebase/analytics ile aynı.
+    implementation "com.google.firebase:firebase-analytics:23.0.0"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    testImplementation "junit:junit:$junitVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+if (file('google-services.json').exists()) apply plugin: 'com.google.gms.google-services'

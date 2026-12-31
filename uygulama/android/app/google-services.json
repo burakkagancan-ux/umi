@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "393250523681",
+    "project_id": "umi-bkc",
+    "storage_bucket": "umi-bkc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:393250523681:android:543b8ecdf62868b8ea3160",
+        "android_client_info": {
+          "package_name": "com.burakkagancan.umi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFcTChQ1DMcVYh52SQHjqrS7tOQh1oN4c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
