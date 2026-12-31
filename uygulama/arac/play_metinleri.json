@@ -1,0 +1,78 @@
+{
+ "en": {
+  "kisa": "Read ingredient labels: food, cosmetics, cleaning. Every fact with its source.",
+  "notlar": "First version for Android: read a label by photo or barcode, see what is known about each ingredient with its source, set your allergens and diet, compare products. The app is in English and Turkish."
+ },
+ "tr": {
+  "kisa": "İçindekiler etiketini okuyun: gıda, kozmetik, temizlik. Her bilgi kaynağıyla.",
+  "notlar": "Android için ilk sürüm: etiketi fotoğrafla ya da barkodla okuyun, her bileşen hakkında bilineni kaynağıyla görün, alerjen ve beslenme tercihinizi seçin, ürünleri karşılaştırın. Uygulama Türkçe ve İngilizce."
+ },
+ "de": {
+  "kisa": "Zutatenlisten lesen: Lebensmittel, Kosmetik, Reiniger. Alles mit Quelle.",
+  "notlar": "Erste Version für Android: Etikett per Foto oder Barcode lesen, Bekanntes zu jedem Inhaltsstoff mit Quelle sehen, Allergene und Ernährung wählen, Produkte vergleichen. Die App ist auf Englisch und Türkisch."
+ },
+ "es": {
+  "kisa": "Lee etiquetas de ingredientes: alimentos, cosmética, limpieza. Con fuentes.",
+  "notlar": "Primera versión para Android: lee una etiqueta con una foto o el código de barras, mira qué se sabe de cada ingrediente con su fuente, elige tus alérgenos y tu dieta, compara productos. La app está en inglés y turco."
+ },
+ "fr": {
+  "kisa": "Lisez les listes d'ingrédients : aliments, cosmétiques, ménage. Avec sources.",
+  "notlar": "Première version pour Android : lisez une étiquette par photo ou code-barres, voyez ce que l'on sait de chaque ingrédient avec sa source, choisissez vos allergènes et votre régime, comparez des produits. L'application est en anglais et en turc."
+ },
+ "it": {
+  "kisa": "Leggi le etichette: alimenti, cosmetici, detersivi. Ogni dato con la fonte.",
+  "notlar": "Prima versione per Android: leggi un'etichetta con una foto o il codice a barre, scopri cosa si sa di ogni ingrediente con la fonte, scegli allergeni e dieta, confronta i prodotti. L'app è in inglese e turco."
+ },
+ "pt": {
+  "kisa": "Leia rótulos de ingredientes: alimentos, cosmética, limpeza. Com fontes.",
+  "notlar": "Primeira versão para Android: leia um rótulo por fotografia ou código de barras, veja o que se sabe de cada ingrediente com a fonte, escolha os seus alergénios e a sua dieta, compare produtos. A aplicação está em inglês e turco."
+ },
+ "pt_BR": {
+  "kisa": "Leia rótulos de ingredientes: alimentos, cosméticos, limpeza. Com fontes.",
+  "notlar": "Primeira versão para Android: leia um rótulo por foto ou código de barras, veja o que se sabe de cada ingrediente com a fonte, escolha seus alergênicos e sua dieta, compare produtos. O app está em inglês e turco."
+ },
+ "ru": {
+  "kisa": "Читайте состав на этикетках: еда, косметика, бытовая химия. С источниками.",
+  "notlar": "Первая версия для Android: прочитайте этикетку по фото или штрихкоду, узнайте, что известно о каждом ингредиенте, с указанием источника, выберите аллергены и тип питания, сравните продукты. Приложение на английском и турецком языках."
+ },
+ "pl": {
+  "kisa": "Czytaj składy: żywność, kosmetyki, środki czystości. Każdy fakt ze źródłem.",
+  "notlar": "Pierwsza wersja na Androida: odczytaj etykietę ze zdjęcia lub kodu kreskowego, zobacz, co wiadomo o każdym składniku, wraz ze źródłem, wybierz alergeny i dietę, porównaj produkty. Aplikacja działa po angielsku i turecku."
+ },
+ "ja": {
+  "kisa": "食品・化粧品・洗剤の成分表示を読み取り、各成分の情報を出典つきで表示します。",
+  "notlar": "Android版の最初のバージョンです。写真やバーコードでラベルを読み取り、各成分について分かっていることを出典つきで確認し、アレルゲンや食事の設定を選び、製品を比較できます。アプリの表示は英語とトルコ語です。"
+ },
+ "ko": {
+  "kisa": "식품·화장품·세제의 성분표를 읽고 성분별 정보를 출처와 함께 보여 줍니다.",
+  "notlar": "Android용 첫 버전입니다. 사진이나 바코드로 라벨을 읽고, 각 성분에 대해 알려진 내용을 출처와 함께 확인하고, 알레르겐과 식단을 선택하고, 제품을 비교할 수 있습니다. 앱은 영어와 튀르키예어로 제공됩니다."
+ },
+ "zh_Hans": {
+  "kisa": "读取食品、化妆品和清洁用品的成分表，每条信息都标明来源。",
+  "notlar": "Android 首个版本：通过拍照或条形码读取标签，查看每种成分的已知信息及来源，选择您的过敏原和饮食偏好，并比较产品。应用界面为英语和土耳其语。"
+ },
+ "zh_Hant": {
+  "kisa": "讀取食品、化妝品和清潔用品的成分表，每則資訊都標明來源。",
+  "notlar": "Android 首個版本：透過拍照或條碼讀取標籤，查看每種成分的已知資訊與來源，選擇您的過敏原和飲食偏好，並比較產品。應用程式介面為英文和土耳其文。"
+ },
+ "id": {
+  "kisa": "Baca label komposisi: makanan, kosmetik, pembersih. Lengkap dengan sumber.",
+  "notlar": "Versi pertama untuk Android: baca label lewat foto atau barcode, lihat apa yang diketahui tentang setiap bahan beserta sumbernya, pilih alergen dan pola makan Anda, bandingkan produk. Aplikasi tersedia dalam bahasa Inggris dan Turki."
+ },
+ "vi": {
+  "kisa": "Đọc nhãn thành phần: thực phẩm, mỹ phẩm, chất tẩy rửa. Có nguồn rõ ràng.",
+  "notlar": "Phiên bản đầu tiên cho Android: đọc nhãn bằng ảnh hoặc mã vạch, xem những điều đã biết về từng thành phần kèm nguồn, chọn chất gây dị ứng và chế độ ăn, so sánh sản phẩm. Ứng dụng có tiếng Anh và tiếng Thổ Nhĩ Kỳ."
+ },
+ "th": {
+  "kisa": "อ่านฉลากส่วนผสม อาหาร เครื่องสำอาง ของใช้ทำความสะอาด พร้อมแหล่งที่มา",
+  "notlar": "เวอร์ชันแรกสำหรับ Android: อ่านฉลากจากรูปถ่ายหรือบาร์โค้ด ดูข้อมูลที่ทราบเกี่ยวกับส่วนผสมแต่ละชนิดพร้อมแหล่งที่มา เลือกสารก่อภูมิแพ้และรูปแบบอาหาร และเปรียบเทียบผลิตภัณฑ์ แอปมีภาษาอังกฤษและภาษาตุรกี"
+ },
+ "ar": {
+  "kisa": "اقرأ ملصقات المكونات: أغذية ومستحضرات تجميل ومنظفات. كل معلومة بمصدرها.",
+  "notlar": "الإصدار الأول لنظام Android: اقرأ الملصق بصورة أو بالباركود، واطّلع على المعروف عن كل مكوّن مع مصدره، واختر مسببات الحساسية ونظامك الغذائي، وقارن بين المنتجات. التطبيق متاح بالإنجليزية والتركية."
+ },
+ "hi": {
+  "kisa": "सामग्री के लेबल पढ़ें: खाद्य, कॉस्मेटिक, सफ़ाई उत्पाद। हर जानकारी स्रोत सहित।",
+  "notlar": "Android के लिए पहला संस्करण: फ़ोटो या बारकोड से लेबल पढ़ें, हर सामग्री के बारे में ज्ञात जानकारी स्रोत के साथ देखें, अपने एलर्जेन और आहार चुनें, उत्पादों की तुलना करें। ऐप अंग्रेज़ी और तुर्की में है।"
+ }
+}
