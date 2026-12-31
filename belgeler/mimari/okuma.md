@@ -145,6 +145,27 @@ Google'a istek atılmadı. Apple Vision bu Mac'te (macOS 27.2) koşuldu; iPhone'
 - Açılıştaki imzanın boyu (25.12.2026, kullanıcı: "imza çok küçük"; yayın kapısı D-ACILIS-IMZA): Little Hazelnut imzasının saydam olmayan içeriği 393 pt genişliğindeki ekranda 88-104 pt olmalı (standart: ~/Documents/Claude_Yedek/YENI_PROJE_SURECI.md madde 10a). Storyboard'da imza genişliği ekranın 0,66'sı, en çok 260 pt (önce 0,42 ve 200). Simülatörde 390x844 ekranda içerik 75 pt'ten 97 pt'e çıktı (okundu: açılış görüntüsünün piksel ölçümü, 25.12.2026, iPhone 16e, iOS 27.0). "Önce" değeri kısıt hesabının verdiği 62 pt değil 75 pt'ti: görsellerin sıkışma direnci (750) aynı öncelikli genişlik kısıtlarını eziyor, imza tuvali 200, logo çerçevesi 320 pt'e dayanıyordu. Artık iki görselin sıkışma direnci 250, boyu yalnız kısıtlar belirler; logonun o gerçek boyu korunur (c03 ekran genişliği, c04 en çok 320; dikey görüntüde logo öncekiyle piksel piksel aynı yerde ve boyda ölçüldü). Uygulama yatay yönü de desteklediği için logonun yüksekliği `1,67 x ekran yüksekliği - 445` ile sınırlandı (c11): yatay telefonda logo küçülür, imza "Umi" yazısına değmez (önce 844x390'da 320 pt'lik logo çerçevesi imzayla aynı yere düşüyordu); kısıt yüksekliği 458 pt'in altındaki ekranda etkilidir, dikey telefonda ve tam ekran iPad'de etkisizdir; logo en az 60 pt kalır (c12). Bilinen sınır (bozma turu B1): 320 pt yüksekliğindeki yatay ekranda (iPhone SE 1. kuşak) logo içeriği 44 pt, imzadan küçük; 375 pt'te 88, 390 pt'te 101 pt (okundu: derlenmiş storyboard'un simülatörde UIKit'te yüklenmesi, bozma turu raporu). Kabul testi `python3 test/acilis_imza.py` (belgeler/mimari/testler.md). Gerçek telefonda denenmedi.
 - Yayına kalan (C-03): ALLOWED_ORIGIN'e `capacitor://localhost` yazıldı (17.12.2026; canlı OPTIONS 204), uygulama simgesi ve açılış ekranı (bugün Capacitor'ın varsayılanı; D-ACILIS-MARKA), imza (App Store kaydı açıldı 17.12.2026: Apple kimliği 6848791138, "Umi: Ingredient Checker"), iPhone'da ölçüm. Mağaza metni (18.12.2026): belgeler/MAGAZA_METINLERI.md, 19 dil / 20 yerel; ad 20 yerelde App Store Connect'e yazıldı (`uygulama/arac/appstore_ad.py`), öteki alanlar kullanıcı onayından sonra o dosyadan yüklenir (yükleme aracı henüz yok).
 
+### Android (Play Store; karar 30.12.2026, kullanıcı)
+
+- Köprü aynı (`YerelOku`), okuyan ML Kit'in pakete gömülü Latin modeli (`uygulama/android/.../YerelOkuma.java`); fotoğraf telefondan çıkmaz.
+  Latin dışı yazılar (Kiril, Yunan, Arap, CJK…) bu modelde yok: güven düşük kalır, Google okur.
+- Ölçüm (okundu: 31.12.2026, Android emülatörü, C-22 setinin 8 dili × 100 etiket, hata 0; sayım `test/olcum_bulgu.js` + `test/olcum_foto.js`).
+  Türkçede okuma süresi ortanca 0,21 sn, en çok 0,54 sn (emülatör; gerçek telefon ölçülmedi). Türkçe, ham güvene göre Google'a gönderme:
+
+  | Ham güven sınırı | Google'a giden | genel kaçırılan | Umi kaçırılan |
+  |---|---|---|---|
+  | yok (hep cihaz) | 0/100 | 80/182 | 35/212 |
+  | 0,50 | 6/100 | 69/182 | 30/212 |
+  | **0,60** | 20/100 | 57/182 | 27/212 |
+  | 0,65 | 42/100 | 46/182 | 24/212 |
+  | 0,75 | 82/100 | 35/182 | 23/212 |
+  | hep Google | 100/100 | 33/182 | 23/212 |
+
+  Aynı sette Apple Vision (hep cihaz, `karma_son.txt` ilk koşu): genel 45/182, Umi 26/212. ML Kit Türkçede Apple'dan zayıftır.
+- Seçildi: ham 0,60'ın altı Google'a gider; ham 0,60–0,75 "okuma net değil" notuyla gösterilir. `OkumaKarar.olcekle` bu iki sınırı
+  0,50 ve 0,80'e oturtur, `YEREL_AYAR` iki telefonda aynı kalır. Öteki dillerde 0,60'ın altı: en 5, de 3, fr 6, es 6, it 4, pt 6, pl 8 (/100).
+- Açık: Türkçe etiketlerin yaklaşık beşte biri Google'a gider (iPhone'da %0–1); Android kullanımı artınca aylık tavan (§2) izlenir.
+
 ### Dil ipucu ölçümü (W-09; karar 28.12.2026, kullanıcı)
 
 Worker Google'a her fotoğrafta sabit "Türkçe, İngilizce" ipucu gönderir (`languageHints`); etkisi ölçülmedi. Ölçüm: C-22 setinden 40 etiket (tr 16, en 8, de, fr, es, ru dörder; dağılım seçildi) ipuçlu ve ipuçsuz okunur, kaçan alerjen ve E kodu sayılır. Etiketler okumadan önce sabittir: listenin SHA-1 sırasıyla bulgusu olan ilk etiketler. Kural (seçildi): ipucu, toplamda ipuçsuzdan çok bulgu kaçırıyorsa kaldırılır; eşitse ya da az kaçırıyorsa kalır; ipuçsuz okuma Türkçede daha çok kaçırıyorsa toplam iyileşse de kaldırılmaz.
@@ -156,5 +177,5 @@ Worker Google'a her fotoğrafta sabit "Türkçe, İngilizce" ipucu gönderir (`l
 - Cihaz içi okuma yalnız mağaza uygulamasında; web sürümü Google'la sürer ve tavan (§2) onu sınırlar.
 - Canlı kameradan deklanşörsüz okuma (§4.3) henüz yok: yerel tarayıcı barkodu canlı tanır, içerik listesi için deklanşöre basılır.
 - Kural v2 iPhone'da ölçülmedi ve yerel kamera ekranı gerçek cihazda denenmedi (simülatörde kamera yok): 1 sn hedefi, yavaş telefonda geçiş sayısı ve sınama etiketinin telefonda 6/6 okunması ilk TestFlight derlemesinde doğrulanmalı. Öteki dillerde Kural v2'nin bedeli ölçülmedi (17.12 ölçümünde cihaz okuması 7 dilin 7'sinde Google'dan fazla kaçırıyordu, §5).
-- Android: Play Store 23.11.2026 kararıyla bırakıldı; gerekirse karşılığı ML Kit (ölçülmedi).
+- Android'in okuması ML Kit'tir; ölçümü ve sınırları §6, "Android".
 - OFF'taki referans içerik metni çoğu zaman Google OCR'ından türetilip düzeltilir: §5'teki karşılaştırma Google lehine yanlı olabilir (doğrulanmadı).

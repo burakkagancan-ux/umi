@@ -25,10 +25,10 @@ OLCUM = ['firebase_analytics_collection_enabled', 'google_analytics_adid_collect
          'google_analytics_default_allow_ad_user_data', 'google_analytics_default_allow_ad_personalization_signals']
 MANIFEST = '\n'.join(['A: android:allowBackup(0x01010280)=(type 0x12)0x0', 'A: android:dataExtractionRules(0x0101063e)=@0x7f110003',
                       'A: android:localeConfig(0x0101065b)=@0x7f110002'] + [meta(a) for a in OLCUM])
-DOSYA = ['lib/arm64-v8a/libmlkit_google_ocr_pipeline.so', 'lib/arm64-v8a/libbarhopper_v3.so']
+DOSYA = ['lib/arm64-v8a/libmlkit_google_ocr_pipeline.so', 'lib/arm64-v8a/libbarhopper_v3.so', 'assets/public/ocr.html']
 URUN = ['umi_premium_aylik', 'umi_omur_t1']
 TEMIZ = dict(rozet=ROZET, manifest=MANIFEST, kaynaklar='string/google_app_id', dex='x umi_premium_aylik y umi_omur_t1', dosyalar=DOSYA,
-             web=[], imza='Owner: CN=Little Hazelnut', surum='1.3.0 7', kimlikler=URUN)
+             web=[], imza='Owner: CN=Little Hazelnut', surum='1.3.0 7', kimlikler=URUN, acilis='/ocr.html')
 
 
 class Denetim(unittest.TestCase):
@@ -58,10 +58,13 @@ class Denetim(unittest.TestCase):
             'izinsiz başlatıcı': dict(manifest=m + '\nA: android:name="com.google.firebase.provider.FirebaseInitProvider"'),
             'ölçüm ayarı': dict(kaynaklar=''),
             'okuma': dict(dosyalar=DOSYA[1:]),
-            'barkod': dict(dosyalar=DOSYA[:1]),
-            'okuma yalnız eski işlemcide': dict(dosyalar=[DOSYA[0].replace('arm64-v8a', 'armeabi-v7a'), DOSYA[1]]),
+            'barkod': dict(dosyalar=DOSYA[:1] + DOSYA[2:]),
+            'okuma yalnız eski işlemcide': dict(dosyalar=[DOSYA[0].replace('arm64-v8a', 'armeabi-v7a')] + DOSYA[1:]),
             'ürün': dict(dex='x umi_premium_aylik y'),
             'web': dict(web=['assets/public/ocr.html']),
+            'açılış yolu eğik çizgisiz (31.12.2026, boş ekran)': dict(acilis='ocr.html'),
+            'açılış yolu yok': dict(acilis=''),
+            'açılış sayfası pakette yok': dict(acilis='/baslangic.html'),
             'imza': dict(imza='Owner: CN=Android Debug'),
         }
         for a in OLCUM:

@@ -78,7 +78,7 @@ public class OkumaKararTest {
         assertEquals("4006381333931", OkumaKarar.upcA("4006381333931"));
     }
 
-    /** İkinci geçişten yalnız yeni satır gelir; güven ilk geçişin harf ağırlıklı ortalamasıdır: (1.0x4 + 0.5x12) / 16. */
+    /** İkinci geçişten yalnız yeni satır gelir; güven ilk geçişin harf ağırlıklı ortalamasıdır: (1.0x4 + 0.5x12) / 16 = 0.625, ölçekte 0.55. */
     @Test
     public void satirlarBirlesir() {
         OkumaKarar.Metin m = new OkumaKarar.Metin();
@@ -89,7 +89,17 @@ public class OkumaKararTest {
         m.ek("Tuz");
         m.ek("tuz");
         assertEquals("Süt.\nBuğday unu 1\nTuz", m.metin());
-        assertEquals(0.625, m.guven(), 1e-9);
+        assertEquals(0.55, m.guven(), 1e-9);
+    }
+
+    /** Ham 0.60 -> 0.50 (altı Google'a gider), ham 0.75 -> 0.80 (altı "okuma net değil"). */
+    @Test
+    public void guvenOlcegi() {
+        double[][] beklenen = { { -1, 0 }, { 0, 0 }, { 0.3, 0.25 }, { 0.6, 0.5 }, { 0.65, 0.6 }, { 0.75, 0.8 }, { 0.875, 0.9 }, { 1, 1 }, { 2, 1 } };
+        for (double[] b : beklenen) assertEquals("ham " + b[0], b[1], OkumaKarar.olcekle(b[0]), 1e-9);
+        assertTrue(OkumaKarar.olcekle(0.599) < 0.5);
+        assertTrue(OkumaKarar.olcekle(0.749) < 0.8);
+        for (int i = 1; i <= 100; i++) assertTrue("artmıyor: " + i, OkumaKarar.olcekle(i / 100.0) > OkumaKarar.olcekle((i - 1) / 100.0));
     }
 
     /** Aynı yazı ilk geçişte iki kez görüldüyse ikisi de kalır (iPhone ile aynı). */

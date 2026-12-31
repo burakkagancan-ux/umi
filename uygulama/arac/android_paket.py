@@ -50,7 +50,7 @@ def kapali_mi(manifest, ad):
     return re.search(r'android:name\([^)]*\)="' + re.escape(ad) + r'"[^\n]*\n\s*A: android:value\([^)]*\)=\(type 0x12\)0x0\s', manifest + '\n')
 
 
-def hatalar(rozet, manifest, kaynaklar, dex, dosyalar, web, imza, surum, kimlikler):
+def hatalar(rozet, manifest, kaynaklar, dex, dosyalar, web, imza, surum, kimlikler, acilis):
     """Okunan metinlerden hata listesi (saf). web: www/ ile paketi farklı olan dosyalar."""
     h = []
     ad, kod = surum.split()
@@ -86,6 +86,8 @@ def hatalar(rozet, manifest, kaynaklar, dex, dosyalar, web, imza, surum, kimlikl
         h.append('pakette olmayan ürün: ' + ', '.join(yok))
     if web:
         h.append(f'paketteki {len(web)} web dosyası www/ ile aynı değil, ilki {web[0]}')
+    if not (acilis.startswith('/') and 'assets/public' + acilis in dosyalar):
+        h.append(f'açılış yolu {acilis!r}: "/" ile başlamalı ve pakette olmalı (yoksa ekran boş)')
     if IMZA not in imza:
         h.append(f'AAB yükleme anahtarıyla imzalı değil ({IMZA} yok)')
     return h
@@ -111,13 +113,14 @@ def main(apk, aab, surum, www):
         dosyalar = z.namelist()
         dex = ''.join(z.read(n).decode('latin-1') for n in dosyalar if re.fullmatch(r'classes\d*\.dex', n))
         web = web_farki(z, www)
+        acilis = json.loads(z.read('assets/capacitor.config.json')).get('server', {}).get('appStartPath', '')
     imza = cikti(os.path.join(os.environ['JAVA_HOME'], 'bin/keytool'), '-printcert', '-jarfile', aab)
     h = hatalar(cikti(a, 'dump', 'badging', apk), cikti(a, 'dump', 'xmltree', apk, 'AndroidManifest.xml'),
-                cikti(a, 'dump', 'resources', apk), dex, dosyalar, web, imza, surum, urunler())
+                cikti(a, 'dump', 'resources', apk), dex, dosyalar, web, imza, surum, urunler(), acilis)
     for x in h:
         print('HATA', x, file=sys.stderr)
     if not h:
-        print(f'paket denetimi temiz: {PAKET} {surum}, izinler, yedek, ölçüm, okuma, ürünler, web, imza')
+        print(f'paket denetimi temiz: {PAKET} {surum}, izinler, yedek, ölçüm, okuma, ürünler, web, açılış yolu, imza')
     return 1 if h else 0
 
 

@@ -14,6 +14,12 @@ final class OkumaKarar {
     static final int EN_UZUN = 2400;
     static final double BUTCE_MS = 800, BINDIRME = 0.2;
 
+    /**
+     * ML Kit'in ham güveni Apple'ınkinden düşük dağılır. Bu iki ham sınır, js/yerel_oku.js YEREL_AYAR'daki alt ve eşik değerlerine
+     * oturtulur; web kodu iki telefonda aynı kuralla karar verir (ölçüm: belgeler/mimari/okuma.md §6, Android).
+     */
+    static final double HAM_ALT = 0.60, HAM_ESIK = 0.75, ALT = 0.50, ESIK = 0.80;
+
     /** Sınama etiketi ve her satırından aranan iki sözcük: YerelOkuma.swift sinamaSatirlar ve sinamaBeklenen. */
     static final String[] SINAMA_SATIR = {
         "TR Bitter Cikolata. Icindekiler: Kakao kitlesi, seker, kakao yagi, yagi azaltilmis kakao tozu, peynir alti",
@@ -33,6 +39,14 @@ final class OkumaKarar {
     };
 
     private OkumaKarar() {}
+
+    /** Ham güven (0-1) -> Apple ölçeği (0-1): üç doğru parça, sınırlarda birleşir, hep artar. */
+    static double olcekle(double ham) {
+        double h = Math.min(1, Math.max(0, ham));
+        if (h < HAM_ALT) return h * ALT / HAM_ALT;
+        if (h < HAM_ESIK) return ALT + (h - HAM_ALT) * (ESIK - ALT) / (HAM_ESIK - HAM_ALT);
+        return ESIK + (h - HAM_ESIK) * (1 - ESIK) / (1 - HAM_ESIK);
+    }
 
     /** Karşılaştırma biçimi: küçük harf, boşluksuz. */
     static String sade(String s) {
@@ -107,9 +121,9 @@ final class OkumaKarar {
             return String.join("\n", satir);
         }
 
-        /** Satır güveni x harf / toplam harf; 0-1. */
+        /** Satır güveni x harf / toplam harf, Apple ölçeğinde; 0-1. */
         double guven() {
-            return harf == 0 ? 0 : Math.min(1, Math.max(0, agirlik / harf));
+            return harf == 0 ? 0 : olcekle(agirlik / harf);
         }
     }
 }
