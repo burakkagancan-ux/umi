@@ -183,8 +183,12 @@ export function visionKutular(fta) {
   return sonuc;
 }
 
+// Android uygulamasının (Capacitor WebView) sayfa adresi: her kurulumda aynı, sır değil. Paneldeki listeye elle yazılmaz ki
+// panel boşalınca ya da değişince yayındaki uygulama fotoğraf okuma, topluluk ve kurucu sayacından kopmasın.
+// Kimlik kanıtı değildir (başka Capacitor uygulamaları da bu adresi kullanır): sınırlar öteki kökenlerle aynı işler (test_koken_kota.mjs).
+const ANDROID_KOKEN = "https://localhost";
 function origins(env) {
-  return (env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return [...(env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean), ANDROID_KOKEN];
 }
 
 function cors(env, origin) {
