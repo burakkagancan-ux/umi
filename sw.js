@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-bd7bf2e35721";
+const CACHE = "tagsis-1c8a22408fd9";
 const CORE = [
   "./",
   "index.html",
@@ -184,8 +184,8 @@ const OZET = {
   "icon-maskable-512.png": "fc088d7c",
   "data/ansiklopedi.json": "9e00f2f7",
   "data/besin.json": "5eef35ab",
-  "data/kozmetik.json": "12b25a54",
-  "data/kozmetik_inci.json": "493b0881",
+  "data/kozmetik.json": "ca2ab5dc",
+  "data/kozmetik_inci.json": "1aa71304",
   "data/e_kodlari.json": "484630e2",
   "data/eslesmeler.json": "b4123948",
   "data/ulke.json": "e8e1d055",
