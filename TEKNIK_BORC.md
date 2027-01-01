@@ -18,6 +18,10 @@ Bölümler yerinde duruyor; bu tablo her birinin hangi sırada ele alınacağın
 - **Ödeme sırasında uygulamadan çıkış** (31.12.2026): Android açılış kipi `singleTop` oldu; `singleTask`'ta banka uygulamasına geçip dönmek
   alımı iptal edebiliyordu (okundu: RevenueCat Capacitor kurulumu, "Set the correct launchMode"). Kapalı testteki paket eski ayarı taşır;
   sonraki Android paketi düzeltmeyle çıkar. Gerçek alımla denenmedi.
+- **Bozma turunun düşük bulguları** (01.01.2027, Reality Checker 2. aşama; düzeltilmedi): (D2) sistem kamerası açıkken Android uygulamayı
+  kapatırsa çekilen fotoğraf kaybolur, yeniden çekilir; (D3) geri tuşu izin kutusunu görmez; (D4) yatayda barkod penceresinin alt düğmeleri
+  kaydırmadan görünmez; (D5) 320x568 ve yazı ölçeği 2,0'da "Galeriden" ve "Barkod okut" alt menünün altında kalır; (D6) "Yedek dosyası indir"
+  paylaşma penceresini açar, orada "telefona kaydet" seçeneği çıkmayabilir.
 
 ## Test turu (29.12.2026; PR #272'nin eksik testleri)
 Kullanıcı 28.12.2026'da testleri tek tura bıraktı. Var olan takımları yalnız PR #272'nin CI'ı koştu (okundu 29.12.2026: run 52401183492, fe3ac6b; 73 test dosyası 0 hatalı, 6 arayüz parçası 0 hata). 29.12.2026'da yerelde koşuldu: birim takımı (73 dosya, 0 hata), arayuz 4, 18, 22, 23, altın çıktı, önbellek, ölçüm ve Worker testleri (0 hata). Simülatör ve cihaz koşulmadı. WebKit'te 18, 21, 22, 23 koştu (3583 denetim): kalan 7 satır tek nedenli, 18_gonderim_karti'nda "Yeniden dene" düğmesi kalkınca odak nota geçmiyor (WebKit tıklanan düğmeye odak vermez, js/arayuz_barkod.js `barkodTekrarDustu` odağı yalnız düğmedeyse taşır). Dokunmayla kullanımda görünen fark yok; VoiceOver ile cihazda bakılacak. Kalan: konu konu eksik denetimler. "Yok": o davranışın tarayıcı testi yazılmadı.
