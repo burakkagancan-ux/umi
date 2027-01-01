@@ -27,12 +27,12 @@ const PARA=/[₺$€£]\s?\d|\d\s?(₺|TL\b|€)/;
 const TR={kod:'tr',pencere:'Umi Premium',devam:'Devam et',aylik:'Aylık',yillik:'Yıllık',omur:'Ömür boyu',acik:'Premium açık',
   acildi:'Umi Premium açıldı. Teşekkürler!',fiyatYok:/Fiyatlar yüklenemedi/,hata:'Satın alma tamamlanamadı. Lütfen tekrar deneyin.',
   bekliyor:'Satın alma onay bekliyor. Onaylanınca Premium kendiliğinden açılır.',geri:'Satın alımları geri yükle',
-  geriYok:'Geri yüklenecek satın alma bulunamadı.',web:"Satın alma Umi'nin iOS uygulamasında yapılır.",
+  geriYok:'Geri yüklenecek satın alma bulunamadı.',geriHata:'Satın alımlar geri yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.',web:"Satın alma Umi'nin iOS uygulamasında yapılır.",
   yeniler:/Yıllık · yenilenme \S+/,biter:/Yıllık · [^\n]*2031[^\n]* tarihine kadar/};
 const EN={kod:'en',pencere:'Umi Premium',devam:'Continue',aylik:'Monthly',yillik:'Yearly',omur:'Lifetime',acik:'Premium active',
   acildi:'Umi Premium is active. Thank you!',fiyatYok:/Prices could not be loaded/,hata:'The purchase could not be completed. Please try again.',
   bekliyor:'Your purchase is waiting for approval. Premium will turn on by itself once it is approved.',geri:'Restore purchases',
-  geriYok:'No purchases to restore were found.',web:'Purchases are made in the Umi iOS app.',
+  geriYok:'No purchases to restore were found.',geriHata:'Purchases could not be restored. Check your connection and try again.',web:'Purchases are made in the Umi iOS app.',
   yeniler:/Yearly · renews \S+/,biter:/Yearly · until [^\n]*2031/};
 
 const planAdi=id=>id==='umi_premium_aylik'?'aylik':id==='umi_premium_yillik'?'yillik':'omur';
@@ -309,10 +309,13 @@ module.exports=async({br,B,opt,ok})=>{
           K('K7',await premiumAcik(p,D),dil+': geri yükleme başarılıyken "'+D.acik+'" yok');
         }else{
           if(geri==='bulunamadi')K('K7',await metinVar(p,D.geriYok,5000),dil+': "'+D.geriYok+'" görünmüyor');
-          if(geri==='hata')K('K7',await metinVar(p,D.hata,5000),dil+': geri yükleme hatasında "'+D.hata+'" görünmüyor');
+          if(geri==='hata'){
+            K('K7',await metinVar(p,D.geriHata,5000),dil+': geri yükleme hatasında "'+D.geriHata+'" görünmüyor');
+            K('K7',await p.getByText(D.hata).count()===0,dil+': geri yükleme hatasında satın alma hatası "'+D.hata+'" çıktı');
+          }
           await sleep(700);
           if(geri==='iptal'){
-            for(const t of [D.hata,D.geriYok,D.bekliyor])K('K7',await p.getByText(t).count()===0,dil+': vazgeçince metin çıktı: "'+t+'"');
+            for(const t of [D.hata,D.geriYok,D.geriHata,D.bekliyor])K('K7',await p.getByText(t).count()===0,dil+': vazgeçince metin çıktı: "'+t+'"');
             K('K7',await p.getByText(D.fiyatYok).count()===0,dil+': vazgeçince "fiyatlar yüklenemedi" çıktı');
             K('K7',await p.getByRole('alert').filter({hasText:/\S/}).count()===0,dil+': vazgeçince uyarı (alert) bölgesi dolu');
             K('K7',r.uyari.length===0,dil+': vazgeçince uyarı penceresi: '+r.uyari.join(' | '));
