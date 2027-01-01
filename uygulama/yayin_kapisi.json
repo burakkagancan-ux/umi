@@ -2,9 +2,14 @@
   "ad": "Umi",
   "yigin": "capacitor",
   "magazalar": [
-    "apple"
+    "apple",
+    "play"
   ],
   "ios_paket": "com.burakkagancan.umi",
+  "android_paket": "com.burakkagancan.umi",
+  "play_izleri": [
+    "alpha"
+  ],
   "ipad": true,
   "ozellikler": {
     "reklam": false,
@@ -22,7 +27,13 @@
   },
   "yollar": {
     "_paket_izin": "28.12.2026: ansiklopedi/ocr/yontem uygulamanın kendi sayfaları; location.search derin bağlantıyı (?q, ?m, ?id) okur; hostname yalnız js/magaza.js yerelTest() içinde, Capacitor'da false (test/kabuk.js sınar)",
-    "paket_izin": ["ansiklopedi.html","ocr.html","yontem.html","location.search","hostname"],
+    "paket_izin": [
+      "ansiklopedi.html",
+      "ocr.html",
+      "yontem.html",
+      "location.search",
+      "hostname"
+    ],
     "lib": "../js",
     "info_plist": "ios/App/App/Info.plist",
     "manifest": "ios-kaynak/PrivacyInfo.xcprivacy",
@@ -33,7 +44,9 @@
       "ekran": "../js/arayuz_profil.js",
       "kimlik": "dilsec",
       "test": "../test/arayuz/21_dil_sistem.js"
-    }
+    },
+    "gradle": "android/app/build.gradle",
+    "acilis_testi": "../belgeler/acilis_testi.ok"
   },
   "web": {
     "gizlilik": "https://littlehazelnut.com/umi/gizlilik/",
@@ -71,6 +84,61 @@
       "tarih": "2026-12-29",
       "ozellik_imzasi": "2b696e4dc3",
       "kanit": "okundu 29.12.2026 (Chrome, Claude; sayfa yenilenip okundu): 'This app has been declared not a regulated medical device in any country or region.' Dayanak: uygulama teşhis ya da tedavi önermez, etikette yazanı kaynağıyla gösterir."
+    },
+    "P-GIZLILIK": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Gizlilik politikası (Chrome, Claude): https://littlehazelnut.com/umi/gizlilik/"
+    },
+    "P-REKLAM": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Reklam (Chrome, Claude): 'Hayır, uygulamam reklam içermiyor'"
+    },
+    "P-ERISIM": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Oturum açma bilgileri (Chrome, Claude): tamamlandı (31.12.2026); 'Evet, kısıtlı bölüm var' ve inceleme kodu ayrıntısı"
+    },
+    "P-HEDEF-KITLE": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Hedef kitle ve içerik (Chrome, Claude): tamamlandı (31.12.2026); 13 yaş altı üç grup seçili değil, 13-15 seçili"
+    },
+    "P-ICERIK-DERECE": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > İçerik derecelendirmeleri (Chrome, Claude): IARC tamamlandı, gönderim 31.12.2026 18:34"
+    },
+    "P-VERI-GUVENLIGI": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Tamamlananlar (Chrome, Claude): Veri güvenliği tamamlandı, son düzenleme 31.12.2026"
+    },
+    "P-DIGER-BEYAN": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği (Chrome, Claude): 'Tamamlanması gerekenler' boş; 11 beyan tamamlandı (sağlık, finans, resmi kurum, reklam kimliği dahil)"
+    },
+    "P-INCELEMEYE-GONDER": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Yayın özeti (Chrome, Claude): bekleyen değişiklik yok, son yayınlanma 31.12.2026; Play API alpha izi 1.0.0 (1) completed"
+    },
+    "P-TACIR": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Uygulama içeriği > Tamamlananlar (Chrome, Claude): Uygulama düzeyinde tacirlik durumu tamamlandı, 31.12.2026"
+    },
+    "P-KATEGORI": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027: Play Console > Umi > Mağaza ayarları (Chrome, Claude): Uygulama, Sağlık ve Fitness, hello@littlehazelnut.com"
+    },
+    "P-ODEME-PROFILI": {
+      "tarih": "2027-01-01",
+      "ozellik_imzasi": "2b696e4dc3",
+      "kanit": "okundu 01.01.2027, API (uygulama/arac/play_urunleri.py --denetim): yıllık plan ve dört ömür boyu ürün ACTIVE, 174 ülke"
     }
   },
   "kod_sartlari": [
