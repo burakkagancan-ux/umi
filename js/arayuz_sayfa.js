@@ -114,15 +114,18 @@ $("cropreset").onclick=function(){resetCrop();okuIste(0)};
    Web'de, eski kabukta, yetenek yokken, model kendini sınayamadıysa ya da tarayıcı/seçici hata verdikten sonra dosya girdisi kullanılır
    (okuma.md §1). İzin dışındaki hata o yolu oturum boyunca kapatır: sonraki dokunuş sistemin kendi kamerasını/seçicisini açar. Bu seferlik
    hata (köprü kodu GECICI: ekran meşguldü, tek kare bozuktu, iCloud fotoğrafı inmedi) yolu kapatmaz; aynı yolda art arda ikincisi kapatır. */
-var YEREL={yetenek:null,bozuk:false,saglam:null,taraKapali:false,secKapali:false,kaynak:null,acik:null,gecici:{foto:0,dosya:0}};
+var YEREL={yetenek:null,bozuk:false,saglam:null,isinma:null,taraKapali:false,secKapali:false,kaynak:null,acik:null,gecici:{foto:0,dosya:0}};
 // yetenek: durum() yanıtı {tarayici, secici} (gelene kadar null); bozuk: isit saglam:false dedi (bu oturumda cihaz okuması yok);
 // saglam: isit bu yüklemede sağlam dedi (true; cihaz okuması ancak o zaman katkıya açılır: okuKokAcik), bozuk dedi (false), henüz dönmedi ya da
 // hüküm vermedi (null: yanıt ne bozuk ne sağlam, ör. sınama görseli çizilemedi; kabukta isit yok; js/yerel_oku.js yerelBozuk, yerelSaglam);
+// isinma: isit'in bitişi (js/yerel_oku.js yerelIsinma; kabukta isit yoksa null): okuma süresi ondan sonra başlar;
 // kaynak: ekrandaki fotoğrafın telefondaki adı {ad, yol} (dosya girdisinden geldiyse null); acik: yanıtı beklenen tarayıcı/seçici isteği {inp, t}
 function yerelBasla(){   // açılışta bir kez (DIL_HAZIR): yetenek sorulur; model ısınır ve kendini sınar (ilk okuma beklemesin)
   var K=yerelKopru();if(!K)return;
   if(typeof K.durum==="function")Promise.resolve().then(function(){return K.durum()}).then(function(d){YEREL.yetenek=yerelYetenek(d)},function(){});
-  if(typeof K.isit==="function")Promise.resolve().then(function(){return K.isit({diller:yerelDiller(DIL.kod)})}).then(function(r){if(yerelBozuk(r))yerelBozulduYaz();else if(yerelSaglam(r))yerelSaglamYaz()},function(){});
+  if(typeof K.isit!=="function")return;
+  var isi=Promise.resolve().then(function(){return K.isit({diller:yerelDiller(DIL.kod)})});YEREL.isinma=yerelIsinma(isi);
+  isi.then(function(r){if(yerelBozuk(r))yerelBozulduYaz();else if(yerelSaglam(r))yerelSaglamYaz()},function(){});
 }
 /* Sınama sonucu ilk okumadan sonra da gelebilir (modelin ilk yüklenmesi uzun sürebilir; sonuca dönüşte ekrandaki metin sınamadan önce gelir).
    Cihaz okuması sınama olumlu dönene dek katkıya kapalıdır (okuKokAcik): bozuk gelirse geri alınacak soru ya da gönderim yoktur, ekrandaki
@@ -423,12 +426,18 @@ function fotoOku(){
   // Sunucunun metni ve tarayıcının ham hatası ekrana yazılmaz, kod çevrilir (C-19: aylık tavan ve ağ başına günlük sınır; Tesseract'a düşülmez, okuma.md §2)
   function googleHata(e){if(e&&e.gorsel){hata(t("foto.acilamadi"),false);return}var h=ocrHata(e);hata(t(h.anahtar),h.tekrar)}
   // Worker okuması. y: Google yanıt veremez ya da boş dönerse kullanılacak cihaz metni (j: cihazın yanıtı); yoksa null
-  function googleIle(msj,y,j){
+  // gec: süresinde dönmeyen cihaz okuması (sürüyor). Google da yanıt veremezse beklenir, gelirse "doğrulanamadı" notuyla kullanılır (bozma turu O1)
+  function googleIle(msj,y,j,gec){
     mesgulYaz(msj);
     return gorsel().then(function(g){return gecerli()?google(g):null}).then(function(g){
       if(!g||!gecerli())return;
       if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g,false,"g");else yaz(y,t("ocr.dogrulanamadi"),j,true,"c");
-    },function(e){if(y)yaz(y,t("ocr.dogrulanamadi"),j,true,"c");else googleHata(e)});
+    },function(e){
+      if(y){yaz(y,t("ocr.dogrulanamadi"),j,true,"c");return}
+      if(!gec||e&&e.gorsel||!gecerli()){googleHata(e);return}
+      return yerelSureli(gec,YEREL_AYAR.sure).then(function(g){return YEREL.bozuk?null:g},function(){return null}).then(function(g){
+        var m=yerelMetin(g);if(m)yaz(m,t("ocr.dogrulanamadi"),g,true,"c");else googleHata(e)});
+    });
   }
   // Sonuç yazılırken istisna olursa da bitti() çalışır, okuyucu kilitlenmez (B5); yazım hatası ağ sorunu gibi gösterilmez (2. tur Y4)
   function beklenmeyen(e){if(typeof console!=="undefined")console.error(e);hata(t("ocr.hata_genel"),true)}
@@ -444,13 +453,14 @@ function fotoOku(){
     // Köprü YEREL_AYAR.sure içinde dönmezse ya da hata verirse Google yolu (B4). Vazgeçilen fotoğraf (yeni fotoğraf, çerçeve değişti)
     // beklenmez ve Google'a gönderilmez (B6).
     var vazgec=new Promise(function(_,no){birak=no});isler.push(function(){birak(new Error("YEREL_BIRAK"))});
-    yerelSureli(Promise.race([Promise.resolve().then(function(){if(!yk)ist.image=gorselB64();return K.metinOku(ist)}),vazgec]),YEREL_AYAR.sure).then(function(j){
+    var okunan=Promise.resolve().then(function(){if(!yk)ist.image=gorselB64();return K.metinOku(ist)});
+    yerelSureli(Promise.race([okunan,vazgec]),YEREL_AYAR.sure,YEREL.isinma).then(function(j){
       if(!gecerli())return;
       var yol=YEREL.bozuk?"zayif":yerelKarar(j);   // okuma sürerken model kendini sınayamadı: metnine güvenilmez
       if(yol==="zayif")return googleIle(t("ocr.dogrulaniyor"),YEREL.bozuk?null:yerelMetin(j),j);
       yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j,yol==="orta","c",yol==="orta");
-    },function(){
-      if(gecerli())return googleIle(t("ocr.okunuyor"),null,null);
+    },function(e){
+      if(gecerli())return googleIle(t("ocr.okunuyor"),null,null,e&&e.message==="YEREL_SURE"?okunan:null);
     }).catch(beklenmeyen).then(bitti);
     return;
   }

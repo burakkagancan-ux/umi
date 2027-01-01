@@ -1,0 +1,14 @@
+# kural: ısınırken gelen barkod karesi atılmaz
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index fa0f926..a5719a5 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -832,7 +832,7 @@ function barkodYerelCozucu(K){
+     var sc=Math.min(1,1280/Math.max(w,hh));cv.width=Math.round(w*sc);cv.height=Math.round(hh*sc);x.drawImage(src,0,0,cv.width,cv.height);
+     var b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
+     // Köprü YEREL_AYAR.sure içinde dönmezse "okunamadı" (null): barkod okuma sonsuz beklemesin (2. tur Y2)
+-    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure,YEREL.isinma).then(yerelBarkod,function(){return null});
++    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure).then(yerelBarkod,function(){return null});
+   };
+ }
+ /* ZXing çizgi barkodu yalnızca yataya yakınken (±30°) okur: kare döndürülerek denenir. Canlı kamerada her karede bir yön (yatay ve dik

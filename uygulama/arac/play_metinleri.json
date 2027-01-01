@@ -1,78 +1,78 @@
 {
  "en": {
   "kisa": "Read ingredient labels: food, cosmetics, cleaning. Every fact with its source.",
-  "notlar": "First version for Android: read a label by photo or barcode, see what is known about each ingredient with its source, set your allergens and diet, compare products. The app is in English and Turkish."
+  "notlar": "Fixes: you can share results and save backup files, the live barcode camera works and comes back when you return to the app, labels are read more reliably on slower phones, and a clear message appears when camera access is off. The app is in Turkish and English."
  },
  "tr": {
   "kisa": "İçindekiler etiketini okuyun: gıda, kozmetik, temizlik. Her bilgi kaynağıyla.",
-  "notlar": "Android için ilk sürüm: etiketi fotoğrafla ya da barkodla okuyun, her bileşen hakkında bilineni kaynağıyla görün, alerjen ve beslenme tercihinizi seçin, ürünleri karşılaştırın. Uygulama Türkçe ve İngilizce."
+  "notlar": "Düzeltmeler: sonucu paylaşma ve yedek dosyası çalışıyor, canlı barkod kamerası açılıyor ve uygulamaya dönünce yeniden başlıyor, yavaş telefonlarda etiket daha güvenilir okunuyor, kamera izni kapalıysa nedeni yazıyor. Uygulama Türkçe ve İngilizce."
  },
  "de": {
   "kisa": "Zutatenlisten lesen: Lebensmittel, Kosmetik, Reiniger. Alles mit Quelle.",
-  "notlar": "Erste Version für Android: Etikett per Foto oder Barcode lesen, Bekanntes zu jedem Inhaltsstoff mit Quelle sehen, Allergene und Ernährung wählen, Produkte vergleichen. Die App ist auf Englisch und Türkisch."
+  "notlar": "Korrekturen: Ergebnisse teilen und Sicherungsdateien speichern funktioniert, die Live-Barcode-Kamera startet und läuft nach der Rückkehr in die App weiter, Etiketten werden auf langsameren Telefonen zuverlässiger gelesen, und bei fehlendem Kamerazugriff erscheint ein klarer Hinweis. Die App ist auf Türkisch und Englisch."
  },
  "es": {
   "kisa": "Lee etiquetas de ingredientes: alimentos, cosmética, limpieza. Con fuentes.",
-  "notlar": "Primera versión para Android: lee una etiqueta con una foto o el código de barras, mira qué se sabe de cada ingrediente con su fuente, elige tus alérgenos y tu dieta, compara productos. La app está en inglés y turco."
+  "notlar": "Correcciones: ya puedes compartir resultados y guardar copias de seguridad, la cámara de códigos de barras funciona y se reanuda al volver a la app, las etiquetas se leen mejor en teléfonos lentos y se avisa si la cámara no tiene permiso. La app está en turco e inglés."
  },
  "fr": {
   "kisa": "Lisez les listes d'ingrédients : aliments, cosmétiques, ménage. Avec sources.",
-  "notlar": "Première version pour Android : lisez une étiquette par photo ou code-barres, voyez ce que l'on sait de chaque ingrédient avec sa source, choisissez vos allergènes et votre régime, comparez des produits. L'application est en anglais et en turc."
+  "notlar": "Corrections : le partage des résultats et la sauvegarde fonctionnent, la caméra de codes-barres s’ouvre et reprend au retour dans l’app, les étiquettes sont mieux lues sur les téléphones lents, et un message clair s’affiche si l’accès à la caméra est refusé. L’app est en turc et en anglais."
  },
  "it": {
   "kisa": "Leggi le etichette: alimenti, cosmetici, detersivi. Ogni dato con la fonte.",
-  "notlar": "Prima versione per Android: leggi un'etichetta con una foto o il codice a barre, scopri cosa si sa di ogni ingrediente con la fonte, scegli allergeni e dieta, confronta i prodotti. L'app è in inglese e turco."
+  "notlar": "Correzioni: ora puoi condividere i risultati e salvare i backup, la fotocamera per i codici a barre funziona e riparte quando torni nell’app, le etichette si leggono meglio sui telefoni lenti e un messaggio chiaro avvisa se manca l’accesso alla fotocamera. L’app è in turco e inglese."
  },
  "pt": {
   "kisa": "Leia rótulos de ingredientes: alimentos, cosmética, limpeza. Com fontes.",
-  "notlar": "Primeira versão para Android: leia um rótulo por fotografia ou código de barras, veja o que se sabe de cada ingrediente com a fonte, escolha os seus alergénios e a sua dieta, compare produtos. A aplicação está em inglês e turco."
+  "notlar": "Correções: já pode partilhar resultados e guardar cópias de segurança, a câmara de códigos de barras funciona e recomeça ao voltar à app, os rótulos são lidos melhor em telemóveis lentos e surge um aviso claro se a câmara não tiver permissão. A app está em turco e inglês."
  },
  "pt_BR": {
   "kisa": "Leia rótulos de ingredientes: alimentos, cosméticos, limpeza. Com fontes.",
-  "notlar": "Primeira versão para Android: leia um rótulo por foto ou código de barras, veja o que se sabe de cada ingrediente com a fonte, escolha seus alergênicos e sua dieta, compare produtos. O app está em inglês e turco."
+  "notlar": "Correções: agora você pode compartilhar resultados e salvar backups, a câmera de código de barras funciona e volta quando você retorna ao app, os rótulos são lidos melhor em celulares lentos e um aviso claro aparece se a câmera estiver sem permissão. O app está em turco e inglês."
  },
  "ru": {
   "kisa": "Читайте состав на этикетках: еда, косметика, бытовая химия. С источниками.",
-  "notlar": "Первая версия для Android: прочитайте этикетку по фото или штрихкоду, узнайте, что известно о каждом ингредиенте, с указанием источника, выберите аллергены и тип питания, сравните продукты. Приложение на английском и турецком языках."
+  "notlar": "Исправления: можно делиться результатами и сохранять резервную копию, камера для штрихкодов работает и включается снова при возврате в приложение, этикетки надёжнее читаются на медленных телефонах, а при отключённом доступе к камере появляется понятное сообщение. Приложение на турецком и английском."
  },
  "pl": {
   "kisa": "Czytaj składy: żywność, kosmetyki, środki czystości. Każdy fakt ze źródłem.",
-  "notlar": "Pierwsza wersja na Androida: odczytaj etykietę ze zdjęcia lub kodu kreskowego, zobacz, co wiadomo o każdym składniku, wraz ze źródłem, wybierz alergeny i dietę, porównaj produkty. Aplikacja działa po angielsku i turecku."
+  "notlar": "Poprawki: można udostępniać wyniki i zapisywać kopie zapasowe, aparat kodów kreskowych działa i włącza się ponownie po powrocie do aplikacji, etykiety są lepiej odczytywane na wolniejszych telefonach, a przy braku dostępu do aparatu pojawia się jasny komunikat. Aplikacja jest po turecku i angielsku."
  },
  "ja": {
   "kisa": "食品・化粧品・洗剤の成分表示を読み取り、各成分の情報を出典つきで表示します。",
-  "notlar": "Android版の最初のバージョンです。写真やバーコードでラベルを読み取り、各成分について分かっていることを出典つきで確認し、アレルゲンや食事の設定を選び、製品を比較できます。アプリの表示は英語とトルコ語です。"
+  "notlar": "修正：結果の共有とバックアップの保存ができるようになりました。バーコードのカメラが動作し、アプリに戻ると再開します。処理の遅い端末でもラベルをより確実に読み取り、カメラの許可がない場合は理由を表示します。アプリはトルコ語と英語に対応しています。"
  },
  "ko": {
   "kisa": "식품·화장품·세제의 성분표를 읽고 성분별 정보를 출처와 함께 보여 줍니다.",
-  "notlar": "Android용 첫 버전입니다. 사진이나 바코드로 라벨을 읽고, 각 성분에 대해 알려진 내용을 출처와 함께 확인하고, 알레르겐과 식단을 선택하고, 제품을 비교할 수 있습니다. 앱은 영어와 튀르키예어로 제공됩니다."
+  "notlar": "수정 사항: 결과 공유와 백업 파일 저장이 작동합니다. 바코드 카메라가 정상적으로 켜지고 앱으로 돌아오면 다시 시작됩니다. 느린 휴대전화에서도 라벨을 더 안정적으로 읽고, 카메라 권한이 꺼져 있으면 이유를 알려 줍니다. 앱은 튀르키예어와 영어로 제공됩니다."
  },
  "zh_Hans": {
   "kisa": "读取食品、化妆品和清洁用品的成分表，每条信息都标明来源。",
-  "notlar": "Android 首个版本：通过拍照或条形码读取标签，查看每种成分的已知信息及来源，选择您的过敏原和饮食偏好，并比较产品。应用界面为英语和土耳其语。"
+  "notlar": "修复：现在可以分享结果并保存备份文件；条形码相机可正常使用，返回应用后会重新启动；在较慢的手机上读取标签更可靠；相机权限关闭时会显示明确提示。应用提供土耳其语和英语。"
  },
  "zh_Hant": {
   "kisa": "讀取食品、化妝品和清潔用品的成分表，每則資訊都標明來源。",
-  "notlar": "Android 首個版本：透過拍照或條碼讀取標籤，查看每種成分的已知資訊與來源，選擇您的過敏原和飲食偏好，並比較產品。應用程式介面為英文和土耳其文。"
+  "notlar": "修正：現在可以分享結果並儲存備份檔案；條碼相機可正常使用，返回應用程式後會重新啟動；在較慢的手機上讀取標籤更可靠；相機權限關閉時會顯示清楚的提示。應用程式提供土耳其文和英文。"
  },
  "id": {
   "kisa": "Baca label komposisi: makanan, kosmetik, pembersih. Lengkap dengan sumber.",
-  "notlar": "Versi pertama untuk Android: baca label lewat foto atau barcode, lihat apa yang diketahui tentang setiap bahan beserta sumbernya, pilih alergen dan pola makan Anda, bandingkan produk. Aplikasi tersedia dalam bahasa Inggris dan Turki."
+  "notlar": "Perbaikan: hasil dapat dibagikan dan cadangan dapat disimpan, kamera barcode berfungsi dan menyala lagi saat Anda kembali ke aplikasi, label terbaca lebih andal di ponsel yang lambat, dan pesan yang jelas muncul jika akses kamera mati. Aplikasi tersedia dalam bahasa Turki dan Inggris."
  },
  "vi": {
   "kisa": "Đọc nhãn thành phần: thực phẩm, mỹ phẩm, chất tẩy rửa. Có nguồn rõ ràng.",
-  "notlar": "Phiên bản đầu tiên cho Android: đọc nhãn bằng ảnh hoặc mã vạch, xem những điều đã biết về từng thành phần kèm nguồn, chọn chất gây dị ứng và chế độ ăn, so sánh sản phẩm. Ứng dụng có tiếng Anh và tiếng Thổ Nhĩ Kỳ."
+  "notlar": "Sửa lỗi: có thể chia sẻ kết quả và lưu bản sao lưu, camera mã vạch hoạt động và bật lại khi bạn quay về ứng dụng, nhãn được đọc ổn định hơn trên điện thoại chậm, và có thông báo rõ ràng khi quyền camera bị tắt. Ứng dụng có tiếng Thổ Nhĩ Kỳ và tiếng Anh."
  },
  "th": {
   "kisa": "อ่านฉลากส่วนผสม อาหาร เครื่องสำอาง ของใช้ทำความสะอาด พร้อมแหล่งที่มา",
-  "notlar": "เวอร์ชันแรกสำหรับ Android: อ่านฉลากจากรูปถ่ายหรือบาร์โค้ด ดูข้อมูลที่ทราบเกี่ยวกับส่วนผสมแต่ละชนิดพร้อมแหล่งที่มา เลือกสารก่อภูมิแพ้และรูปแบบอาหาร และเปรียบเทียบผลิตภัณฑ์ แอปมีภาษาอังกฤษและภาษาตุรกี"
+  "notlar": "แก้ไข: แชร์ผลลัพธ์และบันทึกไฟล์สำรองได้แล้ว กล้องบาร์โค้ดใช้งานได้และเปิดใหม่เมื่อกลับมาที่แอป อ่านฉลากได้แม่นยำขึ้นบนโทรศัพท์ที่ช้า และแสดงข้อความชัดเจนเมื่อปิดสิทธิ์กล้อง แอปมีภาษาตุรกีและอังกฤษ"
  },
  "ar": {
   "kisa": "اقرأ ملصقات المكونات: أغذية ومستحضرات تجميل ومنظفات. كل معلومة بمصدرها.",
-  "notlar": "الإصدار الأول لنظام Android: اقرأ الملصق بصورة أو بالباركود، واطّلع على المعروف عن كل مكوّن مع مصدره، واختر مسببات الحساسية ونظامك الغذائي، وقارن بين المنتجات. التطبيق متاح بالإنجليزية والتركية."
+  "notlar": "إصلاحات: يمكن الآن مشاركة النتائج وحفظ نسخة احتياطية، وتعمل كاميرا الرمز الشريطي وتعود عند الرجوع إلى التطبيق، وتُقرأ الملصقات بثبات أكبر على الهواتف البطيئة، وتظهر رسالة واضحة عند إيقاف إذن الكاميرا. التطبيق بالتركية والإنجليزية."
  },
  "hi": {
   "kisa": "सामग्री के लेबल पढ़ें: खाद्य, कॉस्मेटिक, सफ़ाई उत्पाद। हर जानकारी स्रोत सहित।",
-  "notlar": "Android के लिए पहला संस्करण: फ़ोटो या बारकोड से लेबल पढ़ें, हर सामग्री के बारे में ज्ञात जानकारी स्रोत के साथ देखें, अपने एलर्जेन और आहार चुनें, उत्पादों की तुलना करें। ऐप अंग्रेज़ी और तुर्की में है।"
+  "notlar": "सुधार: अब नतीजे साझा कर सकते हैं और बैकअप फ़ाइल सहेज सकते हैं, बारकोड कैमरा चलता है और ऐप पर लौटने पर फिर शुरू होता है, धीमे फ़ोन पर लेबल ज़्यादा भरोसे से पढ़े जाते हैं, और कैमरे की अनुमति बंद होने पर साफ़ संदेश दिखता है। ऐप तुर्की और अंग्रेज़ी में है।"
  }
 }

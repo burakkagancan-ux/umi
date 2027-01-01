@@ -2,7 +2,7 @@
   "name": "umi-uygulama",
   "private": true,
   "version": "1.0.0",
-  "androidBuild": 1,
+  "androidBuild": 2,
   "type": "module",
   "description": "Umi iOS ve Android uygulaması (Capacitor kabuğu). Web dosyaları depo kökünden www/'ye kopyalanır (hazirla.mjs); cihaz içi okuma ios-kaynak/ ve android/ (C-03, C-04, belgeler/mimari/okuma.md).",
   "scripts": {

@@ -1,9 +1,9 @@
 # kural: sonraki geçişin tekrar satırı eklenmez
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 285db18..32723df 100644
+index e9b3508..be791f4 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-@@ -123,7 +123,7 @@ final class OkumaKarar {
+@@ -131,7 +131,7 @@ final class OkumaKarar {
          }
  
          void ek(String s) {

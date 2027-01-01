@@ -1,7 +1,7 @@
 // js/yerel_oku.js birim testi (C-04, C-18): node test/yerel_oku.js
 // Okuma kuralının sınırları (okuma.md §1, 21.12.2026): eşik tam 0,80'de cihaz; alt sınır 0,50 ile eşik arası cihaz + "okuma net değil" notu;
 // altı, boş ve bozuk yanıt Google. Ayrıca: köprü yalnız uygulamada, dil eşlemesi, barkod seçimi, yetenek, kendini sınama, kırpma, hata kodu.
-const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelKarar,yerelMetin,yerelBarkod,yerelSureli,yerelYetenek,yerelBozuk,yerelSaglam,yerelKirp,ocrHata}=require('./yukle.js');
+const {YEREL_AYAR,yerelKopru,yerelDiller,yerelGuvenli,yerelKarar,yerelMetin,yerelBarkod,yerelSureli,yerelIsinma,yerelYetenek,yerelBozuk,yerelSaglam,yerelKirp,ocrHata}=require('./yukle.js');
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('HATA',m)}else console.log('ok  ',m)};
 
 // Eşik: ölçümdeki değer (okuma.md §5); girdiler sabit sayılarla kurulur, eşiğe ayrıca sınır iddiası
@@ -105,6 +105,14 @@ ok(YEREL_AYAR.googleSure>=10000&&YEREL_AYAR.googleSure<=60000&&YEREL_AYAR.google
   ok(e1&&e1.message==='YEREL_SURE'&&Date.now()-t0<1000,'hiç dönmeyen köprü süre dolunca reddedilir');
   ok(await yerelSureli(new Promise(r=>setTimeout(()=>r(7),10)),200)===7,'zamanında dönen sonuç geçer');
   let e2=null;await yerelSureli(Promise.reject(new Error('x')),200).catch(e=>{e2=e});ok(e2&&e2.message==='x','köprü hatası aynen geçer');
+  // Isınma (Android bozma turu 01.01.2027 O1): okuma süresi ısınma bitince başlar, ısınma beklemesi sınırlıdır ve hiç reddedilmez
+  ok(YEREL_AYAR.isinma>=5000&&YEREL_AYAR.isinma<=15000,'ısınma bekleme sınırı 5–15 sn: '+YEREL_AYAR.isinma);
+  const bek=ms=>new Promise(r=>setTimeout(r,ms));
+  ok(await yerelSureli(bek(250).then(()=>9),60,bek(230))===9,'süre ısınma bitince başlar');
+  const t1=Date.now();let e3=null;await yerelSureli(new Promise(()=>{}),60,bek(120)).catch(e=>{e3=e});
+  ok(e3&&e3.message==='YEREL_SURE'&&Date.now()-t1>=170,'ısınma bittikten sonra süre yine dolar');
+  let red=0;for(const p of [Promise.reject(new Error('x')),new Promise(()=>{}),bek(5)])await yerelIsinma(p,60).catch(()=>{red++});
+  ok(red===0,'ısınma beklemesi hata, askıda ve başarıda çözülür: '+red);
   console.log(fail?`\n${fail} HATA`:'\ntüm testler geçti');
   process.exit(fail?1:0);
 })();

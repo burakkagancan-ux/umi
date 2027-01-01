@@ -1,0 +1,14 @@
+# kural: görününce kamera yeniden açılır
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index fa0f926..58443fd 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -885,7 +885,7 @@ function barkodAc(ret,isle){
+   var askida=false,ayar=null;
+   function gorunum(){
+     if(document.hidden){if(BARKOD_AKIS){barkodDur();askida=true}}
+-    else if(askida){askida=false;kamera()}
++    
+   }
+   function kapan(){document.removeEventListener("visibilitychange",gorunum);barkodDur()}
+   function kamerasiz(m){barkodDur();vid.hidden=true;st.textContent=m}

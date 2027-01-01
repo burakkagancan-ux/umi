@@ -1,7 +1,7 @@
 # Umi Android'in saf kararları (satın alma, okuma, yazı boyu) için bozmalar. Kurallar: belgeler/mimari/magaza.md, okuma.md §6.
 #   S=~/.claude/skills/kanitli-yeniden-yapilanma/scripts
 #   python3 $S/yama-uret.py belgeler/bozma/android_karar_liste.py belgeler/bozma/android-karar
-#   bash $S/bozma-turu.sh -n 39 -t "bash uygulama/test/android_karar_test.sh" belgeler/bozma/android-karar   (JAVA_HOME: JDK 17)
+#   bash $S/bozma-turu.sh -n 42 -t "bash uygulama/test/android_karar_test.sh" belgeler/bozma/android-karar   (JAVA_HOME: JDK 17)
 J = 'uygulama/android/app/src/main/java/com/burakkagancan/umi/'
 M, O, Y, B = J + 'MagazaKarar.java', J + 'OkumaKarar.java', J + 'YaziOlcegi.java', J + 'BaglantiSirasi.java'
 BOZMALAR = [
@@ -45,4 +45,7 @@ BOZMALAR = [
     ('37-ag-hata', M, '            case BillingResponseCode.NETWORK_ERROR:\n', '', 'ağ hatasında hata demeden önce hesap okunur'),
     ('38-yanitsiz-hukum', O, 'return okunan == null ? 0 : SINAMA_BEKLENEN.length;', 'return SINAMA_BEKLENEN.length;', 'süresinde yanıt vermeyen model bozuk sayılmaz'),
     ('39-yanitsiz-coker', O, 'return okunan == null ? 0 : sinamaBulunan(okunan);', 'return sinamaBulunan(okunan);', 'yanıtsız sınama çökmez'),
+    ('40-isinma-takilir', O, 'isinma ? ISINMA_TAKILMA : TAKILMA', 'TAKILMA', 'ısınan model 6 sn dolunca takılmış sayılmaz'),
+    ('41-okuma-takilmaz', O, 'isinma ? ISINMA_TAKILMA : TAKILMA', 'ISINMA_TAKILMA', '6 sn süren okuma takılmış sayılır'),
+    ('42-takilma-sinir', O, 'return gecenMs > (isinma', 'return gecenMs >= (isinma', 'sınırın kendisi takılma değildir'),
 ]

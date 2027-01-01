@@ -24,11 +24,9 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "YerelOku")
 public class YerelOkuEklentisi extends Plugin {
 
-    /** Bir okuma bu kadar sürdüyse takılmış sayılır (ms): yeni okuma beklemeden MESGUL döner, sayfa sunucu yoluna geçer. */
-    private static final long TAKILMA = 6000;
-
     private final ExecutorService sira = Executors.newSingleThreadExecutor();
     private volatile long isBasi;
+    private volatile boolean isIsinma;
     private YerelOkuma okuma; // yalnız sırada
     private JSONObject isinma; // yalnız sırada: oturumda bir kez
 
@@ -55,7 +53,7 @@ public class YerelOkuEklentisi extends Plugin {
 
     @PluginMethod
     public void isit(PluginCall call) {
-        yap(call, () -> {
+        yap(call, true, () -> {
             if (isinma != null) return isinma;
             JSONObject y = okuma.isit();
             if (y.getInt("beklenen") > 0) isinma = y; // hüküm vermeyen sınama sonraki açılışta yeniden denenir
@@ -102,20 +100,21 @@ public class YerelOkuEklentisi extends Plugin {
             call.reject("görüntü yok", "GORUNTU_HATA");
             return;
         }
-        yap(call, () -> {
+        yap(call, false, () -> {
             Bitmap im = YerelOkuma.goruntu(b64);
             return im == null ? null : is.yap(im);
         });
     }
 
     /** İşi sırada yapar; null yanıt çözülemeyen görüntüdür. */
-    private void yap(PluginCall call, Is is) {
+    private void yap(PluginCall call, boolean isinmaIsi, Is is) {
         long b = isBasi;
-        if (b != 0 && SystemClock.elapsedRealtime() - b > TAKILMA) {
+        if (b != 0 && OkumaKarar.takildi(SystemClock.elapsedRealtime() - b, isIsinma)) {
             call.reject("okuma meşgul", "MESGUL");
             return;
         }
         sira.execute(() -> {
+            isIsinma = isinmaIsi;
             isBasi = SystemClock.elapsedRealtime();
             try {
                 if (okuma == null) okuma = new YerelOkuma();

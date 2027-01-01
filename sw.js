@@ -1,7 +1,7 @@
 // Uygulamanın çevrimdışı da açılabilmesi için ilk kurulumda önbelleğe alınan dosyalar (CORE) ve önbellek adı (CACHE): gen_sw.py üretir
 // <uretilen gen_sw.py>
 // Elle düzenlenmez: python3 uret.py (gen_sw.py) yazar. CACHE dosya içeriklerinin özeti; CORE kurulumda önbelleğe alınanlar.
-const CACHE = "tagsis-d0e7d2e843de";
+const CACHE = "tagsis-25d406aa96a7";
 const CORE = [
   "./",
   "index.html",
@@ -113,7 +113,7 @@ const OZET = {
   "apple-touch-icon.png": "53c910b7",
   "fonts/ansiklopedi.css": "d392e71f",
   "tema.css": "97b6857c",
-  "css/ocr.css": "e0dc5e39",
+  "css/ocr.css": "d4841301",
   "js/depo.js": "f8fce6cf",
   "js/tema.js": "0d9b1a97",
   "js/veri_surum.js": "a0df7af9",
@@ -127,23 +127,23 @@ const OZET = {
   "js/uygulama_acilis.js": "f96245d6",
   "js/arayuz_ortak.js": "e0814300",
   "js/magaza.js": "876c7be2",
-  "js/arayuz_premium.js": "508ec222",
+  "js/arayuz_premium.js": "05393c2b",
   "js/arayuz_profil.js": "27ae95ab",
   "js/arayuz_sonuc.js": "5f74c475",
   "js/arayuz_kozmetik.js": "02f0c391",
   "js/arayuz_temizlik.js": "e41a0ce6",
   "js/arayuz_karsilastir.js": "af78920a",
-  "js/arayuz_paylas.js": "9f46b7db",
+  "js/arayuz_paylas.js": "a91a3668",
   "js/arayuz_kayit.js": "ada6b042",
   "js/arayuz_son.js": "7d6ccf32",
   "js/arayuz_aylik.js": "85a44074",
-  "js/arayuz_barkod.js": "63a3d31d",
+  "js/arayuz_barkod.js": "73f075a9",
   "js/arayuz_rozet.js": "e02f34af",
   "js/arayuz_eklediklerim.js": "2824f59d",
   "js/arayuz_topluluk.js": "138c56c9",
   "js/arayuz_besin.js": "15bf816b",
   "js/arayuz_olcum.js": "b67d19a7",
-  "js/arayuz_sayfa.js": "a367030b",
+  "js/arayuz_sayfa.js": "fa9a7af0",
   "css/ansiklopedi.css": "73bca894",
   "js/giris_ansiklopedi.js": "b3d9e6f6",
   "js/sonuca_don.js": "3850cf99",
@@ -173,7 +173,7 @@ const OZET = {
   "js/ulke.js": "0d7a7013",
   "js/aylik.js": "b33f75dc",
   "js/foto.js": "5b27ee59",
-  "js/yerel_oku.js": "ac2e7671",
+  "js/yerel_oku.js": "61765411",
   "js/premium.js": "a20008a9",
   "js/ansiklopedi.js": "0e635051",
   "js/barkod_onek.js": "0e9295ef",
@@ -195,7 +195,7 @@ const OZET = {
   "data/e_aciklama.json": "36b802e8",
   "data/temizlik.json": "2890e22c",
   "i18n/diller.json": "d123e59c",
-  "i18n/tr.json": "5a5ff2aa",
+  "i18n/tr.json": "f5a92af7",
   "data/ansiklopedi_tr.json": "b28dd34a",
 };
 // </uretilen>

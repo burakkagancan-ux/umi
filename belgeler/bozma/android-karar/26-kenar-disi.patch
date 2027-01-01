@@ -1,9 +1,9 @@
 # kural: sağ kenar yarımın dışındadır
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 285db18..a19ecb2 100644
+index e9b3508..87ea2db 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-@@ -82,7 +82,7 @@ final class OkumaKarar {
+@@ -90,7 +90,7 @@ final class OkumaKarar {
      }
  
      static boolean icinde(int[] r, double x, double y) {

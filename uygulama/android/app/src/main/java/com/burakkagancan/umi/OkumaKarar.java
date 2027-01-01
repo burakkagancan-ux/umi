@@ -38,7 +38,15 @@ final class OkumaKarar {
         { "traces", "peanuts" }
     };
 
+    /** Süren iş bu kadar sürdüyse (ms) takılmış sayılır. Açılıştaki ısınma modeli yükler, yavaş telefonda 6 sn'yi aşar: sınırı ayrıdır. */
+    static final long TAKILMA = 6000, ISINMA_TAKILMA = 20000;
+
     private OkumaKarar() {}
+
+    /** Takılmış iş varken yeni okuma beklemeden MESGUL döner, sayfa sunucu yoluna geçer. */
+    static boolean takildi(long gecenMs, boolean isinma) {
+        return gecenMs > (isinma ? ISINMA_TAKILMA : TAKILMA);
+    }
 
     /** Ham güven (0-1) -> Apple ölçeği (0-1): üç doğru parça, sınırlarda birleşir, hep artar. */
     static double olcekle(double ham) {

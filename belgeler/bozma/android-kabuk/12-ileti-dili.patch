@@ -1,0 +1,14 @@
+# kural: ileti kutusunun düğmesi uygulamanın dilindedir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/UmiKrom.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/UmiKrom.java
+index 170f4bd..2c080f0 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/UmiKrom.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/UmiKrom.java
+@@ -33,7 +33,7 @@ final class UmiKrom extends BridgeWebChromeClient {
+     }
+ 
+     @Override
+-    public boolean onJsAlert(WebView web, String url, String ileti, JsResult sonuc) {
++    public boolean onJsAlertYok(WebView web, String url, String ileti, JsResult sonuc) {
+         new AlertDialog.Builder(web.getContext())
+             .setMessage(ileti)
+             .setPositiveButton(android.R.string.ok, (d, n) -> sonuc.confirm())

@@ -820,6 +820,7 @@
  "prem.doldu_kars": "You have used today's {n} free comparisons.",
  "prem.eula": "Terms of Use (EULA)",
  "prem.eula_android": "Google Play Terms of Service",
+ "prem.geri_hata": "Purchases could not be restored. Check your connection and try again.",
  "prem.geri_yok": "No purchases to restore were found.",
  "prem.bekliyor": "Your purchase is waiting for approval. Premium will turn on by itself once it is approved.",
  "prem.saat": "Your purchase went through, but Premium could not turn on on this device. Check the device date and time, then tap \"Restore purchases\".",

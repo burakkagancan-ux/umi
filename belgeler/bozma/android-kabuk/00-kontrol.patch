@@ -1,6 +1,6 @@
 # kural: tek dosya paylaşılabilir
 diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
-index fccfc7e..92be542 100644
+index 71afeb0..fb6ab3a 100644
 --- a/js/yerel_yetenek.js
 +++ b/js/yerel_yetenek.js
 @@ -29,7 +29,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){

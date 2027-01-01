@@ -1,0 +1,14 @@
+# kural: dönmeyen köprü süre dolunca reddedilir
+diff --git a/js/yerel_oku.js b/js/yerel_oku.js
+index 217c64a..394b29c 100644
+--- a/js/yerel_oku.js
++++ b/js/yerel_oku.js
+@@ -25,7 +25,7 @@ export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,isinma:8000,googleSure:25000
+ export function yerelSureli(p,ms,once){
+   return new Promise(function(ok,no){
+     var z=null,bitti=false;
+-    function kur(){if(!bitti)z=setTimeout(function(){no(new Error("YEREL_SURE"))},ms)}
++    function kur(){if(!bitti)z=null}
+     if(once)once.then(kur,kur);else kur();
+     Promise.resolve(p).then(function(v){bitti=true;clearTimeout(z);ok(v)},function(e){bitti=true;clearTimeout(z);no(e)});
+   });

@@ -763,6 +763,7 @@
  "prem.doldu_kars": "Bugünkü {n} ücretsiz karşılaştırma hakkınız doldu.",
  "prem.eula": "Kullanım Koşulları (EULA)",
  "prem.eula_android": "Google Play Hizmet Şartları",
+ "prem.geri_hata": "Satın alımlar geri yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
  "prem.geri_yok": "Geri yüklenecek satın alma bulunamadı.",
  "prem.bekliyor": "Satın alma onay bekliyor. Onaylanınca Premium kendiliğinden açılır.",
  "prem.saat": "Satın alma alındı, ama Premium bu cihazda açılamadı. Cihazın tarih ve saatini denetleyip \"Satın alımları geri yükle\"ye dokunun.",

@@ -11,7 +11,7 @@ import androidx.core.content.ContextCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebChromeClient;
 
-/** Capacitor'ın web istemcisine iki ek: kamera izni reddedilince sayfa nedenini söyler; onay kutusunun düğmeleri uygulamanın dilinde. */
+/** Capacitor'ın web istemcisine iki ek: kamera izni reddedilince sayfa nedenini söyler; onay ve ileti kutularının düğmeleri uygulamanın dilinde. */
 final class UmiKrom extends BridgeWebChromeClient {
 
     /** js/arayuz_sayfa.js: "Kamera izni kapalı" iletisi ve Ayarlar düğmesi. */
@@ -30,6 +30,16 @@ final class UmiKrom extends BridgeWebChromeClient {
             if (dosya == null && ContextCompat.checkSelfPermission(web.getContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
                 web.evaluateJavascript(IZIN_YOK, null);
         }, istek);
+    }
+
+    @Override
+    public boolean onJsAlert(WebView web, String url, String ileti, JsResult sonuc) {
+        new AlertDialog.Builder(web.getContext())
+            .setMessage(ileti)
+            .setPositiveButton(android.R.string.ok, (d, n) -> sonuc.confirm())
+            .setOnCancelListener((d) -> sonuc.confirm())
+            .show();
+        return true;
     }
 
     @Override

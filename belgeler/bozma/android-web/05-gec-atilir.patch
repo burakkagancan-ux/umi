@@ -1,0 +1,14 @@
+# kural: Google yoksa geç gelen cihaz metni kullanılır
+diff --git a/js/arayuz_sayfa.js b/js/arayuz_sayfa.js
+index 04bdc42..828af8e 100644
+--- a/js/arayuz_sayfa.js
++++ b/js/arayuz_sayfa.js
+@@ -460,7 +460,7 @@ function fotoOku(){
+       if(yol==="zayif")return googleIle(t("ocr.dogrulaniyor"),YEREL.bozuk?null:yerelMetin(j),j);
+       yaz(j.text,t("ocr.tamam_cihaz",{sn:sn()}),j,yol==="orta","c",yol==="orta");
+     },function(e){
+-      if(gecerli())return googleIle(t("ocr.okunuyor"),null,null,e&&e.message==="YEREL_SURE"?okunan:null);
++      if(gecerli())return googleIle(t("ocr.okunuyor"),null,null,null);
+     }).catch(beklenmeyen).then(bitti);
+     return;
+   }

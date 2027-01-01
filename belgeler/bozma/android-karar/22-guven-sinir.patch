@@ -1,6 +1,6 @@
 # kural: ham 0,75 Apple eşiği 0,80'e oturur
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 285db18..0343cbf 100644
+index e9b3508..3e9b668 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 @@ -18,7 +18,7 @@ final class OkumaKarar {

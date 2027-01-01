@@ -69,8 +69,8 @@ function payOpen(ret){
     body.appendChild(el("div","how",t("pay.kisisel_not")));
     chk.onchange=function(){opt.kisisel=chk.checked;draw()};
   }
-  var go=el("button",null,t("pay.dugme"));go.type="button";go.disabled=true;body.appendChild(go);
-  var st=el("div","how");body.appendChild(st);
+  var go=el("button",null,t("pay.dugme"));go.type="button";go.disabled=true;
+  var st=el("div","how"),cta=el("div","premcta");cta.appendChild(go);cta.appendChild(st);body.appendChild(cta);   // alta yapışık: yatayda da kaydırmadan görünür
   function draw(){
     M=payModel(src,opt,PAYLAS_AYAR,L);go.disabled=true;blob=null;cv.width=L.w;cv.height=L.h;cv.classList.toggle("uzun",L.h/L.w>1.5);
     payDraw(cv.getContext("2d"),M,L,PAYLAS_AYAR,PAY_LOGO);var oran=cv.height/cv.width;cv.classList.toggle("uzun",oran>1.5&&oran<=2.2);cv.classList.toggle("cokuzun",oran>2.2);   // L.oto: yükseklik içeriğe göre

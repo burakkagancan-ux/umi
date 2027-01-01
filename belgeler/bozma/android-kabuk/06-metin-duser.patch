@@ -1,6 +1,6 @@
 # kural: paylaşma metni menüye gider
 diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
-index fccfc7e..8821126 100644
+index 71afeb0..db7c0b1 100644
 --- a/js/yerel_yetenek.js
 +++ b/js/yerel_yetenek.js
 @@ -34,7 +34,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){
@@ -10,5 +10,5 @@ index fccfc7e..8821126 100644
 -      if(d.title)o.title=d.title;if(d.text)o.text=d.text;if(r)o.files=[r.yol];
 +      if(d.title)o.title=d.title;if(r)o.files=[r.yol];
        return S.share(o);
-     }).then(function(){},function(e){if(/cancel/i.test(e&&e.message||"")){e=new Error("vazgeçildi");e.name="AbortError"}throw e});
+     }).then(function(){},function(e){if(/cancel/i.test(e&&e.message||"")){e=new Error("abort");e.name="AbortError"}throw e});
    };

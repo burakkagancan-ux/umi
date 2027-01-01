@@ -1,0 +1,14 @@
+# kural: ısınırken gelen fotoğraf Google'a geçmez
+diff --git a/js/arayuz_sayfa.js b/js/arayuz_sayfa.js
+index 04bdc42..85db503 100644
+--- a/js/arayuz_sayfa.js
++++ b/js/arayuz_sayfa.js
+@@ -454,7 +454,7 @@ function fotoOku(){
+     // beklenmez ve Google'a gönderilmez (B6).
+     var vazgec=new Promise(function(_,no){birak=no});isler.push(function(){birak(new Error("YEREL_BIRAK"))});
+     var okunan=Promise.resolve().then(function(){if(!yk)ist.image=gorselB64();return K.metinOku(ist)});
+-    yerelSureli(Promise.race([okunan,vazgec]),YEREL_AYAR.sure,YEREL.isinma).then(function(j){
++    yerelSureli(Promise.race([okunan,vazgec]),YEREL_AYAR.sure).then(function(j){
+       if(!gecerli())return;
+       var yol=YEREL.bozuk?"zayif":yerelKarar(j);   // okuma sürerken model kendini sınayamadı: metnine güvenilmez
+       if(yol==="zayif")return googleIle(t("ocr.dogrulaniyor"),YEREL.bozuk?null:yerelMetin(j),j);

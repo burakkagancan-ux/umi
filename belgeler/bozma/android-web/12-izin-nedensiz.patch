@@ -1,0 +1,14 @@
+# kural: izin yoksa neden ve Ayarlar düğmesi görünür
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index fa0f926..af26f7f 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -927,7 +927,7 @@ function barkodAc(ret,isle){
+     if(!body.isConnected)return;
+     if(document.hidden||askida){askida=true;return}   // arka plana geçerken kesilen açılış: dönünce yeniden denenir
+     var K=yerelKopru();
+-    if(e&&e.name==="NotAllowedError"&&K&&typeof K.ayarlar==="function"){
++    if(e&&e.name==="Yok"&&K&&typeof K.ayarlar==="function"){
+       kamerasiz(t("tara.izin"));
+       ayar=el("button","bayar",t("tara.ayarlar"));ayar.type="button";st.insertAdjacentElement("afterend",ayar);
+       ayar.onclick=function(){askida=true;Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){askida=false})};

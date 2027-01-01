@@ -10,6 +10,16 @@ import org.junit.Test;
 
 public class OkumaKararTest {
 
+    /** Isınan model takılmış sayılmaz: 6-20 sn arası ısınmada okuma sırada bekler, aynı süredeki okuma takılmıştır. */
+    @Test
+    public void isinmaninTakilmaSiniriAyri() {
+        assertFalse(OkumaKarar.takildi(6000, false));
+        assertTrue(OkumaKarar.takildi(6001, false));
+        assertFalse(OkumaKarar.takildi(6001, true));
+        assertFalse(OkumaKarar.takildi(20000, true));
+        assertTrue(OkumaKarar.takildi(20001, true));
+    }
+
     @Test
     public void sadeKucukHarfVeBosluksuz() {
         assertEquals("sütvepeynir", OkumaKarar.sade(" SÜT ve\n Peynir\t"));

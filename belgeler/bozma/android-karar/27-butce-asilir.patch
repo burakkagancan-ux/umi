@@ -1,9 +1,9 @@
 # kural: sıradaki geçiş bütçeyi aşacaksa başlamaz
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 285db18..2d95622 100644
+index e9b3508..8100840 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-@@ -87,7 +87,7 @@ final class OkumaKarar {
+@@ -95,7 +95,7 @@ final class OkumaKarar {
  
      /** Bir geçiş daha ancak geçen süre + geçiş ortalaması bütçeyi aşmıyorsa başlar. */
      static boolean sigar(double gecenMs, int gecis) {

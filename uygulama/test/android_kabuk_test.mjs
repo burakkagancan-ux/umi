@@ -24,6 +24,7 @@ ol('Firebase yalnız baslat() içinde kurulur', govde(izin, 'void baslat(').incl
 // canlı barkod: izin bildirilmezse web görünümü kamerayı hiç açmaz; kamerasız cihaz da kurabilir
 ol('manifest: kamera izni bildirilir, kamera şart değil', /<uses-permission android:name="android.permission.CAMERA" \/>/.test(manifest) && /hardware\.camera"\s+android:required="false"/.test(manifest));
 const krom = oku(J + 'UmiKrom.java');
+ol('ileti ve onay kutusu uygulamanın dilinde, yanıtsız kalmaz', ['Alert', 'Confirm'].every((a) => { const g = govde(krom, `boolean onJs${a}(`); return g.includes('android.R.string.ok') && g.includes('setOnCancelListener') && /sonuc\.confirm\(\)/.test(g) && /return true;/.test(g); }));
 ol('izin reddi sayfaya söylenir', /setWebChromeClient\(new UmiKrom\(bridge\)\)/.test(govde(ana, 'void onCreate(')) && /typeof kameraIzniYaz==='function'&&kameraIzniYaz\(\)/.test(krom) && govde(krom, 'boolean onShowFileChooser(').includes('IZIN_YOK'));
 ol('onay kutusunun düğmeleri sistem dilinde', /android\.R\.string\.ok/.test(krom) && /android\.R\.string\.cancel/.test(krom));
 ol('paylaşılan dosyanın klasörü sağlayıcıda', /<cache-path[^>]*path="paylas\/"/.test(oku('res/xml/file_paths.xml')) && oku(J + 'DosyaEklentisi.java').includes('getCacheDir(), "paylas"'));

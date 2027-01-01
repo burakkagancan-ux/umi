@@ -105,7 +105,7 @@ function premiumAc(neden,ret){
   gy.onclick=function(){
     if(gy.disabled||isl)return;isl=true;ciz();dur.textContent="";
     magazaGeriYukle().then(function(s){isl=false;ciz();if(s==="tamam"){closeSheet();premiumTesekkur()}else if(s==="bulunamadi")dur.textContent=t("prem.geri_yok")})
-      .catch(function(){isl=false;ciz();dur.textContent=t("prem.hata")});
+      .catch(function(){isl=false;ciz();dur.textContent=t("prem.geri_hata")});
   };
   openSheet("Umi Premium",null,b,ret||document.activeElement,"premsheet");
 }

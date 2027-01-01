@@ -1,9 +1,9 @@
 # kural: belleğe açarken çalışma boyunun altına inilmez
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 285db18..d93a2de 100644
+index e9b3508..8bedc3c 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-@@ -98,7 +98,7 @@ final class OkumaKarar {
+@@ -106,7 +106,7 @@ final class OkumaKarar {
      /** Dosyayı belleğe açarken 2'nin kuvveti küçültme: sonuç EN_UZUN'un altına inmez. */
      static int ornekleme(int w, int h) {
          int n = 1;
