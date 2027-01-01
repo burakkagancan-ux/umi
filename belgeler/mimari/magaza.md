@@ -14,7 +14,7 @@ Kullanıcının isteği (25.12.2026, birebir): "uminin fiyat onayı yok store ki
 - Kullanıcının isteği StoreKit. 18.12.2026'daki köprü RevenueCat'e göre yazılmıştı ama hiç kurulmadı: eklenti pakette yoktu, anahtar boştu (TestFlight 1.0 (4): "Satın alma iOS uygulamasında yapılır" notu).
 - Hesap, SDK ve veri işleyen üçüncü taraf yok. RevenueCat projesi açmak bu işin yasakları arasında. Gizlilik metnine "RevenueCat" satırı eklemek gerekmez.
 - Kardeş uygulamalarla aynı düzen: Skeinkeep, Pagemill, Systolo ve Nesim StoreKit 2 doğrudan, sunucusuz (okundu: `~/Projects/skeinkeep/Uygulama/Skeinkeep/ProModeli.swift`, `~/Documents/Claude_Yedek/yayin_kapisi/kapi.py` A-SUNUCU-BILDIRIM yorumu). Test düzeni ve ölçülmüş mağaza tuhaflıkları Skeinkeep'ten alındı.
-- Umi yalnız App Store'da (`uygulama/yayin_kapisi.json` magazalar: apple). RevenueCat'in asıl getirisi olan Android ile ortak hak burada gerekmiyor.
+- Karar verildiğinde Umi yalnız App Store'daydı; 30.12.2026'dan beri Google Play'de de var (§ Google Play). İki mağazanın hakkı ayrıdır: hesap ve sunucu yok, iPhone'da alınan Premium Android'e geçmez. RevenueCat'in asıl getirisi olan ortak hak bu yüzden yok; istenirse karar yeniden açılır.
 - Hak cihazda Apple imzalı işlemden okunur, ağsız da çalışır; sunucu gerekmez.
 - **Bedeli: kurucu sayacı.** Ömür boyu satışlarını sayan Worker ucu (`POST /kurucu/rc`) RevenueCat webhook'uyla besleniyordu; o yol artık yok. Sayacın yeni kaynağı App Store Server Notifications V2 → Worker'da yeni bir uç (`/kurucu/apple`, Apple imzalı JWS'nin doğrulanmasıyla). Uç 28.12.2026'da yazıldı (barkod_worker.md); App Store Connect'e adres yazılmadıkça (§7 adım 5) sayaç 0'da kalır ve her alıcı 1. kurucu kademesinden alır. Engel: `uygulama/yayin_kapisi.json`'da `satin_alma` açıldığı anda `L-KURUCU-SAYAC` kod şartı da bulunmak zorunda (`test/magaza_urun.js`; şart `worker/src/kurucu.js`'te `/kurucu/apple` yokken yayın kapısında EKSIK verir). Bugün `satin_alma` ve `abonelik` kapalı: mağazada ürün yok ve mağaza metni 19 dilde "satın alma yok" diyor (`test/magaza_metinleri.py` bu bayrakları metne bağlar). Bayrak, ürünler açıldığı gün metinle birlikte açılır (§7).
 
@@ -106,3 +106,14 @@ Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-rel
    - Açıklamada kullanım koşulları bağlantısı olur (A-EULA).
    - TestFlight'ta sandbox hesabıyla satın alma, geri yükleme ve iptal telefonda denenir (kullanıcı).
 9. **Bilinen açık:** Rusya vitrininde Apple satış yapmıyor (Skeinkeep'te `satilmayanVitrinler`, Apple 126891; okundu: `~/Projects/skeinkeep/Cekirdek/Sources/SkeinkeepCekirdek/Pro.swift`). Umi Rusya'da satılıyorsa satış ekranı oraya göre ayarlanır; bu işte yapılmadı.
+
+## Google Play (30.12.2026, kullanıcı kararı)
+
+- **Aynı sözleşme, iki dil.** `MagazaEklentisi.java` (Google Play Faturalandırma) köprüde iPhone'dakiyle aynı adı, yöntemleri, yanıtları ve `hakDegisti` olayını verir; `js/magaza.js` platformu bilmez. Saf kurallar `MagazaKarar.java`'da (`MagazaKararTest`), Swift karşılığı `MagazaCekirdek.swift`. Biri değişince öteki de değişir.
+- Okunamayan hesap reddedilir, "hak yok" denmez: sayfa bilinen hakkı korur. Hesapta geçerli hak varken ikinci kez para alınmaz.
+- **Açılış kipi `singleTop`.** `singleTask`'ta banka uygulamasına geçip dönmek alımı iptal edebilir (`TEKNIK_BORC.md`, Android).
+- **Ürünler** aynı kaynaktan (`uygulama/arac/urunler.json`): `python3 -I uygulama/arac/play_urunleri.py --kuru | --yaz | --denetim`. Var olan aboneliğin fiyatını betik değiştirmez.
+- **Metin** `belgeler/MAGAZA_METINLERI.md` + `uygulama/arac/play_metinleri.json` (kısa açıklama ve sürüm notu yalnız Play'de). Apple'ın sözleşme satırı Play'de yazılmaz. Uygulama içi metinlerin Android hâli: kabul testi `test/kabul/android_metinleri.js`.
+- **Paket:** `npm --prefix uygulama run android-paket` → paket içi denetim (`android_paket.py`) → küçültülmüş paketle açılış testi. Yükleme ayrı: `play_yukle.py`; kapalı test `--iz alpha`, üretim `--uretim-onay` ister.
+- Play API'sinde `commit`, kurulumu biten uygulamada bekleyen bütün değişiklikleri incelemeye gönderir; aynı uygulama için iki düzenleme aynı anda açılmaz (biri ötekini düşürür).
+- **Worker** Android uygulamasının kökenini (`https://localhost`) ayrıca kabul etmelidir; etmezse barkod sorgusu ve Google yedeği çalışmaz, cihaz içi okuma çalışır.
