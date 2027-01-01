@@ -78,6 +78,8 @@ public class MagazaEklentisi extends Plugin {
         else if (odemeAcildi) ana.postDelayed(() -> { if (satinAlma == c) hesaptanBitir(false); }, DONUS_MS);
     }
 
+    private final BaglantiSirasi baglanti = new BaglantiSirasi();
+
     private void degisiklikBak() {
         Runnable bos = () -> {};
         bagliyken(oku(a -> {
@@ -186,20 +188,20 @@ public class MagazaEklentisi extends Plugin {
         }
         int kod = yanit.getResponseCode();
         String sonuc = MagazaKarar.yanittan(kod, liste, satinAlinan, System.currentTimeMillis());
-        if (sonuc == null) hesaptanBitir(kod == BillingResponseCode.ITEM_ALREADY_OWNED);
+        if (sonuc == null) hesaptanBitir(kod != BillingResponseCode.OK);
         else if (sonuc.isEmpty()) satinAlmaHatasi();
         else satinAlmaBitti(sonuc, sonuc.equals(MagazaKarar.TAMAM) ? liste : null);
     }
 
-    /** sahipDendi: Google "zaten alınmış" dedi; hesapta görünmüyorsa vazgeçme değil hatadır. */
-    private void hesaptanBitir(boolean sahipDendi) {
+    /** hataDendi: Google hata ya da "zaten alınmış" dedi; alım hesapta görünmüyorsa vazgeçme değil hatadır. */
+    private void hesaptanBitir(boolean hataDendi) {
         PluginCall c = satinAlma;
         ana.postDelayed(() -> { if (c != null && satinAlma == c) satinAlmaHatasi(); }, SURE_MS);
         Runnable hata = () -> { if (c != null && satinAlma == c) satinAlmaHatasi(); };
         bagliyken(oku(a -> {
             if (c == null || satinAlma != c) return;
             String s = MagazaKarar.hesaptan(tumu(a), satinAlinan, System.currentTimeMillis());
-            if (sahipDendi && s.equals(MagazaKarar.IPTAL)) satinAlmaHatasi();
+            if (hataDendi && s.equals(MagazaKarar.IPTAL)) satinAlmaHatasi();
             else satinAlmaBitti(s, a);
         }, hata), hata);
     }
@@ -283,24 +285,20 @@ public class MagazaEklentisi extends Plugin {
             is.run();
             return;
         }
+        if (!baglanti.ekle(is, hata)) return;
+        Tek tek = new Tek();
+        // Yanıt hiç gelmezse sıra kilitli kalmasın: sonraki istek yeniden bağlanır.
+        ana.postDelayed(() -> { if (tek.bitir()) baglanti.bitti(false); }, SURE_MS);
         istemci.startConnection(
             new BillingClientStateListener() {
-                private boolean yanitlandi;
-
                 @Override
                 public void onBillingSetupFinished(BillingResult y) {
-                    ana.post(() -> bitti(y.getResponseCode() == BillingResponseCode.OK));
+                    ana.post(() -> { if (tek.bitir()) baglanti.bitti(y.getResponseCode() == BillingResponseCode.OK); });
                 }
 
                 @Override
                 public void onBillingServiceDisconnected() {
-                    ana.post(() -> bitti(false));
-                }
-
-                private void bitti(boolean oldu) {
-                    if (yanitlandi) return;
-                    yanitlandi = true;
-                    (oldu ? is : hata).run();
+                    ana.post(() -> { if (tek.bitir()) baglanti.bitti(false); });
                 }
             }
         );

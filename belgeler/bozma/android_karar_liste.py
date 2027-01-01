@@ -1,9 +1,9 @@
 # Umi Android'in saf kararları (satın alma, okuma, yazı boyu) için bozmalar. Kurallar: belgeler/mimari/magaza.md, okuma.md §6.
 #   S=~/.claude/skills/kanitli-yeniden-yapilanma/scripts
 #   python3 $S/yama-uret.py belgeler/bozma/android_karar_liste.py belgeler/bozma/android-karar
-#   bash $S/bozma-turu.sh -n 32 -t "bash uygulama/test/android_karar_test.sh" belgeler/bozma/android-karar   (JAVA_HOME: JDK 17)
+#   bash $S/bozma-turu.sh -n 39 -t "bash uygulama/test/android_karar_test.sh" belgeler/bozma/android-karar   (JAVA_HOME: JDK 17)
 J = 'uygulama/android/app/src/main/java/com/burakkagancan/umi/'
-M, O, Y = J + 'MagazaKarar.java', J + 'OkumaKarar.java', J + 'YaziOlcegi.java'
+M, O, Y, B = J + 'MagazaKarar.java', J + 'OkumaKarar.java', J + 'YaziOlcegi.java', J + 'BaglantiSirasi.java'
 BOZMALAR = [
     ('00-kontrol', M, 'return durum == Purchase.PurchaseState.PURCHASED;', 'return durum != Purchase.PurchaseState.PURCHASED;', 'ödenen alım ödenmiş sayılır'),
     ('01-plan-karisir', M, 'if (YILLIK.equals(urun)) return "yillik";', 'if (YILLIK.equals(urun)) return "aylik";', 'yıllık ürünün planı yıllıktır'),
@@ -25,7 +25,7 @@ BOZMALAR = [
     ('17-baska-bekleyen', M, 'PENDING && a.urunler.contains(urun)', 'PENDING', 'başka ürünün bekleyen ödemesi bu alımı bekliyor yapmaz'),
     ('18-bekleyen-iptal', M, '? BEKLIYOR : IPTAL;', '? IPTAL : IPTAL;', 'bekleyen ödeme iptal diye söylenmez'),
     ('19-ok-ama-yok', M, 'return IPTAL.equals(s) ? null : s;', 'return s;', 'OK yanıtında liste boşsa iptal denmez, hesaba yeniden bakılır'),
-    ('20-sahip-hata', M, 'case BillingResponseCode.ITEM_ALREADY_OWNED:\n                return null;', 'case BillingResponseCode.ITEM_ALREADY_OWNED:\n                return "";', 'zaten sahip olunan ürün hata değildir'),
+    ('20-sahip-hata', M, '            case BillingResponseCode.ITEM_ALREADY_OWNED:\n', '', 'zaten sahip olunan ürün hata değildir'),
     ('21-hata-iptal', M, 'default:\n                return "";', 'default:\n                return IPTAL;', 'hata kullanıcının iptali sayılmaz'),
     ('22-guven-sinir', O, 'HAM_ESIK = 0.75', 'HAM_ESIK = 0.70', "ham 0,75 Apple eşiği 0,80'e oturur"),
     ('23-guven-tasar', O, 'Math.min(1, Math.max(0, ham))', 'ham', 'güven 0-1 dışına çıkmaz'),
@@ -38,4 +38,11 @@ BOZMALAR = [
     ('30-upca-ham', O, 'return deger.length() == 12 ? "0" + deger : deger;', 'return deger;', '12 haneli UPC-A başına 0 alır'),
     ('31-tekrar-satir', O, 'if (gorulen.add(sade(s))) satir.add(s);', 'satir.add(s);', 'sonraki geçişin tekrar satırı eklenmez'),
     ('32-yazi-sinirsiz', Y, 'return Math.min(EN_COK, Math.round(olcek * 100));', 'return Math.round(olcek * 100);', "yazı boyu %130'u geçmez"),
+    ('33-hepsi-baglanir', B, 'return bekleyen.size() == 1;', 'return bekleyen.size() >= 1;', 'bağlantı kurulurken ikinci istek yeni bağlantı başlatmaz'),
+    ('34-sonuc-ters', B, 'r[oldu ? 0 : 1].run();', 'r[oldu ? 1 : 0].run();', 'bağlantı kurulunca iş, kurulamayınca hata yolu koşar'),
+    ('35-liste-dolu-kalir', B, '        bekleyen = new ArrayList<>();\n        for', '        for', 'biten bağlantının işleri listeden düşer'),
+    ('36-kopma-hata', M, '            case BillingResponseCode.SERVICE_DISCONNECTED:\n', '', 'bağlantı ödeme sürerken koptuysa hata demeden önce hesap okunur'),
+    ('37-ag-hata', M, '            case BillingResponseCode.NETWORK_ERROR:\n', '', 'ağ hatasında hata demeden önce hesap okunur'),
+    ('38-yanitsiz-hukum', O, 'return okunan == null ? 0 : SINAMA_BEKLENEN.length;', 'return SINAMA_BEKLENEN.length;', 'süresinde yanıt vermeyen model bozuk sayılmaz'),
+    ('39-yanitsiz-coker', O, 'return okunan == null ? 0 : sinamaBulunan(okunan);', 'return sinamaBulunan(okunan);', 'yanıtsız sınama çökmez'),
 ]

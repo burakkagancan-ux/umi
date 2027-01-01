@@ -27,9 +27,13 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(YerelOkuEklentisi.class);
         registerPlugin(MagazaEklentisi.class);
         registerPlugin(FirebaseIzinEklentisi.class);
+        registerPlugin(DosyaEklentisi.class);
         super.onCreate(savedInstanceState);
         yaziBoyu(getResources().getConfiguration());
-        if (bridge != null && bridge.getWebView() != null) AcilisOrtusu.koy(this, bridge.getWebView());
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().setWebChromeClient(new UmiKrom(bridge));
+            AcilisOrtusu.koy(this, bridge.getWebView());
+        }
         getOnBackPressedDispatcher()
             .addCallback(
                 this,

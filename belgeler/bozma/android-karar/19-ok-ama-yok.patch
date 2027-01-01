@@ -1,6 +1,6 @@
 # kural: OK yanıtında liste boşsa iptal denmez, hesaba yeniden bakılır
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..d4bd363 100644
+index 399fafb..45b452a 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -142,7 +142,7 @@ final class MagazaKarar {
@@ -10,5 +10,5 @@ index c9aff02..d4bd363 100644
 -                return IPTAL.equals(s) ? null : s;
 +                return s;
              case BillingResponseCode.ITEM_ALREADY_OWNED:
-                 return null;
-             case BillingResponseCode.USER_CANCELED:
+             // Bağlantı ödeme sürerken koptuysa para alınmış olabilir: hata demeden önce hesap okunur.
+             case BillingResponseCode.SERVICE_DISCONNECTED:

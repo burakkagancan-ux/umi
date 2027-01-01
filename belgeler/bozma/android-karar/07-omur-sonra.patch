@@ -1,6 +1,6 @@
 # kural: ömür boyu aboneliğin önündedir
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..9d5c6bb 100644
+index 399fafb..664280c 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -94,7 +94,7 @@ final class MagazaKarar {

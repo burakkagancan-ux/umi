@@ -1,6 +1,6 @@
 # kural: bekleyen ödeme onaylanamaz
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..bdde3f1 100644
+index 399fafb..784653e 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -121,7 +121,7 @@ final class MagazaKarar {

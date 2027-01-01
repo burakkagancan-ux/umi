@@ -15,6 +15,16 @@ public class OkumaKararTest {
         assertEquals("sütvepeynir", OkumaKarar.sade(" SÜT ve\n Peynir\t"));
     }
 
+    /** Yanıt gelmediyse hüküm yok (0/0, eşit: sağlam); boş ya da yanlış okuma bozuk modeldir (0/6). */
+    @Test
+    public void yanitsizSinamaHukumDegil() {
+        assertEquals(0, OkumaKarar.beklenen(null));
+        assertEquals(0, OkumaKarar.bulunan(null));
+        assertEquals(6, OkumaKarar.beklenen(""));
+        assertEquals(0, OkumaKarar.bulunan(""));
+        assertEquals(6, OkumaKarar.bulunan(String.join("\n", OkumaKarar.SINAMA_SATIR)));
+    }
+
     /** Sınama etiketi kendi beklenen sözcüklerini taşır; her satır ikisinden biriyle tanınır, ikisi de yoksa sayılmaz. */
     @Test
     public void sinamaEtiketi() {

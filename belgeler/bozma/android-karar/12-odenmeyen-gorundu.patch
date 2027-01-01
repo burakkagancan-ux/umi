@@ -1,6 +1,6 @@
 # kural: listedeki bekleyen ödeme, biten alımın görünmesi değildir
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..9025da9 100644
+index 399fafb..e7de8e8 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -113,7 +113,7 @@ final class MagazaKarar {

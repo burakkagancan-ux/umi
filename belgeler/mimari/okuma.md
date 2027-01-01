@@ -164,6 +164,12 @@ Google'a istek atılmadı. Apple Vision bu Mac'te (macOS 27.2) koşuldu; iPhone'
   Aynı sette Apple Vision (hep cihaz, `karma_son.txt` ilk koşu): genel 45/182, Umi 26/212. ML Kit Türkçede Apple'dan zayıftır.
 - Seçildi: ham 0,60'ın altı Google'a gider; ham 0,60–0,75 "okuma net değil" notuyla gösterilir. `OkumaKarar.olcekle` bu iki sınırı
   0,50 ve 0,80'e oturtur, `YEREL_AYAR` iki telefonda aynı kalır. Öteki dillerde 0,60'ın altı: en 5, de 3, fr 6, es 6, it 4, pt 6, pl 8 (/100).
+- **Kamera izni** manifestte bildirilir (canlı barkod ister; fotoğraf çekme de o zaman izne bağlanır). Reddedilince Capacitor dosya
+  girdisine boş yanıt verir, sayfa bunu vazgeçme sanar; `UmiKrom.java` o durumda `kameraIzniYaz()` çağırır: ileti ve "Ayarları aç".
+- **Açılış sınaması süresinde yanıt vermezse hüküm yoktur** (`OkumaKarar.beklenen` 0): cihaz okuması kapatılmaz, sonuç saklanmaz, sonraki
+  çağrıda yeniden denenir. Isınma emülatörde soğuk açılışta 193, 214, 210 ms (okundu, 01.01.2027); gerçek telefon ölçülmedi.
+- **Dosya paylaşma:** Android web görünümünde `navigator.share` yoktur. `js/yerel_yetenek.js` aynı yüzü `UmiDosya.yaz` (önbellek `paylas/`)
+  ve Capacitor Share ile kurar; yedek, sonuç kartı ve rozet kodu iki telefonda aynıdır.
 - Açık: Türkçe etiketlerin yaklaşık beşte biri Google'a gider (iPhone'da %0–1); Android kullanımı artınca aylık tavan (§2) izlenir.
 
 ### Dil ipucu ölçümü (W-09; karar 28.12.2026, kullanıcı)

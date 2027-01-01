@@ -1,6 +1,6 @@
 # kural: listede görünen alım bekleyenlerden düşer
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..f2037fb 100644
+index 399fafb..bed9ebf 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -113,7 +113,7 @@ final class MagazaKarar {

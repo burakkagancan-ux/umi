@@ -1,6 +1,6 @@
 # kural: ödenen alım ödenmiş sayılır
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..2e40014 100644
+index 399fafb..07a3515 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -37,7 +37,7 @@ final class MagazaKarar {

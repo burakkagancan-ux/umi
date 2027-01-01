@@ -1,0 +1,14 @@
+# kural: bağlantı kurulurken ikinci istek yeni bağlantı başlatmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+index f88644f..35a7717 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+@@ -14,7 +14,7 @@ final class BaglantiSirasi {
+     /** true: bağlantıyı çağıran başlatır. */
+     boolean ekle(Runnable is, Runnable hata) {
+         bekleyen.add(new Runnable[] { is, hata });
+-        return bekleyen.size() == 1;
++        return bekleyen.size() >= 1;
+     }
+ 
+     /** Liste işlerden önce boşalır: işin içinden yeni bağlantı istenebilir. */

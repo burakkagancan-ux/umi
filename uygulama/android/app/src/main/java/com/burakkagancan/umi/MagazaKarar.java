@@ -144,6 +144,11 @@ final class MagazaKarar {
                 String s = hesaptan(alimlar, urun, simdi);
                 return IPTAL.equals(s) ? null : s;
             case BillingResponseCode.ITEM_ALREADY_OWNED:
+            // Bağlantı ödeme sürerken koptuysa para alınmış olabilir: hata demeden önce hesap okunur.
+            case BillingResponseCode.SERVICE_DISCONNECTED:
+            case BillingResponseCode.SERVICE_UNAVAILABLE:
+            case BillingResponseCode.NETWORK_ERROR:
+            case BillingResponseCode.ERROR:
                 return null;
             case BillingResponseCode.USER_CANCELED:
                 return IPTAL;

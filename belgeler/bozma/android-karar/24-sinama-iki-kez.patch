@@ -1,9 +1,9 @@
 # kural: bir satır en çok bir kez sayılır
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 3e31b7c..e5b1be8 100644
+index 285db18..9b8c40e 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-@@ -58,7 +58,6 @@ final class OkumaKarar {
+@@ -67,7 +67,6 @@ final class OkumaKarar {
          int n = 0;
          for (String[] satir : SINAMA_BEKLENEN) for (String s : satir) if (o.contains(s)) {
              n++;

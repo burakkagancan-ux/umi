@@ -56,8 +56,10 @@ public class YerelOkuEklentisi extends Plugin {
     @PluginMethod
     public void isit(PluginCall call) {
         yap(call, () -> {
-            if (isinma == null) isinma = okuma.isit();
-            return isinma;
+            if (isinma != null) return isinma;
+            JSONObject y = okuma.isit();
+            if (y.getInt("beklenen") > 0) isinma = y; // hüküm vermeyen sınama sonraki açılışta yeniden denenir
+            return y;
         });
     }
 

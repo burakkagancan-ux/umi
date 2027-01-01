@@ -1,6 +1,6 @@
 # kural: iki abonelikten geç biten gösterilir
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..027feb6 100644
+index 399fafb..7158fca 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -96,7 +96,7 @@ final class MagazaKarar {

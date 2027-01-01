@@ -10,6 +10,6 @@ SURUM=$(sed -n 's/.*billingclient:billing:\([0-9.]*\)".*/\1/p' ../build.gradle)
 unzip -qo "$(bul com.android.billingclient "billing-$SURUM.aar")" classes.jar -d "$T"
 YOL="$T/classes.jar:$(bul junit 'junit-4.13*.jar'):$(bul org.hamcrest 'hamcrest-core-1.3.jar')"
 P=com/burakkagancan/umi
-S="MagazaKarar OkumaKarar YaziOlcegi"
+S="BaglantiSirasi MagazaKarar OkumaKarar YaziOlcegi"
 "$JAVA_HOME/bin/javac" -nowarn -proc:none -cp "$YOL" -d "$T/s" $(for s in $S; do echo "main/java/$P/$s.java" "test/java/$P/${s}Test.java"; done)
 "$JAVA_HOME/bin/java" -cp "$T/s:$YOL" org.junit.runner.JUnitCore $(for s in $S; do echo "com.burakkagancan.umi.${s}Test"; done)

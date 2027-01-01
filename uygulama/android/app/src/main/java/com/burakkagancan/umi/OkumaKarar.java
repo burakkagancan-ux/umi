@@ -53,6 +53,15 @@ final class OkumaKarar {
         return s.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
     }
 
+    /** Model süresinde yanıt vermediyse (null) hüküm yoktur: sağlam ama beklenen 0; sayfa cihaz okumasını kapatmaz, katkıyı da açmaz. */
+    static int beklenen(String okunan) {
+        return okunan == null ? 0 : SINAMA_BEKLENEN.length;
+    }
+
+    static int bulunan(String okunan) {
+        return okunan == null ? 0 : sinamaBulunan(okunan);
+    }
+
     static int sinamaBulunan(String okunan) {
         String o = sade(okunan);
         int n = 0;

@@ -1,0 +1,14 @@
+# kural: yanıtsız sınama çökmez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 285db18..9155913 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -59,7 +59,7 @@ final class OkumaKarar {
+     }
+ 
+     static int bulunan(String okunan) {
+-        return okunan == null ? 0 : sinamaBulunan(okunan);
++        return sinamaBulunan(okunan);
+     }
+ 
+     static int sinamaBulunan(String okunan) {

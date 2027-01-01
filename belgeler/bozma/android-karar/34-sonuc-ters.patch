@@ -1,0 +1,13 @@
+# kural: bağlantı kurulunca iş, kurulamayınca hata yolu koşar
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+index f88644f..9e4a539 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+@@ -21,6 +21,6 @@ final class BaglantiSirasi {
+     void bitti(boolean oldu) {
+         List<Runnable[]> l = bekleyen;
+         bekleyen = new ArrayList<>();
+-        for (Runnable[] r : l) r[oldu ? 0 : 1].run();
++        for (Runnable[] r : l) r[oldu ? 1 : 0].run();
+     }
+ }

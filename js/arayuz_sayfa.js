@@ -142,6 +142,12 @@ function fotoYerelMi(inp){
   var K=yerelKopru(),y=YEREL.yetenek;if(!K||!y||YEREL.bozuk)return false;
   return inp==="foto"?y.tarayici&&!YEREL.taraKapali&&typeof K.tara==="function":y.secici&&!YEREL.secKapali&&typeof K.sec==="function";
 }
+/* Kamera izni kapalı: iPhone'da tarayıcının KAMERA_IZIN hatası, Android'de izin reddedilen dosya girdisi (UmiKrom.java çağırır) */
+function kameraIzniYaz(){
+  var K=yerelKopru();if(!K)return;
+  durumEylem(t("tara.izin"),t("tara.ayarlar"),function(){if(typeof K.ayarlar==="function")Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){})});
+  durumGoster();
+}
 /* Fotoğraf isteğinin tek girişi (ana düğmeler dosya girdisinin dokunuşundan, kartlar doğrudan): inp "foto" kamera, "dosya" galeri.
    ayar.barkod false: tarayıcı barkod önermez (istek zaten bir barkoda ya da ürüne bağlı); ayar.ipucu: tarayıcıdaki yönerge. */
 function fotoIste(inp,ayar){yerelAskida();if(fotoYerelMi(inp))yerelFotoIste(inp,ayar||{});else $(inp).click()}
@@ -172,8 +178,7 @@ function yerelFotoIste(inp,ayar){
   }).catch(function(e){
     if(YEREL.acik!==is)return;YEREL.acik=null;fotoIptal();
     if(e&&e.code==="KAMERA_IZIN"){   // izin kapalı: yol kapanmaz, kullanıcı Ayarlar'dan açıp yeniden deneyebilir
-      durumEylem(t("tara.izin"),t("tara.ayarlar"),function(){if(typeof K.ayarlar==="function")Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){})});
-      durumGoster();return;
+      kameraIzniYaz();return;
     }
     var gec=!!e&&e.code==="GECICI"&&++YEREL.gecici[kam?"foto":"dosya"]<2;   // bu seferlik hata: yol açık kalır, yeniden denenir
     if(!gec){if(kam)YEREL.taraKapali=true;else YEREL.secKapali=true}

@@ -114,7 +114,12 @@ public class MagazaKararTest {
         assertEquals("tamam", MagazaKarar.yanittan(BillingResponseCode.OK, tamam, OMUR, SIMDI));
         assertEquals("bekliyor", MagazaKarar.yanittan(BillingResponseCode.OK, bekleyen, OMUR, SIMDI));
         assertEquals("iptal", MagazaKarar.yanittan(BillingResponseCode.USER_CANCELED, YOK, OMUR, SIMDI));
-        assertEquals("", MagazaKarar.yanittan(BillingResponseCode.SERVICE_UNAVAILABLE, YOK, OMUR, SIMDI));
+        for (int kod : new int[] {
+            BillingResponseCode.SERVICE_UNAVAILABLE,
+            BillingResponseCode.SERVICE_DISCONNECTED,
+            BillingResponseCode.NETWORK_ERROR,
+            BillingResponseCode.ERROR
+        }) assertNull("kod " + kod, MagazaKarar.yanittan(kod, YOK, OMUR, SIMDI));
         assertEquals("", MagazaKarar.yanittan(BillingResponseCode.ITEM_UNAVAILABLE, YOK, OMUR, SIMDI));
         assertNull(MagazaKarar.yanittan(BillingResponseCode.ITEM_ALREADY_OWNED, YOK, OMUR, SIMDI));
         assertNull(MagazaKarar.yanittan(BillingResponseCode.OK, YOK, OMUR, SIMDI));

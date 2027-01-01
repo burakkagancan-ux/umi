@@ -180,7 +180,8 @@ final class YerelOkuma {
         for (int i = 0; i < OkumaKarar.SINAMA_SATIR.length; i++) c.drawText(OkumaKarar.SINAMA_SATIR[i], 28, 48 + i * 58, p);
         Text t = oku(im);
         barkod(im);
-        int bulunan = t == null ? 0 : OkumaKarar.sinamaBulunan(t.getText()), beklenen = OkumaKarar.SINAMA_BEKLENEN.length;
+        String okunan = t == null ? null : t.getText();
+        int bulunan = OkumaKarar.bulunan(okunan), beklenen = OkumaKarar.beklenen(okunan);
         return new JSONObject()
             .put("saglam", bulunan == beklenen)
             .put("bulunan", bulunan)

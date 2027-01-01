@@ -2,7 +2,7 @@
 
   python3 -I uygulama/arac/android_paket.py <apk> <aab> "<sürüm> <kod>" <www klasörü>
 
-Denetlenen: paket adı, sürüm ve kod, hedef API ≥ 36, izin kümesi (fazlası düşürür: kamera, konum, reklam izni yok), yedekleme kapalı,
+Denetlenen: paket adı, sürüm ve kod, hedef API ≥ 36, izin kümesi (fazlası düşürür: konum, mikrofon, reklam izni yok), yedekleme kapalı,
 sistem dil listesi, ölçümün kullanıcı izin vermeden başlamaması, cihaz içi okuma kitaplıkları, ürün kimlikleri, web dosyalarının
 www/ ile aynılığı, AAB imzası, hata ayıklama bayrağı yok. Sınaması: uygulama/test/android_paket_test.py.
 """
@@ -18,11 +18,11 @@ PAKET = 'com.burakkagancan.umi'
 SDK = os.path.join(os.environ.get('ANDROID_HOME', ''), 'build-tools')
 # Paketin isteyebileceği bütün izinler; listede olmayan izin yeni bir SDK davranışıdır, beyanlar gözden geçirilmeden geçmez.
 IZINLER = {
-    'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.VIBRATE',
+    'android.permission.INTERNET', 'android.permission.CAMERA', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.VIBRATE',
     'android.permission.WAKE_LOCK', 'com.android.vending.BILLING',
     'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
 }
-SART = ('android.permission.INTERNET', 'android.permission.VIBRATE', 'com.android.vending.BILLING')
+SART = ('android.permission.INTERNET', 'android.permission.CAMERA', 'android.permission.VIBRATE', 'com.android.vending.BILLING')
 KAPALI = ('firebase_analytics_collection_enabled', 'google_analytics_adid_collection_enabled',
           'google_analytics_ssaid_collection_enabled', 'google_analytics_default_allow_analytics_storage',
           'google_analytics_default_allow_ad_storage', 'google_analytics_default_allow_ad_user_data',

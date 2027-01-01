@@ -1,6 +1,6 @@
 # kural: yıllık ürünün planı yıllıktır
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..cc40feb 100644
+index 399fafb..056613e 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -65,7 +65,7 @@ final class MagazaKarar {

@@ -1,6 +1,6 @@
 # kural: 31'inde başlayan plan şubattan sonra yine 31'inde biter
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..f44b3a1 100644
+index 399fafb..d9e0aa0 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -80,8 +80,8 @@ final class MagazaKarar {

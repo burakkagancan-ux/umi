@@ -12,7 +12,7 @@ import android_paket as ap  # noqa: E402
 ROZET = "\n".join(["package: name='com.burakkagancan.umi' versionCode='7' versionName='1.3.0' platformBuildVersionName='16'",
                    "targetSdkVersion:'36'"] +
                   [f"uses-permission: name='{i}'" for i in (
-                      'android.permission.INTERNET', 'android.permission.VIBRATE', 'com.android.vending.BILLING',
+                      'android.permission.INTERNET', 'android.permission.CAMERA', 'android.permission.VIBRATE', 'com.android.vending.BILLING',
                       'com.burakkagancan.umi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION')])
 
 
@@ -47,7 +47,8 @@ class Denetim(unittest.TestCase):
             'hedef': dict(rozet=r.replace("targetSdkVersion:'36'", "targetSdkVersion:'35'")),
             'hedef yok': dict(rozet=r.replace("targetSdkVersion:'36'", '')),
             'reklam izni': dict(rozet=r + "\nuses-permission: name='com.google.android.gms.permission.AD_ID'"),
-            'kamera izni': dict(rozet=r + "\nuses-permission: name='android.permission.CAMERA'"),
+            'kamera izni yok (canlı barkod açılmaz)': dict(rozet=r.replace('android.permission.CAMERA', 'android.permission.INTERNET')),
+            'mikrofon izni': dict(rozet=r + "\nuses-permission: name='android.permission.RECORD_AUDIO'"),
             'faturalandırma': dict(rozet=r.replace('com.android.vending.BILLING', 'android.permission.INTERNET')),
             'titreşim': dict(rozet=r.replace('android.permission.VIBRATE', 'android.permission.INTERNET')),
             'ağ': dict(rozet=r.replace('android.permission.INTERNET', 'android.permission.VIBRATE')),

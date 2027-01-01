@@ -1,6 +1,6 @@
 # kural: güven 0-1 dışına çıkmaz
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
-index 3e31b7c..c0bc3d1 100644
+index 285db18..a63f089 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
 @@ -42,7 +42,7 @@ final class OkumaKarar {

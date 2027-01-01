@@ -21,8 +21,14 @@ ol('geri tuşu sırası: sayfa, geçmiş, arka plan', /"true"\.equals\(sonuc\)\)
 ol('manifest: FirebaseInitProvider çıkarılır', /<provider[^>]*com\.google\.firebase\.provider\.FirebaseInitProvider[^>]*tools:node="remove"/.test(manifest));
 ol('manifest: toplama kapalı doğar', /firebase_analytics_collection_enabled"\s+android:value="false"/.test(manifest));
 ol('Firebase yalnız baslat() içinde kurulur', govde(izin, 'void baslat(').includes('initializeApp') && izin.split('initializeApp').length === 2 && ![ana, satis, okuma].some(k => k.includes('FirebaseApp')));
+// canlı barkod: izin bildirilmezse web görünümü kamerayı hiç açmaz; kamerasız cihaz da kurabilir
+ol('manifest: kamera izni bildirilir, kamera şart değil', /<uses-permission android:name="android.permission.CAMERA" \/>/.test(manifest) && /hardware\.camera"\s+android:required="false"/.test(manifest));
+const krom = oku(J + 'UmiKrom.java');
+ol('izin reddi sayfaya söylenir', /setWebChromeClient\(new UmiKrom\(bridge\)\)/.test(govde(ana, 'void onCreate(')) && /typeof kameraIzniYaz==='function'&&kameraIzniYaz\(\)/.test(krom) && govde(krom, 'boolean onShowFileChooser(').includes('IZIN_YOK'));
+ol('onay kutusunun düğmeleri sistem dilinde', /android\.R\.string\.ok/.test(krom) && /android\.R\.string\.cancel/.test(krom));
+ol('paylaşılan dosyanın klasörü sağlayıcıda', /<cache-path[^>]*path="paylas\/"/.test(oku('res/xml/file_paths.xml')) && oku(J + 'DosyaEklentisi.java').includes('getCacheDir(), "paylas"'));
 // eklentiler: kayıtlı ve sayfanın bildiği adla
-for (const [sinif, ad, kaynak] of [['YerelOkuEklentisi', 'YerelOku', okuma], ['MagazaEklentisi', 'UmiMagaza', satis], ['FirebaseIzinEklentisi', 'FirebaseIzin', izin]]) {
+for (const [sinif, ad, kaynak] of [['DosyaEklentisi', 'UmiDosya', oku(J + 'DosyaEklentisi.java')], ['YerelOkuEklentisi', 'YerelOku', okuma], ['MagazaEklentisi', 'UmiMagaza', satis], ['FirebaseIzinEklentisi', 'FirebaseIzin', izin]]) {
   const b = govde(ana, 'void onCreate('), i = b.indexOf(`registerPlugin(${sinif}.class)`);
   ol(`${ad} köprü kurulmadan önce kayıtlı`, i > 0 && i < b.indexOf('super.onCreate') && kaynak.includes(`@CapacitorPlugin(name = "${ad}"`));
 }

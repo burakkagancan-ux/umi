@@ -1,6 +1,6 @@
 # kural: Umi ürünü onaylanır, tanınmayan onaylanmaz
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..b9b9156 100644
+index 399fafb..1bfd01d 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -122,7 +122,7 @@ final class MagazaKarar {

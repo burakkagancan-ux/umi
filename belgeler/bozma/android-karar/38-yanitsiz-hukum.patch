@@ -1,0 +1,14 @@
+# kural: süresinde yanıt vermeyen model bozuk sayılmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 285db18..179e4c0 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -55,7 +55,7 @@ final class OkumaKarar {
+ 
+     /** Model süresinde yanıt vermediyse (null) hüküm yoktur: sağlam ama beklenen 0; sayfa cihaz okumasını kapatmaz, katkıyı da açmaz. */
+     static int beklenen(String okunan) {
+-        return okunan == null ? 0 : SINAMA_BEKLENEN.length;
++        return SINAMA_BEKLENEN.length;
+     }
+ 
+     static int bulunan(String okunan) {

@@ -1,0 +1,13 @@
+# kural: biten bağlantının işleri listeden düşer
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+index f88644f..fdd59c6 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/BaglantiSirasi.java
+@@ -20,7 +20,6 @@ final class BaglantiSirasi {
+     /** Liste işlerden önce boşalır: işin içinden yeni bağlantı istenebilir. */
+     void bitti(boolean oldu) {
+         List<Runnable[]> l = bekleyen;
+-        bekleyen = new ArrayList<>();
+         for (Runnable[] r : l) r[oldu ? 0 : 1].run();
+     }
+ }

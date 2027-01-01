@@ -1,6 +1,6 @@
 # kural: iptal edilen abonelik yenilenmez diye gösterilir
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..8579c41 100644
+index 399fafb..b6b1328 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -96,7 +96,7 @@ final class MagazaKarar {

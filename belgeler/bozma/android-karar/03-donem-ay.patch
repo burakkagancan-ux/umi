@@ -1,6 +1,6 @@
 # kural: yıllık plan yıl dönümünde biter
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..7c7c26c 100644
+index 399fafb..2b75db2 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -81,7 +81,7 @@ final class MagazaKarar {

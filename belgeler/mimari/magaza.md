@@ -111,6 +111,9 @@ Her adım kullanıcı onayıyla; geri alınması zahmetli olanlar `app-store-rel
 
 - **Aynı sözleşme, iki dil.** `MagazaEklentisi.java` (Google Play Faturalandırma) köprüde iPhone'dakiyle aynı adı, yöntemleri, yanıtları ve `hakDegisti` olayını verir; `js/magaza.js` platformu bilmez. Saf kurallar `MagazaKarar.java`'da (`MagazaKararTest`), Swift karşılığı `MagazaCekirdek.swift`. Biri değişince öteki de değişir.
 - Okunamayan hesap reddedilir, "hak yok" denmez: sayfa bilinen hakkı korur. Hesapta geçerli hak varken ikinci kez para alınmaz.
+- **Bağlantı sırası.** Google Play bağlantısı kurulurken gelen ikinci istek yeni bağlantı açmaz, aynı sonucu bekler (`BaglantiSirasi.java`);
+  açılıştaki hak okuması ile satış ekranının ürün isteği çakışınca ikincisi hemen hata alıyordu.
+- **Ödeme sırasında kopan bağlantı hata değildir:** hizmet kopması, ağ ve genel hata yanıtında önce hesap okunur, alım oradaysa hak verilir.
 - **Açılış kipi `singleTop`.** `singleTask`'ta banka uygulamasına geçip dönmek alımı iptal edebilir (`TEKNIK_BORC.md`, Android).
 - **Ürünler** aynı kaynaktan (`uygulama/arac/urunler.json`): `python3 -I uygulama/arac/play_urunleri.py --kuru | --yaz | --denetim`. Var olan aboneliğin fiyatını betik değiştirmez.
 - **Metin** `belgeler/MAGAZA_METINLERI.md` + `uygulama/arac/play_metinleri.json` (kısa açıklama ve sürüm notu yalnız Play'de). Apple'ın sözleşme satırı Play'de yazılmaz. Uygulama içi metinlerin Android hâli: kabul testi `test/kabul/android_metinleri.js`.

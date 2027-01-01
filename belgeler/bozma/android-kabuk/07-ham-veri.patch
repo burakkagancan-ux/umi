@@ -1,0 +1,14 @@
+# kural: dosya içeriğiyle yazılır
+diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
+index fccfc7e..f486df7 100644
+--- a/js/yerel_yetenek.js
++++ b/js/yerel_yetenek.js
+@@ -26,7 +26,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){
+   var n=navigator,D=yerelEklenti("UmiDosya"),S=yerelEklenti("Share");
+   if(n.share||!D||typeof D.yaz!=="function"||!S||typeof S.share!=="function")return;
+   function yaz(f){
+-    return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})
++    return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[0]||"")};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})
+       .then(function(b){return D.yaz({ad:f.name,veri:b})});
+   }
+   n.canShare=function(d){return !!d&&(!d.files||d.files.length===1)};

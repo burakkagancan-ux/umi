@@ -1,0 +1,14 @@
+# kural: birden çok dosya paylaşılamaz
+diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
+index fccfc7e..72194b5 100644
+--- a/js/yerel_yetenek.js
++++ b/js/yerel_yetenek.js
+@@ -29,7 +29,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){
+     return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})
+       .then(function(b){return D.yaz({ad:f.name,veri:b})});
+   }
+-  n.canShare=function(d){return !!d&&(!d.files||d.files.length===1)};
++  n.canShare=function(d){return !!d&&(!d.files||d.files.length>=1)};
+   n.share=function(d){
+     var f=d.files&&d.files[0];
+     return (f?yaz(f):Promise.resolve(null)).then(function(r){

@@ -1,6 +1,6 @@
 # kural: bitiş şimdiden sonradır, şimdi değil
 diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
-index c9aff02..125d02d 100644
+index 399fafb..d849479 100644
 --- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 +++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
 @@ -82,7 +82,7 @@ final class MagazaKarar {

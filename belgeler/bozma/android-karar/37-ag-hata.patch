@@ -1,0 +1,13 @@
+# kural: ağ hatasında hata demeden önce hesap okunur
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..3c14403 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -147,7 +147,6 @@ final class MagazaKarar {
+             // Bağlantı ödeme sürerken koptuysa para alınmış olabilir: hata demeden önce hesap okunur.
+             case BillingResponseCode.SERVICE_DISCONNECTED:
+             case BillingResponseCode.SERVICE_UNAVAILABLE:
+-            case BillingResponseCode.NETWORK_ERROR:
+             case BillingResponseCode.ERROR:
+                 return null;
+             case BillingResponseCode.USER_CANCELED:
