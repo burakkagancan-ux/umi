@@ -16,8 +16,8 @@ Bölümler yerinde duruyor; bu tablo her birinin hangi sırada ele alınacağın
 
 ## Android (31.12.2026)
 - **Ödeme sırasında uygulamadan çıkış** (31.12.2026): Android açılış kipi `singleTop` oldu; `singleTask`'ta banka uygulamasına geçip dönmek
-  alımı iptal edebiliyordu (okundu: RevenueCat Capacitor kurulumu, "Set the correct launchMode"). Kapalı testteki paket eski ayarı taşır;
-  sonraki Android paketi düzeltmeyle çıkar. Gerçek alımla denenmedi.
+  alımı iptal edebiliyordu (okundu: RevenueCat Capacitor kurulumu, "Set the correct launchMode"). Düzeltme
+  paket 2 ile kapalı teste gitti (01.01.2027). Gerçek alımla denenmedi.
 - **Bozma turunun düşük bulguları** (01.01.2027, Reality Checker 2. aşama; düzeltilmedi): (D2) sistem kamerası açıkken Android uygulamayı
   kapatırsa çekilen fotoğraf kaybolur, yeniden çekilir; (D3) geri tuşu izin kutusunu görmez; (D4) yatayda barkod penceresinin alt düğmeleri
   kaydırmadan görünmez; (D5) 320x568 ve yazı ölçeği 2,0'da "Galeriden" ve "Barkod okut" alt menünün altında kalır; (D6) "Yedek dosyası indir"
