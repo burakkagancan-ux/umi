@@ -832,7 +832,7 @@ function barkodYerelCozucu(K){
     var sc=Math.min(1,1280/Math.max(w,hh));cv.width=Math.round(w*sc);cv.height=Math.round(hh*sc);x.drawImage(src,0,0,cv.width,cv.height);
     var b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
     // Köprü YEREL_AYAR.sure içinde dönmezse "okunamadı" (null): barkod okuma sonsuz beklemesin (2. tur Y2)
-    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure).then(yerelBarkod,function(){return null});
+    return yerelSureli(Promise.resolve().then(function(){return K.barkodOku({image:b64})}),YEREL_AYAR.sure,YEREL.isinma).then(yerelBarkod,function(){return null});
   };
 }
 /* ZXing çizgi barkodu yalnızca yataya yakınken (±30°) okur: kare döndürülerek denenir. Canlı kamerada her karede bir yön (yatay ve dik
@@ -880,6 +880,15 @@ function barkodAc(ret,isle){
   var inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.autocomplete="off";inp.maxLength=14;inp.setAttribute("aria-label",t("barkod.elle"));inp.placeholder=t("barkod.elle");
   var ara=el("button",null,t("barkod.ara"));ara.type="submit";f.appendChild(inp);f.appendChild(ara);body.appendChild(f);
   body.appendChild(el("div","how",t("barkod.not")));
+  /* Arka plandayken Android akışı bitirir, dönünce görüntü donuk kalıyordu (bozma turu 01.01.2027 O2): gizlenince kamera bırakılır, görününce
+     yeniden açılır. askida: görününce kamera açılacak (arka plana gidildi ya da izin için Ayarlar açıldı). */
+  var askida=false,ayar=null;
+  function gorunum(){
+    if(document.hidden){if(BARKOD_AKIS){barkodDur();askida=true}}
+    else if(askida){askida=false;kamera()}
+  }
+  function kapan(){document.removeEventListener("visibilitychange",gorunum);barkodDur()}
+  function kamerasiz(m){barkodDur();vid.hidden=true;st.textContent=m}
   function bitti(kod){barkodDur();closeSheet();(isle||barkodIsle)(kod)}
   // Kamerada tanınınca görüntü bir an yeşil çerçeveyle göçer (css/ocr.css), sonra kapanır; arada alt sayfa kapatıldıysa (akış durdu) bir şey yapılmaz
   function bulundu(kod){if(typeof hareketAz==="function"&&hareketAz()){bitti(kod);return}body.classList.add("bulundu");setTimeout(function(){if(BARKOD_AKIS)bitti(kod)},220)}
@@ -891,10 +900,15 @@ function barkodAc(ret,isle){
       URL.revokeObjectURL(im.src);if(k&&barkodGecerli(k))bitti(k);else st.textContent=t("barkod.fotoda_yok")}).catch(function(e){st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.fotoda_yok")})};   // ag: çözücü inmedi (barkodZxYukle)
     im.src=URL.createObjectURL(fl0);fi.value="";
   };
-  openSheet(t("barkod.baslik"),null,body,ret,null,barkodDur);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent=t("barkod.kamera_yok");vid.hidden=true;return}
+  openSheet(t("barkod.baslik"),null,body,ret,null,kapan);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){kamerasiz(t("barkod.kamera_yok"));return}
+  document.addEventListener("visibilitychange",gorunum);kamera();
+  function kamera(){
+  if(ayar){ayar.remove();ayar=null}
+  vid.hidden=false;st.textContent=t("barkod.kamera_aciliyor");
   navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){
-    if($("sheet").hidden){s.getTracks().forEach(function(tr){tr.stop()});return}
+    if($("sheet").hidden||!body.isConnected||document.hidden){s.getTracks().forEach(function(tr){tr.stop()});askida=document.hidden;return}
+    s.getTracks().forEach(function(tr){tr.onended=function(){if(BARKOD_AKIS===s)kamerasiz(t("barkod.kamera_yok"))}});   // başka uygulama kamerayı aldı
     BARKOD_AKIS=s;vid.srcObject=s;barkodOdak(s);return vid.play().then(function(){
       st.textContent=t("barkod.kamera_hazir");
       return barkodCozucu().then(function(c){
@@ -902,13 +916,24 @@ function barkodAc(ret,isle){
         (function tara(){
           if(!BARKOD_AKIS)return;
           c(vid).then(function(k){
+            if(BARKOD_AKIS!==s)return;   // akış bu arada bırakıldı ya da yenilendi: eski döngü biter
             if(k&&barkodGecerli(k)){yerelTitret();bulundu(k);return}
             BARKOD_DONGU=setTimeout(tara,100);   // çözme kendisi kare başına ~30-200 ms; bekleme işlemciyi biraz dinlendirir
           });
         })();
       });
     });
-  }).catch(function(e){barkodDur();vid.hidden=true;st.textContent=t(e&&e.ag?"barkod.cozucu_yok":"barkod.kamera_yok")});
+  }).catch(function(e){
+    if(!body.isConnected)return;
+    if(document.hidden||askida){askida=true;return}   // arka plana geçerken kesilen açılış: dönünce yeniden denenir
+    var K=yerelKopru();
+    if(e&&e.name==="NotAllowedError"&&K&&typeof K.ayarlar==="function"){
+      kamerasiz(t("tara.izin"));
+      ayar=el("button","bayar",t("tara.ayarlar"));ayar.type="button";st.insertAdjacentElement("afterend",ayar);
+      ayar.onclick=function(){askida=true;Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){askida=false})};
+    }else kamerasiz(t(e&&e.ag?"barkod.cozucu_yok":"barkod.kamera_yok"));
+  });
+  }
 }
 if($("barkodb")){
   $("barkodb").hidden=!BARKOD_AYAR.acik;

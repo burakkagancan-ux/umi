@@ -1,0 +1,14 @@
+# kural: kamera izni bildirilir
+diff --git a/uygulama/android/app/src/main/AndroidManifest.xml b/uygulama/android/app/src/main/AndroidManifest.xml
+index 1bbeafb..74dfca4 100644
+--- a/uygulama/android/app/src/main/AndroidManifest.xml
++++ b/uygulama/android/app/src/main/AndroidManifest.xml
+@@ -5,7 +5,7 @@
+     <uses-permission android:name="android.permission.INTERNET" />
+     <!-- Uygulamada reklam yok: ölçüm eklentisinin getirdiği reklam kimliği ve reklam ölçüm izinleri pakete girmez.
+          Kamera izni ilk kullanımda sorulur: barkod canlı kamerayla okunur (js/arayuz_barkod.js); kamerasız cihaz da kurabilir. -->
+-    <uses-permission android:name="android.permission.CAMERA" />
++    <uses-permission android:name="android.permission.FLASHLIGHT" />
+     <uses-feature android:name="android.hardware.camera" android:required="false" />
+     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />

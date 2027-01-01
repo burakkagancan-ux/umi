@@ -15,16 +15,23 @@
 /* sure: köprü bu sürede dönmezse Google yoluna geçilir (bozma turu 17.12.2026 B4: Vision takılınca okuyucu kalıcı kilitleniyordu). 4 sn
    seçildi (doğrulanmadı): eklenti okumayı 0,8 sn bütçeyle keser (YerelOkuma.butceMs), ısınmış okuma Mac'te 0,1–0,9 sn (okuma.md §6).
    googleSure: Worker isteğinin istemci sınırı (denetim ONYUZ-03: yanıtsız istek okuyucuyu kilitliyordu); 25 sn seçildi (doğrulanmadı).
+   isinma: model açılışta ısınırken gelen okuma sırada bekler; köprü süresi ısınma bitince, en geç bu kadar sonra başlar (Android bozma turu
+   01.01.2027 O1: yavaş telefonda ısınma 5 sn sürünce okuma bitmeden Google'a geçiliyordu); 8 sn seçildi (doğrulanmadı).
    askida: yanıt vermeyen tarayıcı/seçici isteğinden sonra sayfaya bu süre geçince dokunulursa kilit bırakılır; 4 sn seçildi (doğrulanmadı). */
-export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,googleSure:25000,askida:4000};
+export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,isinma:8000,googleSure:25000,askida:4000};
 
-/* p sürede sonuçlanmazsa reddedilir (köprü hiç dönmese de okuyucu kilitlenmez) */
-export function yerelSureli(p,ms){
+/* p sürede sonuçlanmazsa reddedilir (köprü hiç dönmese de okuyucu kilitlenmez). once verilirse süre o söz bitince başlar; once kendi
+   süresini taşımalıdır (yerelIsinma). */
+export function yerelSureli(p,ms,once){
   return new Promise(function(ok,no){
-    var z=setTimeout(function(){no(new Error("YEREL_SURE"))},ms);
-    Promise.resolve(p).then(function(v){clearTimeout(z);ok(v)},function(e){clearTimeout(z);no(e)});
+    var z=null,bitti=false;
+    function kur(){if(!bitti)z=setTimeout(function(){no(new Error("YEREL_SURE"))},ms)}
+    if(once)once.then(kur,kur);else kur();
+    Promise.resolve(p).then(function(v){bitti=true;clearTimeout(z);ok(v)},function(e){bitti=true;clearTimeout(z);no(e)});
   });
 }
+/* Isınmanın bitişi: isit yanıtlayınca, reddedince ya da YEREL_AYAR.isinma dolunca (hangisi önceyse) çözülür, hiç reddedilmez */
+export function yerelIsinma(p,ms){return yerelSureli(p,ms==null?YEREL_AYAR.isinma:ms).then(function(){},function(){})}
 
 /* Uygulamanın içindeysek köprü nesnesi, değilse null. Hata vermez (köprü yarım yüklenmiş olabilir). */
 export function yerelKopru(w){

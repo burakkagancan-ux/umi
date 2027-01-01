@@ -77,4 +77,14 @@ module.exports=async({br,B,opt,ok})=>{
     await p.getByRole('button',{name:'Next month'}).click();
     ok(await p.evaluate(()=>document.activeElement.closest('.aynav')!==null),'H5: bu aya gelince odak ay seçicide');
     ok(!errs.length,'H4/H5: sayfa hatası yok: '+errs.join(' | '));await ctx.close();}
+  // H6 (01.01.2027): aynı milisaniyede açılan iki kayıt ayrı sayılır. Kimlik yalnız saatten üretiliyordu: saati sayfa başına aynı ana kuran kabul testinde
+  // (aylik_ozet) iki tarama ara sıra aynı kimliği alıyor, sonraki öncekini siliyordu; telefonda saat geri alınınca da olabilirdi.
+  {const ctx=await br.newContext(opt),errs=[],p=await newPage(ctx);watch(p,errs);
+    await p.clock.setFixedTime(new Date('2026-10-15T10:00:00'));
+    await p.goto(B+'ocr.html');await p.waitForFunction(ACILIS);
+    for(const k of KOZ)await scan(p,'koz',k);
+    const z=await ayOzet(p),g=await p.evaluate(()=>histLoad().map(x=>x.t));
+    ok(g.length===2&&g[0]===g[1],'H6 ön koşul: iki kayıt aynı anda açıldı: '+JSON.stringify(g));
+    ok(z.toplam===2,'H6: aynı anda açılan iki ürün aylıkta 2 sayılır: '+z.toplam);
+    ok(!errs.length,'H6: sayfa hatası yok: '+errs.join(' | '));await ctx.close();}
 };

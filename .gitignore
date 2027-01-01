@@ -4,3 +4,6 @@ node_modules/
 # Ölçüm fotoğrafları (test/uret_besin_sentetik.js yeniden çizer) ve düşen arayüz denetiminin kanıtı (test/arayuz/kanit.js)
 test/veri/besin_sentetik_foto/
 test/arayuz_kanit/
+# Android paketinin açılış testi ve kaynak kaydı (uygulama/arac/magaza_derle_android.sh yazar, play_yukle.py okur)
+belgeler/acilis_testi.ok
+belgeler/paket_kaynagi.txt

@@ -80,7 +80,7 @@ function kayitForm(mode,text,ret){
     var name=inp.value.trim();if(!name){msg.textContent=t("kayit.form.ad_ver");inp.focus();return}
     var list=kayitLoad();
     if(!kayitFind(list,mode,text)&&list.length>=KAYIT_AYAR.enFazla){msg.textContent=t("kayit.form.sinir",{n:KAYIT_AYAR.enFazla});return}
-    list=kayitAdd(list,{id:"k"+Date.now(),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text),pt:mode==="koz"?PTYPE:undefined,kok:kokSimdi(mode,text)},KAYIT_AYAR.enFazla);
+    list=kayitAdd(list,{id:"k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:mode,name:name,note:nt.value,text:text,oz:kayitSimdi(mode,text),besin:kayitBesin(mode,text),pt:mode==="koz"?PTYPE:undefined,kok:kokSimdi(mode,text)},KAYIT_AYAR.enFazla);
     if(!kayitStore(list)){msg.textContent=t("kayit.form.yer_yok");return}
     if(h&&h.name!==name)histRename(h.id,name);   // karşılaştırma ve paylaşım kartı da bu adı kullanır
     closeSheet();setSt(mode,t("kayit.form.kaydedildi",{ad:name}));kayitBarYenile();kayitProfil();fotoTemizle();

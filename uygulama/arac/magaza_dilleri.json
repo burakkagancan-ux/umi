@@ -1,5 +1,5 @@
 {
- "_aciklama": "App Store yerel kodu -> belgeler/MAGAZA_METINLERI.md '## dil' başlığı. Kodlar Systolo arac/magaza_dilleri.json ile aynı 20 yerel (orada Breathsail/ShadowCast'ten; okundu 12.11.2026: developer.apple.com locale shortcodes; bu oturumda yeniden okunmadı). es-MX 'es' metnini kullanır; pt-PT ve pt-BR ayrı metin. Play yok (bırakıldı 23.11.2026). Kural (kullanıcı 12.11.2026): en az 18 metin dili; uygulamanın bütün dilleri (i18n/diller.json) dahil. Uygulama arayüzü yalnız i18n/diller.json'daki dillerde: öteki dillerin açıklaması bunu açıkça söyler (test/magaza_metinleri.py).",
+ "_aciklama": "App Store yerel kodu -> belgeler/MAGAZA_METINLERI.md '## dil' başlığı. Kodlar Systolo arac/magaza_dilleri.json ile aynı 20 yerel (orada Breathsail/ShadowCast'ten; okundu 12.11.2026: developer.apple.com locale shortcodes; bu oturumda yeniden okunmadı). es-MX 'es' metnini kullanır; pt-PT ve pt-BR ayrı metin. Play kodları 31.12.2026: kardeş uygulamalarda Play'in kabul ettiği kodlar. Kural (kullanıcı 12.11.2026): en az 18 metin dili; uygulamanın bütün dilleri (i18n/diller.json) dahil. Uygulama arayüzü yalnız i18n/diller.json'daki dillerde: öteki dillerin açıklaması bunu açıkça söyler (test/magaza_metinleri.py).",
  "apple": {
   "en-US": "en",
   "tr": "tr",
@@ -21,5 +21,27 @@
   "th": "th",
   "ar-SA": "ar",
   "hi": "hi"
+ },
+ "play": {
+  "en-US": "en",
+  "tr-TR": "tr",
+  "de-DE": "de",
+  "es-ES": "es",
+  "es-419": "es",
+  "fr-FR": "fr",
+  "it-IT": "it",
+  "pt-PT": "pt",
+  "pt-BR": "pt_BR",
+  "ru-RU": "ru",
+  "pl-PL": "pl",
+  "ja-JP": "ja",
+  "ko-KR": "ko",
+  "zh-CN": "zh_Hans",
+  "zh-TW": "zh_Hant",
+  "id": "id",
+  "vi": "vi",
+  "th": "th",
+  "ar": "ar",
+  "hi-IN": "hi"
  }
 }

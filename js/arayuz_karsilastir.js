@@ -34,7 +34,7 @@ function histSave(text,mode){
   var same=a.filter(function(x){return x.mode===mode&&x.text===tx})[0],cur=!scan&&HCUR?a.filter(function(x){return x.id===HCUR&&x.mode===mode})[0]:null,e;
   if(same)e=same;
   else if(cur){e=cur;e.text=tx}
-  else e={id:"h"+Date.now(),t:Date.now(),mode:mode,name:histName(a),text:tx};
+  else e={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),mode:mode,name:histName(a),text:tx};   // rastgele ek: aynı anda açılan (saat geri alınmış) iki kayıt birbirini silmesin
   var P=histUrun(mode,tx);
   e.oz=P?kayitOzet(P):e.oz||null;
   var kk=typeof kokSimdi==="function"?kokSimdi(mode,tx):null;if(kk)e.kok=kk;else delete e.kok;   // metnin kökeni (js/kayit.js kayitKokNorm)

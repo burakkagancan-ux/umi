@@ -1,0 +1,14 @@
+# kural: hata vazgeçme sayılmaz
+diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
+index 71afeb0..c7d74c8 100644
+--- a/js/yerel_yetenek.js
++++ b/js/yerel_yetenek.js
+@@ -36,7 +36,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){
+       var o={dialogTitle:d.title||f&&f.name||""};
+       if(d.title)o.title=d.title;if(d.text)o.text=d.text;if(r)o.files=[r.yol];
+       return S.share(o);
+-    }).then(function(){},function(e){if(/cancel/i.test(e&&e.message||"")){e=new Error("abort");e.name="AbortError"}throw e});
++    }).then(function(){},function(e){if(true){e=new Error("abort");e.name="AbortError"}throw e});
+   };
+ })();
+ /* Android'in geri tuşu (MainActivity.java her basışta çağırır): açık alt sayfa, karşılaştırma ve Kaydedilen Ürünlerim adresi değiştirmez,

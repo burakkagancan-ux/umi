@@ -1,0 +1,14 @@
+# kural: metin gelmezse bağlantı hatası yazılır
+diff --git a/js/arayuz_sayfa.js b/js/arayuz_sayfa.js
+index 04bdc42..2f240d5 100644
+--- a/js/arayuz_sayfa.js
++++ b/js/arayuz_sayfa.js
+@@ -434,7 +434,7 @@ function fotoOku(){
+       if(String(g.text||"").trim()||!y)yaz(g.text||"",t("ocr.tamam_vision",{sn:sn()}),g,false,"g");else yaz(y,t("ocr.dogrulanamadi"),j,true,"c");
+     },function(e){
+       if(y){yaz(y,t("ocr.dogrulanamadi"),j,true,"c");return}
+-      if(!gec||e&&e.gorsel||!gecerli()){googleHata(e);return}
++      if(gec)return;if(!gec||e&&e.gorsel||!gecerli()){googleHata(e);return}
+       return yerelSureli(gec,YEREL_AYAR.sure).then(function(g){return YEREL.bozuk?null:g},function(){return null}).then(function(g){
+         var m=yerelMetin(g);if(m)yaz(m,t("ocr.dogrulanamadi"),g,true,"c");else googleHata(e)});
+     });

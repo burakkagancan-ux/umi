@@ -20,5 +20,29 @@ const yerel=P=>({isNativePlatform:()=>true,Plugins:P});
     ok(r===true&&g.text==='metin'&&g.title==='baslik'&&o.join()===bek,'paylaşım: '+ad+' → '+o.join());
   }
   c=kur(yerel({Share:{share(){throw new Error('x')}}}));ok(c.yerelMetinPaylas('m','b')===false,'share fırlatırsa web yedeği');
+  // Android'in geri tuşu: en üstteki katman tek basışta kapanır, kapanacak bir şey yoksa kabuğa bırakılır
+  const geri=(sinif,sayfa)=>{const o=[],g=kur(yerel({}));
+    g.document={getElementById:k=>k==='sheet'&&sayfa!==undefined?{hidden:!sayfa}:null,body:{classList:{contains:x=>sinif.split(' ').includes(x)}}};
+    g.closeSheet=()=>o.push('sayfa');g.closeCompare=()=>o.push('kars');g.kayitKapat=()=>o.push('kayit');return g.uygulamaGeri()+':'+o.join()};
+  ok(geri('mode-kars mode-kayit',true)==='true:sayfa','geri: önce alt sayfa');
+  ok(geri('mode-kars mode-kayit',false)==='true:kars','geri: sonra karşılaştırma');
+  ok(geri('mode-kayit',false)==='true:kayit','geri: Kaydedilen Ürünlerim');
+  ok(geri('mode-profil',false)==='false:'&&geri('')==='false:','geri: kapanacak bir şey yoksa kabuğa bırakılır (ansiklopedide alt sayfa yok)');
+  // Android web görünümünde navigator.share yok: dosya yerel eklentiyle yazılıp Share menüsüyle verilir (01.01.2027)
+  const pay=(P,nav)=>{const w={Capacitor:yerel(P)},g={window:w,navigator:nav||{},setTimeout,
+    FileReader:class{readAsDataURL(f){this.result='data:x;base64,'+Buffer.from(f.icerik).toString('base64');setTimeout(()=>this.onload(),0)}}};
+    vm.createContext(g);vm.runInContext(KOD,g);return g.navigator};
+  const dosya={name:'yedek.json',icerik:'{"a":"ğ"}'},iz=[];let share=()=>Promise.resolve({});
+  const P={UmiDosya:{yaz(x){iz.push(x);return Promise.resolve({yol:'file:///onbellek/yedek.json'})}},Share:{share(x){iz.push(x);return share()}}};
+  let nv=pay(P);
+  ok(nv.canShare({files:[dosya]})===true&&nv.canShare({files:[dosya,dosya]})===false,'Android: tek dosya paylaşılabilir');
+  await nv.share({files:[dosya],text:'m',title:'b'});
+  ok(iz.length===2&&iz[0].ad==='yedek.json'&&Buffer.from(iz[0].veri,'base64').toString()==='{"a":"ğ"}','Android: dosya içeriğiyle yazılır');
+  ok(iz[1]&&iz[1].files.join()==='file:///onbellek/yedek.json'&&iz[1].text==='m'&&iz[1].title==='b','Android: menü yazılan dosyayla açılır');
+  const sonuc=async()=>{try{await nv.share({files:[dosya]});return 'oldu'}catch(e){return e.name}};
+  share=()=>Promise.reject(new Error('Share canceled'));ok(await sonuc()==='AbortError','Android: vazgeçme AbortError');
+  share=()=>Promise.reject(new Error('bozuk'));ok(await sonuc()==='Error','Android: hata vazgeçme sayılmaz');
+  const kendi=()=>{};ok(pay(P,{share:kendi}).share===kendi,'navigator.share varsa (iPhone) değişmez');
+  ok(pay({Share:P.Share}).share===undefined,'eski kabukta (UmiDosya yok) tanım eklenmez');
   console.log(n+' yerel yetenek denetimi, '+hata+' hata');process.exit(hata?1:0);
 })();

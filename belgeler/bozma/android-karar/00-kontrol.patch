@@ -1,0 +1,14 @@
+# kural: ödenen alım ödenmiş sayılır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..07a3515 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -37,7 +37,7 @@ final class MagazaKarar {
+         }
+ 
+         boolean odendi() {
+-            return durum == Purchase.PurchaseState.PURCHASED;
++            return durum != Purchase.PurchaseState.PURCHASED;
+         }
+     }
+ 

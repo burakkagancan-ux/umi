@@ -1,0 +1,14 @@
+# kural: başka ürünün bekleyen ödemesi bu alımı bekliyor yapmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..a744a12 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -127,7 +127,7 @@ final class MagazaKarar {
+     }
+ 
+     private static boolean bekliyor(List<Alim> alimlar, String urun) {
+-        for (Alim a : alimlar) if (a.durum == Purchase.PurchaseState.PENDING && a.urunler.contains(urun)) return true;
++        for (Alim a : alimlar) if (a.durum == Purchase.PurchaseState.PENDING) return true;
+         return false;
+     }
+ 

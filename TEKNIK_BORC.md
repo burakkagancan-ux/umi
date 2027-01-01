@@ -14,6 +14,15 @@ Bölümler yerinde duruyor; bu tablo her birinin hangi sırada ele alınacağın
 | Veri ve ölçüm işi (yeni iş, borç değil) | OFF toplu dökümü (C-16); C-04 kırıntıları; besin tablosu okuma oranı (A-02); ansiklopedi genişletme; ikinci ülke verisi (B-05); RCN-8 öneki |
 | Bilinen sınır (kabul edildi) | Eksik tabloya renk (karar 04.11.2026); Kural 1 köken modelinin bedelleri; İngilizce etiket tanımanın kalanları; Barkod: geç inen gömülü veri, topluluk sayaçları; Kozmetik 4 ve 5'in kalanları |
 
+## Android (31.12.2026)
+- **Ödeme sırasında uygulamadan çıkış** (31.12.2026): Android açılış kipi `singleTop` oldu; `singleTask`'ta banka uygulamasına geçip dönmek
+  alımı iptal edebiliyordu (okundu: RevenueCat Capacitor kurulumu, "Set the correct launchMode"). Düzeltme
+  paket 2 ile kapalı teste gitti (01.01.2027). Gerçek alımla denenmedi.
+- **Bozma turunun düşük bulguları** (01.01.2027, Reality Checker 2. aşama; düzeltilmedi): (D2) sistem kamerası açıkken Android uygulamayı
+  kapatırsa çekilen fotoğraf kaybolur, yeniden çekilir; (D3) geri tuşu izin kutusunu görmez; (D4) yatayda barkod penceresinin alt düğmeleri
+  kaydırmadan görünmez; (D5) 320x568 ve yazı ölçeği 2,0'da "Galeriden" ve "Barkod okut" alt menünün altında kalır; (D6) "Yedek dosyası indir"
+  paylaşma penceresini açar, orada "telefona kaydet" seçeneği çıkmayabilir.
+
 ## Test turu (29.12.2026; PR #272'nin eksik testleri)
 Kullanıcı 28.12.2026'da testleri tek tura bıraktı. Var olan takımları yalnız PR #272'nin CI'ı koştu (okundu 29.12.2026: run 52401183492, fe3ac6b; 73 test dosyası 0 hatalı, 6 arayüz parçası 0 hata). 29.12.2026'da yerelde koşuldu: birim takımı (73 dosya, 0 hata), arayuz 4, 18, 22, 23, altın çıktı, önbellek, ölçüm ve Worker testleri (0 hata). Simülatör ve cihaz koşulmadı. WebKit'te 18, 21, 22, 23 koştu (3583 denetim): kalan 7 satır tek nedenli, 18_gonderim_karti'nda "Yeniden dene" düğmesi kalkınca odak nota geçmiyor (WebKit tıklanan düğmeye odak vermez, js/arayuz_barkod.js `barkodTekrarDustu` odağı yalnız düğmedeyse taşır). Dokunmayla kullanımda görünen fark yok; VoiceOver ile cihazda bakılacak. Kalan: konu konu eksik denetimler. "Yok": o davranışın tarayıcı testi yazılmadı.
 - **Ülke sorusu, ayarlar (B1, B3, B4):** test/kabul/ ülke ve dil testleri, arayuz 8 ve 21. WebKit'te 21 geçti (29.12.2026); kalan: iPhone SE simülatöründe kutu boyu.
@@ -32,7 +41,6 @@ Kullanıcı 28.12.2026'da testleri tek tura bıraktı. Var olan takımları yaln
 ## Kararsız kabul testleri CI'da: barkod_foto_eslesme, tesekkur_karti (17.12.2026)
 - `test/kabul/barkod_foto_eslesme.js` bütün arayüz testi paralel koşarken her koşuda 1–3 denetimde düşüyor (kart çıkmadı: 2a/2b/3a/3b, koşudan koşuya değişiyor); tek başına koşunca 48/48 geçiyor (17.12.2026'da üç ayrı koşuda görüldü: iki ajan ve ana oturum). Neden doğrulanmadı (testin yorumu: kart data/barkod_off.json inince çiziliyor, yük altında geç kalıyor). Yapılacak: bekleme süresi yerine kartın çizildiği sözü beklenmeli.
 - CI'da da düşüyor, öncelik: ana dalın son CI koşusu (03.12.2026, run 47060862629) barkod_foto_eslesme'de 4 denetimle düştü; PR #237'nin CI'ı (17.12.2026, run 50017573705) `kabul/tesekkur_karti` "TR sormadan: Worker'a kayıt (POST /urun) gitmedi" ile düştü, aynı test yerelde tek başına 3/3 koşuda 144/144 geçti. İkisi de paralel yük altında geç kalan bir sonucu sabit sürede bekliyor olabilir (doğrulanmadı). Kabul testine yazan dokunmaz (testler.md): düzeltmeyi sınayan ajan yapar, `Kabul-degisikligi:` satırıyla.
-- `kabul/aylik_ozet` de kararsız (23.12.2026): üçüncü parçanın içinde 9 denetimle düştü ("Ekim: toplam taranan ürün sayısı 6 görünmüyor" ve ardılları; makine yükü 5 dolayında), tek başına 3/3 koşuda 87/87, aynı parça yeniden koşulunca 2161 denetimde 0 hata. Nedeni araştırılmadı; test sabit süreli beklemeler kullanıyor.
 
 ## Genel denetim ve okuma hızı işinden kalanlar (22.12.2026)
 - Kaynak depo dışında: `~/Documents/Claude_Yedek/umi-denetim-2026-12-21/`. `DURUM.md` 114 bulgunun durumunu verir (`durum_uret.py` üretir), `ozet.txt` her bulgunun ayrıntısını, kanıtını ve önerilen düzeltmesini. Depodaki belgeler bulguları "denetim <kimlik>" diye anar. 22.12.2026 sayımı (türetildi: DURUM.md): 47 kapandı (okuma ve arayüz PR'ı, #253 Worker, #254 veri hattı), 6 kısmen, 50 açık, 11 açık ve kullanıcı kararı bekliyor. Kullanıcı kararı gerektirmeyen yüksek öncelikliler: IOS-04 (profil ve kayıtlar yalnız localStorage'da), RF-03 (ürün adıyla arama), TS-01–TS-03 (CI uygulama testlerini koşmuyor; iki kararsız test).

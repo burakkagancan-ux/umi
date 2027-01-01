@@ -1,0 +1,14 @@
+# kural: okuma süresi ısınma bitince başlar
+diff --git a/js/yerel_oku.js b/js/yerel_oku.js
+index 217c64a..d2d0f64 100644
+--- a/js/yerel_oku.js
++++ b/js/yerel_oku.js
+@@ -26,7 +26,7 @@ export function yerelSureli(p,ms,once){
+   return new Promise(function(ok,no){
+     var z=null,bitti=false;
+     function kur(){if(!bitti)z=setTimeout(function(){no(new Error("YEREL_SURE"))},ms)}
+-    if(once)once.then(kur,kur);else kur();
++    kur();
+     Promise.resolve(p).then(function(v){bitti=true;clearTimeout(z);ok(v)},function(e){bitti=true;clearTimeout(z);no(e)});
+   });
+ }

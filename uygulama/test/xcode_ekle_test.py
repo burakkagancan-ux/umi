@@ -51,7 +51,7 @@ ok(yap.get("experimental", {}).get("ios", {}).get("spm", {}).get("packageTraits"
 # cap sync'in yazdığı paket listesi (gözlem 0218): package.json'daki her iOS eklentisi Package.swift'te, sürüm @capacitor/ios ile aynı
 SPM = open(os.path.join(U, "ios", "App", "CapApp-SPM", "Package.swift"), encoding="utf-8").read()
 BAG = json.load(open(os.path.join(U, "package.json"), encoding="utf-8"))["dependencies"]
-EKLENTI = sorted(set(BAG) - {"@capacitor/core", "@capacitor/ios"})
+EKLENTI = sorted(set(BAG) - {"@capacitor/core", "@capacitor/ios", "@capacitor/android"})
 yok = [e for e in EKLENTI if f'node_modules/{e}"' not in SPM]
 ok(EKLENTI and not yok, f"Package.swift {len(EKLENTI)} eklentinin hepsini bağlar" + (f" (yok: {yok}; npm run sync)" if yok else ""))
 ok(f'capacitor-swift-pm.git", exact: "{BAG["@capacitor/ios"]}"' in SPM, "Package.swift Capacitor sürümü package.json ile aynı")

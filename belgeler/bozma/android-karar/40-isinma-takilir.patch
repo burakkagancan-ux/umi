@@ -1,0 +1,14 @@
+# kural: ısınan model 6 sn dolunca takılmış sayılmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index e9b3508..e53867c 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -45,7 +45,7 @@ final class OkumaKarar {
+ 
+     /** Takılmış iş varken yeni okuma beklemeden MESGUL döner, sayfa sunucu yoluna geçer. */
+     static boolean takildi(long gecenMs, boolean isinma) {
+-        return gecenMs > (isinma ? ISINMA_TAKILMA : TAKILMA);
++        return gecenMs > (TAKILMA);
+     }
+ 
+     /** Ham güven (0-1) -> Apple ölçeği (0-1): üç doğru parça, sınırlarda birleşir, hep artar. */

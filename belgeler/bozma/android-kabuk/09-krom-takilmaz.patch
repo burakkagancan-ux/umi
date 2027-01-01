@@ -1,0 +1,14 @@
+# kural: izin reddi sayfaya söylenir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
+index a766a19..3012198 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
+@@ -31,7 +31,7 @@ public class MainActivity extends BridgeActivity {
+         super.onCreate(savedInstanceState);
+         yaziBoyu(getResources().getConfiguration());
+         if (bridge != null && bridge.getWebView() != null) {
+-            bridge.getWebView().setWebChromeClient(new UmiKrom(bridge));
++            bridge.getWebView().getSettings();
+             AcilisOrtusu.koy(this, bridge.getWebView());
+         }
+         getOnBackPressedDispatcher()

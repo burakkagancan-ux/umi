@@ -1,0 +1,14 @@
+# kural: ısınma beklemesi hiç reddedilmez
+diff --git a/js/yerel_oku.js b/js/yerel_oku.js
+index 217c64a..02d664c 100644
+--- a/js/yerel_oku.js
++++ b/js/yerel_oku.js
+@@ -31,7 +31,7 @@ export function yerelSureli(p,ms,once){
+   });
+ }
+ /* Isınmanın bitişi: isit yanıtlayınca, reddedince ya da YEREL_AYAR.isinma dolunca (hangisi önceyse) çözülür, hiç reddedilmez */
+-export function yerelIsinma(p,ms){return yerelSureli(p,ms==null?YEREL_AYAR.isinma:ms).then(function(){},function(){})}
++export function yerelIsinma(p,ms){return yerelSureli(p,ms==null?YEREL_AYAR.isinma:ms)}
+ 
+ /* Uygulamanın içindeysek köprü nesnesi, değilse null. Hata vermez (köprü yarım yüklenmiş olabilir). */
+ export function yerelKopru(w){

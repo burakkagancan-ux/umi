@@ -1,0 +1,14 @@
+# kural: listedeki bekleyen ödeme, biten alımın görünmesi değildir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..e7de8e8 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -113,7 +113,7 @@ final class MagazaKarar {
+         List<Alim> kalan = new ArrayList<>();
+         for (Alim y : yeniBiten) {
+             boolean gorundu = !y.odendi();
+-            for (Alim a : liste) if (a.odendi() && a.urunler.containsAll(y.urunler)) gorundu = true;
++            for (Alim a : liste) if (a.urunler.containsAll(y.urunler)) gorundu = true;
+             if (!gorundu) kalan.add(y);
+         }
+         return kalan;

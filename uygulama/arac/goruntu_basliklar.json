@@ -1,0 +1,136 @@
+{
+ "_aciklama": "App Store görüntü başlıkları (5 sahne: gıda sonucu, açılış, kozmetik sonucu, ansiklopedi, Profilim; goruntu_sahne.js). Anahtarlar magaza_dilleri.json 'apple' değerleri. ja, zh ve th satırları \\n ile elle bölünür. Uygulama arayüzü tr ve en olduğundan tr dışındaki dillerin ekranı İngilizcedir. Çeviriler ana dili o olan biri tarafından okunmadı. 'Güvenli', 'uygun', 'onaylı' yazılmaz.",
+ "en": [
+  "See what's inside, with the source",
+  "Photograph the label or scan the barcode",
+  "Cosmetics too, by INCI name",
+  "Look up additives by E number",
+  "Your allergens, highlighted for you"
+ ],
+ "tr": [
+  "İçinde ne olduğunu kaynağıyla görün",
+  "Etiketi çekin ya da barkodu okutun",
+  "Kozmetikler de, INCI adıyla",
+  "E numaralarına tek tek bakın",
+  "Seçtiğiniz alerjenler öne çıkar"
+ ],
+ "de": [
+  "Sehen, was drin ist, mit Quelle",
+  "Etikett fotografieren oder Barcode scannen",
+  "Auch Kosmetik, nach INCI-Namen",
+  "E-Nummern einfach nachschlagen",
+  "Deine Allergene, klar hervorgehoben"
+ ],
+ "es": [
+  "Mira qué lleva, con la fuente",
+  "Fotografía la etiqueta o escanea el código",
+  "También cosméticos, por su nombre INCI",
+  "Consulta aditivos por número E",
+  "Tus alérgenos, resaltados para ti"
+ ],
+ "fr": [
+  "Voyez ce qu'il contient, avec la source",
+  "Photographiez l'étiquette ou scannez le code",
+  "Les cosmétiques aussi, par nom INCI",
+  "Consultez les additifs par numéro E",
+  "Vos allergènes, mis en évidence"
+ ],
+ "it": [
+  "Guarda cosa contiene, con la fonte",
+  "Fotografa l'etichetta o scansiona il codice",
+  "Anche i cosmetici, per nome INCI",
+  "Cerca gli additivi per sigla E",
+  "I tuoi allergeni, in evidenza"
+ ],
+ "pt": [
+  "Veja o que contém, com a fonte",
+  "Fotografe o rótulo ou leia o código de barras",
+  "Cosméticos também, pelo nome INCI",
+  "Consulte os aditivos pelo número E",
+  "Os seus alergénios, em destaque"
+ ],
+ "pt_BR": [
+  "Veja o que tem dentro, com a fonte",
+  "Fotografe o rótulo ou escaneie o código",
+  "Cosméticos também, pelo nome INCI",
+  "Consulte aditivos pelo número E",
+  "Seus alergênicos em destaque"
+ ],
+ "ru": [
+  "Узнайте, что внутри, с указанием источника",
+  "Сфотографируйте состав или отсканируйте код",
+  "Косметика тоже, по названиям INCI",
+  "Ищите добавки по номеру E",
+  "Ваши аллергены сразу выделены"
+ ],
+ "pl": [
+  "Zobacz, co jest w środku, ze źródłem",
+  "Sfotografuj etykietę albo zeskanuj kod",
+  "Kosmetyki też, według nazw INCI",
+  "Sprawdzaj dodatki po numerze E",
+  "Twoje alergeny od razu wyróżnione"
+ ],
+ "ja": [
+  "何が入っているか\n出典つきでわかる",
+  "ラベルを撮影\nまたはバーコード",
+  "化粧品も\nINCI名で確認",
+  "E番号を\nひとつずつ調べる",
+  "選んだアレルゲンを\n目立たせて表示"
+ ],
+ "ko": [
+  "무엇이 들었는지 출처와 함께 확인",
+  "라벨을 촬영하거나 바코드를 스캔",
+  "화장품도 INCI 이름으로 확인",
+  "E 번호를 하나씩 찾아보기",
+  "선택한 알레르겐을 눈에 띄게 표시"
+ ],
+ "zh_Hans": [
+  "看清成分\n并注明来源",
+  "拍下标签\n或扫描条形码",
+  "化妆品也可以\n按 INCI 名称查",
+  "逐个查询\nE 编号",
+  "你选的过敏原\n会突出显示"
+ ],
+ "zh_Hant": [
+  "看清成分\n並註明來源",
+  "拍下標籤\n或掃描條碼",
+  "化妝品也可以\n依 INCI 名稱查",
+  "逐一查詢\nE 編號",
+  "你選的過敏原\n會醒目顯示"
+ ],
+ "id": [
+  "Lihat apa isinya, lengkap dengan sumber",
+  "Foto label atau pindai barcode",
+  "Kosmetik juga, dengan nama INCI",
+  "Cari aditif lewat nomor E",
+  "Alergen Anda ditandai dengan jelas"
+ ],
+ "vi": [
+  "Xem bên trong có gì, kèm nguồn",
+  "Chụp nhãn hoặc quét mã vạch",
+  "Cả mỹ phẩm, theo tên INCI",
+  "Tra cứu từng mã số E",
+  "Chất gây dị ứng bạn chọn được làm nổi bật"
+ ],
+ "th": [
+  "ดูว่ามีอะไรอยู่ข้างใน\nพร้อมแหล่งอ้างอิง",
+  "ถ่ายรูปฉลาก\nหรือสแกนบาร์โค้ด",
+  "เครื่องสำอางก็ได้\nดูตามชื่อ INCI",
+  "ค้นหาเลข E\nได้ทีละรายการ",
+  "สารก่อภูมิแพ้ที่คุณเลือก\nจะแสดงให้เห็นชัด"
+ ],
+ "ar": [
+  "اعرف ما بداخله مع ذكر المصدر",
+  "صوّر الملصق أو امسح الباركود",
+  "مستحضرات التجميل أيضًا بأسماء INCI",
+  "ابحث عن المضافات برقم E",
+  "مسببات الحساسية التي تختارها تظهر بوضوح"
+ ],
+ "hi": [
+  "देखें अंदर क्या है, स्रोत के साथ",
+  "लेबल की फ़ोटो लें या बारकोड स्कैन करें",
+  "कॉस्मेटिक भी, INCI नाम से",
+  "E नंबर से एडिटिव खोजें",
+  "आपके चुने एलर्जन साफ़ दिखते हैं"
+ ]
+}

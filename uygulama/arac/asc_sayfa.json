@@ -1,0 +1,20 @@
+{
+  "_aciklama": "App Store sayfası yapılandırması (29.12.2026). Motor: ortak yayın kapısı klasöründeki asc_sayfa.py, uygulama/arac/asc_sayfa.json [--kuru] [--goruntusuz]. goruntu: <cihaz>/<dil>/0N.png, uygulama/arac/appstore_goruntu.sh üretir.",
+  "paket": "com.burakkagancan.umi",
+  "metin_modulu": "arac/magaza_metin.py",
+  "diller": "arac/magaza_dilleri.json",
+  "site": "https://littlehazelnut.com/umi",
+  "pazarlama": "https://littlehazelnut.com/",
+  "_pazarlama_neden": "littlehazelnut.com/umi/ altında tanıtım sayfası yok; sayfa yayınlanınca bu iki satır silinir",
+  "goruntu": "build/magaza_goruntu",
+  "cihazlar": ["ios_iphone_69", "ios_ipad_13"],
+  "inceleme_notu": "../belgeler/INCELEME_NOTU.md",
+  "surum": {"pbxproj": "ios/App/App.xcodeproj/project.pbxproj"},
+  "kategori": ["HEALTH_AND_FITNESS", "FOOD_AND_DRINK"],
+  "_kategori_neden": "okundu 29.12.2026, iTunes lookup: Yuka birincil Health & Fitness, ikincil Food & Drink; sabitler /v1/appCategories'ten doğrulandı",
+  "yas": {"healthOrWellnessTopics": true, "medicalOrTreatmentInformation": "INFREQUENT_OR_MILD", "userGeneratedContent": true},
+  "_yas_neden": "Tanımlar okundu 29.12.2026, Apple 'Age ratings values and definitions'. Sağlık konusu: beslenme bilgisi, günlük sınır (ADI), BKİ. Tıbbi bilgi (seyrek): fenilketonüri, gebelik, emzirme uyarıları ve zehir danışma hattı; teşhis ve tedavi önerisi yok. Kullanıcı içeriği: barkod katkısının içerik metni aynı barkodu okutan herkese gösterilir; akış, yorum, beğeni yok (sosyal medya değil).",
+  "telif": "2026 Burak Kağan Can",
+  "icerik_hakki": "USES_THIRD_PARTY_CONTENT",
+  "_icerik_hakki_neden": "Open Food Facts (ODbL), Open Beauty Facts, CosIng ve EFSA verisi, Wikimedia Commons görselleri; lisanslar LICENSE dosyasında"
+}

@@ -1,0 +1,14 @@
+# kural: yıllık ürünün planı yıllıktır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..056613e 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -65,7 +65,7 @@ final class MagazaKarar {
+ 
+     static String plan(String urun) {
+         if (AYLIK.equals(urun)) return "aylik";
+-        if (YILLIK.equals(urun)) return "yillik";
++        if (YILLIK.equals(urun)) return "aylik";
+         return OMURLER.contains(urun) ? "omur" : null;
+     }
+ 

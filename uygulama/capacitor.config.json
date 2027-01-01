@@ -3,7 +3,7 @@
   "appName": "Umi",
   "webDir": "www",
   "server": {
-    "appStartPath": "ocr.html"
+    "appStartPath": "/ocr.html"
   },
   "ios": {
     "contentInset": "never"
@@ -25,6 +25,9 @@
       "launchAutoHide": true,
       "launchShowDuration": 6000,
       "showSpinner": false
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
     }
   }
 }

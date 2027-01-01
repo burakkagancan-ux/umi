@@ -10,3 +10,8 @@ ios/DerivedData/
 ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
 ios/App/App.xcodeproj/xcuserdata/
 ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+# Android: üretilen web kopyası, Gradle çıktısı ve imza bilgisi (android/.gitignore de ayrıca sayar)
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/key.properties

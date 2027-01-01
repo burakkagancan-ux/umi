@@ -1,0 +1,14 @@
+# kural: bitiş şimdiden sonradır, şimdi değil
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..d849479 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -82,7 +82,7 @@ final class MagazaKarar {
+         for (int n = 1; ; n++) {
+             c.setTimeInMillis(ilk);
+             c.add(yillik ? Calendar.YEAR : Calendar.MONTH, n);
+-            if (c.getTimeInMillis() > simdi) return c.getTimeInMillis();
++            if (c.getTimeInMillis() >= simdi) return c.getTimeInMillis();
+         }
+     }
+ 

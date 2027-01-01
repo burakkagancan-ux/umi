@@ -1,0 +1,13 @@
+# kural: bağlantı ödeme sürerken koptuysa hata demeden önce hesap okunur
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..869b1bb 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -145,7 +145,6 @@ final class MagazaKarar {
+                 return IPTAL.equals(s) ? null : s;
+             case BillingResponseCode.ITEM_ALREADY_OWNED:
+             // Bağlantı ödeme sürerken koptuysa para alınmış olabilir: hata demeden önce hesap okunur.
+-            case BillingResponseCode.SERVICE_DISCONNECTED:
+             case BillingResponseCode.SERVICE_UNAVAILABLE:
+             case BillingResponseCode.NETWORK_ERROR:
+             case BillingResponseCode.ERROR:

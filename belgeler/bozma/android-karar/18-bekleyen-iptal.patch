@@ -1,0 +1,14 @@
+# kural: bekleyen ödeme iptal diye söylenmez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..800c82c 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -134,7 +134,7 @@ final class MagazaKarar {
+     /** Hesaptaki alımlardan sonuç: ödeme ekranı yanıtsız kapandığında okunur. */
+     static String hesaptan(List<Alim> alimlar, String urun, long simdi) {
+         if (hak(alimlar, simdi) != null) return TAMAM;
+-        return bekliyor(alimlar, urun) ? BEKLIYOR : IPTAL;
++        return bekliyor(alimlar, urun) ? IPTAL : IPTAL;
+     }
+ 
+     /** Ödeme ekranının yanıtı; null: hesaptaki alımlara bakılır, "": hata. */

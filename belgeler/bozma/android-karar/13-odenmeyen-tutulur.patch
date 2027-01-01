@@ -1,0 +1,14 @@
+# kural: ödenmemiş alım bekleyen hak olmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..1023e82 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -112,7 +112,7 @@ final class MagazaKarar {
+     static List<Alim> bekleyenler(List<Alim> liste, List<Alim> yeniBiten) {
+         List<Alim> kalan = new ArrayList<>();
+         for (Alim y : yeniBiten) {
+-            boolean gorundu = !y.odendi();
++            boolean gorundu = false;
+             for (Alim a : liste) if (a.odendi() && a.urunler.containsAll(y.urunler)) gorundu = true;
+             if (!gorundu) kalan.add(y);
+         }

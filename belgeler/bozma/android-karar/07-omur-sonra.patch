@@ -1,0 +1,14 @@
+# kural: ömür boyu aboneliğin önündedir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..664280c 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -94,7 +94,7 @@ final class MagazaKarar {
+             for (String u : a.urunler) {
+                 String p = plan(u);
+                 if (p == null) continue;
+-                if (p.equals("omur")) return new Hak(u, p, null, true);
++                if (p.equals("omur")) { if (en == null) en = new Hak(u, p, Long.MIN_VALUE, true); continue; }
+                 long bitis = donemSonu(a.zaman, YILLIK.equals(u), simdi);
+                 if (en == null || bitis > en.bitis) en = new Hak(u, p, bitis, a.yenile);
+             }

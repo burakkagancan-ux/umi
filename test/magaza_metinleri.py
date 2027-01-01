@@ -51,9 +51,9 @@ BEDAVA = ["free", "ücretsiz", "bedava", "kostenlos", "gratis", "gratuit", "grat
           "bezpłatn", "無料", "무료", "免费", "免費", "miễn phí", "ฟรี", "مجان", "मुफ़्त", "मुफ्त", "निःशुल्क"]
 
 # Uygulamada olmayan şeyler (CLAUDE.md, YOL_HARITASI.md: helal A-05 ve Nutri-Score U-10 yapılmadı, diyet profilleri
-# U-08 ve Premium D-02 yok) ve başka uygulamanın adı (App Review 2.3.7). Dile bağımsız parçalar.
+# U-08 yok) ve başka uygulamanın adı (App Review 2.3.7). Dile bağımsız parçalar.
 OLMAYAN = ["halal", "helal", "حلال", "ハラール", "ハラル", "할랄", "清真", "हलाल", "ฮาลาล", "nutri-score", "nutriscore",
-           "keto", "premium", "yuka", "inci beauty", "think dirty", "codecheck", "icloud", "apple watch", "chatgpt"]
+           "keto", "yuka", "inci beauty", "think dirty", "codecheck", "icloud", "apple watch", "chatgpt"]
 
 # Onay sözü ve skor/puan iddiası (değişmez karar: uygulama asla "güvenli/uygun" demez, skor yok). Dil başına; İngilizce
 # liste her dilde de aranır (Latin harfli araya girmiş sözcük).
@@ -166,8 +166,10 @@ bak("appstore_metin yükü her yerelde privacyPolicyUrl ve supportUrl taşıyor"
 bak("yasak sözcük listesi her dil için tanımlı (eksik: %s)" % sorted(set(apple.values()) - set(YASAK)),
     set(YASAK) == set(apple.values()))
 bak("geri okunan ad tablosu her yerel için (fark: %s)" % sorted(set(AD_ASC) ^ set(apple)), set(AD_ASC) == set(apple))
-# Koda bağlı iddia: metin "reklam yok, hesap yok, satın alma yok" der. Özellik açılırsa önce metin güncellenir.
-for k in ("reklam", "hesap", "satin_alma", "abonelik"):
+# Koda bağlı iddia: metin "reklam yok, hesap yok" ve "Umi Premium isteğe bağlı satın alma" der. Durum değişirse önce metin güncellenir.
+for k in ("satin_alma", "abonelik"):
+    bak("uygulama/yayin_kapisi.json ozellikler.%s açık (metin Umi Premium'u anlatıyor)" % k, ozellik.get(k) is True)
+for k in ("reklam", "hesap"):
     bak("uygulama/yayin_kapisi.json ozellikler.%s kapalı (metin 'yok' diyor; açıldıysa metni ve bu denetimi güncelle)" % k,
         ozellik.get(k) is False)
 for k in UYGULAMA_ADLARI:
@@ -247,6 +249,14 @@ for yerel, dil in apple.items():
     # --- Uygulamanın dili: her açıklama arayüz dillerini uygulamadaki adlarıyla tek satırda söyler ---
     bak(on + "açıklama uygulamanın dillerini söyler (%s aynı satırda)" % ", ".join(sorted(dil_adlari.values())),
         any(all(a in s for a in dil_adlari.values()) for s in ac.split("\n")))
+
+    # --- Umi Premium: her dilde tek maddede, kaynak dille aynı satırda, yalnız açıklamada. Maddenin "tarama, uyarılar ve
+    # kaynakları herkese açık" cümlesini (güvenlik uyarısı ücretli katmana konmaz) test okuyamaz; çeviride elle bakılır ---
+    yer = lambda s: [i for i, x in enumerate(s.split("\n")) if "Umi Premium" in x and x.startswith("• ")]
+    bak(on + "Umi Premium tek maddede, kaynak dille aynı satırda (%s / %s)" % (yer(ac), yer(kac)),
+        len(yer(ac)) == 1 and yer(ac) == yer(kac) and ac.count("Premium") == 1)
+    for a in ("name", "subtitle", "promotionalText", "keywords"):
+        bak(on + a + ": Premium yalnız açıklamada anlatılır", "premium" not in f[a].lower())
 
     # --- Kaynak adları her dilde ---
     for k in KAYNAK_ADLARI:

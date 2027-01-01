@@ -1,0 +1,14 @@
+# kural: kapanan sayfa kamerayı açmaz
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index fa0f926..b6ad686 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -887,7 +887,7 @@ function barkodAc(ret,isle){
+     if(document.hidden){if(BARKOD_AKIS){barkodDur();askida=true}}
+     else if(askida){askida=false;kamera()}
+   }
+-  function kapan(){document.removeEventListener("visibilitychange",gorunum);barkodDur()}
++  function kapan(){barkodDur()}
+   function kamerasiz(m){barkodDur();vid.hidden=true;st.textContent=m}
+   function bitti(kod){barkodDur();closeSheet();(isle||barkodIsle)(kod)}
+   // Kamerada tanınınca görüntü bir an yeşil çerçeveyle göçer (css/ocr.css), sonra kapanır; arada alt sayfa kapatıldıysa (akış durdu) bir şey yapılmaz

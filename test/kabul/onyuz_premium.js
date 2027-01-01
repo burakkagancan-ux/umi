@@ -53,7 +53,7 @@ const EN={
   doganKaynak:'From a natural source',ozetSayi:/: \d+ warnings?, \d+ cautions?/i,ozetBaslik:/ingredients? with a (warning|caution)/i,
   karsala:'Compare',
   p:{baslik:'Umi Premium',alt:'Scanning, all warnings and their sources are always free.',
-     oz:['Family profiles: up to 4 people','Unlimited product comparison','Unlimited scan history'],
+     oz:['Family profiles: up to 4 people','Unlimited product comparison','Open your scan history without a daily limit'],
      planlar:['Monthly','Yearly','Lifetime'],yillik:'Yearly',kurucu:'Founder price: 63 seats left',kurucuRe:/Founder price/,devam:'Continue',
      geri:'Restore purchases',web:'Purchases are made in the Umi iOS app.',acik:'Premium active'},
   aile:{baslik:'Family',ben:'Me',ekle:'Add family member',ad:'Name',ekleDugme:'Add',sil:'Delete',alerjen:'Allergens',profilSatiri:n=>'Profile: '+n},

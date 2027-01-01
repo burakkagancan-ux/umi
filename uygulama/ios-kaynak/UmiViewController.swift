@@ -27,6 +27,23 @@ class UmiViewController: CAPBridgeViewController {
                 }
             }
         }
+        // App Store görüntüsü (29.12.2026, arac/appstore_goruntu.sh): -goruntuSahne <arac/goruntu_sahne.js'in önüne window.__sahne yazılmış
+        // kopyası>. Betik saniyede bir çalıştırılır (sayfa değiştirir), sahne hazır olunca sonuç Documents/ekran_hazir'a yazılır.
+        let arg = ProcessInfo.processInfo.arguments
+        if let i = arg.firstIndex(of: "-goruntuSahne"), i + 1 < arg.count, let js = try? String(contentsOfFile: arg[i + 1], encoding: .utf8) {
+            var kalan = 90
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] t in
+                kalan -= 1
+                guard kalan > 0, let w = self?.webView else { t.invalidate(); return }
+                w.evaluateJavaScript(js) { _, _ in }
+                w.evaluateJavaScript("window.__sahneSonuc||''") { v, _ in
+                    guard t.isValid, let v = v as? String, !v.isEmpty,
+                          let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+                    t.invalidate()
+                    try? v.write(to: d.appendingPathComponent("ekran_hazir"), atomically: true, encoding: .utf8)
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-yerelDeneme") {
             var kalan = 120
             print("YEREL_DENEME_BASLADI")

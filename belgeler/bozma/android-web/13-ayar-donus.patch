@@ -1,0 +1,14 @@
+# kural: Ayarlar'dan dönünce kamera denenir
+diff --git a/js/arayuz_barkod.js b/js/arayuz_barkod.js
+index fa0f926..28159aa 100644
+--- a/js/arayuz_barkod.js
++++ b/js/arayuz_barkod.js
+@@ -930,7 +930,7 @@ function barkodAc(ret,isle){
+     if(e&&e.name==="NotAllowedError"&&K&&typeof K.ayarlar==="function"){
+       kamerasiz(t("tara.izin"));
+       ayar=el("button","bayar",t("tara.ayarlar"));ayar.type="button";st.insertAdjacentElement("afterend",ayar);
+-      ayar.onclick=function(){askida=true;Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){askida=false})};
++      ayar.onclick=function(){Promise.resolve().then(function(){return K.ayarlar()}).catch(function(){askida=false})};
+     }else kamerasiz(t(e&&e.ag?"barkod.cozucu_yok":"barkod.kamera_yok"));
+   });
+   }

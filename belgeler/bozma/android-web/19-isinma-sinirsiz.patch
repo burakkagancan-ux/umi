@@ -1,0 +1,14 @@
+# kural: ısınma beklemesi sınırlıdır
+diff --git a/js/yerel_oku.js b/js/yerel_oku.js
+index 217c64a..b084b50 100644
+--- a/js/yerel_oku.js
++++ b/js/yerel_oku.js
+@@ -18,7 +18,7 @@
+    isinma: model açılışta ısınırken gelen okuma sırada bekler; köprü süresi ısınma bitince, en geç bu kadar sonra başlar (Android bozma turu
+    01.01.2027 O1: yavaş telefonda ısınma 5 sn sürünce okuma bitmeden Google'a geçiliyordu); 8 sn seçildi (doğrulanmadı).
+    askida: yanıt vermeyen tarayıcı/seçici isteğinden sonra sayfaya bu süre geçince dokunulursa kilit bırakılır; 4 sn seçildi (doğrulanmadı). */
+-export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,isinma:8000,googleSure:25000,askida:4000};
++export var YEREL_AYAR={esik:0.80,alt:0.50,sure:4000,isinma:60000,googleSure:25000,askida:4000};
+ 
+ /* p sürede sonuçlanmazsa reddedilir (köprü hiç dönmese de okuyucu kilitlenmez). once verilirse süre o söz bitince başlar; once kendi
+    süresini taşımalıdır (yerelIsinma). */

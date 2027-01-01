@@ -1,0 +1,14 @@
+# kural: ham 0,75 Apple eşiği 0,80'e oturur
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index e9b3508..3e9b668 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -18,7 +18,7 @@ final class OkumaKarar {
+      * ML Kit'in ham güveni Apple'ınkinden düşük dağılır. Bu iki ham sınır, js/yerel_oku.js YEREL_AYAR'daki alt ve eşik değerlerine
+      * oturtulur; web kodu iki telefonda aynı kuralla karar verir (ölçüm: belgeler/mimari/okuma.md §6, Android).
+      */
+-    static final double HAM_ALT = 0.60, HAM_ESIK = 0.75, ALT = 0.50, ESIK = 0.80;
++    static final double HAM_ALT = 0.60, HAM_ESIK = 0.70, ALT = 0.50, ESIK = 0.80;
+ 
+     /** Sınama etiketi ve her satırından aranan iki sözcük: YerelOkuma.swift sinamaSatirlar ve sinamaBeklenen. */
+     static final String[] SINAMA_SATIR = {

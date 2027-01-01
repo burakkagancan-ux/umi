@@ -6,7 +6,8 @@
 // Denetlenen, her sayfada ve TR/EN: kaydırma en üstteyken kendi yazısı olan hiçbir görünür öğe 59 px'in üstüne taşmaz (alt menü hariç);
 // Etiket Oku sonucunda aşağı kaydırınca üstte kalan Kaydet/Paylaş çubuğunun düğmeleri de 59 px'in altında kalır.
 // Ayrıca uygulama paketi Etiket Oku ile açılır (uygulama/capacitor.config.json server.appStartPath): kullanıcı uygulamayı
-// 29.12.2026'da kaldırılan listeyle açılıyor görmüştü.
+// 29.12.2026'da kaldırılan listeyle açılıyor görmüştü. Yol "/" ile başlar: Android'de Capacitor adrese olduğu gibi ekler
+// (https://localhostocr.html, boş ekran; emülatörde görüldü 31.12.2026), iOS'ta iki yazım aynı adresi verir.
 // Tek başına çalışmaz; test/arayuz.js bütün grupları kendi sunucularıyla çalıştırır.
 const fs=require('fs'),path=require('path');
 const {R,newPage,watch,sample,scan,pairs,ACILIS,yerlesince}=require('./ortak.js');
@@ -30,7 +31,7 @@ const ustAyarla=(p,v)=>p.evaluate(v=>document.documentElement.style.setProperty(
 module.exports=async({br,B,opt,ok})=>{
   // Açılış sayfası: Capacitor ayarı Etiket Oku'yu gösterir ve dosya paketin kaynağında vardır
   const cfg=JSON.parse(fs.readFileSync(path.join(R,'uygulama','capacitor.config.json'),'utf8'));
-  ok(cfg.server&&cfg.server.appStartPath==='ocr.html','uygulama Etiket Oku ile açılmıyor: capacitor.config.json server.appStartPath='+JSON.stringify(cfg.server&&cfg.server.appStartPath));
+  ok(cfg.server&&cfg.server.appStartPath==='/ocr.html','uygulama Etiket Oku ile açılmıyor: capacitor.config.json server.appStartPath='+JSON.stringify(cfg.server&&cfg.server.appStartPath));
   ok(fs.existsSync(path.join(R,'ocr.html')),'ocr.html yok');
   // Değişken gerçek güvenli alandan okunur (aşağıdaki ölçüm onu 59'a çektiği için sabit bir değeri göremez; bozma turunda kaçtı)
   ok(/:root\{--ust:env\(safe-area-inset-top,0px\)\}/.test(fs.readFileSync(path.join(R,'tema.css'),'utf8')),'tema.css: --ust env(safe-area-inset-top) değil');

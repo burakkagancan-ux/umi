@@ -1,0 +1,14 @@
+# kural: UmiDosya kayıtlıdır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
+index a766a19..d334771 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MainActivity.java
+@@ -27,7 +27,7 @@ public class MainActivity extends BridgeActivity {
+         registerPlugin(YerelOkuEklentisi.class);
+         registerPlugin(MagazaEklentisi.class);
+         registerPlugin(FirebaseIzinEklentisi.class);
+-        registerPlugin(DosyaEklentisi.class);
++        
+         super.onCreate(savedInstanceState);
+         yaziBoyu(getResources().getConfiguration());
+         if (bridge != null && bridge.getWebView() != null) {

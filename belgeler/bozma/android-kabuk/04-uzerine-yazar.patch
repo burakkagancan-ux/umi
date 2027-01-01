@@ -1,0 +1,14 @@
+# kural: navigator.share varsa değişmez
+diff --git a/js/yerel_yetenek.js b/js/yerel_yetenek.js
+index 71afeb0..7d16915 100644
+--- a/js/yerel_yetenek.js
++++ b/js/yerel_yetenek.js
+@@ -24,7 +24,7 @@ function yerelMetinPaylas(metin,baslik,oldu,olmadi){
+    (yedek, sonuç kartı, rozet) değişmez. Dosya UmiDosya.yaz ile önbelleğe yazılır, menüyü Share açar; vazgeçme tarayıcıdaki gibi AbortError. */
+ (function(){
+   var n=navigator,D=yerelEklenti("UmiDosya"),S=yerelEklenti("Share");
+-  if(n.share||!D||typeof D.yaz!=="function"||!S||typeof S.share!=="function")return;
++  if(!D||typeof D.yaz!=="function"||!S||typeof S.share!=="function")return;
+   function yaz(f){
+     return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=function(){no(r.error)};r.readAsDataURL(f)})
+       .then(function(b){return D.yaz({ad:f.name,veri:b})});

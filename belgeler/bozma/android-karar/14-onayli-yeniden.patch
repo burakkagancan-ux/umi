@@ -1,0 +1,14 @@
+# kural: onaylı alım yeniden onaylanmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index 399fafb..0fbeef7 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -121,7 +121,7 @@ final class MagazaKarar {
+ 
+     /** Onaylanmayan alımı Google üç gün sonra iade eder; bekleyen ödeme onaylanamaz. */
+     static boolean onayIster(Alim a) {
+-        if (!a.odendi() || a.onayli) return false;
++        if (!a.odendi()) return false;
+         for (String u : a.urunler) if (plan(u) != null) return true;
+         return false;
+     }

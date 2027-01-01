@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- zemin: açılış ekranı (iPhone ile aynı); sayfa: tema.css bg -->
+    <color name="zemin">#FFFFFF</color>
+    <color name="sayfa">#E9ECEC</color>
+</resources>

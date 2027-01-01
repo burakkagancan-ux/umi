@@ -1,0 +1,13 @@
+# kural: bir satır en çok bir kez sayılır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index e9b3508..707c7ea 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -75,7 +75,6 @@ final class OkumaKarar {
+         int n = 0;
+         for (String[] satir : SINAMA_BEKLENEN) for (String s : satir) if (o.contains(s)) {
+             n++;
+-            break;
+         }
+         return n;
+     }
