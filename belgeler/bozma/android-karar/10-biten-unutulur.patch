@@ -1,0 +1,14 @@
+# kural: biten alım listede görünene dek hak sayılır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..c0a4f41 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -105,7 +105,7 @@ final class MagazaKarar {
+     /** Biten alım mağazanın listesine geç düşebilir: listede görünene dek hak sayılır. */
+     static List<Alim> birlestir(List<Alim> liste, List<Alim> yeniBiten) {
+         List<Alim> l = new ArrayList<>(liste);
+-        l.addAll(bekleyenler(liste, yeniBiten));
++        l.addAll(new ArrayList<>());
+         return l;
+     }
+ 

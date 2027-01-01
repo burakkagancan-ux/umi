@@ -1,0 +1,14 @@
+# kural: iptal edilen abonelik yenilenmez diye gösterilir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..8579c41 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -96,7 +96,7 @@ final class MagazaKarar {
+                 if (p == null) continue;
+                 if (p.equals("omur")) return new Hak(u, p, null, true);
+                 long bitis = donemSonu(a.zaman, YILLIK.equals(u), simdi);
+-                if (en == null || bitis > en.bitis) en = new Hak(u, p, bitis, a.yenile);
++                if (en == null || bitis > en.bitis) en = new Hak(u, p, bitis, true);
+             }
+         }
+         return en;

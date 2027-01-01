@@ -1,0 +1,16 @@
+# kural: 31'inde başlayan plan şubattan sonra yine 31'inde biter
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..f44b3a1 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -80,8 +80,8 @@ final class MagazaKarar {
+     static long donemSonu(long ilk, boolean yillik, long simdi) {
+         Calendar c = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
+         for (int n = 1; ; n++) {
+-            c.setTimeInMillis(ilk);
+-            c.add(yillik ? Calendar.YEAR : Calendar.MONTH, n);
++            if (n == 1) c.setTimeInMillis(ilk);
++            c.add(yillik ? Calendar.YEAR : Calendar.MONTH, 1);
+             if (c.getTimeInMillis() > simdi) return c.getTimeInMillis();
+         }
+     }

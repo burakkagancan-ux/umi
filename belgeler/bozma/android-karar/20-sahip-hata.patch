@@ -1,0 +1,14 @@
+# kural: zaten sahip olunan ürün hata değildir
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..c7429c7 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -144,7 +144,7 @@ final class MagazaKarar {
+                 String s = hesaptan(alimlar, urun, simdi);
+                 return IPTAL.equals(s) ? null : s;
+             case BillingResponseCode.ITEM_ALREADY_OWNED:
+-                return null;
++                return "";
+             case BillingResponseCode.USER_CANCELED:
+                 return IPTAL;
+             default:

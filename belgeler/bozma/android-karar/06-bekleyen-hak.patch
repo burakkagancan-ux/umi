@@ -1,0 +1,14 @@
+# kural: bekleyen ödeme hak vermez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..fbfe03d 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -90,7 +90,7 @@ final class MagazaKarar {
+     static Hak hak(List<Alim> alimlar, long simdi) {
+         Hak en = null;
+         for (Alim a : alimlar) {
+-            if (!a.odendi()) continue;
++            if (false) continue;
+             for (String u : a.urunler) {
+                 String p = plan(u);
+                 if (p == null) continue;

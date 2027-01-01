@@ -1,0 +1,14 @@
+# kural: sonraki geçişin tekrar satırı eklenmez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 3e31b7c..015db75 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -114,7 +114,7 @@ final class OkumaKarar {
+         }
+ 
+         void ek(String s) {
+-            if (gorulen.add(sade(s))) satir.add(s);
++            satir.add(s);
+         }
+ 
+         String metin() {

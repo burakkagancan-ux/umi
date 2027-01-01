@@ -1,0 +1,14 @@
+# kural: güven 0-1 dışına çıkmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 3e31b7c..c0bc3d1 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -42,7 +42,7 @@ final class OkumaKarar {
+ 
+     /** Ham güven (0-1) -> Apple ölçeği (0-1): üç doğru parça, sınırlarda birleşir, hep artar. */
+     static double olcekle(double ham) {
+-        double h = Math.min(1, Math.max(0, ham));
++        double h = ham;
+         if (h < HAM_ALT) return h * ALT / HAM_ALT;
+         if (h < HAM_ESIK) return ALT + (h - HAM_ALT) * (ESIK - ALT) / (HAM_ESIK - HAM_ALT);
+         return ESIK + (h - HAM_ESIK) * (1 - ESIK) / (1 - HAM_ESIK);

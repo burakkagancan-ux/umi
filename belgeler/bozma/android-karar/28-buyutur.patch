@@ -1,0 +1,14 @@
+# kural: küçük görüntü büyütülmez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 3e31b7c..c9ec4a3 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -83,7 +83,7 @@ final class OkumaKarar {
+ 
+     /** Uzun kenarı EN_UZUN'u geçmeyecek küçültme oranı (büyütme yok). */
+     static double oran(int w, int h) {
+-        return Math.min(1, (double) EN_UZUN / Math.max(1, Math.max(w, h)));
++        return Math.max(0, (double) EN_UZUN / Math.max(1, Math.max(w, h)));
+     }
+ 
+     /** Dosyayı belleğe açarken 2'nin kuvveti küçültme: sonuç EN_UZUN'un altına inmez. */

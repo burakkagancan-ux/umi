@@ -1,0 +1,14 @@
+# kural: hata kullanıcının iptali sayılmaz
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..d39f91b 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -148,7 +148,7 @@ final class MagazaKarar {
+             case BillingResponseCode.USER_CANCELED:
+                 return IPTAL;
+             default:
+-                return "";
++                return IPTAL;
+         }
+     }
+ }

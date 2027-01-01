@@ -1,0 +1,14 @@
+# kural: belleğe açarken çalışma boyunun altına inilmez
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 3e31b7c..e49106b 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -89,7 +89,7 @@ final class OkumaKarar {
+     /** Dosyayı belleğe açarken 2'nin kuvveti küçültme: sonuç EN_UZUN'un altına inmez. */
+     static int ornekleme(int w, int h) {
+         int n = 1;
+-        while (Math.max(w, h) / (n * 2) >= EN_UZUN) n *= 2;
++        while (Math.max(w, h) / n >= EN_UZUN) n *= 2;
+         return n;
+     }
+ 

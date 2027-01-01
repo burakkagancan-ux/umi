@@ -1,0 +1,14 @@
+# kural: yıllık plan yıl dönümünde biter
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+index c9aff02..7c7c26c 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/MagazaKarar.java
+@@ -81,7 +81,7 @@ final class MagazaKarar {
+         Calendar c = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
+         for (int n = 1; ; n++) {
+             c.setTimeInMillis(ilk);
+-            c.add(yillik ? Calendar.YEAR : Calendar.MONTH, n);
++            c.add(Calendar.MONTH, n);
+             if (c.getTimeInMillis() > simdi) return c.getTimeInMillis();
+         }
+     }

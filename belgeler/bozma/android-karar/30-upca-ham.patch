@@ -1,0 +1,14 @@
+# kural: 12 haneli UPC-A başına 0 alır
+diff --git a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+index 3e31b7c..fa2ad04 100644
+--- a/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
++++ b/uygulama/android/app/src/main/java/com/burakkagancan/umi/OkumaKarar.java
+@@ -95,7 +95,7 @@ final class OkumaKarar {
+ 
+     /** ML Kit UPC-A'yı 12 haneyle verir; iPhone başına 0 koyup EAN-13 der. */
+     static String upcA(String deger) {
+-        return deger.length() == 12 ? "0" + deger : deger;
++        return deger;
+     }
+ 
+     /** Okunan satırlar: ilk geçiş olduğu gibi, sonraki geçişlerden yalnız daha önce görülmeyen satırlar eklenir. */
