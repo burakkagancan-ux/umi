@@ -5,22 +5,23 @@
 "sayim": {
 "beauty": {
 "besinli": 0,
-"hata": "HTTP Error 401: Unauthorized",
+"hata": "HTTP 401 Unauthorized; gövde: Error { \"imports\": { \"@openfoodfacts/openfoodfacts-webcomponents\": \"https://static.openbeautyfacts.org/js/dist/off-webcomponents.bundled.js\", \"cropperjs\": \"https://static.openbeautyfacts.org/js/dist/c",
 "icerikli": 0,
 "urun": 0
 },
 "food": {
-"besinli": 1835,
-"icerikli": 556,
-"urun": 2861
+"besinli": 1834,
+"hata": "HTTP 400 Bad Request; gövde: {\"debug\":{\"lucene_query\":null,\"es_query\":null,\"aggregations\":null},\"errors\":[{\"title\":\"QueryCheckError\",\"description\":\"Found errors while checking query: \\n - Search field 'countries_tags' not found i",
+"icerikli": 551,
+"urun": 2856
 },
 "products": {
 "besinli": 0,
 "icerikli": 5,
-"urun": 35
+"urun": 42
 }
 },
-"surum": "2026-10-13",
+"surum": "2027-01-02",
 "urunler": [
 {
 "ad": "ChocoMoon",
@@ -3116,6 +3117,10 @@
 "besin": null,
 "db": "products",
 "dil": "en",
+"kat": [
+"en:tobacco-products",
+"en:cigarettes"
+],
 "kod": "4030600274484",
 "marka": "Davidoff",
 "metin": {},
@@ -3889,6 +3894,21 @@
 "t": 1717318838
 },
 {
+"ad": "Baby dry 4 7-18 kg",
+"besin": null,
+"db": "products",
+"dil": "tr",
+"kat": [
+"en:baby-toddler",
+"en:diapering",
+"en:diapers"
+],
+"kod": "4760161031690",
+"marka": "Pampers",
+"metin": {},
+"t": 1794000463
+},
+{
 "ad": "White cow evaporated milk",
 "besin": {
 "birim": "g",
@@ -4252,6 +4272,16 @@
 "marka": "",
 "metin": {},
 "t": 1732056410
+},
+{
+"ad": "BURN",
+"besin": null,
+"db": "products",
+"dil": "tr",
+"kod": "5061013960892",
+"marka": "Burn",
+"metin": {},
+"t": 1797985403
 },
 {
 "ad": "Burn gold",
@@ -5919,6 +5949,27 @@
 "t": 1682681586
 },
 {
+"ad": "Pilot kalem",
+"besin": null,
+"db": "products",
+"dil": "en",
+"kat": [
+"en:office-supplies",
+"en:office-instruments",
+"en:filing-organization",
+"en:writing-drawing-instruments",
+"en:pens-pencils",
+"en:writing-drawing-instrument-accessories",
+"en:pen-ink-refills",
+"en:pen-pencil-cases",
+"en:pen-pencil-sets"
+],
+"kod": "6970777712182",
+"marka": "Liqeo",
+"metin": {},
+"t": 1792083536
+},
+{
 "ad": "",
 "besin": {
 "birim": "",
@@ -6006,6 +6057,11 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"en:office-supplies",
+"en:filing-organization",
+"en:binding-supplies"
+],
 "kod": "7350104245641",
 "marka": "Celenes by sweden",
 "metin": {},
@@ -6727,6 +6783,12 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"en:hardware",
+"en:building-consumables",
+"en:painting-consumables",
+"en:paint"
+],
 "kod": "8055234567890",
 "marka": "Baypoli kimya",
 "metin": {},
@@ -9296,6 +9358,16 @@
 "t": 1691217971
 },
 {
+"ad": "Creatine",
+"besin": null,
+"db": "products",
+"dil": "tr",
+"kod": "8681763389292",
+"marka": "Kingsize",
+"metin": {},
+"t": 1794862153
+},
+{
 "ad": "Nam Nam Snacks Chili & Lemone",
 "besin": {
 "birim": "g",
@@ -10153,6 +10225,13 @@
 "besin": null,
 "db": "products",
 "dil": "en",
+"kat": [
+"en:health-beauty",
+"en:personal-care",
+"en:feminine-sanitary-supplies",
+"en:menstrual-products",
+"en:sanitary-napkins"
+],
 "kod": "8682241208944",
 "marka": "",
 "metin": {},
@@ -10727,6 +10806,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:İçeçek"
+],
 "kod": "8682815041403",
 "marka": "Pepsico",
 "metin": {},
@@ -11535,6 +11617,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:İşçi ayakkabıları"
+],
 "kod": "8683735601135",
 "marka": "Napron",
 "metin": {},
@@ -11607,6 +11692,14 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"en:home-garden",
+"en:household-appliances",
+"en:climate-control-appliances",
+"en:lighting",
+"en:fans",
+"en:lamps"
+],
 "kod": "8684651930958",
 "marka": "ATC",
 "metin": {},
@@ -12348,6 +12441,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:kakaolu fındıklı krema"
+],
 "kod": "8690120062891",
 "marka": "Torku",
 "metin": {},
@@ -15588,6 +15684,13 @@
 "besin": null,
 "db": "products",
 "dil": "fr",
+"kat": [
+"en:chocolates",
+"en:cocoa-and-its-products",
+"en:dark-chocolates",
+"en:snacks",
+"en:sweet-snacks"
+],
 "kod": "8690504142768",
 "marka": "GODİVA",
 "metin": {},
@@ -22209,6 +22312,10 @@
 "besin": null,
 "db": "products",
 "dil": "fr",
+"kat": [
+"en:beverages",
+"en:carbonated-drinks"
+],
 "kod": "8690574114573",
 "marka": "PEPSİ",
 "metin": {},
@@ -29646,6 +29753,11 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:Mutfak Temizleyiciler",
+"tr:Temizlik Ürünleri",
+"tr:Yağ Çözücüler"
+],
 "kod": "8690802037988",
 "marka": "Porçöz",
 "metin": {
@@ -33369,6 +33481,10 @@
 "besin": null,
 "db": "products",
 "dil": "aa",
+"kat": [
+"en:tobacco-products",
+"en:cigarettes"
+],
 "kod": "86916240",
 "marka": "Marlboro",
 "metin": {
@@ -35602,6 +35718,11 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"en:cheeses",
+"en:dairies",
+"en:fermented-milk-products"
+],
 "kod": "8692963150810",
 "marka": "KEBİR",
 "metin": {},
@@ -36763,6 +36884,10 @@
 "besin": null,
 "db": "products",
 "dil": "en",
+"kat": [
+"en:tobacco-products",
+"en:cigarettes"
+],
 "kod": "86933001",
 "marka": "",
 "metin": {},
@@ -36773,6 +36898,13 @@
 "besin": null,
 "db": "products",
 "dil": "ar",
+"kat": [
+"en:chicken-and-its-products",
+"en:chicken-preparations",
+"en:frozen-kroketten",
+"en:kroketten",
+"en:meats-and-their-products"
+],
 "kod": "8693342017250",
 "marka": "KESKİNOĞLU",
 "metin": {},
@@ -38090,6 +38222,26 @@
 "t": 1656571784
 },
 {
+"ad": "Winston Slender Blue",
+"besin": null,
+"db": "products",
+"dil": "tr",
+"kod": "86940573",
+"marka": "",
+"metin": {},
+"t": 1793196345
+},
+{
+"ad": "Parliament Midnight Blue",
+"besin": null,
+"db": "products",
+"dil": "tr",
+"kod": "86940610",
+"marka": "",
+"metin": {},
+"t": 1793196539
+},
+{
 "ad": "Surtida",
 "besin": {
 "birim": "",
@@ -38284,6 +38436,14 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"en:tobacco-products",
+"en:cigarettes",
+"en:cigarettes-or-cigars",
+"en:Food-beverage-and-tobacco-products",
+"en:Tobacco-and-smoking-products-and-substitutes",
+"en:Tobacco-and-substitutes"
+],
 "kod": "86941907",
 "marka": "Marlboro",
 "metin": {},
@@ -40854,6 +41014,27 @@
 "t": 1779610484
 },
 {
+"ad": "Sıvı Yapıştırıcı",
+"besin": null,
+"db": "products",
+"dil": "en",
+"kat": [
+"en:arts-entertainment",
+"en:hobbies-creative-arts",
+"en:arts-crafts",
+"en:art-crafting-materials",
+"en:art-crafting-tools",
+"en:adhesives-sealants",
+"en:crafting-adhesives-magnets",
+"en:craft-office-glue",
+"en:glue-guns"
+],
+"kod": "8695077063069",
+"marka": "Studi",
+"metin": {},
+"t": 1792083776
+},
+{
 "ad": "Latte",
 "besin": {
 "birim": "",
@@ -42481,6 +42662,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:Poşet"
+],
 "kod": "8695077157959",
 "marka": "BİM",
 "metin": {},
@@ -48607,6 +48791,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:Kalem açacağı"
+],
 "kod": "8698683001449",
 "marka": "Kalem açacağı",
 "metin": {},
@@ -52273,6 +52460,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:İlaç"
+],
 "kod": "8699717010109",
 "marka": "Parasetamol",
 "metin": {},
@@ -53654,6 +53844,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:Kitap"
+],
 "kod": "9786053834267",
 "marka": "Damla yayınevi",
 "metin": {
@@ -53676,6 +53869,9 @@
 "besin": null,
 "db": "products",
 "dil": "tr",
+"kat": [
+"tr:Ders Kitabı"
+],
 "kod": "9786257579063",
 "marka": "Team elt Publishing",
 "metin": {},
